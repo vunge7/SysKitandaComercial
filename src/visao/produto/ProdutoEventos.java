@@ -30,6 +30,9 @@ final class ProdutoEventos {
         // carregar um produto pesquisado), não só com o clique do utilizador.
         j.ck_produto.addItemListener(e -> ProdutosModernoVisao.actualizarBotaoCompras());
         j.ck_servico.addItemListener(e -> ProdutosModernoVisao.actualizarBotaoCompras());
+        // "Preço Unitário" sempre que Serviço estiver seleccionado (clique ou produto carregado)
+        j.ck_produto.addItemListener(e -> j.actualizarRotuloPreco());
+        j.ck_servico.addItemListener(e -> j.actualizarRotuloPreco());
         j.txtCodigoBarra.addActionListener(j::txtCodigoBarraActionPerformed);
         j.btnCarregar.addActionListener(j::btnCarregarActionPerformed);
         j.cmbMarca.addActionListener(j::cmbMarcaActionPerformed);

@@ -159,7 +159,7 @@ final class ProdutoComponentes {
         j.label_qtd_bruta = rotulo("Unid. Compra");
         j.label_factor_conversao = rotulo("Factor Conversão");
         j.lbUnidade = rotulo("Unidade");
-        j.lbCusto = rotulo("Preço Compra (Retalho)");
+        j.lbCusto = rotulo(ProdutosModernoVisao.ROTULO_PRECO_PRODUTO);
         j.txtUnidadeCompra = campoTexto(Tema.CAMPO);
         j.txtUnidadeCompra.setText("1");
         j.txtFactorConversao = campoTexto(Tema.CAMPO);

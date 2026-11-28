@@ -467,13 +467,18 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
     }
 
     private void mostrarPreco() {
-
-        if (ck_servico.isSelected()) {
-
-            lbCusto.setText("Preço:");
-        }
-
+        actualizarRotuloPreco();
     }
+
+    /** Rótulo do preço: "Preço Unitário" num serviço, "Preço Compra (Retalho)" num produto. */
+    void actualizarRotuloPreco() {
+        if (lbCusto != null && ck_servico != null) {
+            lbCusto.setText(ck_servico.isSelected() ? ROTULO_PRECO_SERVICO : ROTULO_PRECO_PRODUTO);
+        }
+    }
+
+    static final String ROTULO_PRECO_SERVICO = "Preço Unitário";
+    static final String ROTULO_PRECO_PRODUTO = "Preço Compra (Retalho)";
 
 
     void btnAlterar2ActionPerformed(java.awt.event.ActionEvent evt) {
@@ -2038,12 +2043,12 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
             return false;
         } else if (txtPrecoCompra.getText().equals("")) {
 
-            JOptionPane.showMessageDialog(null, "Caro usuário " + usuarioLocal.getNome() + " " + usuarioLocal.getSobreNome() + " , insira o preço da compra do produto");
+            JOptionPane.showMessageDialog(null, "Caro usuário " + usuarioLocal.getNome() + " " + usuarioLocal.getSobreNome() + " , insira o " + (isProduto ? "preço da compra do produto" : "preço unitário do serviço"));
             txtPrecoCompra.requestFocus();
             return false;
 
         } else if (txtPrecoCompra.getText().equals("0")) {
-            JOptionPane.showMessageDialog(null, "Caro usuário " + usuarioLocal.getNome() + " " + usuarioLocal.getSobreNome() + ", o preço da compra não pode ser igual a zero(0).");
+            JOptionPane.showMessageDialog(null, "Caro usuário " + usuarioLocal.getNome() + " " + usuarioLocal.getSobreNome() + ", o " + (isProduto ? "preço da compra" : "preço unitário") + " não pode ser igual a zero(0).");
             txtPrecoCompra.requestFocus();
             return false;
         } else if (txtPrecoVendaRetalho.getText().equals("") && isProduto) {
