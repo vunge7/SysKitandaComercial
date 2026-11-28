@@ -4720,17 +4720,19 @@ public class MetodosUtil {
         return soma;
     }
 
+    /**
+     * IVA do regime da instituição (Dados da Instituição): Regime Geral 14%,
+     * Regime Simplificado 7%, Regime de Exclusão sem IVA. Aceita o nome com ou
+     * sem acentos (a base de dados guarda "Regime de Exclusão").
+     */
     public static double getTaxaIva(String regime) {
-        if (regime.equals(DVML.REGIME_EXCLUSAO)) {
-            return 0d;
-        } else if (regime.equals(DVML.REGIME_SIMPLIFICADO)) {
+        String r = regime == null ? "" : regime.toLowerCase();
+        if (r.contains("geral")) {
+            return 14;
+        } else if (r.contains("simplificado")) {
             return 7;
-        } else if (regime.equals(DVML.REGIME_GERAL)) {
-            return 7;
-        } else {
-            return 0d;
         }
-
+        return 0d; // Regime de Exclusão (ou sem regime)
     }
 
     public static double getValorComIva(int idProduto, double preco, String regime) {

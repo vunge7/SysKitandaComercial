@@ -263,6 +263,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
         }
 
         jPanel1.setLayout(new AbsoluteLayout());
+        comercial.lavandaria.TaxasLavandaria.prepararCategoria(); // taxas automáticas: a categoria existe sempre e fica fora do catálogo
         adicionar_catgorias();
         setSalvarPedidos();
         actualizar();
@@ -693,6 +694,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
             util.ui.ComponentesWeb.pilulaCompacta(rb);
         }
         jRadioButton1.setText("Normal");
+        jRadioButton1.addActionListener(e -> procedimetoAdicionarUrgencia()); // "Normal" retira a taxa lançada
         rbTaxaUrgente50.setText("Urgente +50%");
         rbTaxaExpresso100.setText("Expresso +100%");
         javax.swing.JPanel resumoMedidas = util.ui.ComponentesWeb.transparente(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 6, 0));
@@ -5291,8 +5293,9 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 //        this.gl = new GridLayout( TAMANHO_CENTRO, 1 );
         int raiz_quadrada = (int) Math.sqrt(TAMANHO_CATEGORIA);
 
-        int linhas = raiz_quadrada;
-        int colunas = raiz_quadrada;
+        // Base de dados sem categorias: GridLayout(0, 0) rebenta, por isso no mínimo 1x1.
+        int linhas = Math.max(1, raiz_quadrada);
+        int colunas = Math.max(1, raiz_quadrada);
 
         painel_central.setLayout(new java.awt.GridLayout(linhas, colunas));
         painel_central.removeAll();
@@ -7460,47 +7463,75 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
     }
 
     private void procedimetoAdicionarUrgencia() {
-        TbProduto produto50 = null, produto100 = null, produto = null;
-        Double totalFactura;
-        totalFactura = 0d;
+        // As taxas são automáticas: se os serviços não existirem (base nova ou limpa)
+        // são criados na hora (comercial.lavandaria.TaxasLavandaria), sem cadastro.
+        TbProduto produto50 = produtosController.findByDesignacao(TAXA_URGENCIA_50);
+        TbProduto produto100 = produtosController.findByDesignacao(TAXA_EXPRESSO_100);
 
-        if (rbTaxaUrgente50.isSelected()) {
-            produto100 = produtosController.findByDesignacao(TAXA_EXPRESSO_100);
+        // 1) Tira sempre a taxa que já estiver lançada, para o total ficar só com as peças
+        //    (antes, voltar a clicar na mesma taxa calculava-a sobre um total que já a incluía).
+        removerTaxaSeExistir(produto50);
+        removerTaxaSeExistir(produto100);
 
-            if (ItemPedidosDao.existeProdutoIemPedidos(produto100.getCodigo(), conexao)) {
-                removerUrgente(produto100);
-            }
-
-            totalFactura = CfMethods.parseMoedaFormatada(txtTotalApagar.getText());
-            produto = produtosController.findByDesignacao(TAXA_URGENCIA_50);
-
-            if (Objects.isNull(produto)) {
-                JOptionPane.showMessageDialog(null, "Caro usuário deve pedir ao admin cadastrar o serviço 'Taxa de Urgência 50'");
-                return;
-            }
-            totalFactura = (totalFactura / 2);
-        } else if (rbTaxaExpresso100.isSelected()) {
-
-            produto50 = produtosController.findByDesignacao(TAXA_URGENCIA_50);
-
-            if (ItemPedidosDao.existeProdutoIemPedidos(produto50.getCodigo(), conexao)) {
-                removerUrgente(produto50);
-            }
-
-            totalFactura = CfMethods.parseMoedaFormatada(txtTotalApagar.getText());
-
-            produto = produtosController.findByDesignacao(TAXA_EXPRESSO_100);
-            if (Objects.isNull(produto)) {
-                JOptionPane.showMessageDialog(null, "Caro usuário deve pedir ao admin cadastrar o serviço 'Taxa Expresso 100'");
-                return;
-            }
+        // 2) "Normal": fica sem taxa.
+        if (!rbTaxaUrgente50.isSelected() && !rbTaxaExpresso100.isSelected()) {
+            return;
         }
 
-        removerUrgente(produto);
-//        totalFactura = CfMethods.parseMoedaFormatada( txtTotalApagar.getText() );
-        MetodosUtil.actualizarPrecoVendaManual(produto.getCodigo(), totalFactura, precosController, conexao);
-        procedimento_salvar_pedidos_iten_pedidos_urgencia(produto.getDesignacao());
+        boolean urgente = rbTaxaUrgente50.isSelected();
+        String nomeServico = urgente ? TAXA_URGENCIA_50 : TAXA_EXPRESSO_100;
 
+        double totalPecas;
+        try {
+            totalPecas = CfMethods.parseMoedaFormatada(txtTotalApagar.getText());
+        } catch (Exception e) {
+            totalPecas = 0d;
+        }
+        if (totalPecas <= 0) {
+            JOptionPane.showMessageDialog(null, "Adicione primeiro as peças da recolha; a taxa é calculada sobre o total.",
+                    DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+            jRadioButton1.setSelected(true);
+            return;
+        }
+
+        int idPedido = pedido == null || pedido.getPkPedido() == null ? 0 : pedido.getPkPedido();
+        int codigo = comercial.lavandaria.TaxasLavandaria.garantirServico(nomeServico, idPedido, idUser);
+        if (codigo <= 0) {
+            JOptionPane.showMessageDialog(null, "Não foi possível preparar o serviço '" + nomeServico + "'.",
+                    DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+            jRadioButton1.setSelected(true);
+            return;
+        }
+
+        // +50% ou +100% do total das peças (já com IVA). O preço do serviço é sem IVA:
+        // se o serviço levar IVA, desconta-se aqui para a linha dar exactamente a taxa.
+        double valorTaxa = urgente ? totalPecas / 2 : totalPecas;
+        double iva = MetodosUtil.getTaxaPercantagem(codigo);
+        double precoSemIva = iva > 0 ? valorTaxa / (1 + iva / 100d) : valorTaxa;
+
+        try {
+            MetodosUtil.actualizarPrecoVendaManual(codigo, precoSemIva, precosController, conexao);
+        } catch (Exception e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(null, "Não foi possível actualizar o preço do serviço '" + nomeServico + "'.",
+                    DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+            jRadioButton1.setSelected(true);
+            return;
+        }
+        procedimento_salvar_pedidos_iten_pedidos_urgencia(nomeServico);
+    }
+
+    private void removerTaxaSeExistir(TbProduto produto) {
+        if (produto == null) {
+            return;
+        }
+        try {
+            if (ItemPedidosDao.existeProdutoIemPedidos(produto.getCodigo(), conexao)) {
+                removerUrgente(produto);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     private static void removerUrgente(TbProduto produto) {

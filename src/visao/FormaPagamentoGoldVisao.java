@@ -474,7 +474,7 @@ public class FormaPagamentoGoldVisao extends javax.swing.JDialog
         topo.add( lbTecla, java.awt.BorderLayout.EAST );
 
         final javax.swing.JButton tudo = new javax.swing.JButton( "Pagar tudo aqui" );
-        util.ui.ComponentesWeb.botao( tudo, util.ui.ComponentesWeb.Variante.SECUNDARIO, null, "Põe nesta forma o valor que falta pagar" );
+        util.ui.ComponentesWeb.botao( tudo, util.ui.ComponentesWeb.Variante.SECUNDARIO, null, "Põe nesta forma o valor que falta pagar e finaliza a factura" );
         tudo.putClientProperty( "web.pilula", Boolean.TRUE );
         tudo.setFont( util.ui.EstiloUI.FONTE_NEGRITO.deriveFont( 12f ) );
         tudo.setBorder( javax.swing.BorderFactory.createEmptyBorder( 5, 10, 5, 10 ) );
@@ -484,6 +484,16 @@ public class FormaPagamentoGoldVisao extends javax.swing.JDialog
             preencherBanco( campo );
             accao.run();
             campo.requestFocusInWindow();
+            // "Pagar tudo aqui" fecha a conta nesta forma e finaliza logo a factura
+            // (o mesmo que carregar em "Finalizar e imprimir", com as mesmas validações)
+            javax.swing.SwingUtilities.invokeLater( () ->
+            {
+                setTroco();
+                if ( jButton3.isEnabled() && CfMethods.parseMoedaFormatada( lb_troco.getText() ) >= 0 )
+                {
+                    jButton3.doClick();
+                }
+            } );
         } );
         // a lógica antiga desliga as outras formas quando uma já paga tudo: o botão segue o campo
         campo.addPropertyChangeListener( "enabled", e -> tudo.setEnabled( campo.isEnabled() ) );
