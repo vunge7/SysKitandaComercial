@@ -12,8 +12,6 @@ import entity.*;
 import exemplos.PermitirNumeros;
 import java.awt.Color;
 import java.awt.Frame;
-import java.awt.KeyEventDispatcher;
-import java.awt.KeyboardFocusManager;
 import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.awt.event.WindowAdapter;
@@ -163,10 +161,7 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
 
         set_combos();
 
-        setRegime(dadosInstituicao.getRegime());
-        txtPrecoDeVendaComIva.setVisible(false);
-        TotalIvaLabel.setVisible(false);
-        cmbImposto.setVisible(false);
+        aplicarIvaDoRegime();
         this.conexao = conexao;
         jPanel_retencao.setVisible(true);
         ck_produto.setSelected(true);
@@ -184,19 +179,8 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
         popularComponentes();
         configurar_dois_precos();
         setArmazem(dadosInstituicaoController.findByCodigo(1).getConfigArmazens());
-        KeyboardFocusManager.getCurrentKeyboardFocusManager()
-                .addKeyEventDispatcher(new KeyEventDispatcher() {
-                    @Override
-                    public boolean dispatchKeyEvent(KeyEvent e) {
-                        if (e.getID() == e.KEY_RELEASED && e.getKeyCode() == KeyEvent.VK_TAB) {
-
-                            txtPrecoVendaRetalho.requestFocus();
-                            return true;
-
-                        }
-                        return false;
-                    }
-                });
+        // O TAB segue a ordem natural dos campos (antes um atalho global, nunca removido,
+        // saltava sempre para o preço de venda, também nos outros ecrãs, depois de fechar).
 
         try {
 
@@ -1773,6 +1757,7 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
     private static void procedimento_limpar() {
         limpar_esquerdo();
         limpar_direito();
+        aplicarIvaDoRegime();
         //actualizar
         cmbLocal.setModel(new DefaultComboBoxModel(localController.getVector()));
         cmbUnidade.setModel(new DefaultComboBoxModel(unidadesController.getVector()));
@@ -1792,6 +1777,7 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
     private static void procedimento_limpar_campos() {
         limpar_esquerdo();
         limpar_direito_campos();
+        aplicarIvaDoRegime();
         //actualizar
         cmbLocal.setModel(new DefaultComboBoxModel(localController.getVector()));
         cmbUnidade.setModel(new DefaultComboBoxModel(unidadesController.getVector()));
@@ -1993,7 +1979,7 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
         if (designacao_produto.equals("")) {
 
             JOptionPane.showMessageDialog(null, "Caro usuário " + usuarioLocal.getNome() + " " + usuarioLocal.getSobreNome() + " por favor digite a designação do produto");
-            txtPrecoCompra.requestFocus();
+            txtDesignacao.requestFocus();
             return false;
 
         } else if (produtosController.exist_designacao_produto(conexao, getDesignacaoText())) {
@@ -2047,7 +2033,7 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
             txtPrecoCompra.requestFocus();
             return false;
 
-        } else if (txtPrecoCompra.getText().equals("0")) {
+        } else if (valorZero(txtPrecoCompra.getText())) {
             JOptionPane.showMessageDialog(null, "Caro usuário " + usuarioLocal.getNome() + " " + usuarioLocal.getSobreNome() + ", o " + (isProduto ? "preço da compra" : "preço unitário") + " não pode ser igual a zero(0).");
             txtPrecoCompra.requestFocus();
             return false;
@@ -2057,8 +2043,14 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
             txtPrecoVendaRetalho.requestFocus();
             return false;
 
-        } else if (txtPrecoVendaRetalho.getText().equals("0") && isProduto) {
+        } else if (valorZero(txtPrecoVendaRetalho.getText()) && isProduto) {
             JOptionPane.showMessageDialog(null, "Caro usuário " + usuarioLocal.getNome() + " " + usuarioLocal.getSobreNome() + ",  o preço da venda não pode ser igual a zero(0).");
+            txtPrecoVendaRetalho.requestFocus();
+            return false;
+        } else if (isProduto && vendaAbaixoDoCusto() && JOptionPane.showConfirmDialog(null,
+                "O preço de venda (" + txtPrecoVendaRetalho.getText() + ") é inferior ao preço de compra ("
+                + txtPrecoCompra.getText() + ").\nDeseja gravar assim mesmo?", DVML.DVML_COMERCIAL,
+                JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE) != JOptionPane.YES_OPTION) {
             txtPrecoVendaRetalho.requestFocus();
             return false;
         } else if (cmbUnidade.getSelectedItem().equals("--SELECIONE--")) {
@@ -2080,6 +2072,25 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
         }
 
         return true;
+    }
+
+    /** true se o texto for um valor igual a zero ("0", "0,00", "0.000"...); texto inválido não conta. */
+    private static boolean valorZero(String texto) {
+        try {
+            return texto != null && !texto.trim().isEmpty() && MetodosUtil.convertToDouble(texto.trim()) == 0;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static boolean vendaAbaixoDoCusto() {
+        try {
+            double compra = MetodosUtil.convertToDouble(txtPrecoCompra.getText().trim());
+            double venda = MetodosUtil.convertToDouble(txtPrecoVendaRetalho.getText().trim());
+            return venda > 0 && venda < compra;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private boolean camposValidosQtdGrossoPrecoGrosso() {
@@ -2126,7 +2137,7 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
             ivaMotivoJComboBox.setSelectedItem(dadosInstituicao.getRegime());
         }
 
-        atualizarIvaForm();
+        aplicarIvaDoRegime(); // as listas acabaram de ser carregadas: propõe o IVA do regime
 
         MetodosUtil.FUNCAO_F1(this, rootPaneCheckingEnabled, DVML.ARMAZEM_DEFAUTL, DVML.JANELA_PRODUTO);
 
@@ -2585,18 +2596,21 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
 
     }
 
-    private void setRegime(String regime) {
-        if (regime.equalsIgnoreCase("Regime Geral")) {
-            ivaAplicarJRadioButton.setSelected(true);
-            txtPrecoDeVendaComIva.setVisible(true);
-            TotalIvaLabel.setVisible(true);
-
-        } else {
-            ivaNaoAplicarJRadioButton.setSelected(true);
-            txtPrecoDeVendaComIva.setVisible(false);
-            TotalIvaLabel.setVisible(false);
-
+    /**
+     * IVA proposto para um artigo novo, conforme o regime dos Dados da Instituição:
+     * Regime Geral = IVA 14%, Regime Simplificado = IVA 7%, Regime de Exclusão = sem IVA
+     * (o motivo de isenção fica o do regime). Um artigo carregado mantém o seu próprio IVA.
+     */
+    static void aplicarIvaDoRegime() {
+        String regime = dadosInstituicao == null ? null : dadosInstituicao.getRegime();
+        double taxa = MetodosUtil.getTaxaIva(regime);
+        boolean comIva = taxa > 0;
+        ivaAplicarJRadioButton.setSelected(comIva);
+        ivaNaoAplicarJRadioButton.setSelected(!comIva);
+        if (comIva) {
+            cmbImposto.setSelectedItem(String.valueOf(taxa)); // a lista mostra as taxas como "14.0"
         }
+        atualizarIvaForm();
     }
 
     public static void bloquearCampoCodBarra() {
