@@ -350,7 +350,7 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
         double totalPrecoVenda, resultado, taxa_iva = 0;
         taxa_iva = Double.parseDouble(cmbImposto.getSelectedItem().toString());
 
-        totalPrecoVenda = MetodosUtil.convertToDouble(txtPrecoVendaRetalho.getText());
+        totalPrecoVenda = lerValor(txtPrecoVendaRetalho.getText());
         double valor_iva = 1 + (taxa_iva) / 100;
 
         resultado = totalPrecoVenda * valor_iva;
@@ -807,6 +807,8 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
     public static javax.swing.JCheckBox ck_servico;
     public static javax.swing.JComboBox<String> cmbFamilia;
     public static javax.swing.JComboBox<String> cmbGrupo;
+    public static javax.swing.JComboBox<String> cmbFornecedor;
+    javax.swing.JLabel lbFornecedor;
     static javax.swing.JComboBox<String> cmbImposto;
     public static javax.swing.JComboBox<String> cmbLocal;
     public static javax.swing.JComboBox<String> cmbMarca;
@@ -1084,27 +1086,35 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
     private void preparar_produto() {
         boolean isStocavel = ck_produto.isSelected();
 
-        double factor_conversao = Double.parseDouble(txtFactorConversao.getText());
+        double factor_conversao;
+        try {
+            factor_conversao = lerValor(txtFactorConversao.getText());
+        } catch (Exception e) {
+            factor_conversao = 0; // vazio ou "null" (artigo antigo sem factor)
+        }
+        if (factor_conversao <= 0) {
+            factor_conversao = 1;
+        }
         String designacao_produto = normalizarDesignacao(txtDesignacao.getText());
         produto.setDesignacao(designacao_produto);
 
-        produto.setPreco(new BigDecimal(MetodosUtil.convertToDouble(txtPrecoCompra.getText())));
+        produto.setPreco(new BigDecimal(lerValor(txtPrecoCompra.getText())));
         produto.setDataFabrico(new Date());
         produto.setDataExpiracao(new Date());
 
         String codBarra = normalizarCodigoBarra(txtCodigoBarra.getText());
-        produto.setCodBarra(isStocavel ? codBarra : "2147483647");
+        produto.setCodBarra(isStocavel ? codBarra : (produto.getCodigo() != null ? String.valueOf(produto.getCodigo()) : "0"));
         produto.setStatus("Activo");
         produto.setDataEntrada(new Date());
         produto.setStocavel(isStocavel ? "true" : "false");
-        produto.setPrecoVenda(MetodosUtil.convertToDouble(txtPrecoCompra.getText()));
+        produto.setPrecoVenda(lerValor(txtPrecoCompra.getText()));
         produto.setQuantidadeDesconto(0);
 
         String codigoManual = normalizarCodigoManual(txtCodigoManual.getText());
         produto.setCodigoManual(isStocavel ? codigoManual : "");
         produto.setCodUnidade(new Unidade(getIdUnidade()));
         produto.setCodLocal(new TbLocal(getIdLocal()));
-        produto.setCodFornecedores(new TbFornecedor(1));
+        produto.setCodFornecedores(new TbFornecedor(getIdFornecedor()));
         produto.setCodTipoProduto(new TbTipoProduto(getIdTipoPrdouto()));
         produto.setFkModelo(new Modelo(getIdModelo()));
         produto.setFkGrupo(new Grupo(getIdGrupo()));
@@ -1136,14 +1146,14 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
 //
 //        String designacao_produto = getDesignacaoText();
 //        produto.setDesignacao( designacao_produto );
-//        produto.setPreco( new BigDecimal( MetodosUtil.convertToDouble( txtPrecoCompra.getText() ) ) );
+//        produto.setPreco( new BigDecimal( lerValor( txtPrecoCompra.getText() ) ) );
 //        produto.setDataFabrico( isStocavel ? jcDataFabrico.getDate() : new Date() );
 //        produto.setDataExpiracao( isStocavel ? jcDataExpiracao.getDate() : new Date() );
 //        produto.setCodBarra( isStocavel ? txtCodigoBarra.getText().trim() : "2147483647" );
 //        produto.setStatus( "Activo" );
 //        produto.setDataEntrada( new Date() );
 //        produto.setStocavel( isStocavel ? "true" : "false" );
-//        produto.setPrecoVenda( MetodosUtil.convertToDouble( txtPrecoCompra.getText() ) );
+//        produto.setPrecoVenda( lerValor( txtPrecoCompra.getText() ) );
 //        produto.setQuantidadeDesconto( 0 );
 //        produto.setCodigoManual( isStocavel ? txtCodigoManual.getText() : "" );
 //        produto.setCodUnidade( new Unidade( getIdUnidade() ) );
@@ -1241,219 +1251,185 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
 
     }
 
+    /**
+     * Grava um artigo novo numa só transacção: o artigo, o IVA (ou a isenção), a
+     * retenção, o stock e os preços entram todos ou nenhum. Antes eram várias
+     * transacções seguidas e uma falha a meio (ex.: no preço) deixava o artigo
+     * gravado sem preço ou sem IVA.
+     */
     private void procedimento_salvar_produto() {
-        if (campos_validos()) {
-            conexaoTransaction = BDConexao.getInstancia();
-            DocumentoDao.startTransaction(conexaoTransaction);
-            String designacao_produto = getDesignacaoText();
-            ProdutosController produtosControllerLocal = new ProdutosController(conexaoTransaction);
-            ProdutosMotivosIsensaoController produtosMotivosIsensaoControllerLocal = new ProdutosMotivosIsensaoController(conexaoTransaction);
-            ProdutosIsentoController produtosIsentoControllerLocal = new ProdutosIsentoController(conexaoTransaction);
-            ProdutosImpostoController produtosImpostoControllerLocal = new ProdutosImpostoController(conexaoTransaction);
-            ServicosRetencaoController servicosRetencaoControllerLocal = new ServicosRetencaoController(conexaoTransaction);
-            PrecosController precosControllerLocal = new PrecosController(conexaoTransaction);
+        if (!campos_validos()) {
+            return;
+        }
+        conexaoTransaction = BDConexao.getInstancia();
+        String designacao_produto = getDesignacaoText();
+        ProdutosController produtosControllerLocal = new ProdutosController(conexaoTransaction);
+        ProdutosMotivosIsensaoController produtosMotivosIsensaoControllerLocal = new ProdutosMotivosIsensaoController(conexaoTransaction);
+        ProdutosIsentoController produtosIsentoControllerLocal = new ProdutosIsentoController(conexaoTransaction);
+        ProdutosImpostoController produtosImpostoControllerLocal = new ProdutosImpostoController(conexaoTransaction);
+        ServicosRetencaoController servicosRetencaoControllerLocal = new ServicosRetencaoController(conexaoTransaction);
+        PrecosController precosControllerLocal = new PrecosController(conexaoTransaction);
 
-            System.out.println("CHEGUEI AQUI!....... INICIAL");
-            //ALTERAR PRODUTO
+        DocumentosController.start(conexaoTransaction);
+        try {
+            //ALTERAR PRODUTO (designação já existente)
             if (produtosControllerLocal.exist_designacao_produto(conexao, designacao_produto)) {
-
-                try {
-                    produto = produtosControllerLocal.findByDesignacao(designacao_produto);
-                    set_dados_produto();
-                    produto.setCodUserUpdate(ProdutosModernoVisao.idUser);
-                    produto.setUserUpdate(getNomeUsuario());
-                    produtosControllerLocal.actualizar(produto);
-                    DocumentoDao.commitTransaction(conexaoTransaction);
-                    proximo_codigo(produtosControllerLocal);
-                    proximo_codigo_manual(produtosControllerLocal);
-                    conexaoTransaction.close();
-                    JOptionPane.showMessageDialog(null, "Produto actualizado com sucesso!");
-//                    procedimento_limpar();
-                } catch (Exception e) {
-                    DocumentoDao.rollBackTransaction(conexaoTransaction);
-                    conexaoTransaction.close();
-                    JOptionPane.showMessageDialog(null, "Falha ao actualizar o produto", "Falha", JOptionPane.WARNING_MESSAGE);
-                    return;
+                produto = produtosControllerLocal.findByDesignacao(designacao_produto);
+                preparar_produto();
+                produto.setCodUserUpdate(ProdutosModernoVisao.idUser);
+                produto.setUserUpdate(getNomeUsuario());
+                if (!produtosControllerLocal.actualizar(produto)) {
+                    throw new Exception("não foi possível actualizar o artigo");
                 }
-
-            } //CRIAR NOVO PRODUTO
-            else {
-
-                produto = new TbProduto();
-                set_dados_produto();
-                produto.setCodUserCreate(ProdutosModernoVisao.idUser);
-                produto.setUserCreate(getNomeUsuario());
-                if (produtosControllerLocal.salvar(produto)) {
-
-                    System.err.println("Produto Salvo");
-//                    DocumentoDao.commitTransaction(conexaoTransaction); // aceita a transacao
-                    produto = produtosControllerLocal.getLastProduto();
-                    DocumentoDao.startTransaction(conexaoTransaction); // inicia uma nova transacao
-                    if (!ivaAplicarJRadioButton.isSelected())//APLICAR ISENÇÃO
-                    {
-                        String regimeIsencao = (String) ivaMotivoJComboBox.getSelectedItem();
-                        ProdutosMotivosIsensao motivosIsensao = produtosMotivosIsensaoControllerLocal.getRegime(regimeIsencao);
-
-                        if (Objects.nonNull(motivosIsensao)) {
-                            ProdutoIsento produtoIsento = new ProdutoIsento();
-                            produtoIsento.setFkProdutosMotivosIsensao(motivosIsensao);
-                            produtoIsento.setFkProduto(new TbProduto(produto.getCodigo()));
-                            if (!produtosIsentoControllerLocal.salvar(produtoIsento)) {
-                                DocumentoDao.rollBackTransaction(conexaoTransaction);
-                                conexaoTransaction.close();
-                                JOptionPane.showMessageDialog(null, "Falha ao registrar o produto", "Falha", JOptionPane.WARNING_MESSAGE);
-                                return;
-
-                            }
-                            System.err.println("Produto Isento Salvo");
-
-                        }
-
-                    } else //APLICAR IVA
-                    {
-
-                        System.err.println("$$$$$$$$$$$$$$$$Consegui entrar no Aplicar IVA");
-
-//                        ivaAtualizar(produto.getCodigo(), produtosImpostoControllerLocal, produtosIsentoControllerLocal);
-//                        retencaoAtualizar(produto.getCodigo());
-                        ProdutoImposto produtoImposto = new ProdutoImposto();
-                        produtoImposto.setFkProduto(new TbProduto(produto.getCodigo()));
-                        produtoImposto.setFkImposto(new Imposto(getIdImposto()));
-                        if (!produtosImpostoControllerLocal.salvar(produtoImposto)) {
-                            DocumentoDao.rollBackTransaction(conexaoTransaction);
-                            conexaoTransaction.close();
-                            JOptionPane.showMessageDialog(null, "Falha ao registrar o produto", "Falha", JOptionPane.WARNING_MESSAGE);
-                            return;
-                        }
-                        DocumentoDao.commitTransaction(conexaoTransaction); // aceita a transacao
-                    }
-
-//                    if ( !retencaoAplicarJRadioButton.isSelected() && ck_servico.isSelected() )
-//                    if ( !retencaoAplicarJRadioButton.isSelected() )
-//                    {
-//                        ServicoRetencao produtoRetencao = new ServicoRetencao();
-//                        produtoRetencao.setFkProduto( new TbProduto( produto.getCodigo() ) );
-//                        produtoRetencao.setFkRetencao( new Retencao( 2 ) );
-//                        if ( !servicosRetencaoControllerLocal.salvar( produtoRetencao ) )
-//                        {
-//                            DocumentoDao.rollBackTransaction( conexaoTransaction );
-//                            conexaoTransaction.close();
-//                            JOptionPane.showMessageDialog( null, "Falha ao registrar o produto", "Falha", JOptionPane.WARNING_MESSAGE );
-//                            return;
-//                        }
-//
-//                    }
-//                    else 
-                    //APLICAR RETENCAO
-                    if (retencaoAplicarJRadioButton.isSelected()) {
-                        ServicoRetencao produtoRetencao = new ServicoRetencao();
-                        produtoRetencao.setFkProduto(new TbProduto(produto.getCodigo()));
-                        produtoRetencao.setFkRetencao(new Retencao(1));
-
-                        if (!servicosRetencaoControllerLocal.salvar(produtoRetencao)) {
-                            DocumentoDao.rollBackTransaction(conexaoTransaction);
-                            conexaoTransaction.close();
-                            JOptionPane.showMessageDialog(null, "Falha ao registrar o produto", "Falha", JOptionPane.WARNING_MESSAGE);
-                            return;
-
-                        }
-
-                    }
-
-                    //Adicionar no stock caso o artigo for stocável
-                    if (produto.getStocavel().equals("true")) {
-
-                        Vector<String> armazens = armazensController.getVector();
-                        for (String designacaoArmazem : armazens) {
-                            TbArmazem armazem = (TbArmazem) armazensController.findByName(designacaoArmazem);
-                            procedimento_registrar_stock(produto.getCodigo(), armazem.getCodigo());
-                        }
-                    }
-
-                    if (registrar_preco(precosControllerLocal)) {
-
-                        DocumentoDao.commitTransaction(conexaoTransaction);
-                        proximo_codigo(produtosControllerLocal);
-                        proximo_codigo_manual(produtosControllerLocal);
-
-                        conexaoTransaction.close();
-                        JOptionPane.showMessageDialog(null, "Dados salvos com sucesso!", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
-                        setActivarNegocio(dadosInstituicao.getNegocio());
-                        if (rbJanelaServico.isSelected()) {
-                            painel_stock.setVisible(false);
-                        } else {
-                            painel_stock.setVisible(true);
-                            procedimento_limpar();
-                            txtDesignacao.requestFocus();
-                            txtCodigoBarra.setText(String.valueOf(produtosController.getLastProduto().getCodigo() + 1));
-
-                        }
-
-                        servico_produto();
-                    }
-                    detalhe_produto();
-
-                } else {
-                    DocumentoDao.rollBackTransaction(conexaoTransaction);
-                    JOptionPane.showMessageDialog(null, "Falha ao registrar o produto", "Falha", JOptionPane.WARNING_MESSAGE);
-                    return;
-
-                }
-
+                DocumentosController.commit(conexaoTransaction);
+                proximo_codigo(produtosControllerLocal);
+                proximo_codigo_manual(produtosControllerLocal);
+                JOptionPane.showMessageDialog(null, "Produto actualizado com sucesso!");
+                return;
             }
 
+            //CRIAR NOVO PRODUTO
+            produto = new TbProduto();
+            preparar_produto(); // um valor inválido aborta a gravação (antes era ignorado e gravava-se meio artigo)
+            produto.setCodUserCreate(ProdutosModernoVisao.idUser);
+            produto.setUserCreate(getNomeUsuario());
+            if (!produtosControllerLocal.salvar(produto)) {
+                throw new Exception("não foi possível gravar o artigo");
+            }
+            int codigo = codigoDoArtigoGravado(designacao_produto);
+            produto = codigo > 0 ? produtosControllerLocal.findByCod(codigo) : produtosControllerLocal.getLastProduto();
+            if (produto == null) {
+                throw new Exception("o artigo gravado não foi encontrado");
+            }
+
+            // serviço: o código de barras passa a ser o próprio código do serviço
+            // (antes todos os serviços ficavam com o mesmo, 2147483647)
+            if (!"true".equals(produto.getStocavel())) {
+                produto.setCodBarra(String.valueOf(produto.getCodigo()));
+                if (!conexaoTransaction.executeUpdate("UPDATE tb_produto SET codBarra = '" + produto.getCodigo() + "' WHERE codigo = " + produto.getCodigo())) {
+                    throw new Exception("não foi possível gravar o código do serviço");
+                }
+            }
+
+            if (!ivaAplicarJRadioButton.isSelected()) {//APLICAR ISENÇÃO
+                String regimeIsencao = (String) ivaMotivoJComboBox.getSelectedItem();
+                ProdutosMotivosIsensao motivosIsensao = produtosMotivosIsensaoControllerLocal.getRegime(regimeIsencao);
+                if (Objects.nonNull(motivosIsensao)) {
+                    ProdutoIsento produtoIsento = new ProdutoIsento();
+                    produtoIsento.setFkProdutosMotivosIsensao(motivosIsensao);
+                    produtoIsento.setFkProduto(new TbProduto(produto.getCodigo()));
+                    if (!produtosIsentoControllerLocal.salvar(produtoIsento)) {
+                        throw new Exception("não foi possível gravar a isenção de IVA");
+                    }
+                }
+            } else {//APLICAR IVA
+                ProdutoImposto produtoImposto = new ProdutoImposto();
+                produtoImposto.setFkProduto(new TbProduto(produto.getCodigo()));
+                produtoImposto.setFkImposto(new Imposto(getIdImposto()));
+                if (!produtosImpostoControllerLocal.salvar(produtoImposto)) {
+                    throw new Exception("não foi possível gravar a taxa de IVA");
+                }
+            }
+
+            //APLICAR RETENCAO (a retenção na fonte dos serviços: 6,5%)
+            if (retencaoAplicarJRadioButton.isSelected()) {
+                ServicoRetencao produtoRetencao = new ServicoRetencao();
+                produtoRetencao.setFkProduto(new TbProduto(produto.getCodigo()));
+                produtoRetencao.setFkRetencao(new Retencao(1));
+                if (!servicosRetencaoControllerLocal.salvar(produtoRetencao)) {
+                    throw new Exception("não foi possível gravar a retenção");
+                }
+            }
+
+            //Adicionar no stock caso o artigo for stocável
+            if ("true".equals(produto.getStocavel())) {
+                Vector<String> armazens = armazensController.getVector();
+                for (String designacaoArmazem : armazens) {
+                    TbArmazem armazem = (TbArmazem) armazensController.findByName(designacaoArmazem);
+                    procedimento_registrar_stock(produto.getCodigo(), armazem.getCodigo());
+                }
+            }
+
+            if (!registrar_preco(precosControllerLocal)) {
+                throw new Exception("não foi possível gravar o preço");
+            }
+
+            DocumentosController.commit(conexaoTransaction);
+        } catch (Exception e) {
+            e.printStackTrace();
+            DocumentosController.rollback(conexaoTransaction);
+            produto = null;
+            JOptionPane.showMessageDialog(null, "Falha ao registrar o produto: " + e.getMessage()
+                    + ".\nNada foi gravado; corrija e tente de novo.", "Falha", JOptionPane.WARNING_MESSAGE);
+            return;
         }
 
+        proximo_codigo(produtosControllerLocal);
+        proximo_codigo_manual(produtosControllerLocal);
+        JOptionPane.showMessageDialog(null, "Dados salvos com sucesso!", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+        setActivarNegocio(dadosInstituicao.getNegocio());
+        if (rbJanelaServico.isSelected()) {
+            painel_stock.setVisible(false);
+        } else {
+            painel_stock.setVisible(true);
+            procedimento_limpar();
+            txtDesignacao.requestFocus();
+            txtCodigoBarra.setText(String.valueOf(produtosController.getLastProduto().getCodigo() + 1));
+        }
+        servico_produto();
+        detalhe_produto();
     }
 
+    /** Código do artigo acabado de gravar (a designação é única: validada antes). */
+    private static int codigoDoArtigoGravado(String designacao) {
+        try (java.sql.PreparedStatement ps = conexaoTransaction.getConnectionAtiva().prepareStatement(
+                "SELECT MAX(codigo) FROM tb_produto WHERE designacao = ?")) {
+            ps.setString(1, designacao);
+            try (java.sql.ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return 0;
+        }
+    }
+
+    /** Altera o artigo numa só transacção (artigo, IVA, retenção e preços). */
     private void procedimento_alterar_servico_produto() {
 
-        if (!Objects.isNull(produto)) {
-
-            if (campos_validos_alterar()) {
-
-                try {
-
-                    conexaoTransaction = BDConexao.getInstancia();
-                    ProdutosController produtosControllerLocal = new ProdutosController(conexaoTransaction);
-                    PrecosController precosControllerLocal = new PrecosController(conexaoTransaction);
-                    ProdutosImpostoController produtosImpostoControllerLocal = new ProdutosImpostoController(conexaoTransaction);
-                    ProdutosIsentoController produtosIsentoControllerLocal = new ProdutosIsentoController(conexaoTransaction);
-                    UsuariosController usuariosController = new UsuariosController(conexaoTransaction);
-                    DocumentoDao.startTransaction(conexaoTransaction);
-                    preparar_produto();
-                    produto.setCodUserCreate(idUser);
-                    produto.setUserCreate(getNomeUsuario());
-                    produtosControllerLocal.actualizar(produto);
-
-                    ivaAtualizar(produto.getCodigo(), produtosImpostoControllerLocal, produtosIsentoControllerLocal);
-                    retencaoAtualizar(produto.getCodigo());
-                    if (registrar_preco(precosControllerLocal)) {
-                        DocumentoDao.commitTransaction(conexaoTransaction);
-                        JOptionPane.showMessageDialog(null, "Dados alterados com sucesso!", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
-                        proximo_codigo(produtosControllerLocal);
-                        proximo_codigo_manual(produtosControllerLocal);
-                        conexaoTransaction.close();
-                    } else {
-                        DocumentoDao.rollBackTransaction(conexaoTransaction);
-                        conexaoTransaction.close();
-                        JOptionPane.showMessageDialog(null, "Falha ao actualizar o produto", "Falha", JOptionPane.WARNING_MESSAGE);
-                        return;
-
-                    }
-
-                } catch (Exception e) {
-                    e.printStackTrace();
-
-                    DocumentoDao.rollBackTransaction(conexaoTransaction);
-                    JOptionPane.showMessageDialog(null, "Falha ao actualizar o produto", "Falha", JOptionPane.WARNING_MESSAGE);
-                    return;
-                }
-
-            }
-
+        if (Objects.isNull(produto) || !campos_validos_alterar()) {
+            return;
         }
+        conexaoTransaction = BDConexao.getInstancia();
+        ProdutosController produtosControllerLocal = new ProdutosController(conexaoTransaction);
+        PrecosController precosControllerLocal = new PrecosController(conexaoTransaction);
+        ProdutosImpostoController produtosImpostoControllerLocal = new ProdutosImpostoController(conexaoTransaction);
+        ProdutosIsentoController produtosIsentoControllerLocal = new ProdutosIsentoController(conexaoTransaction);
 
+        DocumentosController.start(conexaoTransaction);
+        try {
+            preparar_produto();
+            produto.setCodUserUpdate(idUser);
+            produto.setUserUpdate(getNomeUsuario());
+            if (!produtosControllerLocal.actualizar(produto)) {
+                throw new Exception("não foi possível actualizar o artigo");
+            }
+            ivaAtualizar(produto.getCodigo(), produtosImpostoControllerLocal, produtosIsentoControllerLocal);
+            retencaoAtualizar(produto.getCodigo());
+            if (!registrar_preco(precosControllerLocal)) {
+                throw new Exception("não foi possível gravar o preço");
+            }
+            DocumentosController.commit(conexaoTransaction);
+        } catch (Exception e) {
+            e.printStackTrace();
+            DocumentosController.rollback(conexaoTransaction);
+            JOptionPane.showMessageDialog(null, "Falha ao actualizar o produto: " + e.getMessage()
+                    + ".\nNenhuma alteração foi gravada.", "Falha", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        JOptionPane.showMessageDialog(null, "Dados alterados com sucesso!", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+        proximo_codigo(produtosControllerLocal);
+        proximo_codigo_manual(produtosControllerLocal);
     }
 
     private void procedimento_alterar_servico_produto_eliminar() {
@@ -1471,6 +1447,7 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
     private void set_combos() {
         cmbMarca.setModel(new DefaultComboBoxModel(marcasController.getVector()));
         cmbGrupo.setModel(new DefaultComboBoxModel(gruposController.getVector()));
+        cmbFornecedor.setModel(new DefaultComboBoxModel(new FornecedoresController(BDConexao.getInstancia()).getVector()));
         try {
             cmbModelo.setModel(new DefaultComboBoxModel(modelosController.getVectorByIdMarca(getIdMarca())));
         } catch (Exception e) {
@@ -1548,6 +1525,37 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
         }
         return 0;
 
+    }
+
+    /** Código do fornecedor escolhido (o primeiro da lista, se não houver escolha). */
+    private static int getIdFornecedor() {
+        try {
+            Object nome = cmbFornecedor.getSelectedItem();
+            if (nome != null) {
+                TbFornecedor f = (TbFornecedor) new FornecedoresController(BDConexao.getInstancia()).findByName(nome.toString());
+                if (f != null) {
+                    return f.getCodigo();
+                }
+            }
+            java.sql.ResultSet rs = BDConexao.getInstancia().executeQuery("SELECT MIN(codigo) FROM tb_fornecedor");
+            if (rs != null && rs.next() && rs.getInt(1) > 0) {
+                return rs.getInt(1);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return 1;
+    }
+
+    private static void seleccionarFornecedor(Integer codigo) {
+        try {
+            java.sql.ResultSet rs = BDConexao.getInstancia().executeQuery("SELECT nome FROM tb_fornecedor WHERE codigo = " + (codigo == null ? 0 : codigo));
+            if (rs != null && rs.next()) {
+                cmbFornecedor.setSelectedItem(rs.getString(1));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     private int getIdGrupo() {
@@ -1643,6 +1651,7 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
             cmbMarca.setSelectedItem(marca);
             cmbModelo.setSelectedItem(modelo);
             cmbGrupo.setSelectedItem(grupo);
+            seleccionarFornecedor(produto_local.getCodFornecedores() == null ? 0 : produto_local.getCodFornecedores().getCodigo());
 
             cmbFamilia.setSelectedItem(familia);
             cmbTipoProduto.setSelectedItem(tipoProduto);
@@ -1674,7 +1683,7 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
             txtCodigoBarraProcura.setText(String.valueOf(produto_local.getCodBarra()));
             txtCodigoManualProcura.setText(String.valueOf(produto_local.getCodigoManual()));
             txtUnidadeCompra.setText(String.valueOf(produto_local.getUnidadeCompra()));
-            txtFactorConversao.setText(String.valueOf(produto_local.getFactorConversao()));
+            txtFactorConversao.setText(produto_local.getFactorConversao() == null ? "1" : String.valueOf(produto_local.getFactorConversao()));
 
             Integer pkProduto = produto_local.getCodigo();
             boolean temIva = produtosImpostoController.existeProdutoImposto(pkProduto);
@@ -1947,8 +1956,8 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
     private void setDadosPreco() {
 
         preco = new TbPreco();
-//        preco.setPrecoCompra( new BigDecimal( MetodosUtil.convertToDouble( txtPrecoCompra.getText() ) ) );
-        preco.setPrecoCompra(new BigDecimal(Double.parseDouble(txtPrecoCompra.getText())));
+//        preco.setPrecoCompra( new BigDecimal( lerValor( txtPrecoCompra.getText() ) ) );
+        preco.setPrecoCompra(new BigDecimal(lerValor(txtPrecoCompra.getText())));
 
         if (ck_produto.isSelected()) {
             preco.setPercentagemGanho(new BigDecimal(txtPercentagemGanhoRetalho.getText()));
@@ -2075,9 +2084,28 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
     }
 
     /** true se o texto for um valor igual a zero ("0", "0,00", "0.000"...); texto inválido não conta. */
+    /**
+     * Valor escrito num campo de preço. Aceita "1500", "1500.5" (como o ecrã mostra
+     * um artigo carregado), "1.500" e "1.500,50". Antes a conversão apagava todos os
+     * pontos: "1500.0" passava a 15000 e alterar um artigo gravava um preço 10x maior.
+     */
+    static double lerValor(String texto) {
+        String t = texto == null ? "" : texto.trim().replace(" ", "");
+        if (t.isEmpty()) {
+            return 0;
+        }
+        if (t.contains(",")) {
+            return MetodosUtil.convertToDouble(t); // 1.500,50
+        }
+        if (t.matches("\\d{1,3}(\\.\\d{3})+")) {
+            return Double.parseDouble(t.replace(".", "")); // 1.500 (separador de milhares)
+        }
+        return Double.parseDouble(t); // 1500 ou 1500.5
+    }
+
     private static boolean valorZero(String texto) {
         try {
-            return texto != null && !texto.trim().isEmpty() && MetodosUtil.convertToDouble(texto.trim()) == 0;
+            return texto != null && !texto.trim().isEmpty() && lerValor(texto.trim()) == 0;
         } catch (Exception e) {
             return false;
         }
@@ -2085,8 +2113,8 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
 
     private static boolean vendaAbaixoDoCusto() {
         try {
-            double compra = MetodosUtil.convertToDouble(txtPrecoCompra.getText().trim());
-            double venda = MetodosUtil.convertToDouble(txtPrecoVendaRetalho.getText().trim());
+            double compra = lerValor(txtPrecoCompra.getText().trim());
+            double venda = lerValor(txtPrecoVendaRetalho.getText().trim());
             return venda > 0 && venda < compra;
         } catch (Exception e) {
             return false;
@@ -2107,13 +2135,13 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
             txtPrecoVendaGrosso.requestFocus();
             JOptionPane.showMessageDialog(null, "Pf. Seleccione o preco de venda a grosso.", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
             return false;
-        } else if (MetodosUtil.convertToDouble(txtPrecoVendaGrosso.getText()) == 0) {
+        } else if (lerValor(txtPrecoVendaGrosso.getText()) == 0) {
             txtPrecoVendaGrosso.requestFocus();
             JOptionPane.showMessageDialog(null, "O preco grosso nao pode ser zero..", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
             return false;
         }
 
-        if (MetodosUtil.convertToDouble(txtPrecoVendaGrosso.getText()) < MetodosUtil.convertToDouble(txtPrecoCompra.getText())) {
+        if (lerValor(txtPrecoVendaGrosso.getText()) < lerValor(txtPrecoCompra.getText())) {
             txtPrecoVendaGrosso.requestFocus();
             int opcao = JOptionPane.showConfirmDialog(null, "O preco grosso e menor que o preco de compra ..");
 
@@ -2284,12 +2312,12 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
         setDadosPreco();
         preco.setQtdBaixo(0);
         preco.setQtdAlto(Integer.parseInt(txtQtdGrosso.getText()) - 1);
-//        BigDecimal precoVenda = new BigDecimal( MetodosUtil.convertToDouble( isStocavel ? txtPrecoVendaRetalho.getText() : "0.0" ) );
-        BigDecimal precoVenda = new BigDecimal(Double.parseDouble(isStocavel ? txtPrecoVendaRetalho.getText() : "0.0"));
-//        BigDecimal precoVendaGrosso = new BigDecimal( MetodosUtil.convertToDouble( isStocavel ? txtPrecoVendaGrosso.getText() : "0.0" ) );
-        BigDecimal precoVendaGrosso = new BigDecimal(Double.parseDouble(isStocavel ? txtPrecoVendaGrosso.getText() : "0.0"));
-//        BigDecimal precoCompra = new BigDecimal( MetodosUtil.convertToDouble( txtPrecoCompra.getText() ) );
-        BigDecimal precoCompra = new BigDecimal(Double.parseDouble(txtPrecoCompra.getText()));
+//        BigDecimal precoVenda = new BigDecimal( lerValor( isStocavel ? txtPrecoVendaRetalho.getText() : "0.0" ) );
+        BigDecimal precoVenda = new BigDecimal(lerValor(isStocavel ? txtPrecoVendaRetalho.getText() : "0.0"));
+//        BigDecimal precoVendaGrosso = new BigDecimal( lerValor( isStocavel ? txtPrecoVendaGrosso.getText() : "0.0" ) );
+        BigDecimal precoVendaGrosso = new BigDecimal(lerValor(isStocavel ? txtPrecoVendaGrosso.getText() : "0.0"));
+//        BigDecimal precoCompra = new BigDecimal( lerValor( txtPrecoCompra.getText() ) );
+        BigDecimal precoCompra = new BigDecimal(lerValor(txtPrecoCompra.getText()));
 
         try {
             preco.setPrecoVenda(isStocavel ? precoVenda : precoCompra);
@@ -2321,9 +2349,9 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
 
                 double qtd = 1d;
                 double taxa = Double.parseDouble(cmbImposto.getSelectedItem().toString());
-//                double precoLocal = MetodosUtil.convertToDouble( txtPrecoVendaRetalho.getText() );
+//                double precoLocal = lerValor( txtPrecoVendaRetalho.getText() );
 
-                double precoLocal = Double.parseDouble(txtPrecoVendaRetalho.getText());
+                double precoLocal = lerValor(txtPrecoVendaRetalho.getText());
                 double desconto = 0d;
                 double valorComIVA = FinanceUtils.getValorComIVA(qtd, taxa, precoLocal, desconto);
 
@@ -2343,8 +2371,8 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
 
         if (!txtPrecoCompra.getText().equals("")) {
             try {
-//                double precoLocal = MetodosUtil.convertToDouble( txtPrecoVendaRetalho.getText() );
-                double precoLocal = Double.parseDouble(txtPrecoVendaRetalho.getText());
+//                double precoLocal = lerValor( txtPrecoVendaRetalho.getText() );
+                double precoLocal = lerValor(txtPrecoVendaRetalho.getText());
                 BigDecimal bd = new BigDecimal(precoLocal).setScale(2, RoundingMode.HALF_UP);
 
             } catch (Exception e) {
@@ -2409,7 +2437,7 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
                 char key = evt.getKeyChar();
 
                 prefixo = txtPercentagemGanhoRetalho.getText().trim() + key;
-                preco_compra = MetodosUtil.convertToDouble(txtPrecoCompra.getText());
+                preco_compra = lerValor(txtPrecoCompra.getText());
                 percentagem = Double.parseDouble(prefixo) / 10;
                 preco_venda = ((percentagem * preco_compra) / 100) + preco_compra;
                 txtPrecoVendaRetalho.setText(String.valueOf(MetodosUtil.preco_venda(percentagem, preco_compra)));
@@ -2418,7 +2446,7 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
                 try {
 
                     prefixo = prefixo.toString().trim().substring(0, prefixo.length() - 1);
-                    preco_compra = MetodosUtil.convertToDouble(txtPrecoCompra.getText());
+                    preco_compra = lerValor(txtPrecoCompra.getText());
                     percentagem = Double.parseDouble(prefixo);
                     preco_venda = ((percentagem * preco_compra) / 100) + preco_compra;
                     txtPrecoVendaRetalho.setText(String.valueOf(MetodosUtil.preco_venda(percentagem, preco_compra)));
@@ -2453,16 +2481,16 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
 
                 System.err.println("KEY: " + key);
                 prefixo = txtPrecoVendaRetalho.getText().trim() + key;
-//                preco_venda = MetodosUtil.convertToDouble( prefixo );
+//                preco_venda = lerValor( prefixo );
 //                preco_venda = preco_venda * 10;
-//                preco_compra = MetodosUtil.convertToDouble( txtPrecoCompra.getText() );
+//                preco_compra = lerValor( txtPrecoCompra.getText() );
 //                percentagem = ( ( preco_venda - preco_compra ) * 100 ) / preco_compra;
 //                BigDecimal bigDecimal = new BigDecimal( percentagem / 10 );
 //                bigDecimal = bigDecimal.setScale( 2, BigDecimal.ROUND_UP );
 //                txtPercentagemGanhoRetalho.setText( String.valueOf( bigDecimal ) );
 
-                preco_venda = MetodosUtil.convertToDouble(prefixo) * 10;
-                preco_compra = MetodosUtil.convertToDouble(txtPrecoCompra.getText());
+                preco_venda = lerValor(prefixo) * 10;
+                preco_compra = lerValor(txtPrecoCompra.getText());
                 txtPercentagemGanhoRetalho.setText(CfMethods.formatarComoPorcoes(MetodosUtil.percentagemGanho(preco_compra, preco_venda)));
 
             } else if (evt.getKeyCode() == KeyEvent.VK_BACK_SPACE) {
@@ -2474,10 +2502,10 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
                     prefixo = txtPrecoVendaRetalho.getText().trim();
                     System.out.println("PREFIXO: " + prefixo);
 
-                    preco_venda = MetodosUtil.convertToDouble(prefixo.replace(",", "."));
+                    preco_venda = lerValor(prefixo.replace(",", "."));
 
-//                    preco_venda = MetodosUtil.convertToDouble( prefixo ) * 10;
-                    preco_compra = MetodosUtil.convertToDouble(txtPrecoCompra.getText());
+//                    preco_venda = lerValor( prefixo ) * 10;
+                    preco_compra = lerValor(txtPrecoCompra.getText());
                     txtPercentagemGanhoRetalho.setText(CfMethods.formatarComoPorcoes(MetodosUtil.percentagemGanho(preco_compra, preco_venda)));
 
                     System.out.println("PRECO VENDA BACK " + preco_venda);
@@ -2517,10 +2545,10 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
 
                 System.err.println("KEY: " + key);
                 prefixo = txtPrecoCompra.getText().trim() + key;
-                preco_compra = MetodosUtil.convertToDouble(prefixo);
+                preco_compra = lerValor(prefixo);
                 preco_compra = preco_compra * 10;
 
-                preco_venda = MetodosUtil.convertToDouble((txtPrecoVendaRetalho.getText().equals("") || txtPrecoVendaRetalho.getText() == null) ? "0.0" : txtPrecoVendaRetalho.getText());
+                preco_venda = lerValor((txtPrecoVendaRetalho.getText().equals("") || txtPrecoVendaRetalho.getText() == null) ? "0.0" : txtPrecoVendaRetalho.getText());
 
                 percentagem = ((preco_venda - preco_compra) * 100) / preco_compra;
                 BigDecimal bigDecimal = new BigDecimal(percentagem / 10);
@@ -2532,7 +2560,7 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
 
                     prefixo = prefixo.toString().trim().substring(0, prefixo.length() - 1);
                     System.out.println("PREFIXO: " + prefixo);
-                    preco_compra = MetodosUtil.convertToDouble(prefixo);
+                    preco_compra = lerValor(prefixo);
                     preco_compra = preco_compra * 10;
 
                     percentagem = ((preco_venda - preco_compra) * 100) / preco_compra;
@@ -2866,7 +2894,7 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
         stockLocal.setDataEntrada(new Date());
         stockLocal.setQuantidadeExistente(qtd);
         stockLocal.setStatus("true");
-        stockLocal.setPrecoVenda(new BigDecimal(MetodosUtil.convertToDouble("0.0")));
+        stockLocal.setPrecoVenda(new BigDecimal(lerValor("0.0")));
         stockLocal.setPrecoVendaGrosso(new BigDecimal(stockLocal.getPrecoVenda().doubleValue()));
         stockLocal.setQtdGrosso(DVML.QTD_DEFAULT);
         stockLocal.setQuantCritica((int) qtdCritica);

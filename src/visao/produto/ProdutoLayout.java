@@ -196,7 +196,7 @@ final class ProdutoLayout {
     }
 
     private JPanel criarCartaoClassificacao() {
-        Cartao cartao = new Cartao("Classificação", "marca, família e grupo", Tema.PRIMARIA);
+        Cartao cartao = new Cartao("Classificação", "marca, família, grupo e fornecedor", Tema.PRIMARIA);
         cartao.setLayout(new GridBagLayout());
 
         JPanel subFamilia = transparente(new BorderLayout(6, 0));
@@ -208,6 +208,7 @@ final class ProdutoLayout {
         adicionarCampo(cartao, 0, 1, 1, j.lbTipoProduto4, j.cmbFamilia);
         adicionarCampo(cartao, 1, 1, 1, j.lbTipoProduto, subFamilia);
         adicionarCampo(cartao, 0, 2, 1, j.lbTipoProduto5, j.cmbGrupo);
+        adicionarCampo(cartao, 1, 2, 1, j.lbFornecedor, j.cmbFornecedor);
         fecharGrade(cartao, 6, 2);
         return cartao;
     }

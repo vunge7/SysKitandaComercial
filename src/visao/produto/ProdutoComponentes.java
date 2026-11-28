@@ -141,12 +141,14 @@ final class ProdutoComponentes {
         j.lbTipoProduto4 = rotulo("Família");
         j.lbTipoProduto = rotulo("Sub Família");
         j.lbTipoProduto5 = rotulo("Grupo");
+        j.lbFornecedor = rotulo("Fornecedor");
         j.cmbMarca = new ComboModerno<>();
         j.cmbModelo = new ComboModerno<>();
         j.cmbFamilia = new ComboModerno<>();
         j.cmbTipoProduto = new ComboModerno<>();
         j.cmbGrupo = new ComboModerno<>();
-        for (JComboBox c : new JComboBox[]{j.cmbMarca, j.cmbModelo, j.cmbFamilia, j.cmbTipoProduto, j.cmbGrupo}) {
+        j.cmbFornecedor = new ComboModerno<>();
+        for (JComboBox c : new JComboBox[]{j.cmbMarca, j.cmbModelo, j.cmbFamilia, j.cmbTipoProduto, j.cmbGrupo, j.cmbFornecedor}) {
             estiloCombo(c);
         }
         j.jButton1 = new BotaoModerno("+", Tema.PRIMARIA, false);
