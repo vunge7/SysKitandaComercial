@@ -124,7 +124,7 @@ public class ListarRelatorioDiarioByQtdDetalhado extends javax.swing.JFrame
             if ( jasperPrint.getPages().size() >= 1 )
             {
 
-                //int opcao = JOptionPane.showConfirmDialog(null, "Pretende Ver Os Dados Em Excel?");
+                //int opcao = util.ui.Mensagem.showConfirmDialog(null, "Pretende Ver Os Dados Em Excel?");
 //                if (opcao == JOptionPane.YES_OPTION)
 //                    XLSX(obterCaminho, hashMap, connection);
 //                else
@@ -136,19 +136,19 @@ public class ListarRelatorioDiarioByQtdDetalhado extends javax.swing.JFrame
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Nao existe registro para o intervalo de data!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Nao existe registro para o intervalo de data!..." );
             }
         }
         catch ( JRException jex )
         {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog( null, "O Produto pode nao estar no stock \n Pf Verifique!..." );
+            util.ui.Mensagem.showMessageDialog( null, "O Produto pode nao estar no stock \n Pf Verifique!..." );
         }
         catch ( Exception ex )
         {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog( null, "O Produto pode nao estar no stock \n Pf Verifique!..." );
+            util.ui.Mensagem.showMessageDialog( null, "O Produto pode nao estar no stock \n Pf Verifique!..." );
         }
 
     }
@@ -182,19 +182,19 @@ public class ListarRelatorioDiarioByQtdDetalhado extends javax.swing.JFrame
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Nao Existem Usuarios Para essa Listagen!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Nao Existem Usuarios Para essa Listagen!..." );
             }
         }
         catch ( JRException jex )
         {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR OS USUARIOS!..." );
+            util.ui.Mensagem.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR OS USUARIOS!..." );
         }
         catch ( Exception ex )
         {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog( null, "ERRO AO TENTAR OS USUARIOS!..." );
+            util.ui.Mensagem.showMessageDialog( null, "ERRO AO TENTAR OS USUARIOS!..." );
         }
     }
 
@@ -432,7 +432,7 @@ public class ListarRelatorioDiarioByQtdDetalhado extends javax.swing.JFrame
         {
 
             procedimento_imprimir();
-//            JOptionPane.showMessageDialog( null, "Cheguei");
+//            util.ui.Mensagem.showMessageDialog( null, "Cheguei");
 
         }
         else
@@ -565,7 +565,7 @@ public class ListarRelatorioDiarioByQtdDetalhado extends javax.swing.JFrame
 //        } catch (Exception e) {
 //            e.printStackTrace();
 //            
-//            JOptionPane.showMessageDialog(null, "Não há registro de vendas para esse armazém", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+//            util.ui.Mensagem.showMessageDialog(null, "Não há registro de vendas para esse armazém", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
 //        }
 
     }

@@ -515,7 +515,7 @@ public class FormaPagamentoPorLugarVisao extends javax.swing.JFrame
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Valor entregue inferior ao total geral.", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Valor entregue inferior ao total geral.", "Aviso", JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -535,12 +535,12 @@ public class FormaPagamentoPorLugarVisao extends javax.swing.JFrame
             {
                 if ( referencia.equals( "" ) )
                 {
-                    JOptionPane.showMessageDialog( null, "Caro usuário insira a referência da linha nº " + ( i + 1 ) );
+                    util.ui.Mensagem.showMessageDialog( null, "Caro usuário insira a referência da linha nº " + ( i + 1 ) );
                     return false;
                 }
                 else if ( FormaPagamentoItemDao.existe_referencia( referencia, id_forma_pagamento, conexao ) )
                 {
-                    JOptionPane.showMessageDialog( null, "já existe a referencia (" + referencia + ") no local " + forma.toUpperCase() + "\nna base de dados." );
+                    util.ui.Mensagem.showMessageDialog( null, "já existe a referencia (" + referencia + ") no local " + forma.toUpperCase() + "\nna base de dados." );
                     return false;
                 }
             }
@@ -563,7 +563,7 @@ public class FormaPagamentoPorLugarVisao extends javax.swing.JFrame
 ////            {
 ////                if ( referencia.equals( "" ) )
 ////                {
-////                    JOptionPane.showMessageDialog( null, "Caro usuário insira a referência da linha nº " + ( i + 1 ) );
+////                    util.ui.Mensagem.showMessageDialog( null, "Caro usuário insira a referência da linha nº " + ( i + 1 ) );
 ////                    return false;
 ////                }
 ////            }

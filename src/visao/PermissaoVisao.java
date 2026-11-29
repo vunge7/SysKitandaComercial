@@ -1792,7 +1792,7 @@ public class PermissaoVisao extends javax.swing.JFrame
                 {
                     e.printStackTrace();
                     salvou = false;
-                    JOptionPane.showMessageDialog( null, "Falha ao dar algumas permissões ao utilizador!...", "ERROR", JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Falha ao dar algumas permissões ao utilizador!...", "ERROR", JOptionPane.ERROR_MESSAGE );
                     break;
                 }
 
@@ -1800,13 +1800,13 @@ public class PermissaoVisao extends javax.swing.JFrame
 
             if ( salvou )
             {
-                JOptionPane.showMessageDialog( null, "Operação efectuada com sucesso!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Operação efectuada com sucesso!..." );
             }
 
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Falha ao dar permissão no usuário", "ERRO", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao dar permissão no usuário", "ERRO", JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -2829,7 +2829,7 @@ public class PermissaoVisao extends javax.swing.JFrame
             if ( sucesso )
             {
                 adicionar_accesso_armazem();
-                JOptionPane.showMessageDialog( null, "Accesso atribuido com sucesso." );
+                util.ui.Mensagem.showMessageDialog( null, "Accesso atribuido com sucesso." );
             }
 
         }
@@ -2853,7 +2853,7 @@ public class PermissaoVisao extends javax.swing.JFrame
     private void remover_accesso()
     {
 
-        int opcao = JOptionPane.showConfirmDialog( null, "Deseja remanete remover o accesso neste armazem para este usuario?" );
+        int opcao = util.ui.Mensagem.showConfirmDialog( null, "Deseja remanete remover o accesso neste armazem para este usuario?" );
         boolean sucesso = true;
         if ( opcao == JOptionPane.YES_OPTION )
         {
@@ -2883,13 +2883,13 @@ public class PermissaoVisao extends javax.swing.JFrame
                 if ( sucesso )
                 {
                     adicionar_accesso_armazem();
-                    JOptionPane.showMessageDialog( null, "Accesso removido com sucesso." );
+                    util.ui.Mensagem.showMessageDialog( null, "Accesso removido com sucesso." );
                 }
 
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Seleccione o armazem para retirar o accesso." );
+                util.ui.Mensagem.showMessageDialog( null, "Seleccione o armazem para retirar o accesso." );
             }
 
         }

@@ -324,22 +324,22 @@ public class FamiliaVisao extends javax.swing.JFrame
                     familiaDao.create( familia );
                     actualizar();
                     limpar();
-                    JOptionPane.showMessageDialog( null, "Dados salvo com sucesso!..." );
+                    util.ui.Mensagem.showMessageDialog( null, "Dados salvo com sucesso!..." );
                 }
                 catch ( Exception e )
                 {
-                    JOptionPane.showMessageDialog( null, "Erro ao cadastrar a familia ", "ERRO", JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Erro ao cadastrar a familia ", "ERRO", JOptionPane.ERROR_MESSAGE );
                 }
 
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Esta familia ja existe", "AVISO", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Esta familia ja existe", "AVISO", JOptionPane.WARNING_MESSAGE );
             }
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Pf digite a familia ", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Pf digite a familia ", "AVISO", JOptionPane.WARNING_MESSAGE );
         }
     }
 
@@ -366,17 +366,17 @@ public class FamiliaVisao extends javax.swing.JFrame
                 familiaDao.edit( familia );
                 actualizar();
                 limpar();
-                JOptionPane.showMessageDialog( null, "Dados alterados com sucesso!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Dados alterados com sucesso!..." );
 
             }
             catch ( Exception e )
             {
-                JOptionPane.showMessageDialog( null, "Erro ao alterar a familia ", "ERRO", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Erro ao alterar a familia ", "ERRO", JOptionPane.ERROR_MESSAGE );
             }
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Pf. seleccione a familia para alterar" );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. seleccione a familia para alterar" );
         }
 
     }

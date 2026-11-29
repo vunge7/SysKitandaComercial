@@ -68,7 +68,7 @@ public final class RelatorioJasper {
             v.setVisible(true);
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Não foi possível gerar o relatório:\n" + e.getMessage());
+            util.ui.Mensagem.showMessageDialog(null, "Não foi possível gerar o relatório:\n" + e.getMessage());
         }
     }
 

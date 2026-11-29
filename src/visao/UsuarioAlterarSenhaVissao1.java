@@ -280,7 +280,7 @@ public class UsuarioAlterarSenhaVissao1 extends javax.swing.JFrame
             tbUsuario.setDataUltimoAcesso( new Date() );
 
             usuarioDao.edit( tbUsuario );
-            JOptionPane.showMessageDialog( null, "Os dados foram salvos!" );
+            util.ui.Mensagem.showMessageDialog( null, "Os dados foram salvos!" );
             fechar();
         }
         catch ( NonexistentEntityException ex )

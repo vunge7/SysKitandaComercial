@@ -61,7 +61,7 @@ public class PayloadFactory {
 
     private static void aviso(Object mensagem, String titulo, int tipo) {
         if (!MODO_SILENCIOSO.get()) {
-            JOptionPane.showMessageDialog(null, mensagem, titulo, tipo);
+            util.ui.Mensagem.showMessageDialog(null, mensagem, titulo, tipo);
         }
     }
 

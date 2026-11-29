@@ -431,7 +431,7 @@ public class ListarRelatorioDeVendasDiarias extends javax.swing.JFrame {
 
             Object seleccionado = cbAno.getSelectedItem();
             if (seleccionado == null) {
-                JOptionPane.showMessageDialog(this,
+                util.ui.Mensagem.showMessageDialog(this,
                         "Seleccione o ano!...",
                         "DVML-COMERCIAL, LDA", JOptionPane.WARNING_MESSAGE);
                 return;
@@ -448,14 +448,14 @@ public class ListarRelatorioDeVendasDiarias extends javax.swing.JFrame {
         Date dataFim = dcDataFim.getDate();
 
         if (dataInicio == null || dataFim == null) {
-            JOptionPane.showMessageDialog(this,
+            util.ui.Mensagem.showMessageDialog(this,
                     "Seleccione a data inicial e a data final!...",
                     "DVML-COMERCIAL, LDA", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         if (semHora(dataInicio).after(semHora(dataFim))) {
-            JOptionPane.showMessageDialog(this,
+            util.ui.Mensagem.showMessageDialog(this,
                     "A data inicial não pode ser posterior à data final!...",
                     "DVML-COMERCIAL, LDA", JOptionPane.WARNING_MESSAGE);
             return;
@@ -494,7 +494,7 @@ public class ListarRelatorioDeVendasDiarias extends javax.swing.JFrame {
         File ficheiro = new File(relatorio).getAbsoluteFile();
 
         if (!ficheiro.exists()) {
-            JOptionPane.showMessageDialog(this,
+            util.ui.Mensagem.showMessageDialog(this,
                     "Relatório não encontrado:\n" + ficheiro.getAbsolutePath(),
                     "DVML-COMERCIAL, LDA", JOptionPane.ERROR_MESSAGE);
             return;
@@ -511,18 +511,18 @@ public class ListarRelatorioDeVendasDiarias extends javax.swing.JFrame {
                 JasperViewer jasperViewer = new JasperViewer(jasperPrint, false);
                 jasperViewer.setVisible(true);
             } else {
-                JOptionPane.showMessageDialog(this, msgSemDados,
+                util.ui.Mensagem.showMessageDialog(this, msgSemDados,
                         "ERROR", JOptionPane.ERROR_MESSAGE);
             }
 
         } catch (JRException jex) {
             jex.printStackTrace();
-            JOptionPane.showMessageDialog(this,
+            util.ui.Mensagem.showMessageDialog(this,
                     "Falha ao mostrar o relatório",
                     "DVML-COMERCIAL, LDA", JOptionPane.ERROR_MESSAGE);
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(this,
+            util.ui.Mensagem.showMessageDialog(this,
                     "Erro ao tentar mostrar o relatório",
                     "DVML-COMERCIAL, LDA", JOptionPane.ERROR_MESSAGE);
         } finally {

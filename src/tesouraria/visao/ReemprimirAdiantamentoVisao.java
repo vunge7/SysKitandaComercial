@@ -272,7 +272,7 @@ public class ReemprimirAdiantamentoVisao extends javax.swing.JFrame {
                 catch(Exception ex)
                 {
 //                    procedimento_limpar();
-                    JOptionPane.showMessageDialog(null, "Não existe calendarios relacionada com este numero", "AVISO", JOptionPane.WARNING_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Não existe calendarios relacionada com este numero", "AVISO", JOptionPane.WARNING_MESSAGE);
                 }
                
                

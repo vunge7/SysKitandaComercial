@@ -1352,12 +1352,12 @@ public class FichaTecnicaVisao extends javax.swing.JFrame
             }
             catch ( HeadlessException e )
             {
-                JOptionPane.showMessageDialog( null, "Falha ao salvar", "Falha", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao salvar", "Falha", JOptionPane.ERROR_MESSAGE );
             }
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Caro usuário adiciona item na tabela", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Caro usuário adiciona item na tabela", "Aviso", JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -1385,12 +1385,12 @@ public class FichaTecnicaVisao extends javax.swing.JFrame
             }
             catch ( HeadlessException e )
             {
-                JOptionPane.showMessageDialog( null, "Falha ao salvar", "Falha", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao salvar", "Falha", JOptionPane.ERROR_MESSAGE );
             }
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Caro usuário adiciona item na tabela", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Caro usuário adiciona item na tabela", "Aviso", JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -1468,7 +1468,7 @@ public class FichaTecnicaVisao extends javax.swing.JFrame
             e.printStackTrace();
             System.err.println( "STATUS: falha ao actualizar a ficha tecnica" );
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Falha ao Processar a Ficha Técnica", "FALHA", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao Processar a Ficha Técnica", "FALHA", JOptionPane.ERROR_MESSAGE );
             DocumentosController.rollback( conexaoTransaction );
             conexaoTransaction.close();
 
@@ -1513,7 +1513,7 @@ public class FichaTecnicaVisao extends javax.swing.JFrame
                 {
                     sucesso = false;
                     e.printStackTrace();
-                    JOptionPane.showMessageDialog( null, "Falha ao registrar a ficha", "Falha", JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar a ficha", "Falha", JOptionPane.ERROR_MESSAGE );
                     DocumentosController.rollback( conexaoTransaction );
                     conexaoTransaction.close();
                     return false;
@@ -1524,7 +1524,7 @@ public class FichaTecnicaVisao extends javax.swing.JFrame
                 DocumentosController.commit( conexaoTransaction );
                 //esvaziar_tabela();
                 fichaTecnica = null;
-                JOptionPane.showMessageDialog( null, "Ficha Técnica efectuada com sucesso!.." );
+                util.ui.Mensagem.showMessageDialog( null, "Ficha Técnica efectuada com sucesso!.." );
 //                exibirRecibo();
                 conexaoTransaction.close();
                 return true;
@@ -1532,7 +1532,7 @@ public class FichaTecnicaVisao extends javax.swing.JFrame
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Adiciona itens na tabela caro usuário", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Adiciona itens na tabela caro usuário", "AVISO", JOptionPane.WARNING_MESSAGE );
         }
         return false;
     }
@@ -1573,19 +1573,19 @@ public class FichaTecnicaVisao extends javax.swing.JFrame
                 }
                 else
                 {
-                    JOptionPane.showMessageDialog( null, "Nao Existem Operações!..." );
+                    util.ui.Mensagem.showMessageDialog( null, "Nao Existem Operações!..." );
                 }
             }
             catch ( JRException jex )
             {
                 jex.printStackTrace();
                 //System.out.println("aqui");
-                JOptionPane.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR A FICHA TECNICA!..." );
+                util.ui.Mensagem.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR A FICHA TECNICA!..." );
             }
             catch ( Exception ex )
             {
                 ex.printStackTrace();
-                JOptionPane.showMessageDialog( null, "ERRO AO EFECTUAR A FICHA TECNICA!..." );
+                util.ui.Mensagem.showMessageDialog( null, "ERRO AO EFECTUAR A FICHA TECNICA!..." );
             }
         }
         catch ( SQLException ex )
@@ -1778,13 +1778,13 @@ public class FichaTecnicaVisao extends javax.swing.JFrame
     {
         if ( Double.parseDouble( txt_qtd_liquido.getText() ) == 0 )
         {
-            JOptionPane.showMessageDialog( null, "Atenção\nA quantidade liquida deve ser preenchida!" );
+            util.ui.Mensagem.showMessageDialog( null, "Atenção\nA quantidade liquida deve ser preenchida!" );
 
             return false;
         }
         else if ( Double.parseDouble( txtPrecoCompra.getText() ) == 0 )
         {
-            JOptionPane.showMessageDialog( null, "Atenção\nO preço não pode ser igual a zero!" );
+            util.ui.Mensagem.showMessageDialog( null, "Atenção\nO preço não pode ser igual a zero!" );
 
             return false;
         }

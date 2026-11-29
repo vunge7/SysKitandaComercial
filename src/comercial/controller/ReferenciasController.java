@@ -294,7 +294,7 @@ public class ReferenciasController implements EntidadeFactory
         catch ( SQLException e )
         {
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Erro ao listar referências: " + e.getMessage(),
+            util.ui.Mensagem.showMessageDialog( null, "Erro ao listar referências: " + e.getMessage(),
                     "Erro", JOptionPane.ERROR_MESSAGE );
         }
 
@@ -340,7 +340,7 @@ public class ReferenciasController implements EntidadeFactory
         catch ( SQLException e )
         {
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Erro ao listar referências: " + e.getMessage(),
+            util.ui.Mensagem.showMessageDialog( null, "Erro ao listar referências: " + e.getMessage(),
                     "Erro", JOptionPane.ERROR_MESSAGE );
         }
 

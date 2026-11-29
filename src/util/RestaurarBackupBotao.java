@@ -15,18 +15,18 @@ public class RestaurarBackupBotao {
             File arquivoEnc = getUltimoBackup(pendrive); // busca o .enc mais recente
 
             if (arquivoEnc == null) {
-                JOptionPane.showMessageDialog(null, "Nenhum backup encontrado!");
+                util.ui.Mensagem.showMessageDialog(null, "Nenhum backup encontrado!");
                 return;
             }
 
             File restaurado = new File(arquivoEnc.getParentFile(), "backup_restaurado.sql");
             BackupCryptoUtil.desencriptarArquivo(arquivoEnc, restaurado);
 
-            JOptionPane.showMessageDialog(null, "Backup restaurado com sucesso!\n" + restaurado.getAbsolutePath());
+            util.ui.Mensagem.showMessageDialog(null, "Backup restaurado com sucesso!\n" + restaurado.getAbsolutePath());
 
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Erro ao restaurar backup:\n" + ex.getMessage());
+            util.ui.Mensagem.showMessageDialog(null, "Erro ao restaurar backup:\n" + ex.getMessage());
         }
     }
 

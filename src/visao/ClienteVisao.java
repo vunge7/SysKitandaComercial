@@ -1160,7 +1160,7 @@ public class ClienteVisao extends javax.swing.JDialog {
 
             this.codigo = 0;
 
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     null,
                     "O código do cliente não está definido.",
                     "Aviso",
@@ -1280,14 +1280,14 @@ public class ClienteVisao extends javax.swing.JDialog {
             txtNomeCliente.setBackground(backGround);
             txtNomeCliente.setForeground(foreGround);
             txtNomeCliente.setCaretColor(caretColor);
-            JOptionPane.showMessageDialog(null, "Pf. Preêncha o campo Nome: ");
+            util.ui.Mensagem.showMessageDialog(null, "Pf. Preêncha o campo Nome: ");
             return true;
         } else if (getMorada().equals("")) {
 
             txtEndereco.setBackground(backGround);
             txtEndereco.setForeground(foreGround);
             txtEndereco.setCaretColor(caretColor);
-            JOptionPane.showMessageDialog(null, "Pf. Preêncha o campo Morada: ");
+            util.ui.Mensagem.showMessageDialog(null, "Pf. Preêncha o campo Morada: ");
             return true;
 
         } else if (getTelefone().equals("")) {
@@ -1295,7 +1295,7 @@ public class ClienteVisao extends javax.swing.JDialog {
             txtContactos.setBackground(backGround);
             txtContactos.setForeground(foreGround);
             txtContactos.setCaretColor(caretColor);
-            JOptionPane.showMessageDialog(null, "Pf. Preêncha o campo Telefone: ");
+            util.ui.Mensagem.showMessageDialog(null, "Pf. Preêncha o campo Telefone: ");
             return true;
 
         }
@@ -1310,18 +1310,18 @@ public class ClienteVisao extends javax.swing.JDialog {
         if (operacao != 3) {
 
             if (tipoClienteController.operacao(operacao, tipoClienteModelo)) {
-                JOptionPane.showMessageDialog(null, "DADOS   " + nomeCerto + " COM SUCESSO NA BD!...");
+                util.ui.Mensagem.showMessageDialog(null, "DADOS   " + nomeCerto + " COM SUCESSO NA BD!...");
                 limpar();
             } else {
-                JOptionPane.showMessageDialog(null, "ERRO AO " + nomeErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "ERRO AO " + nomeErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE);
             }
 
         } else {
             if (tipoClienteController.operacao(operacao, tipoClienteModelo)) {
-                JOptionPane.showMessageDialog(null, "DADOS   " + nomeCerto + " COM SUCESSO NA BD!...");
+                util.ui.Mensagem.showMessageDialog(null, "DADOS   " + nomeCerto + " COM SUCESSO NA BD!...");
                 limpar();
             } else {
-                JOptionPane.showMessageDialog(null, "ERRO AO " + nomeErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "ERRO AO " + nomeErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE);
             }
         }
 
@@ -1402,7 +1402,7 @@ public class ClienteVisao extends javax.swing.JDialog {
                             limpar();
                             scrolltable();
                             btnNovo.setEnabled(true);
-                            JOptionPane.showMessageDialog(null, "Cliente salvo com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+                            util.ui.Mensagem.showMessageDialog(null, "Cliente salvo com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
                             txtNomeCliente.requestFocus();
                             btnSalvar.setEnabled(true);
                             btnAlterar.setEnabled(false);
@@ -1434,15 +1434,15 @@ public class ClienteVisao extends javax.swing.JDialog {
 //                            }
                         } catch (Exception e) {
                             e.printStackTrace();
-                            JOptionPane.showMessageDialog(null, "Erro ao salvar o cliente", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                            util.ui.Mensagem.showMessageDialog(null, "Erro ao salvar o cliente", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
                         }
 
                     } else {
-                        JOptionPane.showMessageDialog(null, "Este NIF já existe.", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+                        util.ui.Mensagem.showMessageDialog(null, "Este NIF já existe.", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
                     }
                 } else if (!comercial.mensalidade.InscricoesVisao.ofereceReactivar(this, conexao, txtNomeCliente.getText())) {
                     // cliente desistente/desactivado: oferece reactivar em vez do aviso
-                    JOptionPane.showMessageDialog(null, "Este Cliente já existe.", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Este Cliente já existe.", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
                 }
 
             }
@@ -1457,15 +1457,15 @@ public class ClienteVisao extends javax.swing.JDialog {
     public boolean validar() {
 
         if (txtNomeCliente.getText().equalsIgnoreCase("")) {
-            JOptionPane.showMessageDialog(null, "Introduza o nome do Cliente!...");
+            util.ui.Mensagem.showMessageDialog(null, "Introduza o nome do Cliente!...");
             return false;
         }
         if (txtEndereco.getText().equalsIgnoreCase("")) {
-            JOptionPane.showMessageDialog(null, "Introduza o endereço do Cliente!...");
+            util.ui.Mensagem.showMessageDialog(null, "Introduza o endereço do Cliente!...");
             return false;
         }
         if (txtNif.getText().equalsIgnoreCase("")) {
-            JOptionPane.showMessageDialog(null, "Introduza o NIF do Cliente!...");
+            util.ui.Mensagem.showMessageDialog(null, "Introduza o NIF do Cliente!...");
             return false;
         }
         return true;
@@ -1483,11 +1483,11 @@ public class ClienteVisao extends javax.swing.JDialog {
 
         if (txtNomeCliente.getText().isEmpty()) {
             txtNomeCliente.requestFocus();
-            JOptionPane.showMessageDialog(null, "Pf. digite o nome do cliente", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Pf. digite o nome do cliente", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
             return false;
         }
 //        else if( !clienteDao.nif_existente(txtNif.getText(), conexao)){
-//            JOptionPane.showMessageDialog(null,"Impossivel alterar os dados porque não existe cliente cadastro com este nif.", "AVISO", JOptionPane.WARNING_MESSAGE);
+//            util.ui.Mensagem.showMessageDialog(null,"Impossivel alterar os dados porque não existe cliente cadastro com este nif.", "AVISO", JOptionPane.WARNING_MESSAGE);
 //            return false;
 //        }
         return true;
@@ -1542,7 +1542,7 @@ public class ClienteVisao extends javax.swing.JDialog {
         clienteGlobal = clientesController.findByCodigo(this.codigo);
 
         if (clienteGlobal == null) {
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     null,
                     "Cliente não encontrado na base de dados.",
                     DVML.DVML_COMERCIAL,
@@ -1560,7 +1560,7 @@ public class ClienteVisao extends javax.swing.JDialog {
                 clienteGlobal.getCodigo(),
                 BDConexao.getConnection())) {
 
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     null,
                     "Já existe um cliente com este nome na base de dados",
                     "Aviso",
@@ -1575,7 +1575,7 @@ public class ClienteVisao extends javax.swing.JDialog {
                 clienteGlobal.getCodigo(),
                 BDConexao.getConnection())) {
 
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     null,
                     "Já existe um cliente com este NIF na base de dados",
                     "Aviso",
@@ -1595,7 +1595,7 @@ public class ClienteVisao extends javax.swing.JDialog {
                 actualizar();
                 limpar();
 
-                JOptionPane.showMessageDialog(
+                util.ui.Mensagem.showMessageDialog(
                         null,
                         "Dados alterados com sucesso!...",
                         DVML.DVML_COMERCIAL,
@@ -1604,7 +1604,7 @@ public class ClienteVisao extends javax.swing.JDialog {
 
             } else {
 
-                JOptionPane.showMessageDialog(
+                util.ui.Mensagem.showMessageDialog(
                         null,
                         "Não foi possível alterar os dados do cliente.",
                         DVML.DVML_COMERCIAL,
@@ -1616,7 +1616,7 @@ public class ClienteVisao extends javax.swing.JDialog {
 
             e.printStackTrace();
 
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     null,
                     "Erro ao alterar os dados: " + e.getMessage(),
                     DVML.DVML_COMERCIAL,
@@ -1645,14 +1645,14 @@ public class ClienteVisao extends javax.swing.JDialog {
 //    actualizar();
 //    limpar();
 //
-//    JOptionPane.showMessageDialog(
+//    util.ui.Mensagem.showMessageDialog(
 //            null,
 //            "Dados alterados com sucesso!...",
 //            DVML.DVML_COMERCIAL,
 //            JOptionPane.INFORMATION_MESSAGE
 //    );
 //} else {
-//    JOptionPane.showMessageDialog(
+//    util.ui.Mensagem.showMessageDialog(
 //            null,
 //            "Não foi possível alterar os dados do cliente.",
 //            DVML.DVML_COMERCIAL,
@@ -1662,19 +1662,19 @@ public class ClienteVisao extends javax.swing.JDialog {
 //
 ////                        actualizar();
 ////                        limpar();
-////                        JOptionPane.showMessageDialog(null, "Dados alterados com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+////                        util.ui.Mensagem.showMessageDialog(null, "Dados alterados com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
 //                    } catch (Exception e) {
-//                        JOptionPane.showMessageDialog(null, "Erro ao alteraer os dados", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+//                        util.ui.Mensagem.showMessageDialog(null, "Erro ao alteraer os dados", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
 //                    }
 //
 //                } else {
-//                    JOptionPane.showMessageDialog(null,
+//                    util.ui.Mensagem.showMessageDialog(null,
 //                            "Já existe um cliente com este NIF na base de dados",
 //                            "Aviso",
 //                            JOptionPane.INFORMATION_MESSAGE);
 //                }
 //            } else {
-//                JOptionPane.showMessageDialog(null,
+//                util.ui.Mensagem.showMessageDialog(null,
 //                        "Já existe um cliente com este nome na base de dados",
 //                        "Aviso",
 //                        JOptionPane.INFORMATION_MESSAGE);
@@ -1684,20 +1684,20 @@ public class ClienteVisao extends javax.swing.JDialog {
 //    }
 
     private void procedimento_eliminar() {
-        int opcao = JOptionPane.showConfirmDialog(null,
+        int opcao = util.ui.Mensagem.showConfirmDialog(null,
                 "Tens a plena certeza que pretendes eliminar essa categria?");
         if (opcao == JOptionPane.YES_OPTION) {
             try {
                 clientesController.eliminar(codigo);
                 limpar();
-                JOptionPane.showMessageDialog(null,
+                util.ui.Mensagem.showMessageDialog(null,
                         "Cliente eliminado com sucesso!...",
                         DVML.DVML_COMERCIAL,
                         JOptionPane.INFORMATION_MESSAGE);
             } catch (Exception e) {
 
                 e.printStackTrace();
-                JOptionPane.showMessageDialog(null, "Erro ao eliminar este Cliente.\nPossivelmente já esta realcionado com algumas vendas.", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Erro ao eliminar este Cliente.\nPossivelmente já esta realcionado com algumas vendas.", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
             }
         }
     }
@@ -1828,7 +1828,7 @@ public class ClienteVisao extends javax.swing.JDialog {
             String servicoExistente = model.getValueAt(i, 1).toString().trim(); // coluna 1 = Serviço
 
             if (servicoExistente.equalsIgnoreCase(servicoSelecionado)) {
-                JOptionPane.showMessageDialog(null,
+                util.ui.Mensagem.showMessageDialog(null,
                         "Este serviço já foi adicionado!",
                         "Aviso", JOptionPane.WARNING_MESSAGE);
                 return; // Cancela o procedimento
@@ -1846,9 +1846,9 @@ public class ClienteVisao extends javax.swing.JDialog {
 
         if (configuracaoMesComecoController.salvar(cmc)) {
             adicionarServicos();
-            JOptionPane.showMessageDialog(null, "Serviço configurado com sucesso!");
+            util.ui.Mensagem.showMessageDialog(null, "Serviço configurado com sucesso!");
         } else {
-            JOptionPane.showMessageDialog(null, "Erro ao configurar o serviço",
+            util.ui.Mensagem.showMessageDialog(null, "Erro ao configurar o serviço",
                     "Falha", JOptionPane.ERROR_MESSAGE);
         }
     }
@@ -1923,7 +1923,7 @@ public class ClienteVisao extends javax.swing.JDialog {
                 MetodosUtil.remover_item_tabela(tabelaServicoMensalidade, selectedRow);
             }
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(null, "Falha ao remover o serviço!");
+            util.ui.Mensagem.showMessageDialog(null, "Falha ao remover o serviço!");
         }
 
     }

@@ -368,7 +368,7 @@ public class FornecedorVisao extends javax.swing.JDialog {
         
          try {
             
-                int resposta = JOptionPane.showConfirmDialog(null, "TENS A CERTEZA QUE PRETENDES ELIMINAR ESTE O USUARIO: " +getNome());
+                int resposta = util.ui.Mensagem.showConfirmDialog(null, "TENS A CERTEZA QUE PRETENDES ELIMINAR ESTE O USUARIO: " +getNome());
 
                 if (resposta == JOptionPane.YES_OPTION)
                           operacao(3,"ELIMNADO", "ELIMINAR");
@@ -514,7 +514,7 @@ public class FornecedorVisao extends javax.swing.JDialog {
             txtNome.setBackground(backGround);
             txtNome.setForeground(foreGround);
             txtNome.setCaretColor(caretColor);
-            JOptionPane.showMessageDialog(null, "Pf. Preêncha o campo Nome: ");
+            util.ui.Mensagem.showMessageDialog(null, "Pf. Preêncha o campo Nome: ");
             return true;
         }
         else if (getTelefone().equals("")){
@@ -522,7 +522,7 @@ public class FornecedorVisao extends javax.swing.JDialog {
             txtTelefone.setBackground(backGround);
             txtTelefone.setForeground(foreGround);
             txtTelefone.setCaretColor(caretColor);
-            JOptionPane.showMessageDialog(null, "Pf. Preêncha o Campo Sobre Telefone: "); 
+            util.ui.Mensagem.showMessageDialog(null, "Pf. Preêncha o Campo Sobre Telefone: "); 
             return true;    
         }   
         else if (getEmail().equals("")){
@@ -530,7 +530,7 @@ public class FornecedorVisao extends javax.swing.JDialog {
             txtEmail.setBackground(backGround);
             txtEmail.setForeground(foreGround);
             txtEmail.setCaretColor(caretColor);
-            JOptionPane.showMessageDialog(null, "Pf. Preêncha o Campo Sobre Email: "); 
+            util.ui.Mensagem.showMessageDialog(null, "Pf. Preêncha o Campo Sobre Email: "); 
             return true;
             
         }
@@ -554,19 +554,19 @@ public class FornecedorVisao extends javax.swing.JDialog {
                      
                            if(fornecedorController.operacao(operacao, fornecedorModelo))
                            {
-                                JOptionPane.showMessageDialog(null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!...");
+                                util.ui.Mensagem.showMessageDialog(null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!...");
                                 limpar();
                            }
-                           else JOptionPane.showMessageDialog(null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE);
+                           else util.ui.Mensagem.showMessageDialog(null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE);
                      
                  }
            }else{
                  if(fornecedorController.operacao(operacao, fornecedorModelo))
                            {
-                                JOptionPane.showMessageDialog(null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!...");
+                                util.ui.Mensagem.showMessageDialog(null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!...");
                                 limpar();
                            }
-                           else JOptionPane.showMessageDialog(null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE);
+                           else util.ui.Mensagem.showMessageDialog(null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE);
            }
 
     }

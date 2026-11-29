@@ -296,7 +296,7 @@ public class BDConexaoCopia {
     
     public static void showMessage(String mensagen) 
     {
-            JOptionPane.showMessageDialog(null, mensagen);
+            util.ui.Mensagem.showMessageDialog(null, mensagen);
     
     }
     
@@ -408,7 +408,7 @@ public class BDConexaoCopia {
             while (rs.next()) {
                 vector.add(rs.getString(campo).trim());
             }
-            //JOptionPane.showMessageDialog(null, "Passou Aqui Tabela = " + tabela + "\nCampo = " + campo);
+            //util.ui.Mensagem.showMessageDialog(null, "Passou Aqui Tabela = " + tabela + "\nCampo = " + campo);
         } catch (SQLException ex) {
             return vector;
         }
@@ -1028,7 +1028,7 @@ public class BDConexaoCopia {
             while (rs.next()) {
                 vector.add(rs.getString(coluna).trim());
             }
-            //JOptionPane.showMessageDialog(null, "Passou Aqui Tabela = " + tabela + "\nCampo = " + campo);
+            //util.ui.Mensagem.showMessageDialog(null, "Passou Aqui Tabela = " + tabela + "\nCampo = " + campo);
         } catch (SQLException ex) {
             return vector;
         }
@@ -1070,7 +1070,7 @@ public class BDConexaoCopia {
                 
                 vector.add( extratoProdutoModelo );
             }
-            //JOptionPane.showMessageDialog(null, "Passou Aqui Tabela = " + tabela + "\nCampo = " + campo);
+            //util.ui.Mensagem.showMessageDialog(null, "Passou Aqui Tabela = " + tabela + "\nCampo = " + campo);
         } catch (SQLException ex) {
             return vector;
         }
@@ -1119,7 +1119,7 @@ public class BDConexaoCopia {
                 
                 vector.add( entradaModelo );
             }
-            //JOptionPane.showMessageDialog(null, "Passou Aqui Tabela = " + tabela + "\nCampo = " + campo);
+            //util.ui.Mensagem.showMessageDialog(null, "Passou Aqui Tabela = " + tabela + "\nCampo = " + campo);
         } catch (SQLException ex) {
             ex.printStackTrace();
             return vector;

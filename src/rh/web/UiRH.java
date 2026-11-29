@@ -85,15 +85,15 @@ public final class UiRH {
     public static void erro(Component pai, Throwable e) {
         e.printStackTrace();
         Throwable c = e.getCause() != null ? e.getCause() : e;
-        JOptionPane.showMessageDialog(pai, "Não foi possível concluir:\n" + c.getMessage(), "Recursos Humanos", JOptionPane.ERROR_MESSAGE);
+        util.ui.Mensagem.showMessageDialog(pai, "Não foi possível concluir:\n" + c.getMessage(), "Recursos Humanos", JOptionPane.ERROR_MESSAGE);
     }
 
     public static void aviso(Component pai, String texto) {
-        JOptionPane.showMessageDialog(pai, texto, "Recursos Humanos", JOptionPane.WARNING_MESSAGE);
+        util.ui.Mensagem.showMessageDialog(pai, texto, "Recursos Humanos", JOptionPane.WARNING_MESSAGE);
     }
 
     public static void info(Component pai, String texto) {
-        JOptionPane.showMessageDialog(pai, texto, "Recursos Humanos", JOptionPane.INFORMATION_MESSAGE);
+        util.ui.Mensagem.showMessageDialog(pai, texto, "Recursos Humanos", JOptionPane.INFORMATION_MESSAGE);
     }
 
     /** Erros de base de dados dentro de lambdas. */

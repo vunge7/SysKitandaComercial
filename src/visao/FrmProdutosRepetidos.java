@@ -560,7 +560,7 @@ private void activarEdicaoPreco() {
                     em.getTransaction().rollback();
                 }
 
-                JOptionPane.showMessageDialog(
+                util.ui.Mensagem.showMessageDialog(
                         this,
                         "Erro ao actualizar preço:\n"
                         + ex.getMessage()
@@ -900,7 +900,7 @@ for (TbPreco pr : p.getTbPrecoList()) {
 
             e.printStackTrace();
 
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     this,
                     "Erro ao carregar tabela:\n"
                     + e.getMessage()
@@ -920,7 +920,7 @@ for (TbPreco pr : p.getTbPrecoList()) {
     private void guardarAlteracoes() {
 
         int confirmar =
-                JOptionPane.showConfirmDialog(
+                util.ui.Mensagem.showConfirmDialog(
                         this,
                         "Deseja guardar as alterações?",
                         "Confirmação",
@@ -1009,7 +1009,7 @@ for (TbPreco pr : p.getTbPrecoList()) {
 
             em.getTransaction().commit();
 
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     this,
                     "Alterações guardadas com sucesso!"
             );
@@ -1022,7 +1022,7 @@ for (TbPreco pr : p.getTbPrecoList()) {
 
             em.getTransaction().rollback();
 
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     this,
                     "Erro:\n" + e.getMessage()
             );
@@ -1053,7 +1053,7 @@ for (TbPreco pr : p.getTbPrecoList()) {
         }
 
         int confirmar =
-                JOptionPane.showConfirmDialog(
+                util.ui.Mensagem.showConfirmDialog(
                         this,
                         mensagem,
                         "Confirmação",
@@ -1113,7 +1113,7 @@ for (TbPreco pr : p.getTbPrecoList()) {
 
             em.getTransaction().commit();
 
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     this,
                     rbOcultos.isSelected()
                     ? "Produtos reactivados com sucesso!"
@@ -1128,7 +1128,7 @@ for (TbPreco pr : p.getTbPrecoList()) {
 
             em.getTransaction().rollback();
 
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     this,
                     "Erro:\n" + e.getMessage()
             );

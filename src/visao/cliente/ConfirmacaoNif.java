@@ -51,7 +51,7 @@ public final class ConfirmacaoNif {
             return false;
         }
         if (r.isBloqueante()) {
-            JOptionPane.showMessageDialog(pai, r.getMensagem()
+            util.ui.Mensagem.showMessageDialog(pai, r.getMensagem()
                     + "\n\nO cliente não foi guardado: corrija o NIF.",
                     "NIF não aceite pela AGT", JOptionPane.ERROR_MESSAGE);
             return false;
@@ -82,7 +82,7 @@ public final class ConfirmacaoNif {
     }
 
     private static boolean confirmar(Component pai, String mensagem, String titulo) {
-        return JOptionPane.showConfirmDialog(pai, mensagem, titulo,
+        return util.ui.Mensagem.showConfirmDialog(pai, mensagem, titulo,
                 JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE) == JOptionPane.YES_OPTION;
     }
 }

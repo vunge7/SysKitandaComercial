@@ -397,7 +397,7 @@ public class CategoriaVisao extends javax.swing.JDialog {
             txtTipoProduto.setBackground(backGround);
             txtTipoProduto.setForeground(foreGround);
             txtTipoProduto.setCaretColor(caretColor);
-            JOptionPane.showMessageDialog(null, "Pf. Preêncha o campo Nome: ");
+            util.ui.Mensagem.showMessageDialog(null, "Pf. Preêncha o campo Nome: ");
             return true;
         }
        
@@ -416,21 +416,21 @@ public class CategoriaVisao extends javax.swing.JDialog {
                  
                            if(tipoProdutoController.operacao(operacao, tipoProdutoModelo))
                            {
-                                JOptionPane.showMessageDialog(null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!...");
+                                util.ui.Mensagem.showMessageDialog(null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!...");
                                 limpar();
                                 adicionar();
                            }
-                           else JOptionPane.showMessageDialog(null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE);
+                           else util.ui.Mensagem.showMessageDialog(null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE);
                      
                  
            }else{
                  if(tipoProdutoController.operacao(operacao, tipoProdutoModelo))
                            {
-                                JOptionPane.showMessageDialog(null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!...");
+                                util.ui.Mensagem.showMessageDialog(null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!...");
                                 limpar();
                                 adicionar();
                            }
-                           else JOptionPane.showMessageDialog(null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE);
+                           else util.ui.Mensagem.showMessageDialog(null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE);
            }
 
     }
@@ -501,12 +501,12 @@ public class CategoriaVisao extends javax.swing.JDialog {
                       tipoProdutoDao.create(tipoProduto);
                       limpar();
                       adicionar();
-                      JOptionPane.showMessageDialog(null, "Categoria salva com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+                      util.ui.Mensagem.showMessageDialog(null, "Categoria salva com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
                   } catch (Exception e) {
-                      JOptionPane.showMessageDialog(null, "Erro ao salvar a categoria", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                      util.ui.Mensagem.showMessageDialog(null, "Erro ao salvar a categoria", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
                   }
 
-              }else JOptionPane.showMessageDialog(null, "Já existe uma categoria com esta designação", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+              }else util.ui.Mensagem.showMessageDialog(null, "Já existe uma categoria com esta designação", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
               
               
             
@@ -530,9 +530,9 @@ public class CategoriaVisao extends javax.swing.JDialog {
                       tipoProdutoDao.edit(tipoProduto);
                       limpar();
                       adicionar();
-                      JOptionPane.showMessageDialog(null, "Categoria alterada com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+                      util.ui.Mensagem.showMessageDialog(null, "Categoria alterada com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
                   } catch (Exception e) {
-                      JOptionPane.showMessageDialog(null, "Erro ao alteraer a categoria", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                      util.ui.Mensagem.showMessageDialog(null, "Erro ao alteraer a categoria", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
                   }
 
             
@@ -547,7 +547,7 @@ public class CategoriaVisao extends javax.swing.JDialog {
     
     private void procedimento_eliminar()
     {
-            int opcao = JOptionPane.showConfirmDialog(null, "Tens a plena certeza que pretendes eliminar essa categria?");
+            int opcao = util.ui.Mensagem.showConfirmDialog(null, "Tens a plena certeza que pretendes eliminar essa categria?");
             
             if ( opcao == JOptionPane.YES_OPTION  ) {
                 
@@ -556,15 +556,15 @@ public class CategoriaVisao extends javax.swing.JDialog {
                     tipoProdutoDao.destroy(this.codigo);
                     adicionar();
                     limpar();
-                    JOptionPane.showMessageDialog(null, "Categoria eliminada com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Categoria eliminada com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
                     
                 } catch (Exception e) {
                     
                     e.printStackTrace();
-                    JOptionPane.showMessageDialog(null, "Erro ao eliminar essa categoria.\nPossivelmente já esta realcionada com alguns produtos", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Erro ao eliminar essa categoria.\nPossivelmente já esta realcionada com alguns produtos", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
                 }
                 
-            }else JOptionPane.showMessageDialog(null, "Categoria não eliminada", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+            }else util.ui.Mensagem.showMessageDialog(null, "Categoria não eliminada", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
             
         
     
@@ -584,7 +584,7 @@ public class CategoriaVisao extends javax.swing.JDialog {
            if (txtTipoProduto.equals("") ) {
                
                txtTipoProduto.requestFocus();
-               JOptionPane.showMessageDialog(null, "Pf. digite a categoria", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+               util.ui.Mensagem.showMessageDialog(null, "Pf. digite a categoria", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
                return false;
             
             }

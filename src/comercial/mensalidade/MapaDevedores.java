@@ -213,7 +213,7 @@ public final class MapaDevedores {
             v.setVisible(true);
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Não foi possível gerar o mapa:\n" + e.getMessage());
+            util.ui.Mensagem.showMessageDialog(null, "Não foi possível gerar o mapa:\n" + e.getMessage());
         }
     }
 

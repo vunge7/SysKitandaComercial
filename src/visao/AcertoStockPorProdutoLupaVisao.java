@@ -339,13 +339,13 @@ public class AcertoStockPorProdutoLupaVisao extends javax.swing.JFrame
 
         if ( motivo.equals( "" ) )
         {
-            JOptionPane.showMessageDialog( null, "Por favor, mencione o motivo do acerto de stock", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Por favor, mencione o motivo do acerto de stock", "AVISO", JOptionPane.WARNING_MESSAGE );
             txtaMotivo.requestFocus();
             return false;
         }else
         if ( qtd_acerto.equals( "" ) )
         {
-            JOptionPane.showMessageDialog( null, "Por favor define a quantidade a acertar no stock", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Por favor define a quantidade a acertar no stock", "AVISO", JOptionPane.WARNING_MESSAGE );
             return false;
         }
         else
@@ -357,7 +357,7 @@ public class AcertoStockPorProdutoLupaVisao extends javax.swing.JFrame
             }
             catch ( Exception e )
             {
-                JOptionPane.showMessageDialog( null, "Tem quer ser um número", "AVISO", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Tem quer ser um número", "AVISO", JOptionPane.WARNING_MESSAGE );
                 return false;
             }
         }
@@ -388,14 +388,14 @@ public class AcertoStockPorProdutoLupaVisao extends javax.swing.JFrame
                                 DocumentoDao.commitTransaction( conexaoTransaction );
                                 AcertoStockVisao.mostrar_qtd_existente( cod_produto, cod_armazem, conexaoTransaction );
                                 conexaoTransaction.close();
-                                JOptionPane.showMessageDialog( null, "Produto actualizado com sucesso!...", "INFO", JOptionPane.INFORMATION_MESSAGE );
+                                util.ui.Mensagem.showMessageDialog( null, "Produto actualizado com sucesso!...", "INFO", JOptionPane.INFORMATION_MESSAGE );
                                 dispose();
                             }
                             else
                             {
                                 DocumentoDao.rollBackTransaction( conexaoTransaction );
                                 conexaoTransaction.close();
-                                JOptionPane.showMessageDialog( null, "Falha ao actualizar no stock", "ERROR", JOptionPane.ERROR_MESSAGE );
+                                util.ui.Mensagem.showMessageDialog( null, "Falha ao actualizar no stock", "ERROR", JOptionPane.ERROR_MESSAGE );
 
                             }
 
@@ -406,7 +406,7 @@ public class AcertoStockPorProdutoLupaVisao extends javax.swing.JFrame
                     {
                         DocumentoDao.rollBackTransaction( conexaoTransaction );
                         conexaoTransaction.close();
-                        JOptionPane.showMessageDialog( null, "Produto não existe no stock seleccionado.", "ERROR", JOptionPane.ERROR_MESSAGE );
+                        util.ui.Mensagem.showMessageDialog( null, "Produto não existe no stock seleccionado.", "ERROR", JOptionPane.ERROR_MESSAGE );
                     }
 
                 }
@@ -414,12 +414,12 @@ public class AcertoStockPorProdutoLupaVisao extends javax.swing.JFrame
                 {
                     DocumentoDao.rollBackTransaction( conexaoTransaction );
                     conexaoTransaction.close();
-                    JOptionPane.showMessageDialog( null, "Falha ao actualizar no stock", "ERROR", JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Falha ao actualizar no stock", "ERROR", JOptionPane.ERROR_MESSAGE );
                 }
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Impossivel realizar o acerto de stock", "ERROR", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Impossivel realizar o acerto de stock", "ERROR", JOptionPane.ERROR_MESSAGE );
             }
         }
     }

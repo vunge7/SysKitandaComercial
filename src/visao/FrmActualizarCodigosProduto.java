@@ -386,7 +386,7 @@ public class FrmActualizarCodigosProduto extends JDialog {
 
             e.printStackTrace();
 
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     this,
                     "Erro ao carregar tabela:\n"
                     + e.getMessage()
@@ -466,7 +466,7 @@ public class FrmActualizarCodigosProduto extends JDialog {
         }
 
         int confirmar =
-                JOptionPane.showConfirmDialog(
+                util.ui.Mensagem.showConfirmDialog(
                         this,
                         mensagem,
                         "Confirmação",
@@ -618,7 +618,7 @@ public class FrmActualizarCodigosProduto extends JDialog {
              */
             linhasEditadas.clear();
 
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     this,
                     totalActualizados
                     + " produtos actualizados com sucesso!"
@@ -632,7 +632,7 @@ public class FrmActualizarCodigosProduto extends JDialog {
 
             em.getTransaction().rollback();
 
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     this,
                     "Erro:\n" + e.getMessage()
             );

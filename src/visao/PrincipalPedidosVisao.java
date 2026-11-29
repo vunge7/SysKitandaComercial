@@ -655,7 +655,7 @@ public class PrincipalPedidosVisao extends javax.swing.JFrame implements Runnabl
         }
         if ( !cartoes.containsKey( ( "MESA " + numero ).toUpperCase() ) )
         {
-            javax.swing.JOptionPane.showMessageDialog( this, "A MESA " + numero + " não existe.\n"
+            util.ui.Mensagem.showMessageDialog( this, "A MESA " + numero + " não existe.\n"
                     + "Pode criá-la em \"Configurar mesas\".", "Gestão de Mesas", javax.swing.JOptionPane.WARNING_MESSAGE );
             txtNumero.selectAll();
             return;
@@ -2094,12 +2094,12 @@ public class PrincipalPedidosVisao extends javax.swing.JFrame implements Runnabl
             turnoDao.create( this.turno );
             controlo_turno();
             procedimento_abrir_mesas();
-            JOptionPane.showMessageDialog( null, "Abertura efectuada com sucesso!..." );
+            util.ui.Mensagem.showMessageDialog( null, "Abertura efectuada com sucesso!..." );
         }
         catch ( Exception e )
         {
 
-            JOptionPane.showMessageDialog( null, "Falha na abertura do 1º turno!...", "ERRO", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha na abertura do 1º turno!...", "ERRO", JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -2122,17 +2122,17 @@ public class PrincipalPedidosVisao extends javax.swing.JFrame implements Runnabl
                 turnoDao.create( this.turno );
                 controlo_turno();
                 procedimento_abrir_mesas();
-                JOptionPane.showMessageDialog( null, "Abertura efectuada com sucesso!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Abertura efectuada com sucesso!..." );
             }
             catch ( Exception e )
             {
-                JOptionPane.showMessageDialog( null, "Falha na abertura do 2º turno!...", "ERRO", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha na abertura do 2º turno!...", "ERRO", JOptionPane.ERROR_MESSAGE );
             }
 
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Impossivel abrir o 2º turno sem fechar o 1º turno!...", "ERRO", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Impossivel abrir o 2º turno sem fechar o 1º turno!...", "ERRO", JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -2245,7 +2245,7 @@ public class PrincipalPedidosVisao extends javax.swing.JFrame implements Runnabl
 //String rodar_camando = "cmd /c mysqldump --single-transaction=TRUE -uroot -pDoV90x?# --dump-date --triggers --add-drop-database  --routines --skip-quote-names --compact --skip-opt --skip-set-charset --hex-blob --add-locks --disable-keys --lock-tables  --databases kitanda_db > \"..\\BD_BACKUP\\_database_backup_" + data + ".sql\"";
         Process rodarComandoWindows = rodarComandoWindows( rodar_camando, true );
 
-//        JOptionPane.showMessageDialog ( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
+//        util.ui.Mensagem.showMessageDialog( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
         System.err.println( "Backup realizado com sucesso! " );
 
     }

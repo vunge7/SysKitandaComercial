@@ -48,7 +48,7 @@ public class LeitorVideoAjuda extends JDialog {
     /** Abre o vídeo; se o ficheiro não existir, avisa. */
     public static void abrir(Window dono, File ficheiro, String pergunta) {
         if (ficheiro == null || !ficheiro.isFile()) {
-            JOptionPane.showMessageDialog(dono, "O vídeo desta ajuda ainda não está instalado:\n"
+            util.ui.Mensagem.showMessageDialog(dono, "O vídeo desta ajuda ainda não está instalado:\n"
                     + (ficheiro == null ? "" : ficheiro.getPath()), "Ajuda", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
@@ -56,7 +56,7 @@ public class LeitorVideoAjuda extends JDialog {
             new LeitorVideoAjuda(dono, VideoAjuda.ler(ficheiro), pergunta).setVisible(true);
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(dono, "Não foi possível abrir o vídeo: " + e.getMessage(), "Ajuda", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(dono, "Não foi possível abrir o vídeo: " + e.getMessage(), "Ajuda", JOptionPane.WARNING_MESSAGE);
         }
     }
 

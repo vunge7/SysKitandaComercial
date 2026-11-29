@@ -53,10 +53,10 @@ public class ListaPedidos {
                 new JasperViewer(jasperPrint, false).setVisible(true);
                 return true;
             }
-            JOptionPane.showMessageDialog(null, "Este lugar não tem consumo para mostrar.", "Conta do lugar", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Este lugar não tem consumo para mostrar.", "Conta do lugar", JOptionPane.WARNING_MESSAGE);
         } catch (JRException jex) {
             jex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Não foi possível mostrar a conta do lugar:\n" + jex.getMessage());
+            util.ui.Mensagem.showMessageDialog(null, "Não foi possível mostrar a conta do lugar:\n" + jex.getMessage());
         }
         return false;
     }
@@ -116,15 +116,15 @@ public class ListaPedidos {
                 JasperViewer jasperViewer = new JasperViewer(jasperPrint, false);
                 jasperViewer.setVisible(true);
             } else {
-                JOptionPane.showMessageDialog(null, "ERRO AO TENTAR MOSTRAR O RECIBO!...", "ERROR", JOptionPane.ERROR_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "ERRO AO TENTAR MOSTRAR O RECIBO!...", "ERROR", JOptionPane.ERROR_MESSAGE);
             }
             
         } catch (JRException jex) {
             jex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR O RCIBO");
+            util.ui.Mensagem.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR O RCIBO");
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "ERRO AO TENTAR MOSTRAR O RECIBO");
+            util.ui.Mensagem.showMessageDialog(null, "ERRO AO TENTAR MOSTRAR O RECIBO");
         }
 
         }
@@ -156,15 +156,15 @@ public class ListaPedidos {
                 JasperViewer jasperViewer = new JasperViewer(jasperPrint, false);
                 jasperViewer.setVisible(true);
             } else {
-                JOptionPane.showMessageDialog(null, "ERRO AO TENTAR MOSTRAR O RECIBO!...", "ERROR", JOptionPane.ERROR_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "ERRO AO TENTAR MOSTRAR O RECIBO!...", "ERROR", JOptionPane.ERROR_MESSAGE);
             }
             
         } catch (JRException jex) {
             jex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR O RCIBO");
+            util.ui.Mensagem.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR O RCIBO");
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "ERRO AO TENTAR MOSTRAR O RECIBO");
+            util.ui.Mensagem.showMessageDialog(null, "ERRO AO TENTAR MOSTRAR O RECIBO");
         }
 
         }
@@ -192,15 +192,15 @@ public class ListaPedidos {
                 JasperViewer jasperViewer = new JasperViewer(jasperPrint, false);
                 jasperViewer.setVisible(true);
             } else {
-                JOptionPane.showMessageDialog(null, "ERRO AO TENTAR MOSTRAR O RECIBO!...", "ERROR", JOptionPane.ERROR_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "ERRO AO TENTAR MOSTRAR O RECIBO!...", "ERROR", JOptionPane.ERROR_MESSAGE);
             }
             
         } catch (JRException jex) {
             jex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR O RCIBO");
+            util.ui.Mensagem.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR O RCIBO");
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "ERRO AO TENTAR MOSTRAR O RECIBO");
+            util.ui.Mensagem.showMessageDialog(null, "ERRO AO TENTAR MOSTRAR O RECIBO");
         }
 
         }

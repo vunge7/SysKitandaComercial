@@ -80,19 +80,19 @@ public class ListaVendasSegundoTurno
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Nao Existe Listagem!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Nao Existe Listagem!..." );
             }
         }
         catch ( JRException jex )
         {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR O RELATORIO!..." );
+            util.ui.Mensagem.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR O RELATORIO!..." );
         }
         catch ( Exception ex )
         {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog( null, "ERRO AO TENTAR O RELATORIO!..." );
+            util.ui.Mensagem.showMessageDialog( null, "ERRO AO TENTAR O RELATORIO!..." );
         }
 
     }

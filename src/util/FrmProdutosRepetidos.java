@@ -529,7 +529,7 @@ public class FrmProdutosRepetidos extends JDialog {
 
             e.printStackTrace();
 
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     this,
                     "Erro ao carregar tabela:\n"
                     + e.getMessage()
@@ -547,7 +547,7 @@ public class FrmProdutosRepetidos extends JDialog {
     private void guardarAlteracoes() {
 
         int confirmar =
-                JOptionPane.showConfirmDialog(
+                util.ui.Mensagem.showConfirmDialog(
                         this,
                         "Deseja guardar as alterações?",
                         "Confirmação",
@@ -654,7 +654,7 @@ public class FrmProdutosRepetidos extends JDialog {
 
             em.getTransaction().commit();
 
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     this,
                     "Alterações guardadas com sucesso!"
             );
@@ -667,7 +667,7 @@ public class FrmProdutosRepetidos extends JDialog {
 
             em.getTransaction().rollback();
 
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     this,
                     "Erro:\n" + e.getMessage()
             );
@@ -697,7 +697,7 @@ public class FrmProdutosRepetidos extends JDialog {
         }
 
         int confirmar =
-                JOptionPane.showConfirmDialog(
+                util.ui.Mensagem.showConfirmDialog(
                         this,
                         mensagem,
                         "Confirmação",
@@ -760,7 +760,7 @@ public class FrmProdutosRepetidos extends JDialog {
 
             em.getTransaction().commit();
 
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     this,
                     rbActivos.isSelected()
                     ? "Produtos ocultados com sucesso!"
@@ -775,7 +775,7 @@ public class FrmProdutosRepetidos extends JDialog {
 
             em.getTransaction().rollback();
 
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     this,
                     "Erro:\n" + e.getMessage()
             );

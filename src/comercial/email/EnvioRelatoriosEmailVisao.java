@@ -389,7 +389,7 @@ public class EnvioRelatoriosEmailVisao extends JDialog {
 
     private void erro(String accao, Exception e) {
         e.printStackTrace();
-        JOptionPane.showMessageDialog(this, "Não foi possível " + accao + ":\n" + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+        util.ui.Mensagem.showMessageDialog(this, "Não foi possível " + accao + ":\n" + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
     }
 
     // =====================================================================
@@ -421,17 +421,17 @@ public class EnvioRelatoriosEmailVisao extends JDialog {
             {"", chFecho}
         });
         while (true) {
-            if (JOptionPane.showConfirmDialog(this, f, original == null ? "Novo contacto" : "Editar contacto",
+            if (util.ui.Mensagem.showConfirmDialog(this, f, original == null ? "Novo contacto" : "Editar contacto",
                     JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
                 return;
             }
             String numero = EmailDados.normalizarEmail(tfNumero.getText());
             if (tfNome.getText().trim().isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Indique o nome.", "Contacto", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(this, "Indique o nome.", "Contacto", JOptionPane.WARNING_MESSAGE);
                 continue;
             }
             if (numero == null) {
-                JOptionPane.showMessageDialog(this, "O endereço de e-mail não é válido.", "Contacto", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(this, "O endereço de e-mail não é válido.", "Contacto", JOptionPane.WARNING_MESSAGE);
                 continue;
             }
             c.nome = tfNome.getText().trim();
@@ -443,7 +443,7 @@ public class EnvioRelatoriosEmailVisao extends JDialog {
                 EmailDados.gravarContacto(cn(), c);
             } catch (SQLException e) {
                 if (e.getErrorCode() == 1062) {
-                    JOptionPane.showMessageDialog(this, "Já existe um contacto com o e-mail " + EmailDados.legivel(numero) + ".",
+                    util.ui.Mensagem.showMessageDialog(this, "Já existe um contacto com o e-mail " + EmailDados.legivel(numero) + ".",
                             "Contacto", JOptionPane.WARNING_MESSAGE);
                     continue;
                 }
@@ -451,7 +451,7 @@ public class EnvioRelatoriosEmailVisao extends JDialog {
                 return;
             }
             carregarContactos(c.id);
-            if (original == null && JOptionPane.showConfirmDialog(this, "Quer já marcar um horário de envio para " + c.nome + "?",
+            if (original == null && util.ui.Mensagem.showConfirmDialog(this, "Quer já marcar um horário de envio para " + c.nome + "?",
                     "Novo contacto", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
                 editarHorario(null);
             }
@@ -461,7 +461,7 @@ public class EnvioRelatoriosEmailVisao extends JDialog {
 
     private void removerContacto() {
         Contacto c = contactoSeleccionado();
-        if (c == null || JOptionPane.showConfirmDialog(this, "Remover " + c.nome + " e todos os horários dele?\n"
+        if (c == null || util.ui.Mensagem.showConfirmDialog(this, "Remover " + c.nome + " e todos os horários dele?\n"
                 + "(O histórico de envios fica.)", "Remover contacto", JOptionPane.YES_NO_OPTION,
                 JOptionPane.WARNING_MESSAGE) != JOptionPane.YES_OPTION) {
             return;
@@ -518,7 +518,7 @@ public class EnvioRelatoriosEmailVisao extends JDialog {
             {"", chActivo}
         });
         while (true) {
-            if (JOptionPane.showConfirmDialog(this, f, original == null ? "Novo horário de envio" : "Editar horário",
+            if (util.ui.Mensagem.showConfirmDialog(this, f, original == null ? "Novo horário de envio" : "Editar horário",
                     JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
                 return;
             }
@@ -528,7 +528,7 @@ public class EnvioRelatoriosEmailVisao extends JDialog {
             }
             List<RelatorioWhatsApp> rels = escolhidos(chRel);
             if (dias.indexOf("1") < 0 || rels.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Escolha pelo menos um dia e um relatório.", "Horário", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(this, "Escolha pelo menos um dia e um relatório.", "Horário", JOptionPane.WARNING_MESSAGE);
                 continue;
             }
             a.hora = new SimpleDateFormat("HH:mm").format((Date) spHora.getValue());
@@ -548,7 +548,7 @@ public class EnvioRelatoriosEmailVisao extends JDialog {
 
     private void removerHorario() {
         Agendamento a = horarioSeleccionado();
-        if (a == null || JOptionPane.showConfirmDialog(this, "Remover o envio das " + a.hora + "?", "Remover horário",
+        if (a == null || util.ui.Mensagem.showConfirmDialog(this, "Remover o envio das " + a.hora + "?", "Remover horário",
                 JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
             return;
         }
@@ -622,7 +622,7 @@ public class EnvioRelatoriosEmailVisao extends JDialog {
             }
         }
         if (activos.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Registe primeiro um contacto activo.", "Enviar agora", JOptionPane.INFORMATION_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(this, "Registe primeiro um contacto activo.", "Enviar agora", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
         Contacto foco = contactoSeleccionado();
@@ -665,13 +665,13 @@ public class EnvioRelatoriosEmailVisao extends JDialog {
         }
         List<RelatorioWhatsApp> rels = escolhidos(chRel);
         if (para.isEmpty() || rels.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Escolha pelo menos um contacto e um relatório.", "Enviar agora", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(this, "Escolha pelo menos um contacto e um relatório.", "Enviar agora", JOptionPane.WARNING_MESSAGE);
             return;
         }
         EmailEnvio envio = EmailEnvio.daBase(cn());
         String problema = envio.problemaConfiguracao();
         if (problema != null) {
-            JOptionPane.showMessageDialog(this, problema + "\nUse \"Configurar e-mail\".", "Enviar agora", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(this, problema + "\nUse \"Configurar e-mail\".", "Enviar agora", JOptionPane.WARNING_MESSAGE);
             return;
         }
         new ProgressoEnvio(para, rels, envio).iniciar();
@@ -803,12 +803,12 @@ public class EnvioRelatoriosEmailVisao extends JDialog {
         };
         btTeste.addActionListener(e -> testar(new EmailEnvio(valores.get()), tudo));
 
-        if (JOptionPane.showConfirmDialog(this, tudo, "Configurar e-mail", JOptionPane.OK_CANCEL_OPTION,
+        if (util.ui.Mensagem.showConfirmDialog(this, tudo, "Configurar e-mail", JOptionPane.OK_CANCEL_OPTION,
                 JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
             return;
         }
         if (EmailDados.normalizarEmail(tfConta.getText()) == null) {
-            JOptionPane.showMessageDialog(this, "A conta que envia não é um e-mail válido. Nada foi gravado.", "Configurar e-mail",
+            util.ui.Mensagem.showMessageDialog(this, "A conta que envia não é um e-mail válido. Nada foi gravado.", "Configurar e-mail",
                     JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -823,7 +823,7 @@ public class EnvioRelatoriosEmailVisao extends JDialog {
     private void testar(EmailEnvio envio, Component pai) {
         String problema = envio.problemaConfiguracao();
         if (problema != null) {
-            JOptionPane.showMessageDialog(pai, problema, "Teste", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(pai, problema, "Teste", JOptionPane.WARNING_MESSAGE);
             return;
         }
         Contacto c = contactoSeleccionado();
@@ -832,7 +832,7 @@ public class EnvioRelatoriosEmailVisao extends JDialog {
         String para = EmailDados.normalizarEmail(n);
         if (para == null) {
             if (n != null) {
-                JOptionPane.showMessageDialog(pai, "O endereço de e-mail não é válido.", "Teste", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(pai, "O endereço de e-mail não é válido.", "Teste", JOptionPane.WARNING_MESSAGE);
             }
             return;
         }
@@ -847,12 +847,12 @@ public class EnvioRelatoriosEmailVisao extends JDialog {
             String detalhe = envio.enviar(cn(), para, um);
             EmailDados.registarEnvio(cn(), null, "Teste", para, "Mensagem de teste", EmailDados.MODO_MANUAL,
                     EmailDados.ESTADO_ENVIADO, detalhe, usuario);
-            JOptionPane.showMessageDialog(pai, "E-mail de teste enviado de " + envio.utilizador() + " para " + para
+            util.ui.Mensagem.showMessageDialog(pai, "E-mail de teste enviado de " + envio.utilizador() + " para " + para
                     + ".\nConfirme na caixa de entrada (e no Spam, na primeira vez).", "Teste", JOptionPane.INFORMATION_MESSAGE);
         } catch (Exception e) {
             EmailDados.registarEnvio(cn(), null, "Teste", para, "Mensagem de teste", EmailDados.MODO_MANUAL,
                     EmailDados.ESTADO_FALHOU, e.getMessage(), usuario);
-            JOptionPane.showMessageDialog(pai, "O teste falhou:\n" + e.getMessage()
+            util.ui.Mensagem.showMessageDialog(pai, "O teste falhou:\n" + e.getMessage()
                     + "\n\nGmail: confirme a palavra-passe de aplicação; outras contas: servidor, porta e segurança.",
                     "Teste", JOptionPane.ERROR_MESSAGE);
         } finally {

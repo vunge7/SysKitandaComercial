@@ -432,18 +432,18 @@ public class RelatorioLavandariaVisao extends javax.swing.JFrame
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Atenção: Não existem recolhas para esta data!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Atenção: Não existem recolhas para esta data!..." );
             }
         }
         catch ( JRException jex )
         {
             jex.printStackTrace();
-            JOptionPane.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR A RECOLHA!..." );
+            util.ui.Mensagem.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR A RECOLHA!..." );
         }
         catch ( Exception ex )
         {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog( null, "ERRO AO TENTAR MOSTRAR A RECOLHA!..." );
+            util.ui.Mensagem.showMessageDialog( null, "ERRO AO TENTAR MOSTRAR A RECOLHA!..." );
         }
     }
 
@@ -478,18 +478,18 @@ public class RelatorioLavandariaVisao extends javax.swing.JFrame
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Atenção: Não existem recolhas para esta data!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Atenção: Não existem recolhas para esta data!..." );
             }
         }
         catch ( JRException jex )
         {
             jex.printStackTrace();
-            JOptionPane.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR A RECOLHA!..." );
+            util.ui.Mensagem.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR A RECOLHA!..." );
         }
         catch ( Exception ex )
         {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog( null, "ERRO AO TENTAR MOSTRAR A RECOLHA!..." );
+            util.ui.Mensagem.showMessageDialog( null, "ERRO AO TENTAR MOSTRAR A RECOLHA!..." );
         }
     }
 
@@ -630,19 +630,19 @@ public class RelatorioLavandariaVisao extends javax.swing.JFrame
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Nao Existem Usuarios Para essa Listagen!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Nao Existem Usuarios Para essa Listagen!..." );
             }
         }
         catch ( JRException jex )
         {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR OS USUARIOS!..." );
+            util.ui.Mensagem.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR OS USUARIOS!..." );
         }
         catch ( Exception ex )
         {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog( null, "ERRO AO TENTAR OS USUARIOS!..." );
+            util.ui.Mensagem.showMessageDialog( null, "ERRO AO TENTAR OS USUARIOS!..." );
         }
 
     }

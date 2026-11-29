@@ -741,7 +741,7 @@ public class MetodosUtil {
             if (diferenca_dia == 0) {
                 return false;
             }
-            JOptionPane.showMessageDialog(null, "Faltam " + diferenca_dia + "  dias para a licença terminar \nContacte-nos: 923409284/940537124", "AVISO", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Faltam " + diferenca_dia + "  dias para a licença terminar \nContacte-nos: 923409284/940537124", "AVISO", JOptionPane.WARNING_MESSAGE);
 
         }
         return true;
@@ -2472,12 +2472,12 @@ public class MetodosUtil {
                 }
 
                 bw.write(texto);
-                JOptionPane.showMessageDialog(null, "Ficheiro SAF-T criado com sucesso!...");
+                util.ui.Mensagem.showMessageDialog(null, "Ficheiro SAF-T criado com sucesso!...");
             } catch (FileNotFoundException ex) {
                 Logger.getLogger(MetodosUtil.class.getName()).log(Level.SEVERE, null, ex);
             }
         } catch (IOException ex) {
-            JOptionPane.showMessageDialog(null, "Erro ao criar o ficheiro", "ERRO", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Erro ao criar o ficheiro", "ERRO", JOptionPane.ERROR_MESSAGE);
             Logger.getLogger(MetodosUtil.class.getName()).log(Level.SEVERE, null, ex);
         }
     }
@@ -2490,12 +2490,12 @@ public class MetodosUtil {
                 }
 
                 bw.write(texto);
-                //JOptionPane.showMessageDialog( null, "Ficheiro SAF-T criado com sucesso!..." );
+                //util.ui.Mensagem.showMessageDialog( null, "Ficheiro SAF-T criado com sucesso!..." );
             } catch (FileNotFoundException ex) {
                 Logger.getLogger(MetodosUtil.class.getName()).log(Level.SEVERE, null, ex);
             }
         } catch (IOException ex) {
-            JOptionPane.showMessageDialog(null, "Erro ao criar o ficheiro", "ERRO", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Erro ao criar o ficheiro", "ERRO", JOptionPane.ERROR_MESSAGE);
             Logger.getLogger(MetodosUtil.class.getName()).log(Level.SEVERE, null, ex);
         }
     }
@@ -3071,7 +3071,7 @@ public class MetodosUtil {
 ////String rodar_camando = "cmd /c mysqldump --single-transaction=TRUE -uroot -pDoV90x?# --dump-date --triggers --add-drop-database  --routines --skip-quote-names --compact --skip-opt --skip-set-charset --hex-blob --add-locks --disable-keys --lock-tables  --databases kitanda_db > \"..\\BD_BACKUP\\_database_backup_" + data + ".sql\"";
 //        Process rodarComandoWindows = rodarComandoWindows( rodar_camando, true );
 //
-////        JOptionPane.showMessageDialog ( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
+////        util.ui.Mensagem.showMessageDialog( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
 //        System.err.println( "Backup realizado com sucesso! " );
 //
 //    }
@@ -3082,7 +3082,7 @@ public class MetodosUtil {
 //String rodar_camando = "cmd /c mysqldump --single-transaction=TRUE -uroot -pDoV90x?# --dump-date --triggers --add-drop-database  --routines --skip-quote-names --compact --skip-opt --skip-set-charset --hex-blob --add-locks --disable-keys --lock-tables  --databases kitanda_db > \"..\\BD_BACKUP\\_database_backup_" + data + ".sql\"";
         Process rodarComandoWindows = rodarComandoWindows(rodar_camando, true);
 
-//        JOptionPane.showMessageDialog ( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
+//        util.ui.Mensagem.showMessageDialog( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
         System.err.println("Backup realizado com sucesso! ");
 
     }
@@ -3741,11 +3741,11 @@ public class MetodosUtil {
     public static void showMessageUtil(String mensagen, String tipo_mensagem) {
 
         if (tipo_mensagem.equals(TIPO_MENSAGEM_AVISO)) {
-            JOptionPane.showMessageDialog(null, mensagen, TIPO_MENSAGEM_AVISO, JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, mensagen, TIPO_MENSAGEM_AVISO, JOptionPane.WARNING_MESSAGE);
         } else if (tipo_mensagem.equals(TIPO_MENSAGEM_ERRO)) {
-            JOptionPane.showMessageDialog(null, mensagen, TIPO_MENSAGEM_ERRO, JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, mensagen, TIPO_MENSAGEM_ERRO, JOptionPane.ERROR_MESSAGE);
         } else if (tipo_mensagem.equals(TIPO_MENSAGEM_INFOR)) {
-            JOptionPane.showMessageDialog(null, mensagen, TIPO_MENSAGEM_INFOR, JOptionPane.INFORMATION_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, mensagen, TIPO_MENSAGEM_INFOR, JOptionPane.INFORMATION_MESSAGE);
         }
 
     }
@@ -4096,7 +4096,7 @@ public class MetodosUtil {
     }
 
     public static int getConfirmacaoDialog(String message) {
-        return JOptionPane.showConfirmDialog(null, message, "Aviso", JOptionPane.YES_OPTION);
+        return util.ui.Mensagem.showConfirmDialog(null, message, "Aviso", JOptionPane.YES_OPTION);
     }
 
     public static void remover_itens_carrinho(JTable tabela) {
@@ -4168,9 +4168,9 @@ public class MetodosUtil {
             }
 
         } catch (JRException jex) {
-            JOptionPane.showMessageDialog(null, "Falha ao converter o report em pdf.\nErro: " + jex.getLocalizedMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Falha ao converter o report em pdf.\nErro: " + jex.getLocalizedMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(null, "Falha ao converter o report em pdf.\nErro: " + ex.getLocalizedMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Falha ao converter o report em pdf.\nErro: " + ex.getLocalizedMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -4410,7 +4410,7 @@ public class MetodosUtil {
             return true;
         } else {
             if (maior_data_1_data_2(dataComputador, dataFecho)) {
-                JOptionPane.showMessageDialog(null, "Licença expirada.\nContacte a DVML para a renovação.\nTel: 921 73 41 26", "Aviso", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Licença expirada.\nContacte a DVML para a renovação.\nTel: 921 73 41 26", "Aviso", JOptionPane.WARNING_MESSAGE);
                 return false;
             }
             return true;
@@ -4435,7 +4435,7 @@ public class MetodosUtil {
         }
 
         if (diferenca <= 30 && diferenca > 0) {
-            JOptionPane.showMessageDialog(null, "Faltam " + diferenca + " dia(s) para a sua licença expirar.\nContacte a DVML.-Tel: 921 73 41 26");
+            util.ui.Mensagem.showMessageDialog(null, "Faltam " + diferenca + " dia(s) para a sua licença expirar.\nContacte a DVML.-Tel: 921 73 41 26");
         } else {
             System.out.println("DIFERENCA: " + diferenca);
         }
@@ -5074,13 +5074,13 @@ public class MetodosUtil {
                 DocumentosController.commit(conexaoTransaction);
                 conexaoTransaction.close();
             } else {
-                JOptionPane.showMessageDialog(null, "Falha ao abrir o caixa", "Aviso", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Falha ao abrir o caixa", "Aviso", JOptionPane.WARNING_MESSAGE);
             }
 
 //            RootVisao.alterar_status_botao();
 //            JanelaFrontOfficeLavandariaVisao.alterar_status_botao();
         } catch (HeadlessException e) {
-            JOptionPane.showMessageDialog(null, "Falha ao abrir o caixa: " + e.getLocalizedMessage(), "Falha", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Falha ao abrir o caixa: " + e.getLocalizedMessage(), "Falha", JOptionPane.ERROR_MESSAGE);
             DocumentosController.rollback(conexaoTransaction);
             conexaoTransaction.close();
         }
@@ -5187,7 +5187,7 @@ public class MetodosUtil {
 //            catch ( Exception e )
 //            {
 //
-//                JOptionPane.showMessageDialog( null, "Falha ao processar os relatórios.\nFalha: " + e.getLocalizedMessage(),
+//                util.ui.Mensagem.showMessageDialog( null, "Falha ao processar os relatórios.\nFalha: " + e.getLocalizedMessage(),
 //                        "Falha", JOptionPane.ERROR_MESSAGE );
 //                DocumentosController.rollback( conexaoTransaction );
 //                conexaoTransaction.close();
@@ -5286,7 +5286,7 @@ public class MetodosUtil {
                 conexaoTransaction.close();
                 System.out.println("Fecho realizado com sucesso!...");
             } catch (Exception e) {
-                JOptionPane.showMessageDialog(null, "Falha ao processar os relatórios.\nFalha: " + e.getLocalizedMessage(),
+                util.ui.Mensagem.showMessageDialog(null, "Falha ao processar os relatórios.\nFalha: " + e.getLocalizedMessage(),
                         "Falha", JOptionPane.ERROR_MESSAGE);
                 DocumentosController.rollback(conexaoTransaction);
                 conexaoTransaction.close();

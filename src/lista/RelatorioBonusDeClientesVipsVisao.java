@@ -618,15 +618,15 @@ public class RelatorioBonusDeClientesVipsVisao extends javax.swing.JFrame {
                            lb_total.setText(   String.valueOf(  getTotal() )    );
                      
                  }else {
-                      JOptionPane.showMessageDialog(null, "Não existe vendas registradas para o cliente seleccionado neste período", "AVISO", JOptionPane.WARNING_MESSAGE);
+                      util.ui.Mensagem.showMessageDialog(null, "Não existe vendas registradas para o cliente seleccionado neste período", "AVISO", JOptionPane.WARNING_MESSAGE);
                 }
                     
-             }else JOptionPane.showMessageDialog(null, "Caro usário define a percentagem de ganho","AVISO", JOptionPane.WARNING_MESSAGE);
+             }else util.ui.Mensagem.showMessageDialog(null, "Caro usário define a percentagem de ganho","AVISO", JOptionPane.WARNING_MESSAGE);
 
         } catch (Exception e) {
             e.printStackTrace();
              lb_total.setText("");
-             JOptionPane.showMessageDialog(null, "Não há registro para esse armazém", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+             util.ui.Mensagem.showMessageDialog(null, "Não há registro para esse armazém", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
         }
      
     }

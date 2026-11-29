@@ -371,7 +371,7 @@ public class ListarRelatorioQuebras extends javax.swing.JFrame {
 
             
         } catch (Exception e) {
-             JOptionPane.showMessageDialog(null, "Não há registro para este intervalo de datas", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+             util.ui.Mensagem.showMessageDialog(null, "Não há registro para este intervalo de datas", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
         }
     
     

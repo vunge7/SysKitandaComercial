@@ -308,7 +308,7 @@ public class MesasCadastroVisao extends JDialog {
             notificar();
         }
         if (!falhas.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Não foi possível criar: " + String.join(", ", falhas)
+            util.ui.Mensagem.showMessageDialog(this, "Não foi possível criar: " + String.join(", ", falhas)
                     + "\n(pode já existir uma mesa com esse nome).", "Mesas", JOptionPane.WARNING_MESSAGE);
         }
         spNumero.setValue(proximoNumero());
@@ -326,13 +326,13 @@ public class MesasCadastroVisao extends JDialog {
         EstadoMesa em = escolhida.getEstado();
         int usos = mesasController.contarUtilizacoes(em.codigo);
         if (usos > 0) {
-            JOptionPane.showMessageDialog(this,
+            util.ui.Mensagem.showMessageDialog(this,
                     em.designacao + " já tem pedidos ou vendas registados e não pode ser eliminada:\n"
                     + "o histórico (facturas, relatórios) continua a apontar para ela.",
                     "Mesas", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        int r = JOptionPane.showConfirmDialog(this, "Eliminar a " + em.designacao + "?",
+        int r = util.ui.Mensagem.showConfirmDialog(this, "Eliminar a " + em.designacao + "?",
                 "Mesas", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
         if (r != JOptionPane.YES_OPTION) {
             return;
@@ -344,7 +344,7 @@ public class MesasCadastroVisao extends JDialog {
             spNumero.setValue(proximoNumero());
             actualizarPrevia();
         } else {
-            JOptionPane.showMessageDialog(this, "Não foi possível eliminar a " + em.designacao + ".",
+            util.ui.Mensagem.showMessageDialog(this, "Não foi possível eliminar a " + em.designacao + ".",
                     "Mesas", JOptionPane.ERROR_MESSAGE);
         }
     }

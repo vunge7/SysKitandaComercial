@@ -308,7 +308,7 @@ public class ConfiguracaoTaloesVisao extends JDialog {
             }
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Não foi possível ler os produtos:\n" + e.getMessage(),
+            util.ui.Mensagem.showMessageDialog(this, "Não foi possível ler os produtos:\n" + e.getMessage(),
                     getTitle(), JOptionPane.ERROR_MESSAGE);
         }
         txtImpCozinha.setText(impCozinhaOriginal);
@@ -374,7 +374,7 @@ public class ConfiguracaoTaloesVisao extends JDialog {
         if (n == 0) {
             return;
         }
-        if (n > 50 && JOptionPane.showConfirmDialog(this, "Mudar " + n + " produtos para \"" + d.rotulo + "\"?",
+        if (n > 50 && util.ui.Mensagem.showConfirmDialog(this, "Mudar " + n + " produtos para \"" + d.rotulo + "\"?",
                 getTitle(), JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
             return;
         }
@@ -449,7 +449,7 @@ public class ConfiguracaoTaloesVisao extends JDialog {
             }
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Não foi possível gravar (nada foi alterado):\n" + e.getMessage(),
+            util.ui.Mensagem.showMessageDialog(this, "Não foi possível gravar (nada foi alterado):\n" + e.getMessage(),
                     getTitle(), JOptionPane.ERROR_MESSAGE);
             return;
         }
@@ -476,7 +476,7 @@ public class ConfiguracaoTaloesVisao extends JDialog {
         if (tabela.isEditing()) {
             tabela.getCellEditor().stopCellEditing();
         }
-        if ((pendentes() > 0 || impressorasMudaram()) && JOptionPane.showConfirmDialog(this,
+        if ((pendentes() > 0 || impressorasMudaram()) && util.ui.Mensagem.showConfirmDialog(this,
                 "Há alterações por gravar. Sair sem gravar?", getTitle(), JOptionPane.YES_NO_OPTION,
                 JOptionPane.WARNING_MESSAGE) != JOptionPane.YES_OPTION) {
             return;

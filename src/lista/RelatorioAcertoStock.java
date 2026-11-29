@@ -309,19 +309,19 @@ public class RelatorioAcertoStock extends javax.swing.JFrame
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Nao existe registo para este intervalo de datas!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Nao existe registo para este intervalo de datas!..." );
             }
         }
         catch ( JRException jex )
         {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog( null, "Falha ao tentar mostrar o relatório!..." );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao tentar mostrar o relatório!..." );
         }
         catch ( Exception ex )
         {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Erro ao tentar mostrar o relatório!..." );
+            util.ui.Mensagem.showMessageDialog( null, "Erro ao tentar mostrar o relatório!..." );
         }
     }
 

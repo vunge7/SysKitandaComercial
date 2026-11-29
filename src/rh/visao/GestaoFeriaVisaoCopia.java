@@ -966,11 +966,11 @@ public class GestaoFeriaVisaoCopia extends javax.swing.JFrame
                 actualizarDatas();
                 limpar();
                 busca_pedido_ferias();
-                JOptionPane.showMessageDialog( null, "Pedido Efectuado Com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Pedido Efectuado Com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
             }
             catch ( Exception e )
             {
-                JOptionPane.showMessageDialog( null, "Falha ao Registrar o Pedido de Férias", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao Registrar o Pedido de Férias", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
             }
 
         }
@@ -979,7 +979,7 @@ public class GestaoFeriaVisaoCopia extends javax.swing.JFrame
 
     private void procedimento_elimniar()
     {
-        if ( JOptionPane.YES_OPTION == JOptionPane.showConfirmDialog( null, "Tens a Plena Certeza que Pretendes Eliminar Falta ?  " ) )
+        if ( JOptionPane.YES_OPTION == util.ui.Mensagem.showConfirmDialog( null, "Tens a Plena Certeza que Pretendes Eliminar Falta ?  " ) )
         {
             try
             {
@@ -988,11 +988,11 @@ public class GestaoFeriaVisaoCopia extends javax.swing.JFrame
                 eliminar_pedido_feria();
                 busca_pedido_ferias();
                 limpar();
-                JOptionPane.showMessageDialog( null, "Registro Eliminado com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Registro Eliminado com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
             }
             catch ( Exception e )
             {
-                JOptionPane.showMessageDialog( null, "Falha ao Eliminar o Falta", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao Eliminar o Falta", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
             }
 
         }
@@ -1193,12 +1193,12 @@ public class GestaoFeriaVisaoCopia extends javax.swing.JFrame
 
         if ( dcDataComeco.getCalendar() == null )
         {
-            JOptionPane.showMessageDialog( null, "Caro usuário seleccione a data de começo.", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Caro usuário seleccione a data de começo.", "Aviso", JOptionPane.WARNING_MESSAGE );
             return false;
         }
         else if ( dcDataTermino.getCalendar() == null )
         {
-            JOptionPane.showMessageDialog( null, "Caro usuário seleccione a data de termino.", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Caro usuário seleccione a data de termino.", "Aviso", JOptionPane.WARNING_MESSAGE );
             return false;
         }
 
@@ -1215,7 +1215,7 @@ public class GestaoFeriaVisaoCopia extends javax.swing.JFrame
             if ( MetodosUtil.menor_data_1_data_2_ignore_time( data_1, data_actual ) )
             {
                 dcDataComeco.setDate( null );
-                JOptionPane.showMessageDialog( null, "Caro usário a data de começo não pooder menor do que a data actual do sistema", "Aviso", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Caro usário a data de começo não pooder menor do que a data actual do sistema", "Aviso", JOptionPane.WARNING_MESSAGE );
 
             }
             else
@@ -1228,7 +1228,7 @@ public class GestaoFeriaVisaoCopia extends javax.swing.JFrame
                     //if ( MetodosUtil.maior_data_1_data_2( data_1, data_2 ) )
                     {
                         dcDataComeco.setDate( null );
-                        JOptionPane.showMessageDialog( null, "Caro usário a data de começo não poder ser maior ou igual do que a data de término.", "Aviso", JOptionPane.WARNING_MESSAGE );
+                        util.ui.Mensagem.showMessageDialog( null, "Caro usário a data de começo não poder ser maior ou igual do que a data de término.", "Aviso", JOptionPane.WARNING_MESSAGE );
                     }
                     diferencaDatasMaiorDiasUteis();
 //                    else if ( diferencaDatasMaiorDiasUteis() )
@@ -1236,7 +1236,7 @@ public class GestaoFeriaVisaoCopia extends javax.swing.JFrame
 ////                        lb_dias_ferias_normal.setText( "0" );
 ////                        lb_dias_uteis_planificados.setText( "0" );
 //                        dcDataComeco.setDate( null );
-//                        JOptionPane.showMessageDialog( null, "Caro usário o intervalor de data não pode ser superior à dias úteis de trabalho para este funcionário. ", "Aviso", JOptionPane.WARNING_MESSAGE );
+//                        util.ui.Mensagem.showMessageDialog( null, "Caro usário o intervalor de data não pode ser superior à dias úteis de trabalho para este funcionário. ", "Aviso", JOptionPane.WARNING_MESSAGE );
 //                    }
 
                 }
@@ -1257,7 +1257,7 @@ public class GestaoFeriaVisaoCopia extends javax.swing.JFrame
             if ( MetodosUtil.menor_data_1_data_2_ignore_time( data_1, data_actual ) )
             {
                 dcDataTermino.setDate( null );
-                JOptionPane.showMessageDialog( null, "Caro usário a data de termino não pooder menor do que a data actual do sistema", "Aviso", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Caro usário a data de termino não pooder menor do que a data actual do sistema", "Aviso", JOptionPane.WARNING_MESSAGE );
             }
             else
             {
@@ -1269,7 +1269,7 @@ public class GestaoFeriaVisaoCopia extends javax.swing.JFrame
                     // if ( MetodosUtil.menor_data_1_data_2( data_1, data_2 ) )
                     {
                         dcDataTermino.setDate( null );
-                        JOptionPane.showMessageDialog( null, "Caro usário a data de término não poder ser menor ou igual do que a data de começo.", "Aviso", JOptionPane.WARNING_MESSAGE );
+                        util.ui.Mensagem.showMessageDialog( null, "Caro usário a data de término não poder ser menor ou igual do que a data de começo.", "Aviso", JOptionPane.WARNING_MESSAGE );
                     }
                     diferencaDatasMaiorDiasUteis();
 //                    else if ( diferencaDatasMaiorDiasUteis() )
@@ -1277,7 +1277,7 @@ public class GestaoFeriaVisaoCopia extends javax.swing.JFrame
 ////                        lb_dias_ferias_normal.setText( "0" );
 ////                        lb_dias_uteis_planificados.setText( "0" );
 //                        dcDataTermino.setDate( null );
-//                        JOptionPane.showMessageDialog( null, "Caro usário o intervalor de data não pode ser superior à dias úteis de trabalho para este funcionário. ", "Aviso", JOptionPane.WARNING_MESSAGE );
+//                        util.ui.Mensagem.showMessageDialog( null, "Caro usário o intervalor de data não pode ser superior à dias úteis de trabalho para este funcionário. ", "Aviso", JOptionPane.WARNING_MESSAGE );
 //                    }
                 }
 

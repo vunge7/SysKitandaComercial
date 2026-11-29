@@ -204,7 +204,7 @@ public class ReimprimirSaidasProdutos extends javax.swing.JFrame {
                 catch(Exception ex)
                 {
 //                    procedimento_limpar();
-                    JOptionPane.showMessageDialog(null, "Não existem saidas de produtos relacionados com este número", "AVISO", JOptionPane.WARNING_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Não existem saidas de produtos relacionados com este número", "AVISO", JOptionPane.WARNING_MESSAGE);
                 }
         
     }

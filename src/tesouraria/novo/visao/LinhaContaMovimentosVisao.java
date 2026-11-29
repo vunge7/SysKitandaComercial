@@ -220,7 +220,7 @@ public class LinhaContaMovimentosVisao extends javax.swing.JPanel
 
         if ( btnRemover.getText().equals( "" ) )
         {
-            int opcao = JOptionPane.showConfirmDialog( null, "Deseja relamente anular o movimento?" );
+            int opcao = util.ui.Mensagem.showConfirmDialog( null, "Deseja relamente anular o movimento?" );
 
             if ( opcao == JOptionPane.YES_OPTION )
             {

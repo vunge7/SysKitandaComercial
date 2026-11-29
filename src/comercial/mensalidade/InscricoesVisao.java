@@ -140,7 +140,7 @@ public class InscricoesVisao extends JDialog {
     // =====================================================================
     public static void abrir(Window dono, BDConexao conexao) {
         if (!Mensalidades.activo()) {
-            JOptionPane.showMessageDialog(dono, "As inscrições só existem nos negócios Ginásio, Centro Infantil e Prestação de Serviço.");
+            util.ui.Mensagem.showMessageDialog(dono, "As inscrições só existem nos negócios Ginásio, Centro Infantil e Prestação de Serviço.");
             return;
         }
         new InscricoesVisao(dono, conexao, null).setVisible(true);
@@ -170,7 +170,7 @@ public class InscricoesVisao extends JDialog {
             nome = c == null ? "" : c.getNome();
         } catch (Exception ignorar) {
         }
-        int op = JOptionPane.showConfirmDialog(dono,
+        int op = util.ui.Mensagem.showConfirmDialog(dono,
                 "O cliente " + nome + " está " + r.estado.texto().toLowerCase()
                 + (r.data == null ? "" : " desde " + r.data.toLocalDate().format(DATA))
                 + (r.motivo.isEmpty() ? "" : " (" + r.motivo + ")") + ".\n\nPretende reactivá-lo agora?",
@@ -203,7 +203,7 @@ public class InscricoesVisao extends JDialog {
         if (!r.inactivo()) {
             return false;
         }
-        int op = JOptionPane.showConfirmDialog(dono, c.getNome() + " já está registado (Cód. " + c.getCodigo() + ") e está "
+        int op = util.ui.Mensagem.showConfirmDialog(dono, c.getNome() + " já está registado (Cód. " + c.getCodigo() + ") e está "
                 + r.estado.texto().toLowerCase() + (r.data == null ? "" : " desde " + r.data.toLocalDate().format(DATA))
                 + ".\nNão é preciso inscrever de novo.\n\nPretende reactivá-lo?", "Cliente já registado",
                 JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
@@ -488,7 +488,7 @@ public class InscricoesVisao extends JDialog {
                         ComponentesWeb.campo("Motivo (escolha ou escreva)", cmbMotivo)),
                 new JLabel("<html>" + aviso.replace("\n", "<br>") + "</html>"));
         p.setPreferredSize(new Dimension(520, 150));
-        if (JOptionPane.showConfirmDialog(this, p, "Saída de " + c.nome, JOptionPane.OK_CANCEL_OPTION,
+        if (util.ui.Mensagem.showConfirmDialog(this, p, "Saída de " + c.nome, JOptionPane.OK_CANCEL_OPTION,
                 JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
             mostrar(); // repõe a caixa
             return;
@@ -499,14 +499,14 @@ public class InscricoesVisao extends JDialog {
             lbEstado.setText(c.nome + " passou a " + escolhido.texto().toLowerCase() + ".");
             carregar();
         } else {
-            JOptionPane.showMessageDialog(this, "Não foi possível gravar.");
+            util.ui.Mensagem.showMessageDialog(this, "Não foi possível gravar.");
             mostrar();
         }
     }
 
     private void reactivar(Cliente c) {
         if (!c.registo.inactivo()) {
-            JOptionPane.showMessageDialog(this, c.nome + " já está activo.");
+            util.ui.Mensagem.showMessageDialog(this, c.nome + " já está activo.");
             mostrar();
             return;
         }

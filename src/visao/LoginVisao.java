@@ -857,7 +857,7 @@ public class LoginVisao extends javax.swing.JFrame {
 //                }
 
             } else {
-                JOptionPane.showMessageDialog(null, "Impossível aceder ao sistema.\nDeves abrir um novo ano económico.\nContacte o seu fornecedor.", "AVISO", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Impossível aceder ao sistema.\nDeves abrir um novo ano económico.\nContacte o seu fornecedor.", "AVISO", JOptionPane.WARNING_MESSAGE);
             }
 
         } catch (Exception e) {
@@ -881,7 +881,7 @@ public class LoginVisao extends javax.swing.JFrame {
 //                }
 
             } else {
-                JOptionPane.showMessageDialog(null, "Impossível aceder ao sistema.\nDeves abrir um novo ano económico.\nContacte o seu fornecedor.", "AVISO", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Impossível aceder ao sistema.\nDeves abrir um novo ano económico.\nContacte o seu fornecedor.", "AVISO", JOptionPane.WARNING_MESSAGE);
             }
 
         } catch (Exception e) {
@@ -937,7 +937,7 @@ public void entrar_sistema() throws SQLException, UnknownHostException {
             util.LogActividadeUtil.registar(null, getUserName(), util.LogActividadeUtil.MODULO_SISTEMA,
                     util.LogActividadeUtil.LOGIN_FALHADO, "tb_usuario", null,
                     "Tentativa de login falhada com o user name: " + getUserName(), null, null);
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     null,
                     "Erro: senha errada ou User Name inválido."
             );
@@ -1066,7 +1066,7 @@ public void entrar_sistema() throws SQLException, UnknownHostException {
 
             default:
 
-                JOptionPane.showMessageDialog(
+                util.ui.Mensagem.showMessageDialog(
                         null,
                         "Tipo de utilizador inválido."
                 );
@@ -1128,7 +1128,7 @@ public void entrar_sistema() throws SQLException, UnknownHostException {
         // 🔒 Verifica instância única ANTES de abrir interface
 //        if ( SingleInstanceLock.isAlreadyRunning() )
 //        {
-//            JOptionPane.showMessageDialog( null, "Atenção\nO sistema já está aberto!" );
+//            util.ui.Mensagem.showMessageDialog( null, "Atenção\nO sistema já está aberto!" );
 //            System.exit( 0 );
 //        }
         if (SingleInstanceManager.isInstanceRunning()) {
@@ -1169,7 +1169,7 @@ public void entrar_sistema() throws SQLException, UnknownHostException {
                     UIManager.put("TableHeader.foreground", Color.BLACK);
 
                 } catch (Exception e) {
-                    JOptionPane.showMessageDialog(null, "Erro no Look and Feel: " + e.getMessage(),
+                    util.ui.Mensagem.showMessageDialog(null, "Erro no Look and Feel: " + e.getMessage(),
                             "Erro", JOptionPane.ERROR_MESSAGE);
                 }
 
@@ -1208,12 +1208,12 @@ public void entrar_sistema() throws SQLException, UnknownHostException {
                         new LoginVisao(BDConexao.getInstancia()).setVisible(true);
 
                     } else {
-                        JOptionPane.showMessageDialog(null,
+                        util.ui.Mensagem.showMessageDialog(null,
                                 "A sua licença expirou.\nPor favor contacte a DVML-COMERCIAL, Lda\nContactos: 923409284 / 940537124",
                                 "AVISO", JOptionPane.WARNING_MESSAGE);
                     }
                 } else {
-                    JOptionPane.showMessageDialog(null, "NÃO FOI POSSÍVEL ACEDER A BASE DE DADOS",
+                    util.ui.Mensagem.showMessageDialog(null, "NÃO FOI POSSÍVEL ACEDER A BASE DE DADOS",
                             "ERRO NA BASE DE DADOS", JOptionPane.ERROR_MESSAGE);
                 }
             }
@@ -1248,7 +1248,7 @@ public void entrar_sistema() throws SQLException, UnknownHostException {
     }
 
     private void alterarSenha() {
-        JOptionPane.showMessageDialog(null, "A senha que está a usar Atualmente não é segura, deve mudar a senha!");
+        util.ui.Mensagem.showMessageDialog(null, "A senha que está a usar Atualmente não é segura, deve mudar a senha!");
         dispose();
         new UsuarioAlterarSenhaVissao(usuarioDao.getUsuariowithEncriptedPass(txtUserName.getText(), new String(pswSenha.getPassword())));
     }
@@ -1260,7 +1260,7 @@ public void entrar_sistema() throws SQLException, UnknownHostException {
 ////String rodar_camando = "cmd /c mysqldump --single-transaction=TRUE -uroot -pDoV90x?# --dump-date --triggers --add-drop-database  --routines --skip-quote-names --compact --skip-opt --skip-set-charset --hex-blob --add-locks --disable-keys --lock-tables  --databases kitanda_db > \"..\\BD_BACKUP\\_database_backup_" + data + ".sql\"";
 //        Process rodarComandoWindows = rodarComandoWindows(rodar_camando, true);
 //
-////        JOptionPane.showMessageDialog ( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
+////        util.ui.Mensagem.showMessageDialog( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
 //        System.err.println("Backup realizado com sucesso! ");
 //
 //    }
@@ -1270,7 +1270,7 @@ public void entrar_sistema() throws SQLException, UnknownHostException {
 
         if (data_maxima_ultimo_doc != null) {
             if (MetodosUtil.menor_data_1_data_2(data_actual, data_maxima_ultimo_doc)) {
-                JOptionPane.showMessageDialog(null, "Caro usário verifique a data do sistema", "AVISO", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Caro usário verifique a data do sistema", "AVISO", JOptionPane.WARNING_MESSAGE);
             }
 
         }
@@ -1307,7 +1307,7 @@ public void entrar_sistema() throws SQLException, UnknownHostException {
 //            System.out.println( "MAQUINA JA CADASTRADA" );
 //            if ( "ON".equals( logByIpMaquina.getEstado() ) )
 //            {
-//                int opcao = JOptionPane.showConfirmDialog( null, "Provavelmente o sistema foi encerrado de forma inesperada. Clica em Sim para corrigir." );
+//                int opcao = util.ui.Mensagem.showConfirmDialog( null, "Provavelmente o sistema foi encerrado de forma inesperada. Clica em Sim para corrigir." );
 //
 //                if ( opcao == JOptionPane.YES_NO_OPTION )
 //                {
@@ -1369,7 +1369,7 @@ public void entrar_sistema() throws SQLException, UnknownHostException {
             public void run() {
                 SwingUtilities.invokeLater(()
                         -> {
-                    //JOptionPane.showMessageDialog( null, "Sessão expirada! Voltando para o login." );
+                    //util.ui.Mensagem.showMessageDialog( null, "Sessão expirada! Voltando para o login." );
                     conexao.close();
                     logo_out();
                 });

@@ -1262,7 +1262,7 @@ public class NovoMenuPrincipalTesourariaVisao extends javax.swing.JFrame
 
         if ( contaDestino.equals( NovoMenuPrincipalTesourariaVisao.contaOrigem ) )
         {
-            JOptionPane.showMessageDialog( null, "Não podes fazer transferencia da mesma conta." );
+            util.ui.Mensagem.showMessageDialog( null, "Não podes fazer transferencia da mesma conta." );
             contaDestino = null;
         }
     }//GEN-LAST:event_cmbContaDestinoActionPerformed
@@ -1572,13 +1572,13 @@ public class NovoMenuPrincipalTesourariaVisao extends javax.swing.JFrame
     {
         if ( txtDesignacao.getText().equals( "" ) )
         {
-            JOptionPane.showMessageDialog( null, "Digite a designação da conta.", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Digite a designação da conta.", "Aviso", JOptionPane.WARNING_MESSAGE );
             txtDesignacao.requestFocus();
             return false;
         }
         if ( txtNumero.getText().equals( "" ) )
         {
-            JOptionPane.showMessageDialog( null, "Digite o número da conta.", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Digite o número da conta.", "Aviso", JOptionPane.WARNING_MESSAGE );
             txtNumero.requestFocus();
             return false;
         }
@@ -1589,7 +1589,7 @@ public class NovoMenuPrincipalTesourariaVisao extends javax.swing.JFrame
         }
         catch ( NumberFormatException e )
         {
-            JOptionPane.showMessageDialog( null, "O saldo deve ser número", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "O saldo deve ser número", "Aviso", JOptionPane.WARNING_MESSAGE );
             txtSaldoInicial.setText( "0" );
             txtSaldoInicial.requestFocus();
             return false;
@@ -1597,12 +1597,12 @@ public class NovoMenuPrincipalTesourariaVisao extends javax.swing.JFrame
 
         if ( ccc.existeContaByDesignacao( txtDesignacao.getText() ) )
         {
-            JOptionPane.showMessageDialog( null, "Já existe uma conta com esta designacão.", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Já existe uma conta com esta designacão.", "Aviso", JOptionPane.WARNING_MESSAGE );
             return false;
         }
         if ( ccc.existeContaByNumero( txtNumero.getText() ) )
         {
-            JOptionPane.showMessageDialog( null, "Já existe uma conta com esta número.", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Já existe uma conta com esta número.", "Aviso", JOptionPane.WARNING_MESSAGE );
             return false;
         }
 
@@ -1628,7 +1628,7 @@ public class NovoMenuPrincipalTesourariaVisao extends javax.swing.JFrame
                         "n/a",
                         conexao );
 
-                JOptionPane.showMessageDialog( null, "Nova conta criada com sucesso!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Nova conta criada com sucesso!..." );
                 listarContas();
                 limpar();
                 cmbContaOrigem.setModel( new DefaultComboBoxModel<>( ccc.getVector() ) );
@@ -1636,7 +1636,7 @@ public class NovoMenuPrincipalTesourariaVisao extends javax.swing.JFrame
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Falha ao criar a nova conta." );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao criar a nova conta." );
             }
         }
     }
@@ -2035,7 +2035,7 @@ public class NovoMenuPrincipalTesourariaVisao extends javax.swing.JFrame
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Esta conta já esta associada a uma forma de pagamento." );
+            util.ui.Mensagem.showMessageDialog( null, "Esta conta já esta associada a uma forma de pagamento." );
         }
 
     }

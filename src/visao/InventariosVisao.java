@@ -358,7 +358,7 @@ public class InventariosVisao extends JFrame {
     /** Depois de pesquisar: 1 resultado fica seleccionado; vários abrem a lista. */
     private void aposPesquisa(int n, String vazio) {
         if (n == 0) {
-            JOptionPane.showMessageDialog(this, vazio, "AVISO", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(this, vazio, "AVISO", JOptionPane.WARNING_MESSAGE);
             return;
         }
         seleccionarPrimeiro(true);
@@ -521,7 +521,7 @@ public class InventariosVisao extends JFrame {
 
     private void erro(String msg, Exception ex) {
         ex.printStackTrace();
-        JOptionPane.showMessageDialog(this, msg + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+        util.ui.Mensagem.showMessageDialog(this, msg + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
     }
 
     public static void main(String[] args) {

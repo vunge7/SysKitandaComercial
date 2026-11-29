@@ -1315,14 +1315,14 @@ public class EmissaoRecibos extends javax.swing.JFrame {
         DefaultTableModel modelo = (DefaultTableModel) tabela_linhas.getModel();
         int selectedRow = tabela_linhas.getSelectedRow();
         String checkbox = modelo.getValueAt(selectedRow, 0).toString();
-//        JOptionPane.showMessageDialog( null, "Linha selecionada" +selectedRow);
-        JOptionPane.showMessageDialog(null, "Linha selecionada" + checkbox);
+//        util.ui.Mensagem.showMessageDialog( null, "Linha selecionada" +selectedRow);
+        util.ui.Mensagem.showMessageDialog(null, "Linha selecionada" + checkbox);
     }
 
     private void resetValue(String msg, int columnValue) {
         System.out.println("Cheguei aqui...");
         tabela_linhas.setValueAt(1, linha_actual, columnValue);
-        JOptionPane.showMessageDialog(null, msg);
+        util.ui.Mensagem.showMessageDialog(null, msg);
         tabela_linhas.clearSelection();
     }
 
@@ -1399,7 +1399,7 @@ public class EmissaoRecibos extends javax.swing.JFrame {
 //            else
 //            {
 //                modelo.setValueAt( 0.0, linha_actual, 5 );
-//                JOptionPane.showMessageDialog( null, "Caro usuário o desconto não pode ser maior que 100%", "AVISO", JOptionPane.WARNING_MESSAGE );
+//                util.ui.Mensagem.showMessageDialog( null, "Caro usuário o desconto não pode ser maior que 100%", "AVISO", JOptionPane.WARNING_MESSAGE );
 //            }
 //        }
 //        else
@@ -1731,16 +1731,16 @@ public class EmissaoRecibos extends javax.swing.JFrame {
                 salvar_venda(valor_entregue);
 
             } else {
-                JOptionPane.showMessageDialog(null, "O documento não pode ser processado porque possui uma data inferior ao úlimo documento efectuado", "AVISO", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "O documento não pode ser processado porque possui uma data inferior ao úlimo documento efectuado", "AVISO", JOptionPane.WARNING_MESSAGE);
             }
 
 //            }
 //            else
 //            {
-//                JOptionPane.showMessageDialog( null, "A data do documento a ser emitido deve estar no intervalo do ano economico", "Aviso", JOptionPane.WARNING_MESSAGE );
+//                util.ui.Mensagem.showMessageDialog( null, "A data do documento a ser emitido deve estar no intervalo do ano economico", "Aviso", JOptionPane.WARNING_MESSAGE );
 //            }
         } else {
-            JOptionPane.showMessageDialog(null, "Caro usuário adicione item na tabela", "Aviso", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Caro usuário adicione item na tabela", "Aviso", JOptionPane.WARNING_MESSAGE);
         }
 
     }
@@ -1874,7 +1874,7 @@ public class EmissaoRecibos extends javax.swing.JFrame {
                 }
                 System.out.println("STATUS:itens adicionado na facrtura com sucesso.");
             } else {
-                JOptionPane.showMessageDialog(null, "Falha ao processar a factura electronica.");
+                util.ui.Mensagem.showMessageDialog(null, "Falha ao processar a factura electronica.");
             }
 
         } catch (Exception e) {
@@ -1882,7 +1882,7 @@ public class EmissaoRecibos extends javax.swing.JFrame {
             conexaoTransation.close();
             System.err.println("STATUS: falha ao actualizar a factura");
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE);
 
             return false;
         }
@@ -2069,7 +2069,7 @@ public class EmissaoRecibos extends javax.swing.JFrame {
 //        return true;
 //    }
     private void finalizar_recibo() {
-        if (JOptionPane.showConfirmDialog(null, "Caro usuario este processo é irreversivel, deseja continuar?") == JOptionPane.YES_OPTION) {
+        if (util.ui.Mensagem.showConfirmDialog(null, "Caro usuario este processo é irreversivel, deseja continuar?") == JOptionPane.YES_OPTION) {
             new FormaPagamentoVisao(this, rootPaneCheckingEnabled, null, DVML.EMISSAO_RECIBOS, BDConexao.getInstancia()).setVisible(true);
 //            new FormaPagamentoVisao( this, rootPaneCheckingEnabled, DVML.EMISSAO_RECIBOS, emf ).setVisible( true );
         }
@@ -2283,11 +2283,11 @@ public class EmissaoRecibos extends javax.swing.JFrame {
         Date data_sistema = new Date();
         //comparar as datas
         if (MetodosUtil.maior_data_1_data_2(data_documento, data_sistema)) {
-            JOptionPane.showMessageDialog(null, "Após essa emissão, não poderá ser emitido um novo documento\n "
+            util.ui.Mensagem.showMessageDialog(null, "Após essa emissão, não poderá ser emitido um novo documento\n "
                     + "com a data actual ou anterior, dentro da mesma série.",
                     "AVISO", JOptionPane.WARNING_MESSAGE);
 
-            aviso_continuar_documento = JOptionPane.showConfirmDialog(null, "Ainda assim deseja continuar com a operação ?")
+            aviso_continuar_documento = util.ui.Mensagem.showConfirmDialog(null, "Ainda assim deseja continuar com a operação ?")
                     == JOptionPane.YES_OPTION;
 
         } else {
@@ -2495,7 +2495,7 @@ public class EmissaoRecibos extends javax.swing.JFrame {
 
             if (valorAmortizar <= 0.0) {
 
-                JOptionPane.showMessageDialog(
+                util.ui.Mensagem.showMessageDialog(
                         this,
                         "Atenção, insira o valor a amortizar!",
                         "Atenção",
@@ -2553,7 +2553,7 @@ public class EmissaoRecibos extends javax.swing.JFrame {
 
             if (valorAmortizar <= 0.0) {
 
-                JOptionPane.showMessageDialog(
+                util.ui.Mensagem.showMessageDialog(
                         this,
                         "Atenção, insira o valor a amortizar!",
                         "Atenção",
@@ -2654,7 +2654,7 @@ public class EmissaoRecibos extends javax.swing.JFrame {
             }
         }
 
-        JOptionPane.showMessageDialog(
+        util.ui.Mensagem.showMessageDialog(
                 this,
                 "Atenção, seleccione a linha que pretendes emitir o recibo!",
                 "Atenção",

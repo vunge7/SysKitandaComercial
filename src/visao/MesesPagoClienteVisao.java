@@ -479,7 +479,7 @@ public class MesesPagoClienteVisao extends javax.swing.JDialog
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Impossivel remover , tabela vazia", "ERRO", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Impossivel remover , tabela vazia", "ERRO", JOptionPane.ERROR_MESSAGE );
         }
 
     }

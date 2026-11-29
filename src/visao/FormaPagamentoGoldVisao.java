@@ -897,7 +897,7 @@ public class FormaPagamentoGoldVisao extends javax.swing.JDialog
         // facturação electrónica: a factura tem de comunicar com a AGT
         if ( !MetodosUtil.temInternet() )
         {
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     this,
                     "Caro Usuário, verifique a conexão da internet!\nOs documentos a serem emitidos devem comunicar\n automaticamente com o portal da AGT.\nObrigado!",
                     "Sem conexão com a Internet",
@@ -1097,7 +1097,7 @@ public class FormaPagamentoGoldVisao extends javax.swing.JDialog
         {
 
             txtCartao.setText( "" );
-            JOptionPane.showMessageDialog( null, "Valor excedido para o cartão.", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Valor excedido para o cartão.", "Aviso", JOptionPane.WARNING_MESSAGE );
         }
 
         System.out.println( "valor em falta: " + valorEmFalta );
@@ -1130,7 +1130,7 @@ public class FormaPagamentoGoldVisao extends javax.swing.JDialog
         else
         {
             txtTransferencia.setText( "" );
-            JOptionPane.showMessageDialog( null, "Valor excedido para a transferência.", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Valor excedido para a transferência.", "Aviso", JOptionPane.WARNING_MESSAGE );
         }
 
         setTroco();
@@ -1156,7 +1156,7 @@ public class FormaPagamentoGoldVisao extends javax.swing.JDialog
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Valor entregue inferior ao total geral.", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Valor entregue inferior ao total geral.", "Aviso", JOptionPane.WARNING_MESSAGE );
         }
 
     }

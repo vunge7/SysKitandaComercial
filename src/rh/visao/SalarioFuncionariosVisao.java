@@ -342,7 +342,7 @@ public class SalarioFuncionariosVisao extends javax.swing.JFrame {
                 }
                 
         } catch (Exception e) {
-                JOptionPane.showMessageDialog(null, "Não existe dados para listar", "AVISO", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Não existe dados para listar", "AVISO", JOptionPane.WARNING_MESSAGE);
         }
     
     }

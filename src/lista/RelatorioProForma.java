@@ -103,7 +103,7 @@ public class RelatorioProForma extends javax.swing.JFrame {
             if (jasperPrint.getPages().size() >= 1) 
             {
                 
-                 int opcao = JOptionPane.showConfirmDialog(null, "Pretende Ver Os Dados Em Excel?");
+                 int opcao = util.ui.Mensagem.showConfirmDialog(null, "Pretende Ver Os Dados Em Excel?");
                 
                 if (opcao == JOptionPane.YES_OPTION)
                     XLSX(obterCaminho, hashMap, connection);
@@ -114,15 +114,15 @@ public class RelatorioProForma extends javax.swing.JFrame {
                     
                 }
             } else {
-                JOptionPane.showMessageDialog(null, "Nao existe registro para o intervalo de data!...");
+                util.ui.Mensagem.showMessageDialog(null, "Nao existe registro para o intervalo de data!...");
             }
         } catch (JRException jex) {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog(null, "O Produto pode nao estar no stock \n Pf Verifique!...");
+            util.ui.Mensagem.showMessageDialog(null, "O Produto pode nao estar no stock \n Pf Verifique!...");
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "O Produto pode nao estar no stock \n Pf Verifique!...");
+            util.ui.Mensagem.showMessageDialog(null, "O Produto pode nao estar no stock \n Pf Verifique!...");
         }
     }
 

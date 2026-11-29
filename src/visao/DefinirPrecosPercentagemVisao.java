@@ -464,7 +464,7 @@ public class DefinirPrecosPercentagemVisao extends javax.swing.JDialog
 
         if ( !txtPercentagemRetalho.getText().equals( "" ) )
         {
-            int opcao = JOptionPane.showConfirmDialog( null, "Atenção!...\nEsta operação será aplicada à todos os produtos. E pode demorar alguns minutos\nDeseja Continuar?" );
+            int opcao = util.ui.Mensagem.showConfirmDialog( null, "Atenção!...\nEsta operação será aplicada à todos os produtos. E pode demorar alguns minutos\nDeseja Continuar?" );
 
             if ( opcao == JOptionPane.YES_OPTION )
             {
@@ -475,7 +475,7 @@ public class DefinirPrecosPercentagemVisao extends javax.swing.JDialog
         else
         {
             txtPercentagemRetalho.requestFocus();
-            JOptionPane.showMessageDialog( null, "Pf. Insira a percetagem", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. Insira a percetagem", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
 
         }
 
@@ -539,7 +539,7 @@ public class DefinirPrecosPercentagemVisao extends javax.swing.JDialog
 
                         e.printStackTrace();
                         sucesso = false;
-                        JOptionPane.showMessageDialog( null, "Erro ao actualizar o preço",
+                        util.ui.Mensagem.showMessageDialog( null, "Erro ao actualizar o preço",
                                 DVML.DVML_COMERCIAL,
                                 JOptionPane.ERROR_MESSAGE );
                         break;
@@ -567,7 +567,7 @@ public class DefinirPrecosPercentagemVisao extends javax.swing.JDialog
                     //activa o botão
 
                     //mostra a mensagem na tela
-                    //JOptionPane.showMessageDialog(null, "Preço actualizado com sucesso!...");
+                    //util.ui.Mensagem.showMessageDialog(null, "Preço actualizado com sucesso!...");
                 }
             }
         } ).start();
@@ -684,7 +684,7 @@ public class DefinirPrecosPercentagemVisao extends javax.swing.JDialog
                 }
                 btnSalvar.setEnabled( true );
                 lb_status.setText( "Dados actualizados com sucesso!..." );
-                JOptionPane.showMessageDialog( null, "Dados actualizados com sucesso!.." );
+                util.ui.Mensagem.showMessageDialog( null, "Dados actualizados com sucesso!.." );
 
             }
 

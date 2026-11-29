@@ -403,7 +403,7 @@ public class ProdutoImagemVisao extends JDialog {
         try {
             BufferedImage img = ImageIO.read(f);
             if (img == null) {
-                JOptionPane.showMessageDialog(this, "O ficheiro não é uma imagem que se consiga abrir:\n" + f.getName(),
+                util.ui.Mensagem.showMessageDialog(this, "O ficheiro não é uma imagem que se consiga abrir:\n" + f.getName(),
                         "Imagens dos produtos", JOptionPane.WARNING_MESSAGE);
                 return false;
             }
@@ -411,7 +411,7 @@ public class ProdutoImagemVisao extends JDialog {
             return true;
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Não foi possível abrir a imagem:\n" + e.getMessage(),
+            util.ui.Mensagem.showMessageDialog(this, "Não foi possível abrir a imagem:\n" + e.getMessage(),
                     "Imagens dos produtos", JOptionPane.ERROR_MESSAGE);
             return false;
         }
@@ -421,7 +421,7 @@ public class ProdutoImagemVisao extends JDialog {
         try {
             Clipboard cb = java.awt.Toolkit.getDefaultToolkit().getSystemClipboard();
             if (!new LargarImagem().importar(cb.getContents(null))) {
-                JOptionPane.showMessageDialog(this, "A área de transferência não tem nenhuma imagem.\n"
+                util.ui.Mensagem.showMessageDialog(this, "A área de transferência não tem nenhuma imagem.\n"
                         + "No navegador: botão direito na fotografia → \"Copiar imagem\".",
                         "Imagens dos produtos", JOptionPane.INFORMATION_MESSAGE);
             }
@@ -433,7 +433,7 @@ public class ProdutoImagemVisao extends JDialog {
     /** Recebe uma imagem nova (ficheiro, colar, largar). */
     public void receber(Image img) {
         if (actual == null) {
-            JOptionPane.showMessageDialog(this, "Escolha primeiro o produto na lista à esquerda.",
+            util.ui.Mensagem.showMessageDialog(this, "Escolha primeiro o produto na lista à esquerda.",
                     "Imagens dos produtos", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
@@ -509,7 +509,7 @@ public class ProdutoImagemVisao extends JDialog {
                     actual.nome + " já aparece com a fotografia no ecrã de pedidos.");
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Não foi possível gravar a imagem:\n" + e.getMessage(),
+            util.ui.Mensagem.showMessageDialog(this, "Não foi possível gravar a imagem:\n" + e.getMessage(),
                     "Imagens dos produtos", JOptionPane.ERROR_MESSAGE);
         }
     }
@@ -518,7 +518,7 @@ public class ProdutoImagemVisao extends JDialog {
         if (actual == null || !actual.temImagem) {
             return;
         }
-        if (JOptionPane.showConfirmDialog(this, "Tirar a imagem de " + actual.nome + "?", "Imagens dos produtos",
+        if (util.ui.Mensagem.showConfirmDialog(this, "Tirar a imagem de " + actual.nome + "?", "Imagens dos produtos",
                 JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
             return;
         }
@@ -533,7 +533,7 @@ public class ProdutoImagemVisao extends JDialog {
             }
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Não foi possível remover a imagem:\n" + e.getMessage(),
+            util.ui.Mensagem.showMessageDialog(this, "Não foi possível remover a imagem:\n" + e.getMessage(),
                     "Imagens dos produtos", JOptionPane.ERROR_MESSAGE);
         }
     }

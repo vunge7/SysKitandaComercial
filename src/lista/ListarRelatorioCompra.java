@@ -437,7 +437,7 @@ public class ListarRelatorioCompra extends javax.swing.JFrame
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Atenção\nO Documento não existe na base de dados. \nObs: Verifique a referência. " );
+            util.ui.Mensagem.showMessageDialog( null, "Atenção\nO Documento não existe na base de dados. \nObs: Verifique a referência. " );
         }
 
     }
@@ -572,7 +572,7 @@ public class ListarRelatorioCompra extends javax.swing.JFrame
         {
             e.printStackTrace();
             lb_total.setText( "" );
-            JOptionPane.showMessageDialog( null, "Não há registro de compras", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Não há registro de compras", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -696,19 +696,19 @@ public class ListarRelatorioCompra extends javax.swing.JFrame
                 }
                 else
                 {
-                    JOptionPane.showMessageDialog( null, "Nao Existem Operações!..." );
+                    util.ui.Mensagem.showMessageDialog( null, "Nao Existem Operações!..." );
                 }
             }
             catch ( JRException jex )
             {
                 jex.printStackTrace();
                 //System.out.println("aqui");
-                JOptionPane.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR A FACTURA!..." );
+                util.ui.Mensagem.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR A FACTURA!..." );
             }
             catch ( Exception ex )
             {
                 ex.printStackTrace();
-                JOptionPane.showMessageDialog( null, "ERRO AO EFECTUAR A FACTURA!..." );
+                util.ui.Mensagem.showMessageDialog( null, "ERRO AO EFECTUAR A FACTURA!..." );
             }
         }
         catch ( SQLException ex )

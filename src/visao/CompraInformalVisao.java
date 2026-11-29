@@ -685,7 +685,7 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
             } catch (IllegalArgumentException ex) {
                 prepararCamposLote(produto);
                 jcDataValidade.requestFocus();
-                JOptionPane.showMessageDialog(null, ex.getMessage(), "AVISO", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, ex.getMessage(), "AVISO", JOptionPane.WARNING_MESSAGE);
                 return;
             }
 
@@ -694,7 +694,7 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
             if (numeroLote.isEmpty()) {
                 prepararCamposLote(produto);
                 String automatico = "SL-" + new java.text.SimpleDateFormat("yyyyMMdd").format(dataValidade);
-                int resp = JOptionPane.showConfirmDialog(null,
+                int resp = util.ui.Mensagem.showConfirmDialog(null,
                         "Não indicou o número do lote.\nGerar automaticamente (" + automatico + ")?\n\n"
                         + "Use apenas se a embalagem não trouxer número de lote.",
                         "Sem número de lote", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
@@ -708,7 +708,7 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
             // 3) validade curta
             long dias = EntradaLoteCompra.diasAteValidade(dataValidade);
             if (DIAS_MINIMOS_VALIDADE > 0 && dias < DIAS_MINIMOS_VALIDADE) {
-                int resposta = JOptionPane.showConfirmDialog(null,
+                int resposta = util.ui.Mensagem.showConfirmDialog(null,
                         "O lote " + numeroLote + " caduca em " + dias + " dias (menos de " + DIAS_MINIMOS_VALIDADE
                         + ").\nContinuar mesmo assim?",
                         "Validade curta", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
@@ -748,7 +748,7 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
                 });
             }
         } else if (!validade.equals(textoCelula(modelo, linhaExistente, COL_VALIDADE))) {
-            JOptionPane.showMessageDialog(null,
+            util.ui.Mensagem.showMessageDialog(null,
                     "O lote " + numeroLote + " já está na tabela com a validade "
                     + textoCelula(modelo, linhaExistente, COL_VALIDADE) + ".\nConfirme a validade.",
                     "AVISO", JOptionPane.WARNING_MESSAGE);
@@ -892,7 +892,7 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
         System.out.println("Cod Compra no Item: " + cod_compras);
 
         if (MetodosUtil.tabela_vazia(tableCompra)) {
-            JOptionPane.showMessageDialog(null, "Adicione itens na tabela, caro usuário", "AVISO", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Adicione itens na tabela, caro usuário", "AVISO", JOptionPane.WARNING_MESSAGE);
             return false;
         }
 
@@ -1029,7 +1029,7 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
             esvaziar_tabela();
             compra = null;
             fornecedor = null;
-            JOptionPane.showMessageDialog(null, "Compra efectuada com sucesso!");
+            util.ui.Mensagem.showMessageDialog(null, "Compra efectuada com sucesso!");
             exibirReciboDeCompras();
             return true;
 
@@ -1037,7 +1037,7 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
             e.printStackTrace();
             sucesso = false;
             DocumentosController.rollback(conexaoTransaction);
-            JOptionPane.showMessageDialog(null, "Falha ao registrar a compra: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Falha ao registrar a compra: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
             return false;
         } finally {
             if (conexaoTransaction != null) {
@@ -1059,7 +1059,7 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
         System.out.println("Cod Compra no Item: " + cod_compras);
 
         if (MetodosUtil.tabela_vazia(tableCompra)) {
-            JOptionPane.showMessageDialog(null, "Adicione itens na tabela, caro usuário", "AVISO", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Adicione itens na tabela, caro usuário", "AVISO", JOptionPane.WARNING_MESSAGE);
             return false;
         }
 
@@ -1174,7 +1174,7 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
             esvaziar_tabela();
             compra = null;
             fornecedor = null;
-            JOptionPane.showMessageDialog(null, "Compra efectuada com sucesso!");
+            util.ui.Mensagem.showMessageDialog(null, "Compra efectuada com sucesso!");
             exibirReciboDeCompras();
             return true;
 
@@ -1182,7 +1182,7 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
             e.printStackTrace();
             sucesso = false;
             DocumentosController.rollback(conexaoTransaction);
-            JOptionPane.showMessageDialog(null, "Falha ao registrar a compra: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Falha ao registrar a compra: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
             return false;
         } finally {
             if (conexaoTransaction != null) {
@@ -1565,7 +1565,7 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
                 });
 
             } else {
-                JOptionPane.showMessageDialog(null, "Atenção\nA quantidade a sair não pode ser igual a zero!");
+                util.ui.Mensagem.showMessageDialog(null, "Atenção\nA quantidade a sair não pode ser igual a zero!");
             }
 
         } else {
@@ -1580,7 +1580,7 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
 
     public static boolean validar_zero() {
         if (Double.parseDouble(txtQtdEntrar.getText()) == 0) {
-            JOptionPane.showMessageDialog(null, "Atenção\nA quantidade a sair não pode ser igual a zero!");
+            util.ui.Mensagem.showMessageDialog(null, "Atenção\nA quantidade a sair não pode ser igual a zero!");
 
             return false;
         }
@@ -1589,7 +1589,7 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
 
     public static boolean validar_zero_preco() {
         if (Double.parseDouble(spPrecoCompra.getValue().toString()) == 0) {
-            JOptionPane.showMessageDialog(null, "Atenção\nO preço não pode ser igual a zero!");
+            util.ui.Mensagem.showMessageDialog(null, "Atenção\nO preço não pode ser igual a zero!");
 
             return false;
         }
@@ -1599,11 +1599,11 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
 
     public static boolean validar_zero_qtd_preco() {
         if (Double.parseDouble(txtQtdEntrar.getText()) == 0) {
-            JOptionPane.showMessageDialog(null, "Atenção\nA quantidade a entrar não pode ser igual a zero!");
+            util.ui.Mensagem.showMessageDialog(null, "Atenção\nA quantidade a entrar não pode ser igual a zero!");
 
             return false;
         } else if (Double.parseDouble(spPrecoCompra.getValue().toString()) == 0) {
-            JOptionPane.showMessageDialog(null, "Atenção\nO preço não pode ser igual a zero!");
+            util.ui.Mensagem.showMessageDialog(null, "Atenção\nO preço não pode ser igual a zero!");
 
             return false;
         }
@@ -1683,14 +1683,14 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
                 try {
                     salvar_compra_comercial();
                 } catch (HeadlessException e) {
-                    JOptionPane.showMessageDialog(null, "Falha ao criar o documento", "Falha", JOptionPane.ERROR_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Falha ao criar o documento", "Falha", JOptionPane.ERROR_MESSAGE);
                 }
             } else {
-                JOptionPane.showMessageDialog(null, "Caro usuário seleccione o fornecedor", "Aviso", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Caro usuário seleccione o fornecedor", "Aviso", JOptionPane.WARNING_MESSAGE);
             }
 
         } else {
-            JOptionPane.showMessageDialog(null, "Caro usuário adiciona item na tabela", "Aviso", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Caro usuário adiciona item na tabela", "Aviso", JOptionPane.WARNING_MESSAGE);
         }
 
     }
@@ -1769,7 +1769,7 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
             e.printStackTrace();
             System.err.println("STATUS: falha ao actualizar a factura");
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE);
             DocumentosController.rollback(conexaoTransaction);
             conexaoTransaction.close();
 
@@ -1946,7 +1946,7 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
 
             } else {
                 modelo.setValueAt(0.0, linha_actual, 5);
-                JOptionPane.showMessageDialog(null, "Caro usuário o desconto não pode ser maior que 100%", "AVISO", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Caro usuário o desconto não pode ser maior que 100%", "AVISO", JOptionPane.WARNING_MESSAGE);
             }
 
         } else {
@@ -2035,15 +2035,15 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
                     JasperViewer jasperViewer = new JasperViewer(jasperPrint, false);
                     jasperViewer.setVisible(true);
                 } else {
-                    JOptionPane.showMessageDialog(null, "Nao Existem Operações!...");
+                    util.ui.Mensagem.showMessageDialog(null, "Nao Existem Operações!...");
                 }
             } catch (JRException jex) {
                 jex.printStackTrace();
                 //System.out.println("aqui");
-                JOptionPane.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR A FACTURA!...");
+                util.ui.Mensagem.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR A FACTURA!...");
             } catch (Exception ex) {
                 ex.printStackTrace();
-                JOptionPane.showMessageDialog(null, "ERRO AO EFECTUAR A FACTURA!...");
+                util.ui.Mensagem.showMessageDialog(null, "ERRO AO EFECTUAR A FACTURA!...");
             }
         } catch (SQLException ex) {
             Logger.getLogger(CompraVisao.class.getName()).log(Level.SEVERE, null, ex);
@@ -2142,7 +2142,7 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
         } catch (Exception ex) {
             //  ex.printStackTrace();
             Logger.getLogger(VendaUsuarioVisao.class.getName()).log(Level.SEVERE, null, ex);
-            JOptionPane.showMessageDialog(null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
         }
 
     }
@@ -2384,7 +2384,7 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
 //String rodar_camando = "cmd /c mysqldump --single-transaction=TRUE -uroot -pDoV90x?# --dump-date --triggers --add-drop-database  --routines --skip-quote-names --compact --skip-opt --skip-set-charset --hex-blob --add-locks --disable-keys --lock-tables  --databases kitanda_db > \"..\\BD_BACKUP\\_database_backup_" + data + ".sql\"";
         Process rodarComandoWindows = rodarComandoWindows(rodar_camando, true);
 
-//        JOptionPane.showMessageDialog ( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
+//        util.ui.Mensagem.showMessageDialog( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
         System.err.println("Backup realizado com sucesso! ");
 
     }

@@ -514,7 +514,7 @@ public class ListarRelatorioNotasCreditosCompra extends javax.swing.JFrame {
         {
             e.printStackTrace();
             lb_total.setText("");
-            JOptionPane.showMessageDialog(null, "Não há registro de compras", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Não há registro de compras", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
         }
 
     }

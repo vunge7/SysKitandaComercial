@@ -269,7 +269,7 @@ public class PromocaoVisao extends javax.swing.JDialog {
     
      private void procedimento_activar(){
         
-            int opcao   =  JOptionPane.showConfirmDialog(null, "Atenção!...\nEsta operação será aplicada à todos os produtos.\nDeseja Continuar?");
+            int opcao   =  util.ui.Mensagem.showConfirmDialog(null, "Atenção!...\nEsta operação será aplicada à todos os produtos.\nDeseja Continuar?");
                 
             if (opcao == JOptionPane.YES_OPTION) {
 
@@ -281,13 +281,13 @@ public class PromocaoVisao extends javax.swing.JDialog {
                              this.promocao.setRetalhoGroso(false);
                              MetodosUtil.actualizar_promocao(this.promocao, id_user, BDConexao.getInstancia());
                              procedimento_enable_buttons();
-                             JOptionPane.showMessageDialog(null, "Promoção desactiva!...");
+                             util.ui.Mensagem.showMessageDialog(null, "Promoção desactiva!...");
                             
                         } catch (Exception e) {
                            
                             //promocaoDao.getEntityManager().getTransaction().rollback();
                             e.printStackTrace();
-                            JOptionPane.showMessageDialog(null, "Falha ao desactiva a promoção", "FALHA", JOptionPane.ERROR_MESSAGE);
+                            util.ui.Mensagem.showMessageDialog(null, "Falha ao desactiva a promoção", "FALHA", JOptionPane.ERROR_MESSAGE);
                         }
 
                    }
@@ -299,7 +299,7 @@ public class PromocaoVisao extends javax.swing.JDialog {
     
     private void procedimento_desactivar(){
         
-            int opcao   =  JOptionPane.showConfirmDialog(null, "Atenção!...\nEsta operação será aplicada à todos os produtos.\nDeseja Continuar?");
+            int opcao   =  util.ui.Mensagem.showConfirmDialog(null, "Atenção!...\nEsta operação será aplicada à todos os produtos.\nDeseja Continuar?");
                 
             if (opcao == JOptionPane.YES_OPTION) {
 
@@ -312,13 +312,13 @@ public class PromocaoVisao extends javax.swing.JDialog {
                              //this.promocaoDao.edit(promocao);
                              MetodosUtil.actualizar_promocao(promocao, id_user, BDConexao.getInstancia());
                              procedimento_enable_buttons();
-                             JOptionPane.showMessageDialog(null, "Promoção desactiva!...");
+                             util.ui.Mensagem.showMessageDialog(null, "Promoção desactiva!...");
                           
                         } catch (Exception e) {
                             distruir();
                             //promocaoDao.getEntityManager().getTransaction().rollback();
                             e.printStackTrace();
-                            JOptionPane.showMessageDialog(null, "Falha ao desactiva a promoção", "FALHA", JOptionPane.ERROR_MESSAGE);
+                            util.ui.Mensagem.showMessageDialog(null, "Falha ao desactiva a promoção", "FALHA", JOptionPane.ERROR_MESSAGE);
                         }
 
                    }
@@ -345,7 +345,7 @@ public class PromocaoVisao extends javax.swing.JDialog {
     
     private boolean campo_valido_retalho(){
         if (txt_percentagem.getText().equals("")) {
-                JOptionPane.showMessageDialog(null, 
+                util.ui.Mensagem.showMessageDialog(null, 
                         "Caro usuário, insira a percentagem a promover", 
                         "AVISO", 
                         JOptionPane.WARNING_MESSAGE);

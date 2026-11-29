@@ -251,7 +251,7 @@ public class JanelaFrontOfficeLavandariaVisao extends javax.swing.JFrame
             catch ( RuntimeException ex )
             {
                 ex.printStackTrace();
-                javax.swing.JOptionPane.showMessageDialog( this, "Não foi possível abrir " + texto + ":\n" + ex.getMessage() );
+                util.ui.Mensagem.showMessageDialog( this, "Não foi possível abrir " + texto + ":\n" + ex.getMessage() );
             }
         } );
         return b;
@@ -634,7 +634,7 @@ public class JanelaFrontOfficeLavandariaVisao extends javax.swing.JFrame
 //String rodar_camando = "cmd /c mysqldump --single-transaction=TRUE -uroot -pDoV90x?# --dump-date --triggers --add-drop-database  --routines --skip-quote-names --compact --skip-opt --skip-set-charset --hex-blob --add-locks --disable-keys --lock-tables  --databases kitanda_db > \"..\\BD_BACKUP\\_database_backup_" + data + ".sql\"";
         Process rodarComandoWindows = rodarComandoWindows( rodar_camando, true );
 
-//        JOptionPane.showMessageDialog ( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
+//        util.ui.Mensagem.showMessageDialog( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
         System.err.println( "Backup realizado com sucesso! " );
 
     }

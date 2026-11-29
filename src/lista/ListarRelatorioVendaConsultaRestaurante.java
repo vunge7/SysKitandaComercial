@@ -587,7 +587,7 @@ public class ListarRelatorioVendaConsultaRestaurante extends javax.swing.JFrame
         {
             e.printStackTrace();
             lb_total.setText( "" );
-            JOptionPane.showMessageDialog( null, "Não há registro para esse armazém", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Não há registro para esse armazém", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -736,7 +736,7 @@ public class ListarRelatorioVendaConsultaRestaurante extends javax.swing.JFrame
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Atenção\nO Documento não existe na base de dados. \nObs: Verifique a referência. " );
+            util.ui.Mensagem.showMessageDialog( null, "Atenção\nO Documento não existe na base de dados. \nObs: Verifique a referência. " );
         }
 
     }

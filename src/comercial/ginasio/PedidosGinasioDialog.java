@@ -645,7 +645,7 @@ public final class PedidosGinasioDialog extends JDialog {
         }
         if (invalido != null) {
             Toolkit.getDefaultToolkit().beep();
-            JOptionPane.showMessageDialog(this, invalido, "Cliente do pedido", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(this, invalido, "Cliente do pedido", JOptionPane.WARNING_MESSAGE);
             return false;
         }
         return true;
@@ -862,7 +862,7 @@ public final class PedidosGinasioDialog extends JDialog {
                 return false;
             }
         }
-        if (p.esgotado() && JOptionPane.showConfirmDialog(this, p.designacao + " não tem stock no armazém.\n"
+        if (p.esgotado() && util.ui.Mensagem.showConfirmDialog(this, p.designacao + " não tem stock no armazém.\n"
                 + "Registar o pedido na mesma? (na facturação o stock volta a ser verificado)",
                 "Sem stock", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE) != JOptionPane.YES_OPTION) {
             return false;
@@ -925,7 +925,7 @@ public final class PedidosGinasioDialog extends JDialog {
         if (p == null) {
             return;
         }
-        if (JOptionPane.showConfirmDialog(this, "Anular o pedido de " + quantidade(p.quantidade) + " × " + p.designacao
+        if (util.ui.Mensagem.showConfirmDialog(this, "Anular o pedido de " + quantidade(p.quantidade) + " × " + p.designacao
                 + "\n(" + PedidosGinasio.hora(p.data) + ", " + clienteActual.nome + ")?",
                 "Anular pedido", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE) != JOptionPane.YES_OPTION) {
             return;
@@ -972,7 +972,7 @@ public final class PedidosGinasioDialog extends JDialog {
 
     private void erro(String texto, Exception e) {
         e.printStackTrace();
-        JOptionPane.showMessageDialog(this, texto + ":\n" + e.getMessage(), "Pedidos", JOptionPane.ERROR_MESSAGE);
+        util.ui.Mensagem.showMessageDialog(this, texto + ":\n" + e.getMessage(), "Pedidos", JOptionPane.ERROR_MESSAGE);
     }
 
     private static final java.text.DecimalFormat FORMATO_KZ;

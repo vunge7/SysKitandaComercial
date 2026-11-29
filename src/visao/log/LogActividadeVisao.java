@@ -154,7 +154,7 @@ public class LogActividadeVisao extends JFrame {
             cbAccao.setModel(comboCom(controller.listarDistintos("accao")));
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Não foi possível carregar os filtros:\n" + e.getMessage(),
+            util.ui.Mensagem.showMessageDialog(this, "Não foi possível carregar os filtros:\n" + e.getMessage(),
                     "Registo de Actividades", JOptionPane.ERROR_MESSAGE);
         }
     }
@@ -210,7 +210,7 @@ public class LogActividadeVisao extends JFrame {
                 } catch (Exception e) {
                     e.printStackTrace();
                     Throwable causa = e.getCause() != null ? e.getCause() : e;
-                    JOptionPane.showMessageDialog(LogActividadeVisao.this,
+                    util.ui.Mensagem.showMessageDialog(LogActividadeVisao.this,
                             "Falha ao consultar os registos:\n" + causa.getMessage(),
                             "Registo de Actividades", JOptionPane.ERROR_MESSAGE);
                 }
@@ -220,7 +220,7 @@ public class LogActividadeVisao extends JFrame {
 
     private LogActividadeController.Filtro lerFiltro() {
         if (dcInicio.isInvalida() || dcFim.isInvalida()) {
-            JOptionPane.showMessageDialog(this, "Data inválida. Use o formato dd/mm/aaaa.",
+            util.ui.Mensagem.showMessageDialog(this, "Data inválida. Use o formato dd/mm/aaaa.",
                     "Registo de Actividades", JOptionPane.WARNING_MESSAGE);
             return null;
         }
@@ -228,7 +228,7 @@ public class LogActividadeVisao extends JFrame {
         f.dataInicio = inicioDoDia(dcInicio.getDate());
         f.dataFim = fimDoDia(dcFim.getDate());
         if (f.dataInicio != null && f.dataFim != null && f.dataInicio.after(f.dataFim)) {
-            JOptionPane.showMessageDialog(this, "A data inicial não pode ser posterior à data final.",
+            util.ui.Mensagem.showMessageDialog(this, "A data inicial não pode ser posterior à data final.",
                     "Registo de Actividades", JOptionPane.WARNING_MESSAGE);
             return null;
         }
@@ -281,11 +281,11 @@ public class LogActividadeVisao extends JFrame {
             return;
         }
         if (totalRegistos == 0) {
-            JOptionPane.showMessageDialog(this, "Não existem registos para imprimir com os filtros actuais.",
+            util.ui.Mensagem.showMessageDialog(this, "Não existem registos para imprimir com os filtros actuais.",
                     "Imprimir", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
-        if (totalRegistos > LIMITE_AVISO_IMPRESSAO && JOptionPane.showConfirmDialog(this,
+        if (totalRegistos > LIMITE_AVISO_IMPRESSAO && util.ui.Mensagem.showConfirmDialog(this,
                 "O relatório terá " + totalRegistos + " registos e pode demorar alguns minutos.\n"
                 + "Sugestão: restrinja o período ou desmarque os registos técnicos.\n\nContinuar mesmo assim?",
                 "Imprimir", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE) != JOptionPane.YES_OPTION) {

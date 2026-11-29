@@ -709,7 +709,7 @@ public class NotasCreditoParcialVisao extends javax.swing.JFrame implements Runn
         {
             ex.printStackTrace();
             //Logger.getLogger(VendaUsuarioVisao.class.getName()).log(Level.SEVERE, null, ex);
-//            JOptionPane.showMessageDialog( null, "Possivelmente não selecionaste \n nenhuma linha ou não existe dados na tabela", "AVISO", JOptionPane.WARNING_MESSAGE );
+//            util.ui.Mensagem.showMessageDialog( null, "Possivelmente não selecionaste \n nenhuma linha ou não existe dados na tabela", "AVISO", JOptionPane.WARNING_MESSAGE );
         }
     }//GEN-LAST:event_jButton1ActionPerformed
 
@@ -935,7 +935,7 @@ table.getModel().addTableModelListener(e -> {
 
         if ( cambio == null )
         {
-            JOptionPane.showMessageDialog( null, "Por favor seleccione a moeda", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Por favor seleccione a moeda", "AVISO", JOptionPane.WARNING_MESSAGE );
             return true;
         }
 
@@ -1162,7 +1162,7 @@ table.getModel().addTableModelListener(e -> {
         else
         {
             sql = "SELECT preco FROM tb_produto WHERE( codigo = " + codProduto + ")";
-            JOptionPane.showMessageDialog( null, "O produto provavelmente nap estocavel!..." );
+            util.ui.Mensagem.showMessageDialog( null, "O produto provavelmente nap estocavel!..." );
         }
         ResultSet rs = conexao.executeQuery( sql );
 
@@ -1330,11 +1330,11 @@ table.getModel().addTableModelListener(e -> {
                 {
                     if ( MetodosUtil.menor_data_1_data_2( data_actual, documento_ref_data ) )
                     {
-                        JOptionPane.showMessageDialog( null, "Caro usuário verifique a data do sistema", "AVISO", JOptionPane.WARNING_MESSAGE );
+                        util.ui.Mensagem.showMessageDialog( null, "Caro usuário verifique a data do sistema", "AVISO", JOptionPane.WARNING_MESSAGE );
                     }
                     else if ( MetodosUtil.menor_data_1_data_2( data_actual, documento_ref_data ) )
                     {
-                        JOptionPane.showMessageDialog( null, "Caro usuário selecione as linhas da tabela que devem afetar a nota de crédito", "AVISO", JOptionPane.WARNING_MESSAGE );
+                        util.ui.Mensagem.showMessageDialog( null, "Caro usuário selecione as linhas da tabela que devem afetar a nota de crédito", "AVISO", JOptionPane.WARNING_MESSAGE );
                     }
                     else
                     {
@@ -1349,7 +1349,7 @@ table.getModel().addTableModelListener(e -> {
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Não existe documento com esta referência ou já foi eliminado.", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Não existe documento com esta referência ou já foi eliminado.", "Aviso", JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -1504,14 +1504,14 @@ table.getModel().addTableModelListener(e -> {
                 {
                     System.err.println( "STATUS: falha ao actualizar a factura" );
                     e.printStackTrace();
-                    JOptionPane.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
                 }
 
                 atualizarFormulario();
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Erro: Não é permitido processar um documento com data anterior a factura.", "FALHA", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Erro: Não é permitido processar um documento com data anterior a factura.", "FALHA", JOptionPane.ERROR_MESSAGE );
             }
 
         }
@@ -1609,7 +1609,7 @@ table.getModel().addTableModelListener(e -> {
         {
             System.err.println( "STATUS: falha ao actualizar a factura" );
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
             DocumentosController.rollback( conexaoTransaction );
             conexaoTransaction.close();
         }
@@ -1712,7 +1712,7 @@ table.getModel().addTableModelListener(e -> {
 //                vendasController.eliminar( cod_venda );
 //                e.printStackTrace();
 //                efectuada = false;
-//                JOptionPane.showMessageDialog( null, "Falha ao registrar o produto: " + itemVenda.getCodigoProduto().getCodigo() + " na Factura" );
+//                util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar o produto: " + itemVenda.getCodigoProduto().getCodigo() + " na Factura" );
 //                DocumentosController.rollback( conexaoTransaction );
 //                conexaoTransaction.close();
 //                return;
@@ -1728,7 +1728,7 @@ table.getModel().addTableModelListener(e -> {
 //                {
 //                    DocumentosController.rollback( conexaoTransaction );
 //                    conexaoTransaction.close();
-//                    JOptionPane.showMessageDialog( null, "Falha ao registrar a forma de pagamento.", "Falha", JOptionPane.WARNING_MESSAGE );
+//                    util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar a forma de pagamento.", "Falha", JOptionPane.WARNING_MESSAGE );
 //                    return;
 //                }
 //            }
@@ -1738,12 +1738,12 @@ table.getModel().addTableModelListener(e -> {
 //            if ( entidade.getPkEntidadeSeguradora() > 1 )
 //            {
 //                ck_A4.setSelected( true );
-////                JOptionPane.showMessageDialog( null, "Factura efectuada com sucesso!.." );
+////                util.ui.Mensagem.showMessageDialog( null, "Factura efectuada com sucesso!.." );
 //            }
 //            else if ( entidade.getPkEntidadeSeguradora() == 1 )
 //            {
 //
-//                JOptionPane.showMessageDialog( null, "Factura efectuada com sucesso!.." );
+//                util.ui.Mensagem.showMessageDialog( null, "Factura efectuada com sucesso!.." );
 //            }
 //            DocumentosController.commitTransaction( conexaoTransaction );
 //
@@ -2021,7 +2021,7 @@ if (c instanceof JComponent) {
 
     public static void exibirMensagemErro( Component rootPane, String tituloJanela, String menssagem )
     {
-        JOptionPane.showMessageDialog( rootPane, menssagem, tituloJanela, JOptionPane.ERROR_MESSAGE );
+        util.ui.Mensagem.showMessageDialog( rootPane, menssagem, tituloJanela, JOptionPane.ERROR_MESSAGE );
     }
 
     public static int exibirMensagemConfirmacao( Component rootPane, String tituloJanela, String menssagem )
@@ -2586,7 +2586,7 @@ if (c instanceof JComponent) {
 //
 //        if ( ref_doc.isEmpty() )
 //        {
-//            JOptionPane.showMessageDialog( null, "Por favor insira a refrência da factura ", "AVISO", JOptionPane.WARNING_MESSAGE );
+//            util.ui.Mensagem.showMessageDialog( null, "Por favor insira a refrência da factura ", "AVISO", JOptionPane.WARNING_MESSAGE );
 //            return;
 //        }
 //
@@ -2596,7 +2596,7 @@ if (c instanceof JComponent) {
 //            txtRefDoc.setText( "" );
 //            txtRefDoc.requestFocus();
 //            procedimento_limpar_dados();
-//            JOptionPane.showMessageDialog( null, "Atenção: não existe factura relacionada a esta referência.", "AVISO", JOptionPane.WARNING_MESSAGE );
+//            util.ui.Mensagem.showMessageDialog( null, "Atenção: não existe factura relacionada a esta referência.", "AVISO", JOptionPane.WARNING_MESSAGE );
 //            return;
 //        }
 //
@@ -2604,7 +2604,7 @@ if (c instanceof JComponent) {
 //        if ( venda_local == null )
 //        {
 //            procedimento_limpar_dados();
-//            JOptionPane.showMessageDialog( null, "Não existe factura com esta referência", "AVISO", JOptionPane.WARNING_MESSAGE );
+//            util.ui.Mensagem.showMessageDialog( null, "Não existe factura com esta referência", "AVISO", JOptionPane.WARNING_MESSAGE );
 //            return;
 //        }
 //        
@@ -2723,7 +2723,7 @@ if (c instanceof JComponent) {
 //        }
 //        else
 //        {
-//            JOptionPane.showMessageDialog( null, "Atenção: o documento a ser anulado deve estar no mesmo período do mês em curso.", "Aviso", JOptionPane.WARNING_MESSAGE );
+//            util.ui.Mensagem.showMessageDialog( null, "Atenção: o documento a ser anulado deve estar no mesmo período do mês em curso.", "Aviso", JOptionPane.WARNING_MESSAGE );
 //        }
 //    }
     private void procedimento_busca()
@@ -2732,7 +2732,7 @@ if (c instanceof JComponent) {
 
         if ( ref_doc.isEmpty() )
         {
-            JOptionPane.showMessageDialog( null, "Por favor insira a refrência da factura", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Por favor insira a refrência da factura", "AVISO", JOptionPane.WARNING_MESSAGE );
             return;
         }
 
@@ -2741,7 +2741,7 @@ if (c instanceof JComponent) {
             txtRefDoc.setText( "" );
             txtRefDoc.requestFocus();
             procedimento_limpar_dados();
-            JOptionPane.showMessageDialog( null, "Atenção: não existe factura relacionada a esta referência.", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Atenção: não existe factura relacionada a esta referência.", "AVISO", JOptionPane.WARNING_MESSAGE );
             return;
         }
 
@@ -2749,7 +2749,7 @@ if (c instanceof JComponent) {
         if ( venda_local == null )
         {
             procedimento_limpar_dados();
-            JOptionPane.showMessageDialog( null, "Não existe factura com esta referência", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Não existe factura com esta referência", "AVISO", JOptionPane.WARNING_MESSAGE );
             return;
         }
 
@@ -2962,7 +2962,7 @@ public class NumberCellEditor extends DefaultCellEditor {
     private void limparDadosComAviso( String mensagem )
     {
         procedimento_limpar_dados();
-        JOptionPane.showMessageDialog( null, mensagem, "AVISO", JOptionPane.WARNING_MESSAGE );
+        util.ui.Mensagem.showMessageDialog( null, mensagem, "AVISO", JOptionPane.WARNING_MESSAGE );
     }
 
 //private void carregarTabelaComVenda(TbVenda venda) {

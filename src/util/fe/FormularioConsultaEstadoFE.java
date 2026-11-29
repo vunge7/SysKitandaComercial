@@ -806,13 +806,13 @@ public class FormularioConsultaEstadoFE extends JFrame {
         final Date fimExclusivo;
         if (chkDatas.isSelected()) {
             if (dcDataInicio.getDate() == null || dcDataFim.getDate() == null) {
-                JOptionPane.showMessageDialog(this, "Preencha a data inicial e a data final.");
+                util.ui.Mensagem.showMessageDialog(this, "Preencha a data inicial e a data final.");
                 return;
             }
             inicio = inicioDoDia(dcDataInicio.getDate(), 0);
             fimExclusivo = inicioDoDia(dcDataFim.getDate(), 1);
             if (!inicio.before(fimExclusivo)) {
-                JOptionPane.showMessageDialog(this, "A data inicial não pode ser posterior à data final.");
+                util.ui.Mensagem.showMessageDialog(this, "A data inicial não pode ser posterior à data final.");
                 return;
             }
         } else {
@@ -1026,11 +1026,11 @@ public class FormularioConsultaEstadoFE extends JFrame {
         final Date inicio = dcDataInicio.getDate();
         final Date fim = dcDataFim.getDate();
         if (inicio == null || fim == null) {
-            JOptionPane.showMessageDialog(this, "Preencha a data inicial e a data final.");
+            util.ui.Mensagem.showMessageDialog(this, "Preencha a data inicial e a data final.");
             return;
         }
         if (inicioDoDia(inicio, 0).after(inicioDoDia(fim, 0))) {
-            JOptionPane.showMessageDialog(this, "A data inicial não pode ser posterior à data final.");
+            util.ui.Mensagem.showMessageDialog(this, "A data inicial não pode ser posterior à data final.");
             return;
         }
         final String nif = nifInstituicao();
@@ -1143,7 +1143,7 @@ public class FormularioConsultaEstadoFE extends JFrame {
 
         JScrollPane scroll = new JScrollPane(txt);
         scroll.setPreferredSize(new Dimension(550, 220));
-        JOptionPane.showMessageDialog(this, scroll, titulo, tipo);
+        util.ui.Mensagem.showMessageDialog(this, scroll, titulo, tipo);
     }
 
     private void preencherTabelaAGT() {
@@ -1175,7 +1175,7 @@ public class FormularioConsultaEstadoFE extends JFrame {
     private void reimprimirLinhaAGT(int row) {
         FacturaRemotaDTO r = facturasAGT.get(row);
         if (r.getCodigoLocal() == null || !procedimento_reimprimir_documentos(r.getDocumentNo())) {
-            int op = JOptionPane.showConfirmDialog(this,
+            int op = util.ui.Mensagem.showConfirmDialog(this,
                     "O documento " + r.getDocumentNo() + " não existe na base de dados local.\n"
                     + "Quer ver os dados devolvidos pela AGT?",
                     "Documento não encontrado", JOptionPane.YES_NO_OPTION);
@@ -1187,7 +1187,7 @@ public class FormularioConsultaEstadoFE extends JFrame {
 
     private void reimprimirDocumento(String ref_doc) {
         if (!procedimento_reimprimir_documentos(ref_doc)) {
-            JOptionPane.showMessageDialog(this,
+            util.ui.Mensagem.showMessageDialog(this,
                     "Atenção\nO Documento não existe na base de dados. \nObs: Verifique a referência. ");
         }
     }
@@ -1226,7 +1226,7 @@ public class FormularioConsultaEstadoFE extends JFrame {
             abreviacao = Abreviacao.RC; // o ListaVenda2 só tem relatório de recibo para RC
         }
         if (abreviacao == null) {
-            JOptionPane.showMessageDialog(this, "Tipo de documento não suportado na reimpressão: "
+            util.ui.Mensagem.showMessageDialog(this, "Tipo de documento não suportado na reimpressão: "
                     + venda.getFkDocumento().getDesignacao());
             return;
         }
@@ -1243,12 +1243,12 @@ public class FormularioConsultaEstadoFE extends JFrame {
         final String nif = txtNif.getText().trim();
         final String nome = txtNome.getText().trim();
         if (nif.isEmpty() && nome.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Indique o NIF ou o nome do cliente / empresa.");
+            util.ui.Mensagem.showMessageDialog(this, "Indique o NIF ou o nome do cliente / empresa.");
             txtNif.requestFocusInWindow();
             return;
         }
         if (nif.isEmpty() && nome.length() < 3) {
-            JOptionPane.showMessageDialog(this, "Escreva pelo menos 3 letras do nome.");
+            util.ui.Mensagem.showMessageDialog(this, "Escreva pelo menos 3 letras do nome.");
             txtNome.requestFocusInWindow();
             return;
         }
@@ -1257,13 +1257,13 @@ public class FormularioConsultaEstadoFE extends JFrame {
                 + (!nif.isEmpty() && !nome.isEmpty() ? " e " : "")
                 + (nome.isEmpty() ? "" : "nome \"" + nome + "\"");
         if (dcDataInicio.getDate() == null || dcDataFim.getDate() == null) {
-            JOptionPane.showMessageDialog(this, "Preencha a data inicial e a data final.");
+            util.ui.Mensagem.showMessageDialog(this, "Preencha a data inicial e a data final.");
             return;
         }
         final Date inicio = inicioDoDia(dcDataInicio.getDate(), 0);
         final Date fimExclusivo = inicioDoDia(dcDataFim.getDate(), 1);
         if (!inicio.before(fimExclusivo)) {
-            JOptionPane.showMessageDialog(this, "A data inicial não pode ser posterior à data final.");
+            util.ui.Mensagem.showMessageDialog(this, "A data inicial não pode ser posterior à data final.");
             return;
         }
         final boolean agt = rbIndividualAGT.isSelected();
@@ -1317,7 +1317,7 @@ public class FormularioConsultaEstadoFE extends JFrame {
                         log("Aviso: " + r.aviso);
                         mostrarMensagemLonga(r.aviso, "Consulta Individual AGT", JOptionPane.WARNING_MESSAGE);
                     } else if (historico.isEmpty()) {
-                        JOptionPane.showMessageDialog(FormularioConsultaEstadoFE.this,
+                        util.ui.Mensagem.showMessageDialog(FormularioConsultaEstadoFE.this,
                                 "Não há documentos para " + criterio + " no período escolhido.");
                     }
                 } catch (Exception e) {
@@ -1640,7 +1640,7 @@ public class FormularioConsultaEstadoFE extends JFrame {
             // carrega os artigos e a 2ª via precisa deles
             TbVenda venda = d.getCodigo() == null ? null : vendaDao.findTbVenda(d.getCodigo());
             if (venda == null) {
-                JOptionPane.showMessageDialog(this,
+                util.ui.Mensagem.showMessageDialog(this,
                         "O documento " + d.getNumero() + " não existe na base de dados local.");
                 return;
             }
@@ -1648,7 +1648,7 @@ public class FormularioConsultaEstadoFE extends JFrame {
         } catch (Exception e) {
             e.printStackTrace();
             log("Erro ao reimprimir " + d.getNumero() + ": " + e);
-            JOptionPane.showMessageDialog(this, "Erro ao reimprimir o documento " + d.getNumero() + ":\n" + e,
+            util.ui.Mensagem.showMessageDialog(this, "Erro ao reimprimir o documento " + d.getNumero() + ":\n" + e,
                     "Reimpressão", JOptionPane.ERROR_MESSAGE);
         }
     }
@@ -1674,10 +1674,10 @@ public class FormularioConsultaEstadoFE extends JFrame {
             }
         }
         if (pendentes.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Não há documentos pendentes na lista para actualizar.");
+            util.ui.Mensagem.showMessageDialog(this, "Não há documentos pendentes na lista para actualizar.");
             return;
         }
-        int ok = JOptionPane.showConfirmDialog(this,
+        int ok = util.ui.Mensagem.showConfirmDialog(this,
                 "Consultar na AGT o estado de " + pendentes.size() + " documento(s) pendente(s)\n"
                 + "e gravar o resultado na base de dados local?\n"
                 + "Ambiente: " + (FEConfig.isHomologacao() ? "HOMOLOGAÇÃO" : "PRODUÇÃO")
@@ -1755,7 +1755,7 @@ public class FormularioConsultaEstadoFE extends JFrame {
                 historicoPendentesLocais.removeAll(invalidos);
                 setOcupado(false, "V: " + contagem[0] + "  I: " + contagem[1] + "  P: " + contagem[2]);
                 filtrarHistorico();
-                JOptionPane.showMessageDialog(FormularioConsultaEstadoFE.this,
+                util.ui.Mensagem.showMessageDialog(FormularioConsultaEstadoFE.this,
                         "Concluído.\nPassaram a Validado: " + contagem[0]
                         + "\nInválidos (retirados da lista): " + contagem[1]
                         + "\nAinda pendentes na AGT: " + contagem[2]);
@@ -1820,7 +1820,7 @@ public class FormularioConsultaEstadoFE extends JFrame {
     private void reenviarDocumentos(List<DocumentoHistoricoDTO> documentos) {
         final List<DocumentoHistoricoDTO> alvo = new ArrayList<>(documentos);
         if (alvo.isEmpty()) {
-            JOptionPane.showMessageDialog(this,
+            util.ui.Mensagem.showMessageDialog(this,
                     "Só é possível reenviar documentos no estado \"" + DocumentoHistoricoDTO.ESTADO_NAO_ENVIADO
                     + "\".\nNão há nenhum na lista.");
             return;
@@ -1833,7 +1833,7 @@ public class FormularioConsultaEstadoFE extends JFrame {
         if (alvo.size() > 15) {
             lista.append("  ... e mais ").append(alvo.size() - 15).append("\n");
         }
-        int ok = JOptionPane.showConfirmDialog(this,
+        int ok = util.ui.Mensagem.showConfirmDialog(this,
                 "Comunicar novamente à AGT, com os mesmos dados, " + alvo.size()
                 + " documento(s) não enviado(s)?\n\n"
                 + lista
@@ -1932,7 +1932,7 @@ public class FormularioConsultaEstadoFE extends JFrame {
                 log("Reenvio à AGT concluído - " + resumo);
                 setOcupado(false, resumo);
                 filtrarHistorico();
-                JOptionPane.showMessageDialog(FormularioConsultaEstadoFE.this,
+                util.ui.Mensagem.showMessageDialog(FormularioConsultaEstadoFE.this,
                         "Reenvio concluído.\n\nEnviados para a AGT: " + contagem[0]
                         + "\nJá existiam no repositório (não repetidos): " + contagem[1]
                         + "\nCom erro / sem ligação: " + contagem[2]
@@ -1953,7 +1953,7 @@ public class FormularioConsultaEstadoFE extends JFrame {
      */
     private void visualizarHistorico() {
         if (historicoOrigem == null) {
-            JOptionPane.showMessageDialog(this, "Faça primeiro a consulta pelo NIF.");
+            util.ui.Mensagem.showMessageDialog(this, "Faça primeiro a consulta pelo NIF.");
             return;
         }
         try {
@@ -1991,7 +1991,7 @@ public class FormularioConsultaEstadoFE extends JFrame {
             viewer.setVisible(true);
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Erro ao gerar o Histórico de Facturação: " + e.getMessage());
+            util.ui.Mensagem.showMessageDialog(this, "Erro ao gerar o Histórico de Facturação: " + e.getMessage());
         }
     }
 
@@ -2038,19 +2038,19 @@ public class FormularioConsultaEstadoFE extends JFrame {
         }
 
         if (inicio == null || fim == null) {
-            JOptionPane.showMessageDialog(this, "O relatório é sempre por intervalo de datas.\n"
+            util.ui.Mensagem.showMessageDialog(this, "O relatório é sempre por intervalo de datas.\n"
                     + "Marque \"Filtrar por datas\", preencha as datas e faça a pesquisa.");
             return;
         }
         if (dcDataInicio.getDate() == null || dcDataFim.getDate() == null
                 || !inicioDoDia(dcDataInicio.getDate(), 0).equals(inicioDoDia(inicio, 0))
                 || !inicioDoDia(dcDataFim.getDate(), 0).equals(inicioDoDia(fim, 0))) {
-            JOptionPane.showMessageDialog(this, "As datas seleccionadas não são as da pesquisa mostrada na tabela.\n"
+            util.ui.Mensagem.showMessageDialog(this, "As datas seleccionadas não são as da pesquisa mostrada na tabela.\n"
                     + "Pesquise de novo antes de imprimir.");
             return;
         }
         if (origem.getRowCount() == 0) {
-            JOptionPane.showMessageDialog(this, "Não há dados na tabela para imprimir.");
+            util.ui.Mensagem.showMessageDialog(this, "Não há dados na tabela para imprimir.");
             return;
         }
 
@@ -2124,7 +2124,7 @@ public class FormularioConsultaEstadoFE extends JFrame {
         } catch (Exception e) {
             e.printStackTrace();
             log("Erro ao gerar o relatório: " + e);
-            JOptionPane.showMessageDialog(this, "Erro ao gerar o relatório:\n" + e,
+            util.ui.Mensagem.showMessageDialog(this, "Erro ao gerar o relatório:\n" + e,
                     "Imprimir", JOptionPane.ERROR_MESSAGE);
         }
     }
@@ -2178,7 +2178,7 @@ public class FormularioConsultaEstadoFE extends JFrame {
         JTextArea txt = new JTextArea(r.getJsonBruto(), 25, 70);
         txt.setEditable(false);
         txt.setCaretPosition(0);
-        JOptionPane.showMessageDialog(this, new JScrollPane(txt),
+        util.ui.Mensagem.showMessageDialog(this, new JScrollPane(txt),
                 "Factura " + r.getDocumentNo() + " (AGT)", JOptionPane.PLAIN_MESSAGE);
     }
 
@@ -2212,7 +2212,7 @@ public class FormularioConsultaEstadoFE extends JFrame {
 
         int viewRow = tabela.getSelectedRow();
         if (viewRow < 0) {
-            JOptionPane.showMessageDialog(this, "Seleccione uma factura na tabela.");
+            util.ui.Mensagem.showMessageDialog(this, "Seleccione uma factura na tabela.");
             return;
         }
         final int row = tabela.convertRowIndexToModel(viewRow);
@@ -2220,7 +2220,7 @@ public class FormularioConsultaEstadoFE extends JFrame {
         final String nif = nifInstituicao();
 
         if (!temRequestIDReal(venda)) {
-            JOptionPane.showMessageDialog(this,
+            util.ui.Mensagem.showMessageDialog(this,
                     "A factura " + venda.getCodFact() + " foi emitida sem ligação à AGT e ainda não foi"
                     + " comunicada (não tem RequestID), por isso ainda não há estado para consultar.\n\n"
                     + "Será enviada automaticamente em segundo plano quando houver ligação,\n"
@@ -2315,11 +2315,11 @@ public class FormularioConsultaEstadoFE extends JFrame {
                 : porComunicar + " factura(s) pendente(s) ainda por comunicar (sem RequestID) não são consultadas:\n"
                 + "são enviadas em segundo plano ou em \"" + btnComunicarEmFalta.getText() + "\".\n\n";
         if (linhas.isEmpty()) {
-            JOptionPane.showMessageDialog(this, avisoPorComunicar
+            util.ui.Mensagem.showMessageDialog(this, avisoPorComunicar
                     + "Não há facturas pendentes já submetidas à AGT na lista para o período escolhido.");
             return;
         }
-        int ok = JOptionPane.showConfirmDialog(this, avisoPorComunicar
+        int ok = util.ui.Mensagem.showConfirmDialog(this, avisoPorComunicar
                 + "Consultar " + linhas.size() + " facturas pendentes na AGT?\n"
                 + "Ambiente: " + (FEConfig.isHomologacao() ? "HOMOLOGAÇÃO" : "PRODUÇÃO"),
                 "Confirmar", JOptionPane.YES_NO_OPTION);
@@ -2379,7 +2379,7 @@ public class FormularioConsultaEstadoFE extends JFrame {
                     log("Erro no lote: " + e.getMessage());
                 }
                 setOcupado(false, "V: " + contagem[0] + "  I: " + contagem[1] + "  P: " + contagem[2]);
-                JOptionPane.showMessageDialog(FormularioConsultaEstadoFE.this,
+                util.ui.Mensagem.showMessageDialog(FormularioConsultaEstadoFE.this,
                         "Concluído.\nValidadas: " + contagem[0]
                         + "\nInválidas: " + contagem[1]
                         + "\nAinda pendentes: " + contagem[2]);
@@ -2407,7 +2407,7 @@ public class FormularioConsultaEstadoFE extends JFrame {
      */
     private void enviarPendentesParaAGT() {
         if (!agtListaCompleta || agtPesquisaInicio == null || agtPesquisaFim == null) {
-            JOptionPane.showMessageDialog(this,
+            util.ui.Mensagem.showMessageDialog(this,
                     "Faça primeiro uma pesquisa completa na AGT (botão \"Pesquisar na AGT\").\n"
                     + "Só se envia depois de saber o que já está no portal, para não repetir facturas.");
             return;
@@ -2466,7 +2466,7 @@ public class FormularioConsultaEstadoFE extends JFrame {
     private void confirmarEEnviarParaAGT(final List<TbVenda> pendentes, String periodo) {
         if (pendentes.isEmpty()) {
             log("Envio AGT (" + periodo + "): todas as facturas locais já constam no portal.");
-            JOptionPane.showMessageDialog(this,
+            util.ui.Mensagem.showMessageDialog(this,
                     "Todos os documentos (FT/FR/NC/RC) de " + periodo + " já constam no portal da AGT.\n"
                     + "Nada para enviar.");
             return;
@@ -2480,7 +2480,7 @@ public class FormularioConsultaEstadoFE extends JFrame {
             lista.append("  ... e mais ").append(pendentes.size() - 15).append("\n");
         }
 
-        int ok = JOptionPane.showConfirmDialog(this,
+        int ok = util.ui.Mensagem.showConfirmDialog(this,
                 pendentes.size() + " documento(s) da BD local NÃO constam no portal da AGT:\n\n"
                 + lista
                 + "\nAmbiente: " + (FEConfig.isHomologacao() ? "HOMOLOGAÇÃO" : "PRODUÇÃO")
@@ -2567,7 +2567,7 @@ public class FormularioConsultaEstadoFE extends JFrame {
                         + "  Erro: " + contagem[2];
                 log("Envio AGT concluído - " + resumo);
                 setOcupado(false, resumo);
-                JOptionPane.showMessageDialog(FormularioConsultaEstadoFE.this,
+                util.ui.Mensagem.showMessageDialog(FormularioConsultaEstadoFE.this,
                         "Envio concluído.\n\nEnviadas para a AGT: " + contagem[0]
                         + "\nJá existiam no repositório (não repetidas): " + contagem[1]
                         + "\nCom erro: " + contagem[2]
@@ -2598,10 +2598,10 @@ public class FormularioConsultaEstadoFE extends JFrame {
         final int porComunicar = vendasController.contarPorComunicarAGT(conexao.getConnectionAtiva());
         final int aguardam = vendasController.findCodigosVendasAguardandoAGT(conexao.getConnectionAtiva()).size();
         if (porComunicar == 0 && aguardam == 0) {
-            JOptionPane.showMessageDialog(this, "Não há facturas por comunicar nem a aguardar validação da AGT.");
+            util.ui.Mensagem.showMessageDialog(this, "Não há facturas por comunicar nem a aguardar validação da AGT.");
             return;
         }
-        int ok = JOptionPane.showConfirmDialog(this,
+        int ok = util.ui.Mensagem.showConfirmDialog(this,
                 "Facturas emitidas sem ligação (por comunicar): " + porComunicar
                 + "\nFacturas submetidas a aguardar validação: " + aguardam
                 + "\n\nAmbiente: " + (FEConfig.isHomologacao() ? "HOMOLOGAÇÃO" : "PRODUÇÃO")
@@ -2652,7 +2652,7 @@ public class FormularioConsultaEstadoFE extends JFrame {
                 log("Comunicação concluída - " + r);
                 setOcupado(false, r.toString());
                 int faltam = vendasController.contarPorComunicarAGT(conexao.getConnectionAtiva());
-                JOptionPane.showMessageDialog(FormularioConsultaEstadoFE.this,
+                util.ui.Mensagem.showMessageDialog(FormularioConsultaEstadoFE.this,
                         (r.ocupado ? "Já está a decorrer uma comunicação automática. Tente daqui a pouco.\n\n" : "")
                         + (r.semLigacao ? "ATENÇÃO: sem ligação à AGT (internet ou serviço indisponível).\n\n" : "")
                         + "Enviadas: " + r.enviadas

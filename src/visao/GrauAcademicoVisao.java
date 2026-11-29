@@ -310,13 +310,13 @@ public class GrauAcademicoVisao extends javax.swing.JFrame {
                                     grauAcademicoDao.create(grauAcademico);
                                     actualizar();
                                     limpar();
-                                    JOptionPane.showMessageDialog(null, "Dados salvo com sucesso!...");   
+                                    util.ui.Mensagem.showMessageDialog(null, "Dados salvo com sucesso!...");   
                         } catch (Exception e) {
-                            JOptionPane.showMessageDialog(null, "Erro ao cadastrar o grau académico ", "ERRO", JOptionPane.ERROR_MESSAGE);
+                            util.ui.Mensagem.showMessageDialog(null, "Erro ao cadastrar o grau académico ", "ERRO", JOptionPane.ERROR_MESSAGE);
                         }
 
-                }else  JOptionPane.showMessageDialog(null, "Este grau académico ja existe ", "AVISO", JOptionPane.WARNING_MESSAGE);
-        }else JOptionPane.showMessageDialog(null, "Pf digita o grau académico ", "AVISO", JOptionPane.WARNING_MESSAGE);
+                }else  util.ui.Mensagem.showMessageDialog(null, "Este grau académico ja existe ", "AVISO", JOptionPane.WARNING_MESSAGE);
+        }else util.ui.Mensagem.showMessageDialog(null, "Pf digita o grau académico ", "AVISO", JOptionPane.WARNING_MESSAGE);
     }
     
     private boolean vazios_campos(){
@@ -337,12 +337,12 @@ public class GrauAcademicoVisao extends javax.swing.JFrame {
                             grauAcademicoDao.edit(grauAcademico);
                             actualizar();
                             limpar();
-                            JOptionPane.showMessageDialog(null, "Dados alterados com sucesso!...");  
+                            util.ui.Mensagem.showMessageDialog(null, "Dados alterados com sucesso!...");  
                             
                 } catch (Exception e) {
-                    JOptionPane.showMessageDialog(null, "Erro ao alterar a grau académico ", "ERRO", JOptionPane.ERROR_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Erro ao alterar a grau académico ", "ERRO", JOptionPane.ERROR_MESSAGE);
                 }
-       }else JOptionPane.showMessageDialog(null, "Pf. seleccione o grau académico para alterar");
+       }else util.ui.Mensagem.showMessageDialog(null, "Pf. seleccione o grau académico para alterar");
     
     }
     

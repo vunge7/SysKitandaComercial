@@ -637,7 +637,7 @@ public class FrmLotesAExpirar extends JFrame {
         }
 
         if (modLotes.getRowCount() == 0) {
-            JOptionPane.showMessageDialog(this, "Não há lotes para imprimir com o filtro actual.",
+            util.ui.Mensagem.showMessageDialog(this, "Não há lotes para imprimir com o filtro actual.",
                     "Imprimir", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
@@ -698,6 +698,6 @@ public class FrmLotesAExpirar extends JFrame {
 
     private void erro(String msg, Exception e) {
         e.printStackTrace();
-        JOptionPane.showMessageDialog(this, msg + ":\n" + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+        util.ui.Mensagem.showMessageDialog(this, msg + ":\n" + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
     }
 }

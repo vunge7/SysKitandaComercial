@@ -491,23 +491,23 @@ public class TipoSubsidioVisao extends javax.swing.JFrame
                     salvar_subsidios();
                     limpar();
                     busca_subsidios();
-                    JOptionPane.showMessageDialog( null, "Dado salvo com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Dado salvo com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
                 }
                 catch ( Exception e )
                 {
-                    JOptionPane.showMessageDialog( null, "Falha ao Registrar o novo Subsidio", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Falha ao Registrar o novo Subsidio", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
                 }
 
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Já Existe um Subsidio com essa Descrição!...", DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Já Existe um Subsidio com essa Descrição!...", DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
             }
 
         }
         else
         {
-            JOptionPane.showMessageDialog( null,
+            util.ui.Mensagem.showMessageDialog( null,
                     "Pf. insira o novo subsídio!",
                     DVML_COMERCIAL,
                     JOptionPane.WARNING_MESSAGE );
@@ -525,18 +525,18 @@ public class TipoSubsidioVisao extends javax.swing.JFrame
             {
                 alterar_subsidios();
                 busca_subsidios();
-                JOptionPane.showMessageDialog( null, "Subsidio Alterado com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Subsidio Alterado com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
             }
             catch ( Exception e )
             {
-                JOptionPane.showMessageDialog( null, "Falha ao Alterar o Subsidio", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao Alterar o Subsidio", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
             }
         }
     }
 
     private void procedimento_elimniar()
     {
-        if ( JOptionPane.YES_OPTION == JOptionPane.showConfirmDialog( null, "Tens a Plena Certeza que Pretendes Eliminar Subsidio ?  " ) )
+        if ( JOptionPane.YES_OPTION == util.ui.Mensagem.showConfirmDialog( null, "Tens a Plena Certeza que Pretendes Eliminar Subsidio ?  " ) )
         {
             try
             {
@@ -545,12 +545,12 @@ public class TipoSubsidioVisao extends javax.swing.JFrame
                 limpar();
                 if ( !status_eliminado )
                 {
-                    JOptionPane.showMessageDialog( null, "Registro Eliminado com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Registro Eliminado com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
                 }
             }
             catch ( Exception e )
             {
-                JOptionPane.showMessageDialog( null, "Falha ao Eliminar o Salario\n Ou Ja est contida em outras tabelas", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao Eliminar o Salario\n Ou Ja est contida em outras tabelas", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
             }
         }
     }
@@ -582,7 +582,7 @@ public class TipoSubsidioVisao extends javax.swing.JFrame
         {
             //  e.printStackTrace();
             this.status_eliminado = false;
-            JOptionPane.showMessageDialog( null, "Falha ao Eliminar o Salario\n Ou Ja est contida em outras tabelas", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao Eliminar o Salario\n Ou Ja est contida em outras tabelas", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
 
         }
 

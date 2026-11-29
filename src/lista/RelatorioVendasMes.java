@@ -41,15 +41,15 @@ public class RelatorioVendasMes {
                 viewer.setTitle("Relatório de Vendas do Mês");
                 viewer.setVisible(true);
             } else {
-                JOptionPane.showMessageDialog(null, "Nenhuma venda encontrada para o mês informado!");
+                util.ui.Mensagem.showMessageDialog(null, "Nenhuma venda encontrada para o mês informado!");
             }
 
         } catch (JRException ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Erro ao gerar o relatório de vendas!");
+            util.ui.Mensagem.showMessageDialog(null, "Erro ao gerar o relatório de vendas!");
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Falha inesperada ao gerar o relatório!");
+            util.ui.Mensagem.showMessageDialog(null, "Falha inesperada ao gerar o relatório!");
         }
     }
 

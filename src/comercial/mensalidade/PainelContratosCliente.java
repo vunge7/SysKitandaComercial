@@ -322,11 +322,11 @@ public class PainelContratosCliente extends JPanel {
 
     private boolean valido() {
         if (cliente == null) {
-            JOptionPane.showMessageDialog(this, "Escolha ou grave primeiro o cliente.", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(this, "Escolha ou grave primeiro o cliente.", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
             return false;
         }
         if (servicoSeleccionado() == null) {
-            JOptionPane.showMessageDialog(this, "Escolha o serviço.", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(this, "Escolha o serviço.", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
             return false;
         }
         return true;
@@ -347,7 +347,7 @@ public class PainelContratosCliente extends JPanel {
         }
         ConfiguracaoMesComeco c = doFormulario();
         if (repetido(c.getProdutoId(), -1)) {
-            JOptionPane.showMessageDialog(this,
+            util.ui.Mensagem.showMessageDialog(this,
                     "Este cliente já tem um contrato para este serviço.\nSeleccione-o na lista e use \"Guardar alterações\".",
                     "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
@@ -367,7 +367,7 @@ public class PainelContratosCliente extends JPanel {
         ConfiguracaoMesComeco c = doFormulario();
         c.setId(id);
         if (repetido(c.getProdutoId(), id)) {
-            JOptionPane.showMessageDialog(this, "Este cliente já tem outro contrato para este serviço.",
+            util.ui.Mensagem.showMessageDialog(this, "Este cliente já tem outro contrato para este serviço.",
                     "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -394,7 +394,7 @@ public class PainelContratosCliente extends JPanel {
             msg += "\n\nJá tem " + pagos + " mês(es) pago(s). As facturas e o histórico de pagamentos ficam;"
                     + "\nsó deixa de aparecer na venda.";
         }
-        if (JOptionPane.showConfirmDialog(this, msg, "Remover contrato", JOptionPane.YES_NO_OPTION,
+        if (util.ui.Mensagem.showConfirmDialog(this, msg, "Remover contrato", JOptionPane.YES_NO_OPTION,
                 JOptionPane.QUESTION_MESSAGE) != JOptionPane.YES_OPTION) {
             return;
         }

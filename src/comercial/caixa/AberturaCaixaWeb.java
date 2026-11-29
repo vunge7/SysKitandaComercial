@@ -58,13 +58,13 @@ public final class AberturaCaixaWeb extends JDialog {
         try (Connection cn = BDConexao.novaLigacao()) {
             Integer jaAberta = FechoCaixa.caixaAberta(cn, idUser);
             if (jaAberta != null) {
-                JOptionPane.showMessageDialog(dono, "Já tem a caixa Nº " + jaAberta + " aberta.\n"
+                util.ui.Mensagem.showMessageDialog(dono, "Já tem a caixa Nº " + jaAberta + " aberta.\n"
                         + "Pode continuar a trabalhar; no fim do turno faça o fecho.", "Abertura de caixa",
                         JOptionPane.INFORMATION_MESSAGE, new IconeCaixa(IconeCaixa.Tipo.ABERTURA, 48));
                 return true;
             }
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(dono, "Não foi possível verificar a caixa: " + e.getMessage(), "Abertura de caixa",
+            util.ui.Mensagem.showMessageDialog(dono, "Não foi possível verificar a caixa: " + e.getMessage(), "Abertura de caixa",
                     JOptionPane.ERROR_MESSAGE);
             return false;
         }
@@ -161,7 +161,7 @@ public final class AberturaCaixaWeb extends JDialog {
         try {
             fundo = UiCaixa.valor(txtFundo.getText());
         } catch (java.text.ParseException e) {
-            JOptionPane.showMessageDialog(this, "Valor inválido: " + txtFundo.getText(), "Abertura de caixa", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(this, "Valor inválido: " + txtFundo.getText(), "Abertura de caixa", JOptionPane.WARNING_MESSAGE);
             txtFundo.requestFocus();
             return;
         }
@@ -176,14 +176,14 @@ public final class AberturaCaixaWeb extends JDialog {
             int pk = FechoCaixa.abrir(cn, idUser, nome, fundo.doubleValue());
             aberta = true;
             util.ui.ProgressoEmissao.concluirAgora();
-            JOptionPane.showMessageDialog(this, "Caixa Nº " + pk + " aberta com sucesso.\nFundo de caixa: "
+            util.ui.Mensagem.showMessageDialog(this, "Caixa Nº " + pk + " aberta com sucesso.\nFundo de caixa: "
                     + UiCaixa.moeda(fundo) + " Kz", "Abertura de caixa", JOptionPane.INFORMATION_MESSAGE, new IconeCaixa(IconeCaixa.Tipo.ABERTURA, 48));
             dispose();
             // como na abertura antiga: cópia de segurança em segundo plano (não prende a interface)
             util.BackupUsb.realizarBackupEmSegundoPlano();
         } catch (Exception e) {
             util.ui.ProgressoEmissao.cancelar();
-            JOptionPane.showMessageDialog(this, e.getMessage(), "Abertura de caixa", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(this, e.getMessage(), "Abertura de caixa", JOptionPane.WARNING_MESSAGE);
         }
     }
 

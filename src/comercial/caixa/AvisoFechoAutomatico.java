@@ -91,20 +91,20 @@ final class AvisoFechoAutomatico {
             novo.set(Calendar.SECOND, 0);
             novo.set(Calendar.MILLISECOND, 0);
             if (!novo.getTime().after(new Date())) {
-                JOptionPane.showMessageDialog(d, "Escolha uma hora de hoje, depois de agora.", "Reagendar Hora Fecho",
+                util.ui.Mensagem.showMessageDialog(d, "Escolha uma hora de hoje, depois de agora.", "Reagendar Hora Fecho",
                         JOptionPane.WARNING_MESSAGE);
                 return;
             }
             try (Connection cn = BDConexao.novaLigacao()) {
                 FechoGeral.reagendarHoje(cn, h, m);
             } catch (Exception ex) {
-                JOptionPane.showMessageDialog(d, "Falha ao reagendar: " + ex.getMessage(), "Reagendar Hora Fecho",
+                util.ui.Mensagem.showMessageDialog(d, "Falha ao reagendar: " + ex.getMessage(), "Reagendar Hora Fecho",
                         JOptionPane.ERROR_MESSAGE);
                 return;
             }
             System.out.println("[FechoGeral] fecho automático de hoje reagendado para " + HM.format(novo.getTime()));
             d.dispose();
-            JOptionPane.showMessageDialog(null, "Fecho automático de hoje reagendado para " + HM.format(novo.getTime()) + ".",
+            util.ui.Mensagem.showMessageDialog(null, "Fecho automático de hoje reagendado para " + HM.format(novo.getTime()) + ".",
                     "Fecho automático", JOptionPane.INFORMATION_MESSAGE);
         });
 

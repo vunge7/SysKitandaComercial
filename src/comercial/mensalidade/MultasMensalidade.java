@@ -178,7 +178,7 @@ public final class MultasMensalidade {
         if (reduzidas.isEmpty()) {
             return true;
         }
-        JOptionPane.showMessageDialog(tabela, "O valor destas multas foi alterado no carrinho:" + lista
+        util.ui.Mensagem.showMessageDialog(tabela, "O valor destas multas foi alterado no carrinho:" + lista
                 + "\n\nReduzir uma multa precisa de um administrador e de um motivo.", "Multas", JOptionPane.WARNING_MESSAGE);
         String motivo = MesesMensalidadeDialog.autorizarReducao(tabela);
         if (motivo == null) {
@@ -233,7 +233,7 @@ public final class MultasMensalidade {
         }
         int produto = produtoDaMulta(conexao, servicoId);
         if (produto <= 0) {
-            JOptionPane.showMessageDialog(null, "Não foi possível preparar o serviço da multa.\n"
+            util.ui.Mensagem.showMessageDialog(null, "Não foi possível preparar o serviço da multa.\n"
                     + "Escolha-o em Controlo de devedores › Multas.", "Multa", JOptionPane.WARNING_MESSAGE);
             return;
         }

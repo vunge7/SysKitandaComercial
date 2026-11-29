@@ -73,7 +73,7 @@ public class JPAEntityMannagerFactoryUtil {
 //    
                     return javax.persistence.Persistence.createEntityManagerFactory(PU, map);
                 } else {
-                    JOptionPane.showMessageDialog(null, "Erro n. 192 , contacte o fornecedor do sistema");
+                    util.ui.Mensagem.showMessageDialog(null, "Erro n. 192 , contacte o fornecedor do sistema");
                 }
 
                 return null;

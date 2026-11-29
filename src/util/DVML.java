@@ -820,7 +820,7 @@ public class DVML {
     }
 
     public static int getConfirmacaoDialog(String message) {
-        return JOptionPane.showConfirmDialog(null, message, "Aviso", JOptionPane.YES_OPTION);
+        return util.ui.Mensagem.showConfirmDialog(null, message, "Aviso", JOptionPane.YES_OPTION);
     }
 
     public static void main(String[] args) {
@@ -864,7 +864,7 @@ public class DVML {
 //        MetodosUtil.getDias();
         System.out.println("Dias Úteis de Trabalho: " + MetodosUtil.getDiasUteis(MetodosUtil.stringToDate("09/07/2020"), MetodosUtil.stringToDate("10/07/2020"), 1));
 
-        JOptionPane.showMessageDialog(null, "Apenas para fim de teste.");
+        util.ui.Mensagem.showMessageDialog(null, "Apenas para fim de teste.");
 
     }
 
@@ -1056,7 +1056,7 @@ public class DVML {
         } catch (Exception e) {
             System.err.println("STATUS: falha ao actualizar a factura");
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE);
 
             DocumentosController.rollback(conexaoTransaction);
 

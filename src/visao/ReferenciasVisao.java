@@ -430,27 +430,27 @@ public class ReferenciasVisao extends javax.swing.JDialog
 
             if ( codBarra.isEmpty() )
             {
-                JOptionPane.showMessageDialog( this, "Informe o código de barras", "Atenção", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( this, "Informe o código de barras", "Atenção", JOptionPane.WARNING_MESSAGE );
                 txtCodBarra.requestFocus();
                 return;
             }
 
             if ( produtosController.existProdutoByCodigoBarra( codBarra ) )
             {
-                JOptionPane.showMessageDialog( this, "Já existe uma produto com este código de barra.", "Atenção", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( this, "Já existe uma produto com este código de barra.", "Atenção", JOptionPane.WARNING_MESSAGE );
                 txtCodigo.requestFocus();
                 return;
             }
             if ( referenciasController.existReferenciaByCodigoBarra( codBarra ) )
             {
-                JOptionPane.showMessageDialog( this, "Já existe uma referência com este código de barra.", "Atenção", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( this, "Já existe uma referência com este código de barra.", "Atenção", JOptionPane.WARNING_MESSAGE );
                 txtCodigo.requestFocus();
                 return;
             }
 
             if ( codigoStr.isEmpty() )
             {
-                JOptionPane.showMessageDialog( this, "Produto não selecionado", "Atenção", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( this, "Produto não selecionado", "Atenção", JOptionPane.WARNING_MESSAGE );
                 txtCodigo.requestFocus();
                 return;
             }
@@ -463,7 +463,7 @@ public class ReferenciasVisao extends javax.swing.JDialog
             }
             catch ( NumberFormatException e )
             {
-                JOptionPane.showMessageDialog( this, "Código do produto inválido", "Erro", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( this, "Código do produto inválido", "Erro", JOptionPane.ERROR_MESSAGE );
                 txtCodigo.requestFocus();
                 return;
             }
@@ -472,7 +472,7 @@ public class ReferenciasVisao extends javax.swing.JDialog
             TbProduto p = produtosController.buscarPorCodigo( codigoProduto );
             if ( p == null )
             {
-                JOptionPane.showMessageDialog( this, "Produto não encontrado!", "Erro", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( this, "Produto não encontrado!", "Erro", JOptionPane.ERROR_MESSAGE );
                 txtCodigo.requestFocus();
                 return;
             }
@@ -492,20 +492,20 @@ public class ReferenciasVisao extends javax.swing.JDialog
             {
                 carregarDados();
                 // 7️⃣ Feedback e limpar campos
-                JOptionPane.showMessageDialog( this, "Referência salva com sucesso!", "Sucesso", JOptionPane.INFORMATION_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( this, "Referência salva com sucesso!", "Sucesso", JOptionPane.INFORMATION_MESSAGE );
                 limparCampos();
 
             }
             else
             {
-                JOptionPane.showMessageDialog( this, "Erro ao salvar referência!", "Erro", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( this, "Erro ao salvar referência!", "Erro", JOptionPane.ERROR_MESSAGE );
             }
 
         }
         catch ( Exception e )
         {
             e.printStackTrace();
-            JOptionPane.showMessageDialog( this, "Erro inesperado ao salvar referência", "Erro", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( this, "Erro inesperado ao salvar referência", "Erro", JOptionPane.ERROR_MESSAGE );
         }
     }
 
@@ -546,7 +546,7 @@ public class ReferenciasVisao extends javax.swing.JDialog
         catch ( Exception e )
         {
             e.printStackTrace();
-            JOptionPane.showMessageDialog( this, "Erro ao carregar produtos", "Erro", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( this, "Erro ao carregar produtos", "Erro", JOptionPane.ERROR_MESSAGE );
         }
     }
 
@@ -565,7 +565,7 @@ public class ReferenciasVisao extends javax.swing.JDialog
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "O Produto não existe. ", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "O Produto não existe. ", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
 
         }
 
@@ -578,7 +578,7 @@ public class ReferenciasVisao extends javax.swing.JDialog
 
         long idReferencia = Long.parseLong( table.getModel().getValueAt( linhaSeleccionada, 0 ).toString() );
 
-        int opcao = JOptionPane.showConfirmDialog( null, "Tens a plena certeza que pretendes eliminar essa referencia?" );
+        int opcao = util.ui.Mensagem.showConfirmDialog( null, "Tens a plena certeza que pretendes eliminar essa referencia?" );
 
         if ( opcao == JOptionPane.YES_OPTION )
         {
@@ -588,20 +588,20 @@ public class ReferenciasVisao extends javax.swing.JDialog
 
                 referenciasController.eliminar( ( int ) idReferencia );
                 carregarDados();
-                JOptionPane.showMessageDialog( null, "Referencia eliminada com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Referencia eliminada com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
 
             }
             catch ( Exception e )
             {
 
                 e.printStackTrace();
-                JOptionPane.showMessageDialog( null, "Erro ao eliminar essa referencia.\nPossivelmente já esta realcionada", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Erro ao eliminar essa referencia.\nPossivelmente já esta realcionada", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
             }
 
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Referencia não eliminada", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Referencia não eliminada", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
         }
 
     }

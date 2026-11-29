@@ -86,7 +86,7 @@ public class DepositoBancarioVisao extends javax.swing.JFrame {
         
                 
         if( cmbBancoDestino.getSelectedItem().equals("--Seleccione--")){
-            JOptionPane.showMessageDialog(null, "Atenção\nSeleccione o TbBanco!");
+            util.ui.Mensagem.showMessageDialog(null, "Atenção\nSeleccione o TbBanco!");
             return false;
         }return true;
                 
@@ -95,7 +95,7 @@ public class DepositoBancarioVisao extends javax.swing.JFrame {
             public boolean validar_descricao(){
     //        if(txtValorTranferencia.getText() != null){
             if(taDescricao.getText().equals("") ){
-                JOptionPane.showMessageDialog(null, "Atenção\nDigite a descrição do depósito bancário!");
+                util.ui.Mensagem.showMessageDialog(null, "Atenção\nDigite a descrição do depósito bancário!");
                 taDescricao.requestFocus();
                 return false;
             }return true;
@@ -105,7 +105,7 @@ public class DepositoBancarioVisao extends javax.swing.JFrame {
             public boolean validar_numero_menor(){
     //        if(txtValorTranferencia.getText() != null){
             if(Double.parseDouble(txtValorDeposito.getText().trim() ) == 0){
-                JOptionPane.showMessageDialog(null, "Atenção\nInsira o valor a depositar na Conta!");
+                util.ui.Mensagem.showMessageDialog(null, "Atenção\nInsira o valor a depositar na Conta!");
                 txtValorDeposito.requestFocus();
                 return false;
             }return true;
@@ -115,7 +115,7 @@ public class DepositoBancarioVisao extends javax.swing.JFrame {
         public boolean validar_borderaux(){
     //        if(txtValorTranferencia.getText() != null){
             if(txtNumeroBorderaux.getText().equals("") ){
-                JOptionPane.showMessageDialog(null, "Atenção\nDigite o número do borderaux!");
+                util.ui.Mensagem.showMessageDialog(null, "Atenção\nDigite o número do borderaux!");
                 txtNumeroBorderaux.requestFocus();
                 return false;
             }return true;
@@ -137,12 +137,12 @@ public class DepositoBancarioVisao extends javax.swing.JFrame {
                             setDadosDepositoBancario();
                             depositoBancariaDao.create(depositoBancario);
                             MetodosUtil.adicionar_saldo_banco(depositoBancario.getValor(), depositoBancario.getFkBanco().getIdBanco(), conexao  );  
-                            JOptionPane.showMessageDialog(null, "Valor depositado com sucesso!...");   
+                            util.ui.Mensagem.showMessageDialog(null, "Valor depositado com sucesso!...");   
                             setDados();
                             actualizar();
                             limpar();
                 } catch (Exception e) {
-                    JOptionPane.showMessageDialog(null, "Erro ao depositar valores ", "ERRO", JOptionPane.ERROR_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Erro ao depositar valores ", "ERRO", JOptionPane.ERROR_MESSAGE);
                 }
                 
               }
@@ -198,13 +198,13 @@ public class DepositoBancarioVisao extends javax.swing.JFrame {
 //                            bancoDao.edit(banco);
 //                            actualizar();
 //                            limpar();
-//                            JOptionPane.showMessageDialog(null, "Dados alterados com sucesso!...");  
+//                            util.ui.Mensagem.showMessageDialog(null, "Dados alterados com sucesso!...");  
 //                            
 //                } catch (Exception e) {
-//                    JOptionPane.showMessageDialog(null, "Erro ao alterar o tipo de pagamento ", "ERRO", JOptionPane.ERROR_MESSAGE);
+//                    util.ui.Mensagem.showMessageDialog(null, "Erro ao alterar o tipo de pagamento ", "ERRO", JOptionPane.ERROR_MESSAGE);
 //                }
 //        
-//        }else  JOptionPane.showMessageDialog(null, "Este tipo de pagamento não ja existe ", "AVISO", JOptionPane.WARNING_MESSAGE);
+//        }else  util.ui.Mensagem.showMessageDialog(null, "Este tipo de pagamento não ja existe ", "AVISO", JOptionPane.WARNING_MESSAGE);
 //    
 //    }
     

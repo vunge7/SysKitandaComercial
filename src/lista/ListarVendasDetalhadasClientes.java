@@ -191,18 +191,18 @@ public class ListarVendasDetalhadasClientes extends javax.swing.JFrame
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Atenção: Não existem vendas deste cliente para esta data!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Atenção: Não existem vendas deste cliente para esta data!..." );
             }
         }
         catch ( JRException jex )
         {
             jex.printStackTrace();
-            JOptionPane.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR O CLIENTE!..." );
+            util.ui.Mensagem.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR O CLIENTE!..." );
         }
         catch ( Exception ex )
         {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog( null, "ERRO AO TENTAR O CLIENTE!..." );
+            util.ui.Mensagem.showMessageDialog( null, "ERRO AO TENTAR O CLIENTE!..." );
         }
     }
 

@@ -453,7 +453,7 @@ public class TipoClienteVisao extends javax.swing.JDialog {
             txtNome.setBackground(backGround);
             txtNome.setForeground(foreGround);
             txtNome.setCaretColor(caretColor);
-            JOptionPane.showMessageDialog(null, "Pf. Preêncha o campo Nome: ");
+            util.ui.Mensagem.showMessageDialog(null, "Pf. Preêncha o campo Nome: ");
             return true;
         }else if(getMorada().equals(""))
         {
@@ -461,7 +461,7 @@ public class TipoClienteVisao extends javax.swing.JDialog {
             txtMorada.setBackground(backGround);
             txtMorada.setForeground(foreGround);
             txtMorada.setCaretColor(caretColor);
-            JOptionPane.showMessageDialog(null, "Pf. Preêncha o campo Morada: ");
+            util.ui.Mensagem.showMessageDialog(null, "Pf. Preêncha o campo Morada: ");
             return true;
             
         }else if(getTelefone().equals(""))
@@ -470,7 +470,7 @@ public class TipoClienteVisao extends javax.swing.JDialog {
             txtTelefone.setBackground(backGround);
             txtTelefone.setForeground(foreGround);
             txtTelefone.setCaretColor(caretColor);
-            JOptionPane.showMessageDialog(null, "Pf. Preêncha o campo Telefone: ");
+            util.ui.Mensagem.showMessageDialog(null, "Pf. Preêncha o campo Telefone: ");
             return true;
             
         }
@@ -488,19 +488,19 @@ public class TipoClienteVisao extends javax.swing.JDialog {
                  
                            if(tipoClienteController.operacao(operacao, tipoClienteModelo))
                            {
-                                JOptionPane.showMessageDialog(null, "DADOS   " + nomeCerto + " COM SUCESSO NA BD!...");
+                                util.ui.Mensagem.showMessageDialog(null, "DADOS   " + nomeCerto + " COM SUCESSO NA BD!...");
                                 limpar();
                            }
-                           else JOptionPane.showMessageDialog(null, "ERRO AO " + nomeErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE);
+                           else util.ui.Mensagem.showMessageDialog(null, "ERRO AO " + nomeErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE);
                      
                  
            }else{
                  if(tipoClienteController.operacao(operacao, tipoClienteModelo))
                            {
-                                JOptionPane.showMessageDialog(null, "DADOS   " + nomeCerto + " COM SUCESSO NA BD!...");
+                                util.ui.Mensagem.showMessageDialog(null, "DADOS   " + nomeCerto + " COM SUCESSO NA BD!...");
                                 limpar();
                            }
-                           else JOptionPane.showMessageDialog(null, "ERRO AO " + nomeErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE);
+                           else util.ui.Mensagem.showMessageDialog(null, "ERRO AO " + nomeErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE);
            }
 
     }
@@ -543,12 +543,12 @@ public class TipoClienteVisao extends javax.swing.JDialog {
                       clienteDao.create(cliente);
                       limpar();
                       adicionar();
-                      JOptionPane.showMessageDialog(null, "TbCliente salvo com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+                      util.ui.Mensagem.showMessageDialog(null, "TbCliente salvo com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
                   } catch (Exception e) {
-                      JOptionPane.showMessageDialog(null, "Erro ao salvar o cliente", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                      util.ui.Mensagem.showMessageDialog(null, "Erro ao salvar o cliente", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
                   }
 
-              }else JOptionPane.showMessageDialog(null, "Este cliente já existe.", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+              }else util.ui.Mensagem.showMessageDialog(null, "Este cliente já existe.", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
             
           }
  
@@ -558,7 +558,7 @@ public class TipoClienteVisao extends javax.swing.JDialog {
 
         if (txtNome.equals("")) {
             txtNome.requestFocus();
-            JOptionPane.showMessageDialog(null, "Pf. digite a categoria", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Pf. digite a categoria", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
             return false;
         }
         return true;
@@ -638,9 +638,9 @@ public class TipoClienteVisao extends javax.swing.JDialog {
                 clienteDao.edit(cliente);
                 limpar();
                 adicionar();
-                JOptionPane.showMessageDialog(null, "Dados alterados com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Dados alterados com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
             } catch (Exception e) {
-                JOptionPane.showMessageDialog(null, "Erro ao alteraer os dados", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Erro ao alteraer os dados", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
             }
 
         }
@@ -651,19 +651,19 @@ public class TipoClienteVisao extends javax.swing.JDialog {
     
     private void procedimento_eliminar() {
         
-        int opcao = JOptionPane.showConfirmDialog(null, "Tens a plena certeza que pretendes eliminar essa categria?");
+        int opcao = util.ui.Mensagem.showConfirmDialog(null, "Tens a plena certeza que pretendes eliminar essa categria?");
         if (opcao == JOptionPane.YES_OPTION) {
 
             try {
                 clienteDao.destroy(this.codigo);
                 adicionar();
                 limpar();
-                JOptionPane.showMessageDialog(null, "Cliente eliminado com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Cliente eliminado com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
 
             } catch (Exception e) {
 
                 e.printStackTrace();
-                JOptionPane.showMessageDialog(null, "Erro ao eliminar este Cliente.\nPossivelmente já esta realcionado com algumas vendas.", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Erro ao eliminar este Cliente.\nPossivelmente já esta realcionado com algumas vendas.", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
             }
 
         }

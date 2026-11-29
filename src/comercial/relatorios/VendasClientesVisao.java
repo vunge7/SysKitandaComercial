@@ -351,7 +351,7 @@ public class VendasClientesVisao extends JDialog {
                     aplicar();
                 } catch (Exception e) {
                     lbEstado.setText("Erro: " + e.getMessage());
-                    JOptionPane.showMessageDialog(VendasClientesVisao.this, "Erro ao ler as vendas:\n" + e.getMessage());
+                    util.ui.Mensagem.showMessageDialog(VendasClientesVisao.this, "Erro ao ler as vendas:\n" + e.getMessage());
                 }
             }
         }.execute();
@@ -643,7 +643,7 @@ public class VendasClientesVisao extends JDialog {
 
     private void relatorio() {
         if (visiveis.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Não há vendas para os filtros escolhidos.");
+            util.ui.Mensagem.showMessageDialog(this, "Não há vendas para os filtros escolhidos.");
             return;
         }
         String periodo = "De " + de().format(DATA) + " a " + ate().format(DATA);
@@ -730,9 +730,9 @@ public class VendasClientesVisao extends JDialog {
                 }
                 w.println();
             }
-            JOptionPane.showMessageDialog(this, "Tabela gravada em:\n" + f.getAbsolutePath());
+            util.ui.Mensagem.showMessageDialog(this, "Tabela gravada em:\n" + f.getAbsolutePath());
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Não foi possível gravar: " + e.getMessage());
+            util.ui.Mensagem.showMessageDialog(this, "Não foi possível gravar: " + e.getMessage());
         }
     }
 

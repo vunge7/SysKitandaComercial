@@ -101,7 +101,7 @@ public class ConfigMultasVisao extends JDialog {
                 precos.put(nome, rs.getBigDecimal("preco") == null ? BigDecimal.ZERO : rs.getBigDecimal("preco"));
             }
         } catch (SQLException e) {
-            JOptionPane.showMessageDialog(null, "Erro ao ler os serviços: " + e.getMessage());
+            util.ui.Mensagem.showMessageDialog(null, "Erro ao ler os serviços: " + e.getMessage());
         }
     }
 
@@ -201,7 +201,7 @@ public class ConfigMultasVisao extends JDialog {
     private void trocarServico() {
         String novo = (String) cmbServico.getSelectedItem();
         if (alterado && servicoActual != null && !servicoActual.equals(novo)) {
-            int op = JOptionPane.showConfirmDialog(this, "Gravar as faixas de \"" + servicoActual + "\" antes de mudar?",
+            int op = util.ui.Mensagem.showConfirmDialog(this, "Gravar as faixas de \"" + servicoActual + "\" antes de mudar?",
                     "Multas", JOptionPane.YES_NO_CANCEL_OPTION);
             if (op == JOptionPane.CANCEL_OPTION) {
                 cmbServico.setSelectedItem(servicoActual);
@@ -223,7 +223,7 @@ public class ConfigMultasVisao extends JDialog {
                     f.valor.stripTrailingZeros().toPlainString()});
             }
         } catch (SQLException e) {
-            JOptionPane.showMessageDialog(this, "Erro ao ler as faixas: " + e.getMessage());
+            util.ui.Mensagem.showMessageDialog(this, "Erro ao ler as faixas: " + e.getMessage());
         }
         alterado = false;
         exemplo();
@@ -316,12 +316,12 @@ public class ConfigMultasVisao extends JDialog {
     private boolean gravarFaixas(String nome, List<RegrasMulta.Faixa> l) {
         String erro = validar(l);
         if (erro != null) {
-            JOptionPane.showMessageDialog(this, erro, "Multas", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(this, erro, "Multas", JOptionPane.WARNING_MESSAGE);
             return false;
         }
         for (RegrasMulta.Faixa f : l) {
             if (f.percentagem() && f.valor.compareTo(BigDecimal.valueOf(100)) > 0) {
-                int op = JOptionPane.showConfirmDialog(this, "A faixa " + f.de + "–" + f.ate + " tem multa de "
+                int op = util.ui.Mensagem.showConfirmDialog(this, "A faixa " + f.de + "–" + f.ate + " tem multa de "
                         + f.valor.stripTrailingZeros().toPlainString() + "% da mensalidade (mais do que a própria mensalidade).\n\n"
                         + "Queria dizer " + CfMethods.formatarComoMoeda(f.valor.doubleValue()) + " (valor fixo)?\n"
                         + "Sim = passa a valor fixo em Kz   ·   Não = fica em percentagem", "Confirmar multa",
@@ -359,7 +359,7 @@ public class ConfigMultasVisao extends JDialog {
                 throw e;
             }
         } catch (SQLException e) {
-            JOptionPane.showMessageDialog(this, "Não foi possível gravar: " + e.getMessage());
+            util.ui.Mensagem.showMessageDialog(this, "Não foi possível gravar: " + e.getMessage());
             return false;
         }
         Mensalidades.esquecerRegrasMulta();
@@ -373,21 +373,21 @@ public class ConfigMultasVisao extends JDialog {
         cfg.produtoMulta = AUTO.equals(p) || p == null ? 0 : servicos.getOrDefault(String.valueOf(p), 0);
         cfg.multaBase = cmbBase.getSelectedIndex() == 1 ? RegrasMulta.BASE_VENCIMENTO : RegrasMulta.BASE_MES;
         if (!cfg.gravar()) {
-            JOptionPane.showMessageDialog(this, "Não foi possível gravar as regras gerais.");
+            util.ui.Mensagem.showMessageDialog(this, "Não foi possível gravar as regras gerais.");
             return;
         }
         if (servicoActual != null && !gravarFaixas(servicoActual, faixasDaTabela())) {
             return;
         }
         Mensalidades.esquecerRegrasMulta();
-        JOptionPane.showMessageDialog(this, "Regras das multas gravadas.");
+        util.ui.Mensagem.showMessageDialog(this, "Regras das multas gravadas.");
     }
 
     private void copiarParaTodos() {
         List<RegrasMulta.Faixa> l = faixasDaTabela();
         String erro = validar(l);
         if (erro != null) {
-            JOptionPane.showMessageDialog(this, erro, "Multas", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(this, erro, "Multas", JOptionPane.WARNING_MESSAGE);
             return;
         }
         List<String> alvo = new ArrayList<>();
@@ -397,10 +397,10 @@ public class ConfigMultasVisao extends JDialog {
             }
         }
         if (alvo.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Não há outros serviços com contratos.");
+            util.ui.Mensagem.showMessageDialog(this, "Não há outros serviços com contratos.");
             return;
         }
-        if (JOptionPane.showConfirmDialog(this, "Aplicar estas faixas a " + alvo.size() + " serviço(s)?\n"
+        if (util.ui.Mensagem.showConfirmDialog(this, "Aplicar estas faixas a " + alvo.size() + " serviço(s)?\n"
                 + String.join("\n", alvo), "Copiar faixas", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
             return;
         }
@@ -410,11 +410,11 @@ public class ConfigMultasVisao extends JDialog {
             }
         }
         gravarFaixas(servicoActual, faixasDaTabela());
-        JOptionPane.showMessageDialog(this, "Faixas copiadas.");
+        util.ui.Mensagem.showMessageDialog(this, "Faixas copiadas.");
     }
 
     private void fechar() {
-        if (alterado && JOptionPane.showConfirmDialog(this, "Há alterações por gravar. Sair na mesma?", "Multas",
+        if (alterado && util.ui.Mensagem.showConfirmDialog(this, "Há alterações por gravar. Sair na mesma?", "Multas",
                 JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
             return;
         }

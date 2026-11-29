@@ -95,7 +95,7 @@ public class ReconciliacaoCaixaReport
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "O Documento não tem página." );
+                util.ui.Mensagem.showMessageDialog( null, "O Documento não tem página." );
             }
 
         }
@@ -103,12 +103,12 @@ public class ReconciliacaoCaixaReport
         {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR A FACTURA!..." );
+            util.ui.Mensagem.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR A FACTURA!..." );
         }
         catch ( Exception ex )
         {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog( null, "ERRO AO EFECTUAR A FACTURA!..." );
+            util.ui.Mensagem.showMessageDialog( null, "ERRO AO EFECTUAR A FACTURA!..." );
         }
     }
 

@@ -361,11 +361,11 @@ public final class FechosCaixaVisao extends JFrame {
             c.enviar = chEnviar.isSelected();
             try (Connection cn = BDConexao.novaLigacao()) {
                 FechoGeral.gravarConfig(cn, c);
-                JOptionPane.showMessageDialog(this, "Gravado. O fecho geral passa a abranger das " + c.horaTexto()
+                util.ui.Mensagem.showMessageDialog(this, "Gravado. O fecho geral passa a abranger das " + c.horaTexto()
                         + " do dia anterior às " + c.horaTexto() + " do dia.", "Gestão de Fechos de Caixa", JOptionPane.INFORMATION_MESSAGE);
                 carregarGeral();
             } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, "Falha ao gravar: " + ex.getMessage(), "Gestão de Fechos de Caixa", JOptionPane.ERROR_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(this, "Falha ao gravar: " + ex.getMessage(), "Gestão de Fechos de Caixa", JOptionPane.ERROR_MESSAGE);
             }
         });
         spHora.setPreferredSize(new java.awt.Dimension(90, FormularioWeb.ALTURA_CAMPO));
@@ -454,7 +454,7 @@ public final class FechosCaixaVisao extends JFrame {
                 }
             }
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Falha na pesquisa: " + e.getMessage(), "Gestão de Fechos de Caixa", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(this, "Falha na pesquisa: " + e.getMessage(), "Gestão de Fechos de Caixa", JOptionPane.ERROR_MESSAGE);
         }
         lbFechos.setText(mFechos.getRowCount() + " fecho(s) · vendas FR registadas: " + UiCaixa.moeda(total)
                 + " Kz · o talão recalcula FR + RC a partir dos documentos");
@@ -463,13 +463,13 @@ public final class FechosCaixaVisao extends JFrame {
     private FechoCaixa.Resumo seleccionado() {
         int l = tbFechos.getSelectedRow();
         if (l < 0) {
-            JOptionPane.showMessageDialog(this, "Seleccione um fecho na lista.", "Gestão de Fechos de Caixa", JOptionPane.INFORMATION_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(this, "Seleccione um fecho na lista.", "Gestão de Fechos de Caixa", JOptionPane.INFORMATION_MESSAGE);
             return null;
         }
         try (Connection cn = BDConexao.novaLigacao()) {
             return FechoCaixa.lerPorId(cn, pkFechos.get(tbFechos.convertRowIndexToModel(l)));
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Falha ao ler o fecho: " + e.getMessage(), "Gestão de Fechos de Caixa", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(this, "Falha ao ler o fecho: " + e.getMessage(), "Gestão de Fechos de Caixa", JOptionPane.ERROR_MESSAGE);
             return null;
         }
     }
@@ -484,7 +484,7 @@ public final class FechosCaixaVisao extends JFrame {
             mostrar(jp, imprimir, r.fechada() ? "Fecho de caixa Nº " + r.numero() + " · " + r.nomeUtilizador
                     : "Caixa Nº " + r.pkCaixa + " (aberta) · " + r.nomeUtilizador);
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Falha ao gerar o talão: " + e.getMessage(), "Gestão de Fechos de Caixa", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(this, "Falha ao gerar o talão: " + e.getMessage(), "Gestão de Fechos de Caixa", JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -494,7 +494,7 @@ public final class FechosCaixaVisao extends JFrame {
             return;
         }
         if (!r.fechada()) {
-            JOptionPane.showMessageDialog(this, "Esta caixa ainda está aberta: só se enviam fechos feitos.", "Gestão de Fechos de Caixa",
+            util.ui.Mensagem.showMessageDialog(this, "Esta caixa ainda está aberta: só se enviam fechos feitos.", "Gestão de Fechos de Caixa",
                     JOptionPane.INFORMATION_MESSAGE);
             return;
         }
@@ -509,10 +509,10 @@ public final class FechosCaixaVisao extends JFrame {
         try (Connection cn = BDConexao.novaLigacao()) {
             File pdf = EnvioFechoCaixa.guardarPdf(EnvioFechoCaixa.gerar(cn, r), r, r.nomeUtilizador);
             EnvioFechoCaixa.enviarEmSegundoPlano(r, r.nomeUtilizador, r.area, pdf, null, codigoSessao());
-            JOptionPane.showMessageDialog(this, "O fecho está a ser enviado (o resultado fica no histórico de cada canal).",
+            util.ui.Mensagem.showMessageDialog(this, "O fecho está a ser enviado (o resultado fica no histórico de cada canal).",
                     "Gestão de Fechos de Caixa", JOptionPane.INFORMATION_MESSAGE);
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Falha: " + e.getMessage(), "Gestão de Fechos de Caixa", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(this, "Falha: " + e.getMessage(), "Gestão de Fechos de Caixa", JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -551,7 +551,7 @@ public final class FechosCaixaVisao extends JFrame {
 
     private void verGeral(Date data, boolean imprimir) {
         if (data == null) {
-            JOptionPane.showMessageDialog(this, "Escolha a data.", "Gestão de Fechos de Caixa", JOptionPane.INFORMATION_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(this, "Escolha a data.", "Gestão de Fechos de Caixa", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
         setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
@@ -559,7 +559,7 @@ public final class FechosCaixaVisao extends JFrame {
             FechoGeral.Resultado g = calcularGeral(cn, data);
             mostrar(FechoGeral.gerar(cn, g), imprimir, "Fecho geral de " + D.format(data));
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Falha ao gerar o fecho geral: " + e.getMessage(), "Gestão de Fechos de Caixa", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(this, "Falha ao gerar o fecho geral: " + e.getMessage(), "Gestão de Fechos de Caixa", JOptionPane.ERROR_MESSAGE);
         } finally {
             setCursor(Cursor.getDefaultCursor());
         }
@@ -592,10 +592,10 @@ public final class FechosCaixaVisao extends JFrame {
                 setCursor(Cursor.getDefaultCursor());
                 try {
                     int n = get();
-                    JOptionPane.showMessageDialog(FechosCaixaVisao.this, n + " envio(s) entregue(s). O detalhe fica no histórico"
+                    util.ui.Mensagem.showMessageDialog(FechosCaixaVisao.this, n + " envio(s) entregue(s). O detalhe fica no histórico"
                             + " de \"Relatórios por E-mail / WhatsApp\".", "Gestão de Fechos de Caixa", JOptionPane.INFORMATION_MESSAGE);
                 } catch (Exception e) {
-                    JOptionPane.showMessageDialog(FechosCaixaVisao.this, "Falha: " + e.getMessage(), "Gestão de Fechos de Caixa",
+                    util.ui.Mensagem.showMessageDialog(FechosCaixaVisao.this, "Falha: " + e.getMessage(), "Gestão de Fechos de Caixa",
                             JOptionPane.ERROR_MESSAGE);
                 }
             }
@@ -643,11 +643,11 @@ public final class FechosCaixaVisao extends JFrame {
                 }
             }
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Falha: " + e.getMessage(), "Gestão de Fechos de Caixa", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(this, "Falha: " + e.getMessage(), "Gestão de Fechos de Caixa", JOptionPane.ERROR_MESSAGE);
             return null;
         }
         if (s.length() == 0) {
-            JOptionPane.showMessageDialog(this, "Não há ninguém a receber os fechos.\nIndique os responsáveis no separador"
+            util.ui.Mensagem.showMessageDialog(this, "Não há ninguém a receber os fechos.\nIndique os responsáveis no separador"
                     + " \"Quem recebe os fechos\".", "Gestão de Fechos de Caixa", JOptionPane.INFORMATION_MESSAGE);
             return null;
         }
@@ -687,19 +687,19 @@ public final class FechosCaixaVisao extends JFrame {
         f.add(chFecho);
         f.setPreferredSize(new java.awt.Dimension(420, f.getPreferredSize().height));
         while (true) {
-            if (JOptionPane.showConfirmDialog(this, f, novo ? "Novo destinatário" : "Alterar destinatário",
+            if (util.ui.Mensagem.showConfirmDialog(this, f, novo ? "Novo destinatário" : "Alterar destinatário",
                     JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
                 return;
             }
             if (tfNome.getText().trim().isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Indique o nome.", "Destinatário", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(this, "Indique o nome.", "Destinatário", JOptionPane.WARNING_MESSAGE);
                 continue;
             }
             try (Connection cn = BDConexao.novaLigacao()) {
                 if (email) {
                     String e = EmailDados.normalizarEmail(tfEndereco.getText());
                     if (e == null) {
-                        JOptionPane.showMessageDialog(this, "E-mail inválido.", "Destinatário", JOptionPane.WARNING_MESSAGE);
+                        util.ui.Mensagem.showMessageDialog(this, "E-mail inválido.", "Destinatário", JOptionPane.WARNING_MESSAGE);
                         continue;
                     }
                     EmailDados.Contacto c = novo ? new EmailDados.Contacto() : emails.get(linha);
@@ -712,7 +712,7 @@ public final class FechosCaixaVisao extends JFrame {
                 } else {
                     String n = WhatsAppDados.normalizarNumero(tfEndereco.getText(), WhatsAppEnvio.daBase(cn).indicativo());
                     if (n == null) {
-                        JOptionPane.showMessageDialog(this, "Número inválido.", "Destinatário", JOptionPane.WARNING_MESSAGE);
+                        util.ui.Mensagem.showMessageDialog(this, "Número inválido.", "Destinatário", JOptionPane.WARNING_MESSAGE);
                         continue;
                     }
                     WhatsAppDados.Contacto c = novo ? new WhatsAppDados.Contacto() : whats.get(linha);
@@ -726,7 +726,7 @@ public final class FechosCaixaVisao extends JFrame {
                 carregarContactos();
                 return;
             } catch (Exception ex) {
-                JOptionPane.showMessageDialog(this, "Falha ao gravar: " + ex.getMessage(), "Destinatário", JOptionPane.ERROR_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(this, "Falha ao gravar: " + ex.getMessage(), "Destinatário", JOptionPane.ERROR_MESSAGE);
                 return;
             }
         }
@@ -749,7 +749,7 @@ public final class FechosCaixaVisao extends JFrame {
             }
             carregarContactos();
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Falha: " + e.getMessage(), "Destinatário", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(this, "Falha: " + e.getMessage(), "Destinatário", JOptionPane.ERROR_MESSAGE);
         }
     }
 

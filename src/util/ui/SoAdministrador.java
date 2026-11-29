@@ -22,7 +22,7 @@ public final class SoAdministrador {
         if (administrador()) {
             return true;
         }
-        JOptionPane.showMessageDialog(pai, "Só os administradores podem abrir \"" + formulario + "\".\n"
+        util.ui.Mensagem.showMessageDialog(pai, "Só os administradores podem abrir \"" + formulario + "\".\n"
                 + "Peça a um administrador do sistema.", formulario, JOptionPane.WARNING_MESSAGE);
         return false;
     }

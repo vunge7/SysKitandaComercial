@@ -264,11 +264,11 @@ public class OperacaoSistemaUtil implements Runnable
         try
         {
             operacaoSistemaDao.create ( preparar_abertura_dia ( usuarioDao.findTbUsuario ( pk_user ) ) );
-            JOptionPane.showMessageDialog ( null, "Operações aberta com sucesso", "INFO", JOptionPane.INFORMATION_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Operações aberta com sucesso", "INFO", JOptionPane.INFORMATION_MESSAGE );
         }
         catch ( Exception e )
         {
-            JOptionPane.showMessageDialog ( null, "Falha ao abrir as operações", "ERRO", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao abrir as operações", "ERRO", JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -279,12 +279,12 @@ public class OperacaoSistemaUtil implements Runnable
         try
         {
             operacaoSistemaDao.create(preparar_reabertura_dia ( usuarioDao.findTbUsuario ( pk_user ) ) );
-            JOptionPane.showMessageDialog ( null, "Operações reabertas com sucesso", "INFO", JOptionPane.INFORMATION_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Operações reabertas com sucesso", "INFO", JOptionPane.INFORMATION_MESSAGE );
         }
         catch ( Exception e )
         {
             e.printStackTrace();
-            JOptionPane.showMessageDialog ( null, "Falha ao reabrir as operações", "ERRO", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao reabrir as operações", "ERRO", JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -294,7 +294,7 @@ public class OperacaoSistemaUtil implements Runnable
         try
         {
             operacaoSistemaDao.edit ( preparar_feicho_dia ( operacaoSistemaDao.getLastIdOperacao () ) );
-            JOptionPane.showMessageDialog ( null, "Operações fechadas com sucesso", "INFO", JOptionPane.INFORMATION_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Operações fechadas com sucesso", "INFO", JOptionPane.INFORMATION_MESSAGE );
             MetodosUtil.actualizar_existencia_anterior ( conexao );
 //            procedimento_balanco ( conexao );
             operacao_fechar_run ();
@@ -302,7 +302,7 @@ public class OperacaoSistemaUtil implements Runnable
         catch ( Exception e )
         {
             e.printStackTrace ();
-            //JOptionPane.showMessageDialog(null, "Falha ao fechar as operações", "ERRO", JOptionPane.ERROR_MESSAGE);
+            //util.ui.Mensagem.showMessageDialog(null, "Falha ao fechar as operações", "ERRO", JOptionPane.ERROR_MESSAGE);
         }
 
     }
@@ -313,7 +313,7 @@ public class OperacaoSistemaUtil implements Runnable
         if (  ! operacaoSistemaDao.existe_abertura ( new Date () ) )
         {
 
-            int opcao = JOptionPane.showConfirmDialog ( null, "Caro Usuario: " + usuarioDao.findTbUsuario ( pk_user ).getNome () + " "
+            int opcao = util.ui.Mensagem.showConfirmDialog( null, "Caro Usuario: " + usuarioDao.findTbUsuario ( pk_user ).getNome () + " "
                     + usuarioDao.findTbUsuario ( pk_user ).getSobreNome () + "\n" + "Tens a plena certeza que pretendes abrir o dia ?" );
             if ( opcao == JOptionPane.YES_OPTION )
             {
@@ -321,13 +321,13 @@ public class OperacaoSistemaUtil implements Runnable
             }
             else if ( opcao == JOptionPane.NO_OPTION )
             {
-                JOptionPane.showMessageDialog ( null, "Abertura cancelada", DVML.DVML_COMECIAL_LDA, JOptionPane.INFORMATION_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Abertura cancelada", DVML.DVML_COMECIAL_LDA, JOptionPane.INFORMATION_MESSAGE );
             }
 
         }
         else
         {
-            JOptionPane.showMessageDialog ( null, "Falha: Ja existe uma abertura para este dia", "FALHA", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha: Ja existe uma abertura para este dia", "FALHA", JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -336,7 +336,7 @@ public class OperacaoSistemaUtil implements Runnable
     {
 
 
-            int opcao = JOptionPane.showConfirmDialog ( null, "Caro Usuario: " + usuarioDao.findTbUsuario ( pk_user ).getNome () + " "
+            int opcao = util.ui.Mensagem.showConfirmDialog( null, "Caro Usuario: " + usuarioDao.findTbUsuario ( pk_user ).getNome () + " "
                     + usuarioDao.findTbUsuario ( pk_user ).getSobreNome () + "\n" + "Tens a plena certeza que pretendes reabrir o dia ?" );
             if ( opcao == JOptionPane.YES_OPTION )
             {
@@ -344,7 +344,7 @@ public class OperacaoSistemaUtil implements Runnable
             }
             else if ( opcao == JOptionPane.NO_OPTION )
             {
-                JOptionPane.showMessageDialog ( null, "Reabertura cancelada", DVML.DVML_COMECIAL_LDA, JOptionPane.INFORMATION_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Reabertura cancelada", DVML.DVML_COMECIAL_LDA, JOptionPane.INFORMATION_MESSAGE );
             }
 
 
@@ -356,7 +356,7 @@ public class OperacaoSistemaUtil implements Runnable
         if ( operacaoSistemaDao.existe_abertura ( new Date () ) )
         {
 
-            int opcao = JOptionPane.showConfirmDialog ( null, "Caro Usuario: " + usuarioDao.findTbUsuario ( pk_user ).getNome () + " "
+            int opcao = util.ui.Mensagem.showConfirmDialog( null, "Caro Usuario: " + usuarioDao.findTbUsuario ( pk_user ).getNome () + " "
                     + usuarioDao.findTbUsuario ( pk_user ).getSobreNome () + "\n" + "Tens a plena certeza que pretendes fechar o dia ?" );
             if ( opcao == JOptionPane.YES_OPTION )
             {
@@ -364,13 +364,13 @@ public class OperacaoSistemaUtil implements Runnable
             }
             else if ( opcao == JOptionPane.NO_OPTION )
             {
-                JOptionPane.showMessageDialog ( null, "Feicho cancelado", DVML.DVML_COMECIAL_LDA, JOptionPane.INFORMATION_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Feicho cancelado", DVML.DVML_COMECIAL_LDA, JOptionPane.INFORMATION_MESSAGE );
             }
 
         }
         else
         {
-//            JOptionPane.showMessageDialog(null, "Falha: Não existe nenhuma abertura para este dia\nImpossivel fechar!.", "FALHA", JOptionPane.ERROR_MESSAGE);
+//            util.ui.Mensagem.showMessageDialog(null, "Falha: Não existe nenhuma abertura para este dia\nImpossivel fechar!.", "FALHA", JOptionPane.ERROR_MESSAGE);
         }
 
     }
@@ -382,7 +382,7 @@ public class OperacaoSistemaUtil implements Runnable
         try
         {
             balancoDao.create ( balanco );
-            JOptionPane.showMessageDialog ( null, "Balanço do Dia:  \n"
+            util.ui.Mensagem.showMessageDialog( null, "Balanço do Dia:  \n"
                     + "VALOR DINHEIRO: " + balanco.getValorBancoCaixa () + "\n"
                     + "OUTROS BANCOS: " + balanco.getValorBancoOutros () + "\n"
                     + "VALOR STOCK: " + balanco.getValorBancoStock () + "\n"
@@ -392,7 +392,7 @@ public class OperacaoSistemaUtil implements Runnable
         catch ( Exception e )
         {
             e.printStackTrace ();
-            JOptionPane.showMessageDialog ( null, "Falha ao criar o balanço do dia", "ERRO", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao criar o balanço do dia", "ERRO", JOptionPane.ERROR_MESSAGE );
 
         }
 

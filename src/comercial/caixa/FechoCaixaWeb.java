@@ -88,11 +88,11 @@ public final class FechoCaixaWeb extends JDialog {
         try (Connection cn = BDConexao.novaLigacao()) {
             r = FechoCaixa.ler(cn, idUser);
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(dono, "Não foi possível ler a caixa: " + e.getMessage(), "Fecho de caixa", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(dono, "Não foi possível ler a caixa: " + e.getMessage(), "Fecho de caixa", JOptionPane.ERROR_MESSAGE);
             return false;
         }
         if (r == null) {
-            JOptionPane.showMessageDialog(dono, "Ainda não abriu nenhuma caixa.\nNão há nada para fechar.", "Fecho de caixa",
+            util.ui.Mensagem.showMessageDialog(dono, "Ainda não abriu nenhuma caixa.\nNão há nada para fechar.", "Fecho de caixa",
                     JOptionPane.INFORMATION_MESSAGE, new IconeCaixa(IconeCaixa.Tipo.FECHO, 48));
             return false;
         }
@@ -120,7 +120,7 @@ public final class FechoCaixaWeb extends JDialog {
             v.setTitle("Fecho de caixa Nº " + r.numero() + " · " + r.nomeUtilizador);
             v.setVisible(true);
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(pai, "Não foi possível gerar o talão: " + e.getMessage(), "Fecho de caixa", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(pai, "Não foi possível gerar o talão: " + e.getMessage(), "Fecho de caixa", JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -272,13 +272,13 @@ public final class FechoCaixaWeb extends JDialog {
             if (r != null) {
                 resumo = r;
                 if (r.fechada()) {
-                    JOptionPane.showMessageDialog(this, "Esta caixa já foi fechada (Fecho Nº " + r.numero() + ").",
+                    util.ui.Mensagem.showMessageDialog(this, "Esta caixa já foi fechada (Fecho Nº " + r.numero() + ").",
                             "Fecho de caixa", JOptionPane.WARNING_MESSAGE);
                 }
                 mostrarResumo();
             }
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Falha ao actualizar: " + e.getMessage(), "Fecho de caixa", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(this, "Falha ao actualizar: " + e.getMessage(), "Fecho de caixa", JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -363,7 +363,7 @@ public final class FechoCaixaWeb extends JDialog {
                     util.ui.ProgressoEmissao.cancelar();
                     Throwable causa = e.getCause() != null ? e.getCause() : e;
                     btFechar.setEnabled(true);
-                    JOptionPane.showMessageDialog(FechoCaixaWeb.this, "O fecho não foi gravado: " + causa.getMessage(),
+                    util.ui.Mensagem.showMessageDialog(FechoCaixaWeb.this, "O fecho não foi gravado: " + causa.getMessage(),
                             "Fecho de caixa", JOptionPane.ERROR_MESSAGE);
                     return;
                 }
@@ -378,7 +378,7 @@ public final class FechoCaixaWeb extends JDialog {
                         util.ui.ProgressoEmissao.concluirAgora();
                     } catch (Exception e) {
                         util.ui.ProgressoEmissao.cancelar();
-                        JOptionPane.showMessageDialog(FechoCaixaWeb.this, "Não foi possível imprimir o talão: " + e.getMessage()
+                        util.ui.Mensagem.showMessageDialog(FechoCaixaWeb.this, "Não foi possível imprimir o talão: " + e.getMessage()
                                 + "\nPode reimprimi-lo no Menu Relatórios → Gestão de Fechos de Caixa.", "Fecho de caixa", JOptionPane.WARNING_MESSAGE);
                     }
                     JasperViewer v = new JasperViewer(jp, false);
@@ -393,7 +393,7 @@ public final class FechoCaixaWeb extends JDialog {
                         + UiCaixa.moeda(f.totalEsperado()) + " Kz."
                         + (pdf != null ? "\nO talão está a ser enviado aos responsáveis." : "")
                         + (res[3] != null ? "\n\n" + res[3] : "");
-                JOptionPane.showMessageDialog(FechoCaixaWeb.this, msg, "Fecho de caixa",
+                util.ui.Mensagem.showMessageDialog(FechoCaixaWeb.this, msg, "Fecho de caixa",
                         res[3] == null ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.WARNING_MESSAGE, new IconeCaixa(IconeCaixa.Tipo.FECHO, 48));
                 dispose();
             }
@@ -467,7 +467,7 @@ public final class FechoCaixaWeb extends JDialog {
                     contados.put(x.forma, b);
                 }
             } catch (java.text.ParseException e) {
-                JOptionPane.showMessageDialog(FechoCaixaWeb.this, "Valor inválido: " + v, "Fecho de caixa", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(FechoCaixaWeb.this, "Valor inválido: " + v, "Fecho de caixa", JOptionPane.WARNING_MESSAGE);
                 return;
             }
             mostrarResumo();

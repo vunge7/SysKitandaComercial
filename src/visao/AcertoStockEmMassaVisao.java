@@ -409,7 +409,7 @@ public class AcertoStockEmMassaVisao extends javax.swing.JFrame
             }
             else
             {
-                JOptionPane.showMessageDialog( this,
+                util.ui.Mensagem.showMessageDialog( this,
                         "Não foi possível encontrar o código do armazém: " + nomeArmazem );
             }
         }
@@ -582,7 +582,7 @@ public class AcertoStockEmMassaVisao extends javax.swing.JFrame
         // 3. Só salva se houver linhas válidas
         if ( linhas.isEmpty() )
         {
-            JOptionPane.showMessageDialog( this, "⚠️ Nenhum acerto para salvar." );
+            util.ui.Mensagem.showMessageDialog( this, "⚠️ Nenhum acerto para salvar." );
             return;
         }
 
@@ -590,11 +590,11 @@ public class AcertoStockEmMassaVisao extends javax.swing.JFrame
         try
         {
             stocksController.salvarAcertos( conn, codArmazem, linhas, this.usuarioId );
-            JOptionPane.showMessageDialog( this, "✅ Acertos salvos com sucesso!" );
+            util.ui.Mensagem.showMessageDialog( this, "✅ Acertos salvos com sucesso!" );
         }
         catch ( SQLException e )
         {
-            JOptionPane.showMessageDialog( this, "❌ Erro ao salvar acertos: " + e.getMessage() );
+            util.ui.Mensagem.showMessageDialog( this, "❌ Erro ao salvar acertos: " + e.getMessage() );
         }
     }
 
@@ -643,7 +643,7 @@ public class AcertoStockEmMassaVisao extends javax.swing.JFrame
 
                     if ( qtdDepois < 0 )
                     {
-                        JOptionPane.showMessageDialog( null, "O stock final não pode ser negativo!" );
+                        util.ui.Mensagem.showMessageDialog( null, "O stock final não pode ser negativo!" );
                         tabela_acerto.setValueAt( 0, row, col );
                         tabela_acerto.setValueAt( qtdAntes, row, 7 );
                     }
@@ -717,7 +717,7 @@ public class AcertoStockEmMassaVisao extends javax.swing.JFrame
 
                     if ( qtdDepois < 0 )
                     {
-                        JOptionPane.showMessageDialog( null, "O stock final não pode ser negativo!" );
+                        util.ui.Mensagem.showMessageDialog( null, "O stock final não pode ser negativo!" );
                         tabela_acerto.setValueAt( 0, row, col );
                         tabela_acerto.setValueAt( qtdAntes, row, 7 );
                     }
@@ -793,7 +793,7 @@ public class AcertoStockEmMassaVisao extends javax.swing.JFrame
 
                             if ( qtdDepois < 0 )
                             {
-                                JOptionPane.showMessageDialog( null, "O stock final não pode ser negativo!" );
+                                util.ui.Mensagem.showMessageDialog( null, "O stock final não pode ser negativo!" );
                                 tabela_acerto.setValueAt( 0, row, colAcerto );
                                 tabela_acerto.setValueAt( qtdAntes, row, 7 );
                             }
@@ -845,7 +845,7 @@ public class AcertoStockEmMassaVisao extends javax.swing.JFrame
                         }
                         catch ( NumberFormatException | SQLException ex )
                         {
-                            JOptionPane.showMessageDialog( null, "Erro ao processar acerto: " + ex.getMessage() );
+                            util.ui.Mensagem.showMessageDialog( null, "Erro ao processar acerto: " + ex.getMessage() );
                             tabela_acerto.setValueAt( 0, row, colAcerto );
                             tabela_acerto.setValueAt( Double.parseDouble( tabela_acerto.getValueAt( row, 5 ).toString() ), row, 7 );
                         }
@@ -882,7 +882,7 @@ public class AcertoStockEmMassaVisao extends javax.swing.JFrame
 
                             if ( qtdDepois < 0 )
                             {
-                                JOptionPane.showMessageDialog( this,
+                                util.ui.Mensagem.showMessageDialog( this,
                                         "❌ Não é permitido stock negativo!" );
                                 model.setValueAt( "", row, 6 );
                                 model.setValueAt( qtdAntes, row, 7 );
@@ -894,7 +894,7 @@ public class AcertoStockEmMassaVisao extends javax.swing.JFrame
                         }
                         catch ( NumberFormatException ex )
                         {
-//                            JOptionPane.showMessageDialog( this,
+//                            util.ui.Mensagem.showMessageDialog( this,
 //                                    "Digite apenas números." );
 //                            model.setValueAt( "", row, 6 );
                         }
@@ -941,7 +941,7 @@ public class AcertoStockEmMassaVisao extends javax.swing.JFrame
 
                     if ( qtdDepois < 0 )
                     {
-                        JOptionPane.showMessageDialog( null, "O stock final não pode ser negativo!" );
+                        util.ui.Mensagem.showMessageDialog( null, "O stock final não pode ser negativo!" );
                         tabela_acerto.setValueAt( 0, row, col );
                         tabela_acerto.setValueAt( qtdAntes, row, 7 );
                         return;
@@ -984,7 +984,7 @@ public class AcertoStockEmMassaVisao extends javax.swing.JFrame
                 }
                 catch ( NumberFormatException ex )
                 {
-                    JOptionPane.showMessageDialog( null, "Erro ao processar acerto: " + ex.getMessage() );
+                    util.ui.Mensagem.showMessageDialog( null, "Erro ao processar acerto: " + ex.getMessage() );
                     tabela_acerto.setValueAt( 0, row, col );
                     tabela_acerto.setValueAt( Double.parseDouble( tabela_acerto.getValueAt( row, 5 ).toString() ), row, 7 );
                 }
@@ -1056,7 +1056,7 @@ public class AcertoStockEmMassaVisao extends javax.swing.JFrame
 
                     if ( qtdDepois < 0 )
                     {
-                        JOptionPane.showMessageDialog( null, "O stock final não pode ser negativo!" );
+                        util.ui.Mensagem.showMessageDialog( null, "O stock final não pode ser negativo!" );
                         tabela_acerto.setValueAt( 0, row, col );
                         tabela_acerto.setValueAt( qtdAntes, row, 7 );
                         return;
@@ -1104,13 +1104,13 @@ public class AcertoStockEmMassaVisao extends javax.swing.JFrame
                 }
                 catch ( NumberFormatException ex )
                 {
-                    JOptionPane.showMessageDialog( null, "Digite apenas números!" );
+                    util.ui.Mensagem.showMessageDialog( null, "Digite apenas números!" );
                     tabela_acerto.setValueAt( 0, row, col );
                     tabela_acerto.setValueAt( Double.parseDouble( tabela_acerto.getValueAt( row, 5 ).toString() ), row, 7 );
                 }
                 catch ( SQLException ex )
                 {
-                    JOptionPane.showMessageDialog( null, "Erro ao salvar acerto: " + ex.getMessage() );
+                    util.ui.Mensagem.showMessageDialog( null, "Erro ao salvar acerto: " + ex.getMessage() );
                 }
             }
 
@@ -1282,7 +1282,7 @@ public class AcertoStockEmMassaVisao extends javax.swing.JFrame
     {
         if ( codigoManual.isEmpty() )
         {
-            JOptionPane.showMessageDialog( this, "Digite o código manual do produto!",
+            util.ui.Mensagem.showMessageDialog( this, "Digite o código manual do produto!",
                     "Aviso", JOptionPane.WARNING_MESSAGE );
             return;
         }
@@ -1295,7 +1295,7 @@ public class AcertoStockEmMassaVisao extends javax.swing.JFrame
 
         if ( lista.isEmpty() )
         {
-            JOptionPane.showMessageDialog( this, "Nenhum produto encontrado com o código manual: " + codigoManual,
+            util.ui.Mensagem.showMessageDialog( this, "Nenhum produto encontrado com o código manual: " + codigoManual,
                     "Aviso", JOptionPane.INFORMATION_MESSAGE );
             return;
         }
@@ -1314,7 +1314,7 @@ public class AcertoStockEmMassaVisao extends javax.swing.JFrame
     {
         if ( codBarra.isEmpty() )
         {
-            JOptionPane.showMessageDialog( this, "Digite o código de barra do produto!",
+            util.ui.Mensagem.showMessageDialog( this, "Digite o código de barra do produto!",
                     "Aviso", JOptionPane.WARNING_MESSAGE );
             return;
         }
@@ -1327,7 +1327,7 @@ public class AcertoStockEmMassaVisao extends javax.swing.JFrame
 
         if ( lista.isEmpty() )
         {
-            JOptionPane.showMessageDialog( this, "Nenhum produto encontrado com o código de barra: " + codBarra,
+            util.ui.Mensagem.showMessageDialog( this, "Nenhum produto encontrado com o código de barra: " + codBarra,
                     "Aviso", JOptionPane.INFORMATION_MESSAGE );
             return;
         }

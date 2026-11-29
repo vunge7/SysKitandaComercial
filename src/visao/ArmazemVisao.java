@@ -302,7 +302,7 @@ public class ArmazemVisao extends javax.swing.JFrame {
         {
              txtDescricao.requestFocus();
              txtDescricao.setBackground(Color.YELLOW);
-             JOptionPane.showMessageDialog(null, "Pf. insira a descricao da armazem", "AVISO", JOptionPane.WARNING_MESSAGE );
+             util.ui.Mensagem.showMessageDialog(null, "Pf. insira a descricao da armazem", "AVISO", JOptionPane.WARNING_MESSAGE );
              return true;
         }
         txtDescricao.setBackground(Color.WHITE);
@@ -327,13 +327,13 @@ public class ArmazemVisao extends javax.swing.JFrame {
                                    adicionar_tabela(    armazemDao.findTbArmazemEntities() );
                                    //UIManager.put("OptionPane.messageFont", new FontUIResource(new Font("ARIAL", Font.PLAIN, 35)));
                                    UIManager.put("OptionPane.messageForeground", Color.blue);
-                                   JOptionPane.showMessageDialog(null, "Dados salvos com sucesso!...");
+                                   util.ui.Mensagem.showMessageDialog(null, "Dados salvos com sucesso!...");
 
                           } catch (Exception e) {
-                                JOptionPane.showMessageDialog(null, "Erro ao salvar a armazem", "ERRO", JOptionPane.ERROR_MESSAGE );
+                                util.ui.Mensagem.showMessageDialog(null, "Erro ao salvar a armazem", "ERRO", JOptionPane.ERROR_MESSAGE );
                           }
                             
-                   }else JOptionPane.showMessageDialog(null, "Esta armazem já existe na base de dados", "AVISO", JOptionPane.ERROR_MESSAGE );
+                   }else util.ui.Mensagem.showMessageDialog(null, "Esta armazem já existe na base de dados", "AVISO", JOptionPane.ERROR_MESSAGE );
                    
                }
                
@@ -363,14 +363,14 @@ public class ArmazemVisao extends javax.swing.JFrame {
                                armazemDao.edit(armazem);
                                limpar();
                                adicionar_tabela(    armazemDao.findTbArmazemEntities() );
-                               JOptionPane.showMessageDialog(null, "Dados alterado com sucesso!...");
+                               util.ui.Mensagem.showMessageDialog(null, "Dados alterado com sucesso!...");
 
                       } catch (Exception e) {
                           e.printStackTrace();
-                            JOptionPane.showMessageDialog(null, "Erro ao alterar a armazem", "ERRO", JOptionPane.ERROR_MESSAGE );
+                            util.ui.Mensagem.showMessageDialog(null, "Erro ao alterar a armazem", "ERRO", JOptionPane.ERROR_MESSAGE );
                       }
                             
-                   }else JOptionPane.showMessageDialog(null, "Esta armazem já existe na base de dados", "ERRO", JOptionPane.ERROR_MESSAGE );  
+                   }else util.ui.Mensagem.showMessageDialog(null, "Esta armazem já existe na base de dados", "ERRO", JOptionPane.ERROR_MESSAGE );  
                
                }
     

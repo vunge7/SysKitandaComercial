@@ -424,22 +424,22 @@ public class VasilhameVisao extends javax.swing.JFrame {
                             vasilhameDao.create(vasilhame);
                             limpar();
                             adicionar_tabela(   vasilhameDao.findTbVasilhameEntities() );
-                            JOptionPane.showMessageDialog(null, "Dados salvos com sucesso!...");
+                            util.ui.Mensagem.showMessageDialog(null, "Dados salvos com sucesso!...");
                         } catch (Exception e) {
                             e.printStackTrace();
-                            JOptionPane.showMessageDialog(null, "Erro ao salvar os dados","ERRO", JOptionPane.ERROR_MESSAGE);
+                            util.ui.Mensagem.showMessageDialog(null, "Erro ao salvar os dados","ERRO", JOptionPane.ERROR_MESSAGE);
                         }
 
                    } else {
-                       JOptionPane.showMessageDialog(null, "Já existe um vasilhame  com esta descrição", "AVISO", JOptionPane.WARNING_MESSAGE);
+                       util.ui.Mensagem.showMessageDialog(null, "Já existe um vasilhame  com esta descrição", "AVISO", JOptionPane.WARNING_MESSAGE);
                    }
                    
                 
-               }else  JOptionPane.showMessageDialog(null, "Erro: Este produto já contém vasilhame!","ERRO", JOptionPane.ERROR_MESSAGE);
+               }else  util.ui.Mensagem.showMessageDialog(null, "Erro: Este produto já contém vasilhame!","ERRO", JOptionPane.ERROR_MESSAGE);
 
         } else {
             txtVasilhame.requestFocus();
-            JOptionPane.showMessageDialog(null, "Pf. digita a descrição do vasilhame", "AVISO", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Pf. digita a descrição do vasilhame", "AVISO", JOptionPane.WARNING_MESSAGE);
         }
     }
     
@@ -450,7 +450,7 @@ public class VasilhameVisao extends javax.swing.JFrame {
         {
 //            if( vasilhameDao.exist_vasilhame(  getCodigoProduto() ) )
 //            { 
-//                JOptionPane.showMessageDialog(null, "Este produto ja contém vssilhame", "AVISO", JOptionPane.WARNING_MESSAGE);           
+//                util.ui.Mensagem.showMessageDialog(null, "Este produto ja contém vssilhame", "AVISO", JOptionPane.WARNING_MESSAGE);           
 //            }else{
 
                   try {
@@ -459,17 +459,17 @@ public class VasilhameVisao extends javax.swing.JFrame {
                        vasilhameDao.edit(vasilhame);
                        limpar();
                        adicionar_tabela(   vasilhameDao.findTbVasilhameEntities());
-                       JOptionPane.showMessageDialog(null, "Dados alterados com sucesso!...");
+                       util.ui.Mensagem.showMessageDialog(null, "Dados alterados com sucesso!...");
 
                    } catch (Exception e) {
-                       JOptionPane.showMessageDialog(null, "Erro ao alterar os dados","ERRO", JOptionPane.ERROR_MESSAGE);
+                       util.ui.Mensagem.showMessageDialog(null, "Erro ao alterar os dados","ERRO", JOptionPane.ERROR_MESSAGE);
                    }
                   
            // }
             
         } else {
             txtVasilhame.requestFocus();
-            JOptionPane.showMessageDialog(null, "Pf. digita a descrição do vasilhame", "AVISO", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Pf. digita a descrição do vasilhame", "AVISO", JOptionPane.WARNING_MESSAGE);
         }
            
     }
@@ -542,10 +542,10 @@ public class VasilhameVisao extends javax.swing.JFrame {
                 setDadosVasilhame();
                 produtoDao.destroy(idVasilhame);
                 adicionar_tabela(   vasilhameDao.findTbVasilhameEntities() );
-                JOptionPane.showMessageDialog(null, "Dados eliminados com sucesso!...");
+                util.ui.Mensagem.showMessageDialog(null, "Dados eliminados com sucesso!...");
             }
         catch (Exception e) {
-           JOptionPane.showMessageDialog(null, "Erro ao eliminar os dados","ERRO", JOptionPane.ERROR_MESSAGE);  
+           util.ui.Mensagem.showMessageDialog(null, "Erro ao eliminar os dados","ERRO", JOptionPane.ERROR_MESSAGE);  
         }
     }
 

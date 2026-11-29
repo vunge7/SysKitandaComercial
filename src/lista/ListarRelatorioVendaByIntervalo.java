@@ -514,7 +514,7 @@ public class ListarRelatorioVendaByIntervalo extends javax.swing.JFrame
         // TODO add your handling code here:
         if ( cmbUsuario.getSelectedIndex() == 0 )
         {
-            JOptionPane.showMessageDialog( null, "Por favor, Seleccione o Usuário!" );
+            util.ui.Mensagem.showMessageDialog( null, "Por favor, Seleccione o Usuário!" );
         }
         else
         {
@@ -609,7 +609,7 @@ public class ListarRelatorioVendaByIntervalo extends javax.swing.JFrame
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Atenção\nO Documento não existe na base de dados. \nObs: Verifique a referência. " );
+            util.ui.Mensagem.showMessageDialog( null, "Atenção\nO Documento não existe na base de dados. \nObs: Verifique a referência. " );
         }
 
     }

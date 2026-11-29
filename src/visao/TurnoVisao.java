@@ -353,11 +353,11 @@ public class TurnoVisao extends javax.swing.JFrame
         {
             turnoDao.create( turno );
             controlo_turno();
-            JOptionPane.showMessageDialog( null, "Abertura efectuada com sucesso!..." );
+            util.ui.Mensagem.showMessageDialog( null, "Abertura efectuada com sucesso!..." );
         }
         catch ( Exception e )
         {
-            JOptionPane.showMessageDialog( null, "Falha na abertura do 1º turno!...", "ERRO", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha na abertura do 1º turno!...", "ERRO", JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -379,17 +379,17 @@ public class TurnoVisao extends javax.swing.JFrame
             {
                 turnoDao.create( turno );
                 controlo_turno();
-                JOptionPane.showMessageDialog( null, "Abertura efectuada com sucesso!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Abertura efectuada com sucesso!..." );
             }
             catch ( Exception e )
             {
-                JOptionPane.showMessageDialog( null, "Falha na abertura do 2º turno!...", "ERRO", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha na abertura do 2º turno!...", "ERRO", JOptionPane.ERROR_MESSAGE );
             }
 
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Impossivel abrir o 2º turno sem fechar o 1º turno!...", "ERRO", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Impossivel abrir o 2º turno sem fechar o 1º turno!...", "ERRO", JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -400,7 +400,7 @@ public class TurnoVisao extends javax.swing.JFrame
         if ( turnoDao.existe_abertura_by_data( new Date(), DVML.PRIMEIRO_TURNO ) )
         {
 
-            if ( JOptionPane.YES_OPTION == JOptionPane.showConfirmDialog( null, "Caro usuário tens a certeza que pretende efectuar o fechar 1º turno?" ) )
+            if ( JOptionPane.YES_OPTION == util.ui.Mensagem.showConfirmDialog( null, "Caro usuário tens a certeza que pretende efectuar o fechar 1º turno?" ) )
             {
 
                 this.turno = turnoDao.getTurnoByData( new Date(), DVML.PRIMEIRO_TURNO );
@@ -409,24 +409,24 @@ public class TurnoVisao extends javax.swing.JFrame
                 {
                     turnoDao.edit( turno );
                     controlo_turno();
-                    JOptionPane.showMessageDialog( null, "Fecho efectuado com sucesso!..." );
+                    util.ui.Mensagem.showMessageDialog( null, "Fecho efectuado com sucesso!..." );
                     new ListaVendasPrimeiroTurno( turnoDao.findTurno( turnoDao.last_turno_by_designacao_primeiro_segundo_turno( DVML.PRIMEIRO_TURNO ) ) );
                 }
                 catch ( Exception e )
                 {
-                    JOptionPane.showMessageDialog( null, "Falha no feicho do 1º Turno!...", "ERRO", JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Falha no feicho do 1º Turno!...", "ERRO", JOptionPane.ERROR_MESSAGE );
                 }
 
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Operação cancelada", "INFO", JOptionPane.INFORMATION_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Operação cancelada", "INFO", JOptionPane.INFORMATION_MESSAGE );
             }
 
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Impossivel dar o fecho sem dar abertura do 1º Turno!...", "ERRO", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Impossivel dar o fecho sem dar abertura do 1º Turno!...", "ERRO", JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -437,7 +437,7 @@ public class TurnoVisao extends javax.swing.JFrame
         if ( turnoDao.existe_abertura_by_data( new Date(), DVML.SEGUNDO_TURNO ) )
         {
 
-            if ( JOptionPane.YES_OPTION == JOptionPane.showConfirmDialog( null, "Caro usuário tens a certeza que pretende efectuar o fechar 2º turno?" ) )
+            if ( JOptionPane.YES_OPTION == util.ui.Mensagem.showConfirmDialog( null, "Caro usuário tens a certeza que pretende efectuar o fechar 2º turno?" ) )
             {
 
                 this.turno = turnoDao.getTurnoByData( new Date(), DVML.SEGUNDO_TURNO );
@@ -446,24 +446,24 @@ public class TurnoVisao extends javax.swing.JFrame
                 {
                     turnoDao.edit( turno );
                     controlo_turno();
-                    JOptionPane.showMessageDialog( null, "Fecho efectuado com sucesso!..." );
+                    util.ui.Mensagem.showMessageDialog( null, "Fecho efectuado com sucesso!..." );
                     new ListaVendasSegundoTurno( turnoDao.findTurno( turnoDao.last_turno_by_designacao_primeiro_segundo_turno( DVML.SEGUNDO_TURNO ) ) );
                 }
                 catch ( Exception e )
                 {
-                    JOptionPane.showMessageDialog( null, "Falha no feicho do 2º Turno!...", "ERRO", JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Falha no feicho do 2º Turno!...", "ERRO", JOptionPane.ERROR_MESSAGE );
                 }
 
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Operação cancelada", "INFO", JOptionPane.INFORMATION_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Operação cancelada", "INFO", JOptionPane.INFORMATION_MESSAGE );
             }
 
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Impossivel dar o fecho sem dar abertura do 2º Turno!...", "ERRO", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Impossivel dar o fecho sem dar abertura do 2º Turno!...", "ERRO", JOptionPane.ERROR_MESSAGE );
         }
 
     }

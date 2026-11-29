@@ -144,7 +144,7 @@ public class FaltaJusticadaUtil
 
                 if ( evt.getClickCount() == 1 )
                 {
-                    Integer opcao = JOptionPane.showConfirmDialog( null, "Caro usuário tem a certeza que pretendes remover a falta?", "Aviso", JOptionPane.YES_OPTION );
+                    Integer opcao = util.ui.Mensagem.showConfirmDialog( null, "Caro usuário tem a certeza que pretendes remover a falta?", "Aviso", JOptionPane.YES_OPTION );
                     if ( opcao == JOptionPane.YES_OPTION )
                     {
                         int codFalta = ( Integer ) tabela.getValueAt( linha, 0 );
