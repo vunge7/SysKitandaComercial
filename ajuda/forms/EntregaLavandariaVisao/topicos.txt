@@ -1,3 +1,5 @@
 Entrega de Roupa
 # Uma linha por vídeo: Pergunta | ficheiro.kvid
 Conhecer o formulário: para que serve cada campo e botão | 00_conhecer.kvid
+Como entregar a roupa ao cliente? | 01_entregar_roupa.kvid
+Como usar a lista «Por entregar»? | 02_lista_por_entregar.kvid

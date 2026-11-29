@@ -298,7 +298,7 @@ public class ClienteVisao extends javax.swing.JDialog {
 
             if (evt.getKeyCode() != KeyEvent.VK_BACK_SPACE && evt.getKeyCode() != KeyEvent.VK_ENTER) {
                 char key = evt.getKeyChar();
-                prefixo = txtInicias.getText().trim() + key;
+                prefixo = ( txtInicias.getText() + key ).trim(); // sem cortar o espaço do meio ("Ana P...")
                 adicionar(clientesController.getClientesLikeNomePesq1(prefixo));
 
             } else if (evt.getKeyCode() == KeyEvent.VK_BACK_SPACE) {

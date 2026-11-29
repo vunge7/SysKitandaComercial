@@ -803,7 +803,10 @@ public class EntregaLavandariaVisao extends javax.swing.JFrame
                         BigDecimal precoUnitario = preco.getPrecoVenda();
                         BigDecimal total = preco.getPrecoVenda().multiply( BigDecimal.valueOf( qtd ) );
                         String dataEntrega = MetodosUtil.getDataBanco( item.getDataEntrega() );
-                        peca += "-" + obs;
+                        if ( obs != null && !obs.trim().isEmpty() && !"null".equalsIgnoreCase( obs.trim() ) )
+                        {
+                            peca += " - " + obs.trim();
+                        }
 
                         // 1.ª coluna = nº da linha (tb_item_venda.codigo): é o que a entrega marca como entregue
                         // (antes era o código do produto, e o UPDATE ... WHERE codigo = <produto> apanhava outra linha)
