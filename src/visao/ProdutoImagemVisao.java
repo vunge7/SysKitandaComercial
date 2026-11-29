@@ -288,6 +288,7 @@ public class ProdutoImagemVisao extends JDialog {
         todos.clear();
         String sql = "SELECT p.codigo, p.designacao, t.designacao AS categoria, (p.photo IS NOT NULL AND LENGTH(p.photo) > 0) AS tem"
                 + " FROM tb_produto p JOIN tb_tipo_produto t ON t.codigo = p.cod_Tipo_Produto"
+                + " WHERE p.status <> 'Desactivo'"
                 + " ORDER BY p.designacao"; // o comercial não separa as categorias por área: todos os produtos
         try (PreparedStatement ps = conexao.getPreparedStatement(sql); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {

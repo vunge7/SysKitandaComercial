@@ -53,6 +53,10 @@ public class ClienteVisao extends javax.swing.JDialog {
      * Creates new form UsuarioVisao
      */
     private BDConexao conexao;
+    /** Ficha aberta (para o painel de contratos acompanhar o cliente escolhido). */
+    private static ClienteVisao instancia;
+    /** null quando o negócio não usa mensalidades. */
+    private comercial.mensalidade.PainelContratosCliente painelContratos;
     private TipoClienteModelo tipoClienteModelo;
     private TipoClienteController tipoClienteController;
     private ClientesController clientesController;
@@ -248,7 +252,14 @@ public class ClienteVisao extends javax.swing.JDialog {
 
         jTabbedPane1.removeAll();
         jTabbedPane1.addTab( "Ficha e lista de clientes", separadorFicha );
-        jTabbedPane1.addTab( "Serviços de mensalidade", separadorServicos );
+        // mensalidades (como no modo SAFT): só Ginásio, Centro Infantil e Prestação de Serviço,
+        // com os contratos do cliente no painel novo
+        instancia = this;
+        if ( comercial.mensalidade.Mensalidades.activo() )
+        {
+            painelContratos = new comercial.mensalidade.PainelContratosCliente( conexao );
+            jTabbedPane1.addTab( "Mensalidades", painelContratos );
+        }
         jTabbedPane1.setFont( util.ui.EstiloUI.FONTE_NEGRITO.deriveFont( 13f ) );
         jTabbedPane1.setForeground( util.ui.ComponentesWeb.AZUL );
 
@@ -1380,7 +1391,8 @@ public class ClienteVisao extends javax.swing.JDialog {
 
                 if (!clientesController.existeClienteNome(txtNomeCliente.getText(), BDConexao.getConexao())) {
 
-                    if (!clientesController.existeClienteNIF(txtNif.getText(), BDConexao.getConexao())) {
+                    if ("999999999".equals(txtNif.getText().trim()) // NIF genérico de consumidor final: vários clientes podem usá-lo
+                            || !clientesController.existeClienteNIF(txtNif.getText(), BDConexao.getConexao())) {
                         this.clienteGlobal = new TbCliente();
                         setDados();
                         try {
@@ -1428,7 +1440,8 @@ public class ClienteVisao extends javax.swing.JDialog {
                     } else {
                         JOptionPane.showMessageDialog(null, "Este NIF já existe.", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
                     }
-                } else {
+                } else if (!comercial.mensalidade.InscricoesVisao.ofereceReactivar(this, conexao, txtNomeCliente.getText())) {
+                    // cliente desistente/desactivado: oferece reactivar em vez do aviso
                     JOptionPane.showMessageDialog(null, "Este Cliente já existe.", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
                 }
 
@@ -1861,6 +1874,12 @@ public class ClienteVisao extends javax.swing.JDialog {
     }
 
     private static void adicionarServicos() {
+        // painel de contratos (negócios com mensalidades)
+        if ( instancia != null && instancia.painelContratos != null )
+        {
+            instancia.painelContratos.setCliente( clienteGlobal );
+            return;
+        }
 
         if (Objects.nonNull(clienteGlobal)) {
             DefaultTableModel modelo = (DefaultTableModel) tabelaServicoMensalidade.getModel();

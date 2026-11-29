@@ -93,11 +93,18 @@ public class MenuPrincipalRestauranteVisao extends javax.swing.JFrame
         jMenuItemGestaoCreditos.setVisible( false );
         //jmRelatorioDiario.setEnabled(false);
         // aspecto do menu principal do SysKitandaHotel, com os desenhos do negócio
+        // fechos de caixa e envio de relatórios por e-mail / WhatsApp (como na gestão hoteleira)
+        comercial.caixa.MenuFechos.adicionarABarra( jMenuBar1, this, cod );
+        comercial.caixa.MenuFechos.iniciarAgendadores();
         util.ui.LayoutSeguro.aplicar( this, "Menu Restaurante", () -> util.ui.MenuNegocioWeb.montar( this, jMenuBar1,
                 "Restaurante", util.ui.MenuWeb.Simbolo.TALHERES, cod,
                 util.ui.MenuNegocioWeb.procurar( jMenuBar1, "Log Out" ), null,
-                new util.ui.MenuNegocioWeb.Cartao( util.ui.MenuNegocioWeb.procurar( jMenuBar1, "Front Office" ), util.ui.MenuWeb.Simbolo.TALHERES,
-                        "Front Office", "Mesas, pedidos e cozinha" ),
+                new util.ui.MenuNegocioWeb.Cartao( itemGestaoMesas(), util.ui.MenuWeb.Simbolo.TALHERES,
+                        "Gestão de Mesas", "Mesas, pedidos e talões da cozinha" ),
+                new util.ui.MenuNegocioWeb.Cartao( itemTaloesCozinha(), util.ui.MenuWeb.Simbolo.PRANCHETA,
+                        "Talões da Cozinha e Bar", "Impressoras e o que sai na cozinha / bar" ),
+                new util.ui.MenuNegocioWeb.Cartao( util.ui.MenuNegocioWeb.procurar( jMenuBar1, "Front Office" ), util.ui.MenuWeb.Simbolo.SINO,
+                        "Front Office", "Armazém, mesas e venda expresso" ),
                 new util.ui.MenuNegocioWeb.Cartao( util.ui.MenuNegocioWeb.procurar( jMenuBar1, "Venda" ), util.ui.MenuWeb.Simbolo.CHAVENA,
                         "Venda ao Balcão", "Venda directa ao balcão" ),
                 new util.ui.MenuNegocioWeb.Cartao( util.ui.MenuNegocioWeb.procurar( jMenuBar1, "Produto" ), util.ui.MenuWeb.Simbolo.COCKTAIL,
@@ -116,6 +123,28 @@ public class MenuPrincipalRestauranteVisao extends javax.swing.JFrame
                         "Turnos", "Abertura e fecho de turno" ),
                 new util.ui.MenuNegocioWeb.Cartao( util.ui.MenuNegocioWeb.procurar( jMenuBar1, "Converter Proformas em Facturas" ), util.ui.MenuWeb.Simbolo.RECIBO,
                         "Proformas", "Converter proformas em facturas" ) ) );
+    }
+
+    /**
+     * "Gestão de Mesas" directo do menu (com um só armazém não passa pelo Front
+     * Office). Segue o estado do item Front Office (permissões).
+     */
+    /** Configuração dos talões da cozinha e do bar (só administradores: verificado ao abrir). */
+    private javax.swing.JMenuItem itemTaloesCozinha()
+    {
+        javax.swing.JMenuItem item = new javax.swing.JMenuItem( "Talões da Cozinha e Bar" );
+        item.addActionListener( e -> comercial.restaurante.ConfiguracaoTaloesVisao.abrir( this ) );
+        return item;
+    }
+
+    private javax.swing.JMenuItem itemGestaoMesas()
+    {
+        javax.swing.JMenuItem item = new javax.swing.JMenuItem( "Gestão de Mesas" );
+        item.addActionListener( e -> FrontOfficeRestauranteVisao.abrirGestaoMesas( cod_utilizador ) );
+        item.setEnabled( jmFrontOffice.isEnabled() );
+        item.setVisible( jmFrontOffice.isVisible() );
+        jmFrontOffice.addPropertyChangeListener( "enabled", e -> item.setEnabled( jmFrontOffice.isEnabled() ) );
+        return item;
     }
 
     public void busca_permissao()
@@ -2031,7 +2060,7 @@ public class MenuPrincipalRestauranteVisao extends javax.swing.JFrame
         {
             // TODO add your handling code here:
 
-            new ProdutosVisao(this, rootPaneCheckingEnabled, cod_utilizador, this.conexao ).setVisible( true );
+            new visao.produto.ProdutosModernoVisao( this, rootPaneCheckingEnabled, cod_utilizador, this.conexao ).setVisible( true );
         }
         catch ( Exception ex )
         {

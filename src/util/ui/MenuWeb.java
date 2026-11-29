@@ -58,6 +58,8 @@ public final class MenuWeb {
     public static final Font FONTE_TITULO = new Font("Georgia", Font.PLAIN, 30);
 
     private static final String ROTULO = "menu.rotulo";
+    /** Símbolo (MenuWeb.Simbolo) desenhado à esquerda do texto de um item lateral. */
+    public static final String SIMBOLO_LATERAL = "menu.simboloLateral";
     private static final String DESCRICAO = "menu.descricao";
     private static final String SIMBOLO = "menu.simbolo";
     private static final String SEM_ACESSO = "Sem permissão ou módulo desactivado";
@@ -65,7 +67,30 @@ public final class MenuWeb {
     public enum Simbolo {
         CAMA, CHAVE, CALENDARIO, SINO, TALHERES, COCKTAIL, LAVANDARIA, CARTEIRA, PRANCHETA, GRAFICO,
         // comercial e negócios (lavandaria, restaurante, farmácia, oficina)
-        CARRINHO, CAIXA, PESSOAS, CABIDE, CAMISA, FERRO, FARMACIA, COMPRIMIDO, FERRAMENTA, CARRO, CHAVENA, RECIBO
+        CARRINHO, CAIXA, PESSOAS, CABIDE, CAMISA, FERRO, FARMACIA, COMPRIMIDO, FERRAMENTA, CARRO, CHAVENA, RECIBO,
+        /** Caixa registadora com a gaveta aberta e seta (abertura de caixa). */
+        CAIXA_ABRIR,
+        /** Caixa registadora fechada com cadeado (fecho de caixa). */
+        CAIXA_FECHAR,
+        /** Talão de fecho com QR e seta de reimpressão (fechos de caixa). */
+        TALAO_FECHO,
+        // ginásio, centro infantil, transportes e prestação de serviços (2026-11-21)
+        /** Haltere (ginásio). */
+        HALTERE,
+        /** Coração com linha de pulsação (ginásio: planos, avaliação física). */
+        PULSACAO,
+        /** Cronómetro (ginásio: aulas, horários). */
+        CRONOMETRO,
+        /** Ursinho de peluche (centro infantil). */
+        URSO,
+        /** Cubos de brincar com letras (centro infantil: turmas, actividades). */
+        CUBOS,
+        /** Balão (centro infantil: festas, eventos). */
+        BALAO,
+        /** Camião (transportes). */
+        CAMIAO,
+        /** Pasta executiva (prestação de serviços). */
+        PASTA
     }
 
     private MenuWeb() {
@@ -337,10 +362,140 @@ public final class MenuWeb {
                 linha(g, 8.5, 15.5, 12.5, 15.5);
                 break;
             }
+            case CAIXA_ABRIR:
+                caixaRegistadora(g);
+                // gaveta puxada para fora, com puxador
+                polilinha(g, 2, 17.5, 2, 21.5, 22, 21.5, 22, 17.5);
+                linha(g, 9.5, 19.5, 14.5, 19.5);
+                // seta para cima
+                linha(g, 19, 8, 19, 2.2);
+                polilinha(g, 16.8, 4.4, 19, 2.2, 21.2, 4.4);
+                break;
+            case CAIXA_FECHAR:
+                caixaRegistadora(g);
+                // gaveta fechada
+                g.draw(new RoundRectangle2D.Double(3, 17.5, 18, 3.8, 1.5, 1.5));
+                // cadeado
+                g.draw(new RoundRectangle2D.Double(15.6, 4.6, 6.6, 4.8, 1.4, 1.4));
+                g.draw(new Arc2D.Double(16.9, 1.6, 4, 6, 0, 180, Arc2D.OPEN));
+                break;
+            case TALAO_FECHO: {
+                Path2D t = new Path2D.Double();
+                t.moveTo(5, 2.5);
+                t.lineTo(17, 2.5);
+                t.lineTo(17, 21.5);
+                t.lineTo(15, 20);
+                t.lineTo(13, 21.5);
+                t.lineTo(11, 20);
+                t.lineTo(9, 21.5);
+                t.lineTo(7, 20);
+                t.lineTo(5, 21.5);
+                t.closePath();
+                g.draw(t);
+                linha(g, 7.8, 6.5, 14.2, 6.5);
+                linha(g, 7.8, 9.8, 12.5, 9.8);
+                // QR
+                g.draw(new RoundRectangle2D.Double(7.8, 12.8, 4.6, 4.6, 1, 1));
+                linha(g, 14.2, 13.2, 14.2, 13.4);
+                linha(g, 14.2, 16.6, 14.2, 16.8);
+                // seta de reimpressão
+                g.draw(new Arc2D.Double(16.5, 9.5, 6, 6, 110, 250, Arc2D.OPEN));
+                polilinha(g, 21.6, 9.6, 21.4, 11.8, 19.3, 11.3);
+                break;
+            }
+            case HALTERE:
+                // barra e dois pares de discos
+                linha(g, 7.5, 12, 16.5, 12);
+                g.draw(new RoundRectangle2D.Double(4.2, 7, 3.3, 10, 1.4, 1.4));
+                g.draw(new RoundRectangle2D.Double(16.5, 7, 3.3, 10, 1.4, 1.4));
+                g.draw(new RoundRectangle2D.Double(1.8, 9, 2.4, 6, 1, 1));
+                g.draw(new RoundRectangle2D.Double(19.8, 9, 2.4, 6, 1, 1));
+                break;
+            case PULSACAO: {
+                Path2D p = new Path2D.Double();
+                p.moveTo(12, 20.5);
+                p.curveTo(4, 15.5, 2.2, 11.5, 2.6, 8.4);
+                p.curveTo(3.1, 4.6, 8.6, 2.6, 12, 7);
+                p.curveTo(15.4, 2.6, 20.9, 4.6, 21.4, 8.4);
+                p.curveTo(21.8, 11.5, 20, 15.5, 12, 20.5);
+                g.draw(p);
+                polilinha(g, 5.5, 12, 9, 12, 10.5, 9, 12.5, 15, 14, 12, 18.5, 12);
+                break;
+            }
+            case CRONOMETRO:
+                g.draw(new Ellipse2D.Double(4, 5.5, 16, 16));
+                linha(g, 10, 2.5, 14, 2.5);
+                linha(g, 12, 2.5, 12, 5.5);
+                linha(g, 18.4, 6.6, 19.8, 5.2);
+                linha(g, 12, 13.5, 12, 9);
+                linha(g, 12, 13.5, 15, 15.5);
+                break;
+            case URSO:
+                g.draw(new Ellipse2D.Double(3, 3, 6, 6));
+                g.draw(new Ellipse2D.Double(15, 3, 6, 6));
+                g.draw(new Ellipse2D.Double(4.5, 5.5, 15, 15));
+                g.draw(new Ellipse2D.Double(9, 13, 6, 5));
+                linha(g, 9.2, 10.6, 9.3, 10.6);
+                linha(g, 14.7, 10.6, 14.8, 10.6);
+                linha(g, 12, 14.6, 12, 15.4);
+                break;
+            case CUBOS:
+                g.draw(new RoundRectangle2D.Double(2.5, 12, 9, 9, 1.8, 1.8));
+                g.draw(new RoundRectangle2D.Double(12.5, 12, 9, 9, 1.8, 1.8));
+                g.draw(new RoundRectangle2D.Double(7.5, 3, 9, 9, 1.8, 1.8));
+                // "A" no cubo de cima, "+" e "o" nos de baixo
+                polilinha(g, 10, 10, 12, 5, 14, 10);
+                linha(g, 10.8, 8.2, 13.2, 8.2);
+                linha(g, 7, 14.5, 7, 18.5);
+                linha(g, 5, 16.5, 9, 16.5);
+                g.draw(new Ellipse2D.Double(15, 14.5, 4, 4));
+                break;
+            case BALAO: {
+                g.draw(new Ellipse2D.Double(5.5, 2, 13, 15));
+                polilinha(g, 10.8, 17, 12, 18.6, 13.2, 17);
+                Path2D p = new Path2D.Double();
+                p.moveTo(12, 18.6);
+                p.quadTo(9.5, 20, 12, 21);
+                p.quadTo(14, 22, 11.5, 23);
+                g.draw(p);
+                g.draw(new Arc2D.Double(8.2, 5, 5, 5, 100, 70, Arc2D.OPEN));
+                break;
+            }
+            case CAMIAO: {
+                g.draw(new RoundRectangle2D.Double(1.5, 5, 12.5, 11, 1.2, 1.2));
+                Path2D p = new Path2D.Double();
+                p.moveTo(14, 8.5);
+                p.lineTo(18.5, 8.5);
+                p.lineTo(22, 12.5);
+                p.lineTo(22, 16);
+                p.lineTo(14, 16);
+                g.draw(p);
+                linha(g, 16, 8.5, 16, 12.5);
+                linha(g, 16, 12.5, 22, 12.5);
+                g.draw(new Ellipse2D.Double(4, 15, 4, 4));
+                g.draw(new Ellipse2D.Double(15.5, 15, 4, 4));
+                break;
+            }
+            case PASTA:
+                g.draw(new RoundRectangle2D.Double(2.5, 7, 19, 13, 2.2, 2.2));
+                polilinha(g, 8.5, 7, 8.5, 4.5, 15.5, 4.5, 15.5, 7);
+                linha(g, 2.5, 12.5, 21.5, 12.5);
+                g.draw(new RoundRectangle2D.Double(10.5, 11, 3, 3.2, 0.8, 0.8));
+                break;
             default:
                 break;
         }
         g.dispose();
+    }
+
+    /** Corpo da caixa registadora (visor, teclas e base), comum à abertura e ao fecho. */
+    private static void caixaRegistadora(Graphics2D g) {
+        g.draw(new RoundRectangle2D.Double(4, 3.5, 9, 4.6, 1.4, 1.4)); // visor
+        linha(g, 8.5, 8.1, 8.5, 10);
+        g.draw(new RoundRectangle2D.Double(3, 10, 18, 7.5, 2.2, 2.2)); // corpo
+        linha(g, 6.2, 13.7, 7.6, 13.7);
+        linha(g, 10.3, 13.7, 11.7, 13.7);
+        linha(g, 14.4, 13.7, 15.8, 13.7);
     }
 
     private static void linha(Graphics2D g, double x1, double y1, double x2, double y2) {
@@ -392,10 +547,74 @@ public final class MenuWeb {
         pintarLogotipo(g2, t, Tema.simbolo());
     }
 
+    /**
+     * Logótipo igual ao do SysKitandaHotel: o emblema Kitanda num quadrado
+     * branco (o mesmo em todos os produtos Kitanda, para se reconhecer a marca).
+     * Sem a imagem, fica o desenho do negócio sobre o dourado de antes.
+     */
     private static void pintarLogotipo(Graphics2D g2, int t, Simbolo simbolo) {
-        g2.setPaint(new GradientPaint(0, 0, DOURADO_CLARO, t, t, DOURADO));
-        g2.fillRoundRect(0, 0, t, t, Math.round(t * 0.28f), Math.round(t * 0.28f));
-        desenharSimbolo(g2, simbolo, t * 0.11, t * 0.1, t * 0.78, AZUL_NOITE);
+        int arco = Math.round(t * 0.28f);
+        BufferedImage emblema = emblemaKitanda(t);
+        if (emblema == null) {
+            g2.setPaint(new GradientPaint(0, 0, DOURADO_CLARO, t, t, DOURADO));
+            g2.fillRoundRect(0, 0, t, t, arco, arco);
+            desenharSimbolo(g2, simbolo, t * 0.11, t * 0.1, t * 0.78, AZUL_NOITE);
+            return;
+        }
+        g2.setPaint(new GradientPaint(0, 0, Color.WHITE, 0, t, new Color(241, 245, 249)));
+        g2.fillRoundRect(0, 0, t, t, arco, arco);
+        if (t >= 24) {
+            // contorno leve: sobre fundos brancos (ex.: cartão do login) o quadrado não desaparece
+            g2.setColor(new Color(203, 213, 225));
+            g2.setStroke(new BasicStroke(1f));
+            g2.drawRoundRect(0, 0, t - 1, t - 1, arco, arco);
+        }
+        g2.drawImage(emblema, (t - emblema.getWidth()) / 2, (t - emblema.getHeight()) / 2, null);
+    }
+
+    /** Emblema Kitanda (mulher + K, fundo transparente): /imagens/logo_kitanda_emblema.png. */
+    private static final String EMBLEMA = "/imagens/logo_kitanda_emblema.png";
+    private static BufferedImage emblemaOriginal;
+    private static boolean emblemaLido;
+    private static final java.util.Map<Integer, BufferedImage> EMBLEMAS = new java.util.HashMap<>();
+
+    /** O emblema reduzido para um quadrado de t píxeis (10% de margem), em passos de metade para ficar nítido. */
+    private static synchronized BufferedImage emblemaKitanda(int t) {
+        if (!emblemaLido) {
+            emblemaLido = true;
+            try (java.io.InputStream in = MenuWeb.class.getResourceAsStream(EMBLEMA)) {
+                emblemaOriginal = in == null ? null : javax.imageio.ImageIO.read(in);
+            } catch (Exception e) {
+                System.err.println("[MenuWeb] logótipo Kitanda: " + e.getMessage());
+            }
+        }
+        if (emblemaOriginal == null || t <= 0) {
+            return null;
+        }
+        return EMBLEMAS.computeIfAbsent(t, k -> {
+            double margem = k * 0.10;
+            double esc = Math.min((k - 2 * margem) / emblemaOriginal.getWidth(), (k - 2 * margem) / emblemaOriginal.getHeight());
+            int w = Math.max(1, (int) Math.round(emblemaOriginal.getWidth() * esc));
+            int h = Math.max(1, (int) Math.round(emblemaOriginal.getHeight() * esc));
+            BufferedImage img = emblemaOriginal;
+            int cw = img.getWidth(), ch = img.getHeight();
+            while (cw / 2 >= w && ch / 2 >= h) {
+                cw /= 2;
+                ch /= 2;
+                img = escalarEmblema(img, cw, ch);
+            }
+            return escalarEmblema(img, w, h);
+        });
+    }
+
+    private static BufferedImage escalarEmblema(BufferedImage s, int w, int h) {
+        BufferedImage o = new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = o.createGraphics();
+        g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+        g.setRenderingHint(java.awt.RenderingHints.KEY_RENDERING, java.awt.RenderingHints.VALUE_RENDER_QUALITY);
+        g.drawImage(s, 0, 0, w, h, null);
+        g.dispose();
+        return o;
     }
 
     /** Logótipo da barra lateral: carteira num quadrado dourado. */
@@ -803,7 +1022,14 @@ public final class MenuWeb {
             g2.setColor(!b.isEnabled() ? new Color(255, 255, 255, 95)
                     : sobre ? Color.WHITE : new Color(220, 228, 240));
             FontMetrics fm = g2.getFontMetrics();
-            g2.drawString((String) b.getClientProperty(ROTULO), 12, (h - fm.getHeight()) / 2 + fm.getAscent());
+            int xTexto = 12;
+            Object simbolo = b.getClientProperty(SIMBOLO_LATERAL);
+            if (simbolo instanceof Simbolo) {
+                desenharSimbolo(g2, (Simbolo) simbolo, 11, (h - 17) / 2.0, 17,
+                        !b.isEnabled() ? new Color(255, 255, 255, 95) : sobre ? DOURADO : DOURADO_CLARO);
+                xTexto = 36;
+            }
+            g2.drawString((String) b.getClientProperty(ROTULO), xTexto, (h - fm.getHeight()) / 2 + fm.getAscent());
             g2.dispose();
         }
 

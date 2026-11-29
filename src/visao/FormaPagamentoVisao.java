@@ -74,6 +74,8 @@ public class FormaPagamentoVisao extends javax.swing.JFrame
         totalVenda = CfMethods.parseMoedaFormatada( lb_total_geral.getText());
         
         aplicarRegraValor( tabela_forma_pagamento );
+        // Enter na tabela: termina a edição (calcula o troco) ou, fora dela, finaliza
+        configurarEnterTabela();
         // aspecto da Forma de Pagamento do SysKitandaHotel, sobre o initComponents
         util.ui.LayoutSeguro.aplicar( this, "Forma de pagamento", () -> util.ui.FormaPagamentoWeb.montar( this, null,
                 lb_total_geral, lb_troco, tabela_forma_pagamento, jScrollPane2, jButton3, jButton6 ) );
@@ -406,9 +408,73 @@ public class FormaPagamentoVisao extends javax.swing.JFrame
     public static javax.swing.JTable tabela_forma_pagamento;
     // End of variables declaration//GEN-END:variables
 
+    // =====================================================================
+    // ATALHOS DE TECLADO (como no modo SAFT)
+    // =====================================================================
+    private void configurarEnterTabela()
+    {
+        javax.swing.InputMap im = tabela_forma_pagamento.getInputMap( javax.swing.JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT );
+        javax.swing.ActionMap am = tabela_forma_pagamento.getActionMap();
+        im.put( javax.swing.KeyStroke.getKeyStroke( "ENTER" ), "acaoEnter" );
+        am.put( "acaoEnter", new javax.swing.AbstractAction()
+        {
+            @Override
+            public void actionPerformed( java.awt.event.ActionEvent e )
+            {
+                // a editar uma célula: termina a edição (calcula o troco)
+                if ( tabela_forma_pagamento.isEditing() )
+                {
+                    tabela_forma_pagamento.getCellEditor().stopCellEditing();
+                    return;
+                }
+                // fora da edição: o mesmo que carregar em Finalizar
+                jButton3.doClick();
+            }
+        } );
+    }
+
+    private void configurarAtalhosNumericos()
+    {
+        javax.swing.InputMap im = tabela_forma_pagamento.getInputMap( javax.swing.JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT );
+        javax.swing.ActionMap am = tabela_forma_pagamento.getActionMap();
+        int[][] teclas =
+        {
+            { '1', 0 }, { '2', 1 }, { '4', 3 }
+        };
+        for ( final int[] t : teclas )
+        {
+            String nome = "linha" + ( t[ 1 ] + 1 );
+            im.put( javax.swing.KeyStroke.getKeyStroke( ( char ) t[ 0 ] ), nome );
+            am.put( nome, new javax.swing.AbstractAction()
+            {
+                @Override
+                public void actionPerformed( java.awt.event.ActionEvent e )
+                {
+                    if ( !tabela_forma_pagamento.isEditing() )
+                    {
+                        moverCursorPara( t[ 1 ] );
+                    }
+                }
+            } );
+        }
+    }
+
+    private void moverCursorPara( int linha )
+    {
+        int ultimaColuna = tabela_forma_pagamento.getColumnCount() - 1;
+        if ( linha < tabela_forma_pagamento.getRowCount() )
+        {
+            tabela_forma_pagamento.changeSelection( linha, ultimaColuna, false, false );
+            tabela_forma_pagamento.editCellAt( linha, ultimaColuna );
+            tabela_forma_pagamento.requestFocus();
+        }
+    }
+
     private void inicializar_componentes()
     {
         adicionar_forma_pagamento();
+        // teclas 1, 2 e 4: saltam para o valor da 1.ª, 2.ª e 4.ª forma de pagamento
+        configurarAtalhosNumericos();
 
         if ( formulario == DVML.VENDA_POS )
         {

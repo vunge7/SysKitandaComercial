@@ -934,6 +934,9 @@ public void entrar_sistema() throws SQLException, UnknownHostException {
         );
 
         if (usuario == null) {
+            util.LogActividadeUtil.registar(null, getUserName(), util.LogActividadeUtil.MODULO_SISTEMA,
+                    util.LogActividadeUtil.LOGIN_FALHADO, "tb_usuario", null,
+                    "Tentativa de login falhada com o user name: " + getUserName(), null, null);
             JOptionPane.showMessageDialog(
                     null,
                     "Erro: senha errada ou User Name inválido."
@@ -952,6 +955,16 @@ public void entrar_sistema() throws SQLException, UnknownHostException {
 
         id_user = usuario.getCodigo();
         id_empresa = getIdEmpresa();
+        // registo de actividade: sessão e janelas abertas
+        if (util.SessaoUtil.getCodUsuario() != null) {
+            // troca de utilizador sem fechar a aplicação
+            util.LogActividadeUtil.registar(util.LogActividadeUtil.MODULO_SISTEMA, util.LogActividadeUtil.LOGOUT,
+                    "tb_usuario", util.SessaoUtil.getCodUsuario(), "Terminou a sessão (troca de utilizador)");
+        }
+        util.SessaoUtil.iniciar(usuario);
+        util.LogActividadeUtil.registar(util.LogActividadeUtil.MODULO_SISTEMA, util.LogActividadeUtil.LOGIN,
+                "tb_usuario", usuario.getCodigo(), "Entrou no sistema");
+        util.AuditoriaJanelas.instalar();
         // o negócio pode ter mudado nos dados da instituição: o tema acompanha
         if (dadosInstituicao != null) {
             util.ui.Tema.aplicar(dadosInstituicao.getNegocio());
@@ -1028,10 +1041,16 @@ public void entrar_sistema() throws SQLException, UnknownHostException {
             // 3 - Caixa
             case 3:
 
-                new VendaUsuarioVisao(
-                        getCodico_Utilizador(),
-                        BDConexao.getInstancia()
-                ).setVisible(true);
+                if (comercial.mensalidade.Mensalidades.activo()) {
+                    // ginásio / centro infantil / prestação de serviço: a janela de venda principal,
+                    // a única que cobra mensalidades e multas (meses, multa automática, registo)
+                    new FormVendaResponsivaVisaoTop(getCodico_Utilizador(), BDConexao.getInstancia()).setVisible(true);
+                } else {
+                    new VendaUsuarioVisao(
+                            getCodico_Utilizador(),
+                            BDConexao.getInstancia()
+                    ).setVisible(true);
+                }
 
                 break;
 
@@ -1089,6 +1108,8 @@ public void entrar_sistema() throws SQLException, UnknownHostException {
      * @param args the command line arguments
      */
     public static void main(String args[]) {
+        // Ajuda (vídeos) em todos os formulários que tenham ajuda/forms/<Formulario>/
+        util.ajuda.AjudaGlobal.instalar();
         /* Set the Nimbus look and feel */
         try {
 
@@ -1156,6 +1177,8 @@ public void entrar_sistema() throws SQLException, UnknownHostException {
                 if (startBackGroundProcesses()) {
                     // a ligação partilhada primeiro: o monitor de ligação fica nela (e não na do stock)
                     BDConexao.getInstancia();
+                    // colunas da ficha da empresa em falta (sem elas o JPA não a lê)
+                    util.EstruturaBD.garantir();
                     // cores e símbolos do negócio (tb_dados_instituicao.negocio) antes de abrir qualquer janela
                     util.ui.Tema.aplicarDaInstituicao();
                     // todos os relatórios (JasperViewer): maximizados e com o zoom ajustado à largura
@@ -1355,6 +1378,8 @@ public void entrar_sistema() throws SQLException, UnknownHostException {
     }
 
     private void carregarAmbienteFE() {
+        // antes de qualquer leitura JPA da ficha da empresa: colunas em falta fazem-na falhar
+        util.EstruturaBD.garantir();
         String ambiente = null;
         try {
             TbDadosInstituicao dados = dadosInstituicaoDao.findTbDadosInstituicao(1);

@@ -41,6 +41,12 @@ public final class MenuNegocioWeb {
         }
     }
 
+    /**
+     * Propriedade do item de menu com o nome a mostrar na barra lateral, quando
+     * o getText() não pode mudar (é com ele que as permissões são comparadas).
+     */
+    public static final String ROTULO = "menuNegocioWeb.rotulo";
+
     private MenuNegocioWeb() {
     }
 
@@ -89,6 +95,11 @@ public final class MenuNegocioWeb {
             }
         }
 
+        // ---- indicadores do negócio (vendas, gráfico, mais vendidos): só administradores
+        if (PainelNegocio.podeVer(idUsuario)) {
+            pagina.painel(new PainelNegocio(area != null && area.toLowerCase().startsWith("restaura")));
+        }
+
         // ---- cartões dos módulos principais
         for (Cartao c : cartoes) {
             if (c != null && c.item != null) {
@@ -98,7 +109,7 @@ public final class MenuNegocioWeb {
 
         // ---- sair
         if (sair != null) {
-            JButton b = new JButton(sair.getText());
+            JButton b = new JButton("Sair"); // texto "Sair": o BotoesSair dá-lhe o padrão vermelho, como nos outros menus
             b.addActionListener(e -> sair.doClick());
             pagina.sair(b, "Terminar a sessão e voltar ao início de sessão");
         }
@@ -162,7 +173,9 @@ public final class MenuNegocioWeb {
                     seguirMenu(menu, b);
                 }
                 itens.add(b);
-                rotulos.add(prefixo == null ? item.getText() : prefixo + " · " + item.getText());
+                Object proprio = item.getClientProperty(ROTULO);
+                String rotulo = proprio == null ? item.getText() : proprio.toString();
+                rotulos.add(prefixo == null ? rotulo : prefixo + " · " + rotulo);
             }
         }
     }

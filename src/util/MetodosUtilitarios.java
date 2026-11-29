@@ -102,7 +102,7 @@ public class MetodosUtilitarios {
         String final_hash = "";
         try {
             String invoiceDate = new SimpleDateFormat(CfConstantes.YYYY_MM_DD).format(venda.getDataVenda());
-            String systemEntryDate = new SimpleDateFormat(CfConstantes.YYYY_MM_DD_T_HH_MM_SS).format(venda.getDataVenda());
+            String systemEntryDate = new SimpleDateFormat(CfConstantes.YYYY_MM_DD_T_HH_MM_SS).format(venda.getDataEntradaSistema());
             String invoiceNo = venda.getCodFact();
             System.err.println("InvoiceNO: " + invoiceNo);
 

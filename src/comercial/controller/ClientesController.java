@@ -509,7 +509,9 @@ public class ClientesController implements EntidadeFactory {
                 + "    c.morada, "
                 + "    c.telefone, "
                 + "    c.email, "
-                + "    c.percentagem_desconto "
+                + "    c.percentagem_desconto, "
+                + "    c.pais, "
+                + "    c.pais_ISO "
                 + "FROM tb_cliente c "
                 + "WHERE c.nome LIKE ? "
                 + "ORDER BY c.nome ASC "
@@ -545,6 +547,42 @@ public class ClientesController implements EntidadeFactory {
         }
 
         return lista;
+    }
+
+
+    public List<TbCliente> listarTodosClientesByConsultasMesas() {
+
+        String query = "select "
+                + "c.* "
+                + "from tb_venda v "
+                + "inner join tb_cliente c on c.codigo  = v.codigo_cliente  "
+                + "where v.fk_documento  = 13 "
+                + "and v.status_eliminado = 'false' and v.status_convertido_consulta = false "
+                + "group  by c.codigo";
+
+        ResultSet result = conexao.executeQuery(query);
+        List<TbCliente> lista_clientes = new ArrayList<>();
+        TbCliente clientes;
+        try {
+
+            while (result.next()) {
+                clientes = new TbCliente();
+                clientes.setCodigo(result.getInt("codigo"));
+                clientes.setNome(result.getString("nome"));
+                clientes.setMorada(result.getString("morada"));
+                clientes.setTelefone(result.getString("telefone"));
+                clientes.setNif(result.getString("nif"));
+                clientes.setEmail(result.getString("email"));
+                clientes.setPercentagemDesconto(result.getDouble("percentagem_desconto"));
+                lista_clientes.add(clientes);
+
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return lista_clientes;
     }
 
 }

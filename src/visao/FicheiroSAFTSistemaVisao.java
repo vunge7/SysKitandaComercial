@@ -610,7 +610,7 @@ public class FicheiroSAFTSistemaVisao extends javax.swing.JFrame
                         AGT_SAFT_STATUS_CASH_VAT_SCHEME_INDICATOR = "0";
                         AGT_SAFT_STATUS_THIRD_PARTIES_BILLING_INDICATOR = "0";
                         AGT_SAFT_INVOICE_SOURCE_ID = venda.getCodigoUsuario().getNome();
-                        AGT_SAFT_INVOICE_SYSTEM_ENTRY_DATE = formateDate( YYYY_MM_DD_T_HH_MM_SS, venda.getDataVenda() );
+                        AGT_SAFT_INVOICE_SYSTEM_ENTRY_DATE = formateDate( YYYY_MM_DD_T_HH_MM_SS, venda.getDataEntradaSistema() );
                         AGT_SAFT_INVOICE_CUSTOMER_ID = String.valueOf( venda.getCodigoCliente().getCodigo() );
 
                         buffer.append( "<Invoice>" );
@@ -1077,7 +1077,7 @@ public class FicheiroSAFTSistemaVisao extends javax.swing.JFrame
                             AGT_SAFT_STATUS_CASH_VAT_SCHEME_INDICATOR = "0";
                             AGT_SAFT_STATUS_THIRD_PARTIES_BILLING_INDICATOR = "0";
                             AGT_SAFT_INVOICE_SOURCE_ID = proforma.getCodigoUsuario().getNome() + " " + proforma.getCodigoUsuario().getSobreNome();
-                            AGT_SAFT_INVOICE_SYSTEM_ENTRY_DATE = formateDate( YYYY_MM_DD_T_HH_MM_SS, proforma.getDataVenda() );
+                            AGT_SAFT_INVOICE_SYSTEM_ENTRY_DATE = formateDate( YYYY_MM_DD_T_HH_MM_SS, proforma.getDataEntradaSistema() );
                             AGT_SAFT_INVOICE_CUSTOMER_ID = String.valueOf( proforma.getCodigoCliente().getCodigo() );
 
                             buffer.append( "<WorkDocument>" );
@@ -1265,7 +1265,7 @@ public class FicheiroSAFTSistemaVisao extends javax.swing.JFrame
                             AGT_REASON = "";//NÃO OBRIGATORIO - OMITIDO NO SAFT POR ENQUANTO
                             AGT_PAYMENT_SOURCE_ID = recibo.getCodigoUsuario().getNome() + " " + recibo.getCodigoUsuario().getSobreNome();;
                             AGT_SOURCE_PAYMENT = "P";
-                            AGT_SYSTEM_ENTRY_DATE = formateDate( YYYY_MM_DD_T_HH_MM_SS, recibo.getDataVenda() );
+                            AGT_SYSTEM_ENTRY_DATE = formateDate( YYYY_MM_DD_T_HH_MM_SS, recibo.getDataEntradaSistema() );
                             AGT_CUSTOMER_ID = String.valueOf( recibo.getCodigoCliente().getCodigo() );
 
                             double total_iva_sem_desconto = MetodosUtilitarios.getTotalVendaIVASemIncluirDesconto( recibo.getTbItemVendaList() );

@@ -211,6 +211,12 @@ public class DadosInstituicaoController implements EntidadeFactory {
                 } catch ( SQLException semColuna ) {
                     System.err.println( "[DadosInstituicaoController] ⚠ Coluna alterar_desconto inexistente: " + semColuna.getMessage() );
                 }
+                try {
+                    dadosInstituicao.setImpressoraCaixa( result.getString( "impressora_caixa" ) );
+                    dadosInstituicao.setSegundoMonitor( result.getString( "segundo_monitor" ) );
+                } catch ( SQLException semColuna ) {
+                    System.err.println( "[DadosInstituicaoController] ⚠ Colunas impressora_caixa / segundo_monitor inexistentes: " + semColuna.getMessage() );
+                }
             }
             else
             {
@@ -313,6 +319,12 @@ public class DadosInstituicaoController implements EntidadeFactory {
                 dadosInstituicao.setStockConsulta(result.getString("stock_consulta"));
                 dadosInstituicao.setTipoFichaTecnica(result.getString("tipo_ficha_tecnica"));
                 dadosInstituicao.setNumeroEstabelecimento(result.getString("numero_estabelecimento"));
+                try {
+                    dadosInstituicao.setImpressoraCaixa( result.getString( "impressora_caixa" ) );
+                    dadosInstituicao.setSegundoMonitor( result.getString( "segundo_monitor" ) );
+                } catch ( SQLException semColuna ) {
+                    System.err.println( "[DadosInstituicaoController] ⚠ Colunas impressora_caixa / segundo_monitor inexistentes: " + semColuna.getMessage() );
+                }
 
             }
 

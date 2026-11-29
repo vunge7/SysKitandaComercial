@@ -186,6 +186,7 @@ public final class ComponentesWeb {
         private final JLabel detalhe = new JLabel(" ");
         private final Color cor;
         private final String simbolo;
+        private int diametro = 44;
 
         public CartaoKpi(String simbolo, String textoLegenda, Color cor) {
             super(new BorderLayout(12, 0));
@@ -209,10 +210,79 @@ public final class ComponentesWeb {
             setMinimumSize(new Dimension(160, 96));
         }
 
+        /** -1 = tamanho fixo (normal); 0..3 = nível actual do modo adaptável. */
+        private int nivel = -1;
+
+        /**
+         * Modo adaptável: o cartão encolhe com a largura que a grelha lhe dá
+         * (círculo, letras e margens menores; sem círculo quando é muito
+         * estreito). Textos que não cabem levam "..." e ficam na dica.
+         * Por omissão fica o tamanho normal.
+         */
+        public CartaoKpi compacto() {
+            setPreferredSize(new Dimension(150, 96));
+            setMinimumSize(new Dimension(80, 96));
+            nivel = 0;
+            aplicarNivel(0);
+            return this;
+        }
+
+        @Override
+        public void setBounds(int x, int y, int w, int h) {
+            if (nivel >= 0) {
+                int n = w >= 172 ? 0 : w >= 152 ? 1 : w >= 105 ? 2 : 3;
+                if (n != nivel) {
+                    aplicarNivel(n);
+                }
+                larguraActual = w;
+                ajustarFonteValor();
+            }
+            super.setBounds(x, y, w, h);
+        }
+
+        private int larguraActual = 0;
+        private int tamanhoValor = 22;
+
+        /** Modo adaptável: o número encolhe a letra até caber inteiro (nunca abaixo de 12). */
+        private void ajustarFonteValor() {
+            if (nivel < 0 || larguraActual <= 0) {
+                return;
+            }
+            Insets in = getInsets();
+            int disponivel = larguraActual - in.left - in.right - 10;
+            float tam = tamanhoValor;
+            Font f = EstiloUI.FONTE_NEGRITO.deriveFont(tam);
+            int largura = getFontMetrics(f).stringWidth(valor.getText());
+            while (largura > disponivel && tam > 12) {
+                tam -= 1f;
+                f = EstiloUI.FONTE_NEGRITO.deriveFont(tam);
+                largura = getFontMetrics(f).stringWidth(valor.getText());
+            }
+            valor.setFont(f);
+        }
+
+        private void aplicarNivel(int n) {
+            nivel = n;
+            //            círculo  esquerda  direita  valor  legenda  detalhe
+            int[][] t = {{36, 54, 8, 22, 12, 11},
+                         {30, 46, 6, 20, 11, 10},
+                         {0, 14, 5, 20, 11, 10},
+                         {0, 12, 5, 17, 10, 9}};
+            int[] v = t[n];
+            diametro = v[0];
+            setBorder(new EmptyBorder(14, v[1], 16, v[2]));
+            tamanhoValor = v[3];
+            valor.setFont(EstiloUI.FONTE_NEGRITO.deriveFont((float) v[3]));
+            legenda.setFont(EstiloUI.FONTE_NEGRITO.deriveFont(v[4] + 0.5f));
+            detalhe.setFont(EstiloUI.FONTE.deriveFont((float) v[5]));
+        }
+
         public void setValor(String v, String textoDetalhe) {
             valor.setText(v);
+            ajustarFonteValor();
             detalhe.setText(textoDetalhe == null || textoDetalhe.isEmpty() ? " " : textoDetalhe);
-            setToolTipText(legenda.getText() + ": " + v);
+            setToolTipText(legenda.getText() + ": " + v
+                    + (textoDetalhe == null || textoDetalhe.isEmpty() ? "" : " (" + textoDetalhe + ")"));
         }
 
         @Override
@@ -229,17 +299,24 @@ public final class ComponentesWeb {
             g2.setColor(cor);
             g2.fillRoundRect(x, y, w, 16, 16, 16);
             g2.setClip(null);
-            // círculo com o símbolo
-            int d = 44, cx = x + 12, cy = y + (h - d) / 2;
-            g2.setPaint(new GradientPaint(cx, cy, mistura(cor, Color.WHITE, 0.15), cx + d, cy + d, cor.darker()));
-            g2.fillOval(cx, cy, d, d);
-            g2.setColor(Color.WHITE);
-            if (simbolo.startsWith("@")) {
-                desenharSimbolo(g2, simbolo, cx + d / 2, cy + d / 2);
-            } else {
-                g2.setFont(EstiloUI.FONTE_NEGRITO.deriveFont(simbolo.length() > 1 ? 15f : 20f));
-                FontMetrics fm = g2.getFontMetrics();
-                g2.drawString(simbolo, cx + (d - fm.stringWidth(simbolo)) / 2, cy + (d - fm.getHeight()) / 2 + fm.getAscent());
+            // círculo com o símbolo (no modo adaptável pode encolher ou desaparecer)
+            int d = diametro;
+            if (d > 0) {
+                int cx = x + (d < 44 ? 8 : 12), cy = y + (h - d) / 2;
+                g2.setPaint(new GradientPaint(cx, cy, mistura(cor, Color.WHITE, 0.15), cx + d, cy + d, cor.darker()));
+                g2.fillOval(cx, cy, d, d);
+                g2.setColor(Color.WHITE);
+                // o símbolo foi desenhado para o círculo de 44 px: escala-se com ele
+                g2.translate(cx + d / 2.0, cy + d / 2.0);
+                double esc = d / 44.0;
+                g2.scale(esc, esc);
+                if (simbolo.startsWith("@")) {
+                    desenharSimbolo(g2, simbolo, 0, 0);
+                } else {
+                    g2.setFont(EstiloUI.FONTE_NEGRITO.deriveFont(simbolo.length() > 1 ? 15f : 20f));
+                    FontMetrics fm = g2.getFontMetrics();
+                    g2.drawString(simbolo, -fm.stringWidth(simbolo) / 2f, -fm.getHeight() / 2f + fm.getAscent());
+                }
             }
             g2.dispose();
         }
@@ -1502,6 +1579,8 @@ public final class ComponentesWeb {
         private final double[] pesos;
         private final int[] minimos;
         private final int espaco;
+        /** nº de linhas da última arrumação (para detectar quando as colunas empilham). */
+        private int linhasAnteriores = -1;
 
         public ColunasResponsivas(double[] pesos, int[] minimos, int espaco) {
             this.pesos = pesos;
@@ -1602,6 +1681,13 @@ public final class ComponentesWeb {
                 int largura = alvo.getWidth() - in.left - in.right;
                 int alturaTotal = alvo.getHeight() - in.top - in.bottom;
                 int[][] ls = linhas(largura, cs.length);
+                if (linhasAnteriores != -1 && linhasAnteriores != ls.length) {
+                    // a altura preferida muda ao empilhar/desempilhar, mas o JScrollPane
+                    // já a mediu com a arrumação antiga: mais uma passagem, senão a
+                    // barra de deslocamento só aparece no redimensionamento seguinte
+                    javax.swing.SwingUtilities.invokeLater(alvo::revalidate);
+                }
+                linhasAnteriores = ls.length;
 
                 int[] alturas = new int[ls.length];
                 int somaAlturas = 0;
@@ -1648,5 +1734,84 @@ public final class ComponentesWeb {
                 }
             }
         }
+    }
+
+    /**
+     * Balão de conversa com auscultador (WhatsApp): balão na cor dada (por
+     * omissão o verde do WhatsApp) e auscultador branco; com {@code cor} branca
+     * fica balão branco e auscultador verde, para fundos escuros.
+     */
+    public static class IconeWhatsApp implements Icon {
+
+        public static final Color VERDE_WHATSAPP = new Color(37, 211, 102);
+        private final int tamanho;
+        private final Color cor;
+
+        public IconeWhatsApp(int tamanho) {
+            this(tamanho, VERDE_WHATSAPP);
+        }
+
+        public IconeWhatsApp(int tamanho, Color cor) {
+            this.tamanho = tamanho;
+            this.cor = cor;
+        }
+
+        @Override
+        public void paintIcon(Component c, Graphics g, int x, int y) {
+            Graphics2D g2 = suave(g);
+            g2.translate(x, y);
+            g2.scale(tamanho / 24.0, tamanho / 24.0);
+            java.awt.geom.Area balao = new java.awt.geom.Area(new java.awt.geom.Ellipse2D.Double(2.2, 1.8, 20, 20));
+            java.awt.geom.Path2D cauda = new java.awt.geom.Path2D.Double();
+            cauda.moveTo(4.2, 15.5);
+            cauda.lineTo(1.6, 22.6);
+            cauda.lineTo(9.2, 20.4);
+            cauda.closePath();
+            balao.add(new java.awt.geom.Area(cauda));
+            g2.setColor(cor);
+            g2.fill(balao);
+            // auscultador
+            Color fundo = Color.WHITE.equals(cor) ? VERDE_WHATSAPP : Color.WHITE;
+            g2.setColor(fundo);
+            g2.rotate(Math.toRadians(-40), 12.2, 11.8);
+            g2.setStroke(new BasicStroke(2.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+            g2.draw(new java.awt.geom.Arc2D.Double(7.2, 5.2, 10, 13, 205, 130, java.awt.geom.Arc2D.OPEN));
+            g2.fill(new java.awt.geom.RoundRectangle2D.Double(6.0, 12.2, 4.2, 3.0, 1.6, 1.6));
+            g2.fill(new java.awt.geom.RoundRectangle2D.Double(14.2, 12.2, 4.2, 3.0, 1.6, 1.6));
+            g2.dispose();
+        }
+
+        @Override
+        public int getIconWidth() {
+            return tamanho;
+        }
+
+        @Override
+        public int getIconHeight() {
+            return tamanho;
+        }
+    }
+
+    // =====================================================
+    // PERGUNTA DE SEGURANÇA
+    // =====================================================
+    public static final String PERGUNTA_SEGURANCA = "Tens certeza que pretendes prosseguir com esta Operação?";
+
+    /**
+     * Pergunta de segurança antes de uma operação que grava (ex.: Dar Saída,
+     * Adicionar Diária): ícone de aviso, botões Sim / Não, com "Não" seleccionado
+     * (Enter sem pensar não grava). O detalhe (quartos, valores...) aparece por
+     * cima da pergunta; pode ser null.
+     *
+     * @return true só se o utilizador escolher "Sim"
+     */
+    public static boolean confirmarOperacao(Component pai, String titulo, String detalhe) {
+        String mensagem = (detalhe == null || detalhe.trim().isEmpty() ? "" : detalhe.trim() + "\n\n")
+                + PERGUNTA_SEGURANCA;
+        Object[] opcoes = {"Sim", "Não"};
+        int r = javax.swing.JOptionPane.showOptionDialog(pai, mensagem, titulo,
+                javax.swing.JOptionPane.YES_NO_OPTION, javax.swing.JOptionPane.WARNING_MESSAGE,
+                null, opcoes, opcoes[1]);
+        return r == 0;
     }
 }

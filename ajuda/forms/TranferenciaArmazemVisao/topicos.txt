@@ -1,0 +1,4 @@
+Transferência de Armazém
+# Uma linha por vídeo: Pergunta | ficheiro.kvid
+Conhecer o formulário: para que serve cada campo e botão | 00_conhecer.kvid
+Como transferir produtos entre armazéns? | 01_transferir.kvid

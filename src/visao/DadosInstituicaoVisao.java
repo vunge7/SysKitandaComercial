@@ -10,6 +10,14 @@
  */
 package visao;
 
+import comercial.controller.DadosInstituicaoController;
+import java.sql.Connection;
+import kitanda.util.CfMethodsSwing;
+import util.BDConexao;
+import util.ui.ComponentesWeb;
+import util.ui.FormularioWeb;
+import util.ui.SeletorNegocio;
+import util.ui.Tema;
 import dao.DadosInstituicaoDao;
 import entity.TbDadosInstituicao;
 import javax.persistence.EntityManagerFactory;
@@ -681,120 +689,173 @@ public class DadosInstituicaoVisao extends javax.swing.JDialog {
     // campos, os rádios do negócio e a gravação são os mesmos; ao gravar, o
     // tema do negócio passa a valer nas janelas que se abrirem a seguir.
     // =====================================================================
+    // =====================================================================
+    // DESIGN WEB (2026-11-21)
+    // =====================================================================
+    /** Cartões do tipo de negócio, com a pré-visualização das cores e desenhos. */
+    private SeletorNegocio seletorNegocio;
+    /** Etiqueta do cabeçalho com o negócio escolhido. */
+    private ComponentesWeb.Etiqueta etiquetaNegocio;
+    /** Negócio gravado quando a janela abriu (para avisar que o menu muda). */
+    private String negocioInicial;
+
     private void montarLayoutWeb()
     {
-        jLabel1.setText( "Nome da empresa *" );
-        jLabel10.setText( "NIF *" );
-        jLabel5.setText( "Director geral / gerente" );
-        jLabel16.setText( "Nº de estabelecimento" );
-        jLabel35.setText( "Regime (AGT)" );
-        jLabel14.setText( "Slogan" );
-        jLabel4.setText( "Endereço" );
-        jLabel34.setText( "Telefone" );
-        jLabel13.setText( "Email" );
-        for ( javax.swing.JLabel l : new javax.swing.JLabel[]
+        seletorNegocio = new SeletorNegocio( SeletorNegocio.opcoesPadrao() );
+        seletorNegocio.aoMudar( o ->
         {
-            jLabel1, jLabel10, jLabel5, jLabel16, jLabel35, jLabel14, jLabel4, jLabel34, jLabel13,
-            jLabel6, jLabel7, jLabel11, jLabel29, jLabel8, jLabel12, jLabel15, jLabel32
-        } )
-        {
-            l.setHorizontalAlignment( javax.swing.SwingConstants.LEFT );
-        }
-        util.ui.FormularioWeb.campoTexto( txtNome, txtNIF, txt_director_geral, txtNumeroEstabelecimento, txtSlogan, txtEndereco,
-                txtTelefone, txtEmail, txtConta1, txtConta2, txtConta3, txtConta4, txtIban1, txtIban2, txtIban3, txtIban4 );
-        util.ui.FormularioWeb.combo( cmb_regime );
+            sincronizarRadios( o.valor );
+            actualizarEtiquetaNegocio();
+        } );
 
-        util.ui.ComponentesWeb.Cartao identificacao = util.ui.FormularioWeb.cartao( "Identificação", util.ui.ComponentesWeb.VERDE,
-                util.ui.FormularioWeb.pilha( 8,
-                        util.ui.FormularioWeb.grelha( 260, 2,
-                                util.ui.ComponentesWeb.campo( jLabel1, txtNome ),
-                                util.ui.ComponentesWeb.campo( jLabel5, txt_director_geral ) ),
-                        util.ui.FormularioWeb.grelha( 170, 4,
-                                util.ui.ComponentesWeb.campo( jLabel10, txtNIF ),
-                                util.ui.ComponentesWeb.campo( jLabel16, txtNumeroEstabelecimento ),
-                                util.ui.ComponentesWeb.campo( jLabel35, cmb_regime ),
-                                util.ui.ComponentesWeb.campo( jLabel14, txtSlogan ) ) ) );
-        util.ui.ComponentesWeb.Cartao contactos = util.ui.FormularioWeb.cartao( "Contactos", util.ui.ComponentesWeb.AZUL_VIVO,
-                util.ui.FormularioWeb.grelha( 220, 3,
-                        util.ui.ComponentesWeb.campo( jLabel4, txtEndereco ),
-                        util.ui.ComponentesWeb.campo( jLabel34, txtTelefone ),
-                        util.ui.ComponentesWeb.campo( jLabel13, txtEmail ) ) );
+        // ---- cabeçalho: negócio actual à direita
+        etiquetaNegocio = new ComponentesWeb.Etiqueta( " ", java.awt.Color.WHITE );
+        javax.swing.JPanel direita = ComponentesWeb.transparente( new java.awt.FlowLayout( java.awt.FlowLayout.RIGHT, 0, 10 ) );
+        direita.add( etiquetaNegocio );
+        javax.swing.JPanel cabecalho = FormularioWeb.cabecalho( "Dados da Empresa",
+                "Identificação, contactos, coordenadas bancárias e tipo de negócio", direita );
 
-        // ---------------------------------------------------------- tipo de negócio
-        javax.swing.JPanel negocios = util.ui.ComponentesWeb.transparente( new util.ui.ComponentesWeb.GrelhaResponsiva( 200, 10, 4 ) );
-        Object[][] opcoes =
-        {
-            { rbComercial, util.ui.MenuWeb.Simbolo.CARTEIRA, "Comercial", "Lojas, boutiques, armazéns, garrafeiras, salões", "Comercial" },
-            { rbRestaurante, util.ui.MenuWeb.Simbolo.TALHERES, "Restaurante", "Restaurantes e bares", "Restaurante" },
-            { rbFarmacia, util.ui.MenuWeb.Simbolo.FARMACIA, "Farmácia", "Medicamentos e produtos de saúde", "Farmacia" },
-            { rbLavandaria, util.ui.MenuWeb.Simbolo.LAVANDARIA, "Lavandaria", "Lavagem, engomagem e entrega", "Lavandaria" },
-            { rbOficina, util.ui.MenuWeb.Simbolo.FERRAMENTA, "Oficina", "Reparações, peças e viaturas", "Oficina" },
-            { rbTransportes, util.ui.MenuWeb.Simbolo.CARRO, "Transportes", "Logística, fábricas, estações de serviço", "Transportes" },
-            { rbPrestacaoServico, util.ui.MenuWeb.Simbolo.PRANCHETA, "Prestação de Serviço", "Serviços em geral", "Prestação de Serviço" },
-            { rbLayout, util.ui.MenuWeb.Simbolo.GRAFICO, "Layout", "Aspecto alternativo", "Layout" }
-        };
-        for ( Object[] o : opcoes )
-        {
-            negocios.add( new CartaoNegocio( ( javax.swing.JRadioButton ) o[ 0 ], ( util.ui.MenuWeb.Simbolo ) o[ 1 ],
-                    ( String ) o[ 2 ], ( String ) o[ 3 ], ( String ) o[ 4 ] ) );
-        }
-        util.ui.ComponentesWeb.Cartao cartaoNegocio = util.ui.FormularioWeb.cartao( "Tipo de negócio", util.ui.ComponentesWeb.ROXO,
-                util.ui.FormularioWeb.pilha( 8, negocios,
-                        util.ui.FormularioWeb.dica( "As cores e os símbolos de todo o sistema seguem o negócio escolhido" ) ) );
+        // ---- campos
+        FormularioWeb.campoTexto( txtNome, txtNIF, txtTelefone, txtEmail, txtEndereco, txtSlogan,
+                txt_director_geral, txtNumeroEstabelecimento, txtConta1, txtConta2, txtConta3, txtConta4,
+                txtIban1, txtIban2, txtIban3, txtIban4 );
+        FormularioWeb.combo( cmb_regime );
+        txtNome.setFont( txtNome.getFont().deriveFont( java.awt.Font.BOLD, 15f ) );
+        dicas();
 
-        // ---------------------------------------------------------- coordenadas bancárias
-        jLabel6.setText( "Conta 1" );
-        jLabel7.setText( "Conta 2" );
-        jLabel11.setText( "Conta 3" );
-        jLabel29.setText( "Conta 4" );
-        jLabel8.setText( "IBAN 1" );
-        jLabel12.setText( "IBAN 2" );
-        jLabel15.setText( "IBAN 3" );
-        jLabel32.setText( "IBAN 4" );
-        util.ui.ComponentesWeb.Cartao bancos = util.ui.FormularioWeb.cartao( "Coordenadas bancárias", util.ui.ComponentesWeb.LARANJA,
-                util.ui.FormularioWeb.grelha( 260, 2,
-                        util.ui.ComponentesWeb.campo( jLabel6, txtConta1 ), util.ui.ComponentesWeb.campo( jLabel8, txtIban1 ),
-                        util.ui.ComponentesWeb.campo( jLabel7, txtConta2 ), util.ui.ComponentesWeb.campo( jLabel12, txtIban2 ),
-                        util.ui.ComponentesWeb.campo( jLabel11, txtConta3 ), util.ui.ComponentesWeb.campo( jLabel15, txtIban3 ),
-                        util.ui.ComponentesWeb.campo( jLabel29, txtConta4 ), util.ui.ComponentesWeb.campo( jLabel32, txtIban4 ) ) );
+        javax.swing.JPanel identificacao = FormularioWeb.pilha( 10,
+                ComponentesWeb.campo( "Nome da empresa *", txtNome ),
+                FormularioWeb.grelha( 220, 3,
+                        ComponentesWeb.campo( "NIF *", txtNIF ),
+                        ComponentesWeb.campo( "Regime fiscal (AGT)", cmb_regime ),
+                        ComponentesWeb.campo( "Nº do estabelecimento (AGT)", txtNumeroEstabelecimento ) ),
+                ComponentesWeb.campo( "Endereço", txtEndereco ),
+                ComponentesWeb.campo( "Slogan", txtSlogan ) );
 
-        // ---------------------------------------------------------- observação
+        javax.swing.JPanel contactos = FormularioWeb.grelha( 220, 3,
+                ComponentesWeb.campo( "Telefone", txtTelefone ),
+                ComponentesWeb.campo( "E-mail", txtEmail ),
+                ComponentesWeb.campo( "Director geral / Gerente", txt_director_geral ) );
+
+        javax.swing.JPanel bancos = FormularioWeb.grelha( 260, 2,
+                ComponentesWeb.campo( "Banco / Conta 1", txtConta1 ), ComponentesWeb.campo( "IBAN 1", txtIban1 ),
+                ComponentesWeb.campo( "Banco / Conta 2", txtConta2 ), ComponentesWeb.campo( "IBAN 2", txtIban2 ),
+                ComponentesWeb.campo( "Banco / Conta 3", txtConta3 ), ComponentesWeb.campo( "IBAN 3", txtIban3 ),
+                ComponentesWeb.campo( "Banco / Conta 4", txtConta4 ), ComponentesWeb.campo( "IBAN 4", txtIban4 ) );
+
         txt_obs.setFont( util.ui.EstiloUI.FONTE.deriveFont( 13.5f ) );
         txt_obs.setLineWrap( true );
         txt_obs.setWrapStyleWord( true );
-        jScrollPane2.setPreferredSize( new java.awt.Dimension( 300, 70 ) );
-        util.ui.ComponentesWeb.Cartao obs = util.ui.FormularioWeb.cartao( "Observação nos documentos", util.ui.ComponentesWeb.CINZA,
-                util.ui.FormularioWeb.pilha( 6, jScrollPane2,
-                        util.ui.FormularioWeb.dica( "Ex.: Aceitamos devolução / Não aceitamos devolução / Troca" ) ) );
+        txt_obs.setBorder( javax.swing.BorderFactory.createEmptyBorder( 6, 8, 6, 8 ) );
+        jScrollPane2.setBorder( new javax.swing.border.LineBorder( ComponentesWeb.LINHA, 1, true ) );
+        jScrollPane2.setPreferredSize( new java.awt.Dimension( 300, 86 ) );
+        javax.swing.JPanel observacoes = FormularioWeb.pilha( 6,
+                FormularioWeb.dica( "Texto impresso no rodapé das facturas (ex.: \"Não aceitamos devoluções\" ou \"Trocas até 7 dias\")." ),
+                jScrollPane2 );
 
-        javax.swing.JPanel colunas = util.ui.ComponentesWeb.transparente( new util.ui.ComponentesWeb.ColunasResponsivas(
-                new double[]{ 0.5, 0.5 }, new int[]{ 380, 380 }, 10 ) );
-        colunas.add( util.ui.FormularioWeb.pilha( 10, contactos, obs ) );
-        colunas.add( bancos );
+        // ---- tipo de negócio
+        ComponentesWeb.TextoQuebrado ajudaNegocio = new ComponentesWeb.TextoQuebrado();
+        ajudaNegocio.setText( "Escolha a actividade da empresa: o menu principal, a venda e os formulários mais usados "
+                + "passam a ter as cores e os desenhos do negócio. A mudança vale por completo na próxima entrada no sistema." );
+        ajudaNegocio.setFont( util.ui.EstiloUI.FONTE.deriveFont( 12f ) );
+        ajudaNegocio.setForeground( ComponentesWeb.TEXTO_SUAVE );
+        javax.swing.JPanel negocio = FormularioWeb.pilha( 10, ajudaNegocio, seletorNegocio );
 
-        okButton.setText( "Gravar" );
-        util.ui.FormularioWeb.botaoSalvar( okButton, "Gravar os dados da empresa" );
-        // depois de gravar (o evento antigo corre primeiro): o tema do negócio vale já
-        okButton.addActionListener( e -> javax.swing.SwingUtilities.invokeLater( () ->
-        {
-            util.ui.Tema.Negocio antes = util.ui.Tema.actual();
-            util.ui.Tema.aplicar( getNegocio() );
-            if ( util.ui.Tema.actual() != antes )
-            {
-                JOptionPane.showMessageDialog( this, "O sistema passa a usar as cores e os símbolos de \""
-                        + util.ui.Tema.area() + "\" nas janelas que abrir a partir de agora.",
-                        "Tipo de negócio", JOptionPane.INFORMATION_MESSAGE );
-            }
-        } ) );
+        // ---- duas colunas em ecrãs largos (dados à esquerda, bancos e observações à direita); uma em ecrãs estreitos
+        javax.swing.JPanel colunaEsquerda = FormularioWeb.pilha( 12,
+                FormularioWeb.cartao( "Identificação", ComponentesWeb.AZUL_VIVO, identificacao ),
+                FormularioWeb.cartao( "Contactos", ComponentesWeb.CIANO, contactos ) );
+        javax.swing.JPanel colunaDireita = FormularioWeb.pilha( 12,
+                FormularioWeb.cartao( "Coordenadas bancárias", ComponentesWeb.VERDE, bancos ),
+                FormularioWeb.cartao( "Observações nas facturas", ComponentesWeb.LARANJA, observacoes ) );
+        javax.swing.JPanel colunas = ComponentesWeb.transparente( new ComponentesWeb.ColunasResponsivas(
+                new double[]{ 0.5, 0.5 }, new int[]{ 460, 460 }, 12 ) );
+        colunas.add( colunaEsquerda );
+        colunas.add( colunaDireita );
+
+        javax.swing.JPanel conteudo = FormularioWeb.pilha( 12,
+                colunas,
+                FormularioWeb.cartao( "Tipo de negócio", ComponentesWeb.ROXO, negocio ) );
+        conteudo.setBorder( javax.swing.BorderFactory.createEmptyBorder( 4, 4, 8, 4 ) );
+
+        // ---- acções
+        okButton.setText( "Gravar alterações" );
         cancelButton.setText( "Sair" );
-        util.ui.FormularioWeb.botaoSair( cancelButton, "Fechar sem gravar" );
+        FormularioWeb.botaoSalvar( okButton, "Gravar os dados da empresa (Ctrl+S)" );
+        FormularioWeb.botaoSair( cancelButton, "Fechar sem gravar (Esc)" );
+        javax.swing.JPanel accoes = FormularioWeb.barraAccoes(
+                FormularioWeb.dica( "* Campos obrigatórios  ·  Ctrl+S grava  ·  Esc fecha" ), cancelButton, okButton );
 
-        util.ui.FormularioWeb.montar( this,
-                util.ui.FormularioWeb.cabecalho( "Dados da Empresa", "Identificação, contactos, negócio e coordenadas bancárias", null ),
-                util.ui.FormularioWeb.pilha( 10, identificacao, cartaoNegocio, colunas ),
-                util.ui.FormularioWeb.barraAccoes( util.ui.FormularioWeb.dica( "Os campos com * são obrigatórios" ), okButton, cancelButton ),
-                "Kitanda  ·  Dados da Empresa" );
-        util.ui.FormularioWeb.ajustar( this, 1100, 820, 780, 560 );
+        FormularioWeb.montar( this, cabecalho, conteudo, accoes, "Dados da Empresa" );
+        FormularioWeb.ajustar( this, 1240, 900, 620, 480 );
+        getRootPane().setDefaultButton( null );
+        atalhos();
+    }
+
+    private void actualizarEtiquetaNegocio()
+    {
+        if ( etiquetaNegocio == null || seletorNegocio == null || seletorNegocio.getSeleccionada() == null )
+        {
+            return;
+        }
+        SeletorNegocio.Opcao o = seletorNegocio.getSeleccionada();
+        etiquetaNegocio.setText( "Negócio: " + o.titulo );
+        // a cor clara do negócio, legível sobre o cabeçalho escuro
+        java.awt.Color c = Tema.amostra( o.tema )[ 2 ];
+        etiquetaNegocio.setCor( ComponentesWeb.mistura( c, java.awt.Color.WHITE, 0.55 ) );
+        etiquetaNegocio.setForeground( java.awt.Color.WHITE );
+    }
+
+    /** Ctrl+S grava, Esc fecha. */
+    private void atalhos()
+    {
+        javax.swing.JRootPane raiz = getRootPane();
+        javax.swing.InputMap mapa = raiz.getInputMap( javax.swing.JComponent.WHEN_IN_FOCUSED_WINDOW );
+        mapa.put( javax.swing.KeyStroke.getKeyStroke( java.awt.event.KeyEvent.VK_S, java.awt.event.InputEvent.CTRL_DOWN_MASK ), "gravar" );
+        mapa.put( javax.swing.KeyStroke.getKeyStroke( java.awt.event.KeyEvent.VK_ESCAPE, 0 ), "sair" );
+        raiz.getActionMap().put( "gravar", new javax.swing.AbstractAction()
+        {
+            @Override
+            public void actionPerformed( java.awt.event.ActionEvent e )
+            {
+                okButton.doClick();
+            }
+        } );
+        raiz.getActionMap().put( "sair", new javax.swing.AbstractAction()
+        {
+            @Override
+            public void actionPerformed( java.awt.event.ActionEvent e )
+            {
+                dispose();
+            }
+        } );
+    }
+
+    private void dicas()
+    {
+        txtNome.setToolTipText( "Nome que aparece nas facturas, relatórios e no menu principal" );
+        txtNIF.setToolTipText( "Número de Identificação Fiscal da empresa" );
+        txtNumeroEstabelecimento.setToolTipText( "Número do estabelecimento comunicado à AGT (facturação electrónica)" );
+        txtSlogan.setToolTipText( "Frase curta impressa no cabeçalho das facturas" );
+        txtEmail.setToolTipText( "E-mail impresso nas facturas" );
+    }
+
+    /** Mantém os botões de opção antigos de acordo com o cartão escolhido (Prestação de Serviço fixa a janela de serviço). */
+    private void sincronizarRadios( String valor )
+    {
+        javax.swing.JRadioButton[] radios = { rbComercial, rbOficina, rbTransportes, rbRestaurante, rbFarmacia,
+            rbLavandaria, rbLayout, rbPrestacaoServico };
+        String[] valores = { "Comercial", "Oficina", "Transportes", "Restaurante", "Farmacia", "Lavandaria", "Layout",
+            "Prestação de Serviço" };
+        buttonGroup9.clearSelection();
+        for ( int i = 0; i < radios.length; i++ )
+        {
+            if ( valores[ i ].equalsIgnoreCase( valor ) )
+            {
+                radios[ i ].setSelected( true );
+            }
+        }
+        selecionar_radioJanelaServico();
     }
 
     /**
@@ -1049,6 +1110,29 @@ public class DadosInstituicaoVisao extends javax.swing.JDialog {
 
     private void actulizar_dados() {
 
+        if (txtNome.getText().trim().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Indique o nome da empresa.", "Dados da Empresa", JOptionPane.WARNING_MESSAGE);
+            txtNome.requestFocusInWindow();
+            return;
+        }
+        // o ENUM negocio tem de aceitar o valor (Ginásio, Centro Infantil...):
+        // sem isto o MySQL gravava '' em silêncio
+        String negocio = getNegocio();
+        java.util.List<String> aceites;
+        try (java.sql.Connection cn = util.BDConexao.novaLigacao()) {
+            aceites = util.ui.Tema.garantirValoresNegocio(cn);
+        } catch (Exception e) {
+            e.printStackTrace();
+            aceites = new java.util.ArrayList<>();
+        }
+        String valorBD = aceites.isEmpty() ? negocio : util.ui.Tema.valorAceite(aceites, negocio);
+        if (valorBD == null) {
+            JOptionPane.showMessageDialog(this, "A base de dados ainda não aceita o negócio \"" + negocio + "\".\n"
+                    + "Peça ao administrador da base de dados para actualizar a coluna tb_dados_instituicao.negocio.",
+                    "Dados da Empresa", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
         dadoIntituicao = dadoIntituicaoDao.findTbDadosInstituicao(1);
 
         dadoIntituicao.setNome(txtNome.getText());
@@ -1068,14 +1152,20 @@ public class DadosInstituicaoVisao extends javax.swing.JDialog {
         dadoIntituicao.setSlogan(txtSlogan.getText());
         dadoIntituicao.setRegime(cmb_regime.getSelectedItem().toString());
         dadoIntituicao.setDirectorGeral(txt_director_geral.getText());
-        dadoIntituicao.setNegocio(getNegocio());
+        dadoIntituicao.setNegocio(valorBD);
         dadoIntituicao.setJanelaServico(getJanelaServico());
         dadoIntituicao.setNumeroEstabelecimento(txtNumeroEstabelecimento.getText());
 
 
         try {
             dadoIntituicaoDao.edit(dadoIntituicao);
-            JOptionPane.showMessageDialog(null, "Dados actualizados com sucesso!....");
+            boolean mudouNegocio = negocioInicial != null && !negocioInicial.equalsIgnoreCase(valorBD);
+            util.ui.Tema.aplicar(valorBD);
+            negocioInicial = valorBD;
+            JOptionPane.showMessageDialog(this, mudouNegocio
+                    ? "Dados actualizados com sucesso.\n\nO negócio passou a \"" + valorBD + "\": as novas cores e ícones "
+                    + "aplicam-se às janelas que abrir a partir de agora;\no menu principal do negócio aparece na próxima entrada no sistema."
+                    : "Dados actualizados com sucesso.", "Dados da Empresa", JOptionPane.INFORMATION_MESSAGE);
         } catch (Exception e) {
             JOptionPane.showMessageDialog(null, "Falha ao tentar actualizar os dados", "AVISO", JOptionPane.WARNING_MESSAGE);
 
@@ -1083,8 +1173,12 @@ public class DadosInstituicaoVisao extends javax.swing.JDialog {
 
     }
 
-    private String getNegocio() {
-//        return rbComercial.isSelected() ? "Comercial" : "Oficina";
+    private String getNegocio()
+    {
+        if ( seletorNegocio != null && seletorNegocio.getValor() != null )
+        {
+            return seletorNegocio.getValor();
+        }
         return rbComercial.isSelected() ? "Comercial"
                 : rbOficina.isSelected() ? "Oficina"
                 : rbTransportes.isSelected() ? "Transportes"
@@ -1101,79 +1195,107 @@ public class DadosInstituicaoVisao extends javax.swing.JDialog {
         return rbJanelaServico.isSelected() ? "Manter fixa" : "Não Manter fixa";
     }
 
-    private void setActivarNegocio(String negocio) {
-        if (negocio.equalsIgnoreCase("Comercial")) {
-            rbComercial.setSelected(true);
-            rbTransportes.setSelected(false);
-            rbRestaurante.setSelected(false);
-            rbFarmacia.setSelected(false);
-            rbLavandaria.setSelected(false);
-            rbPrestacaoServico.setSelected(false);
-            rbLayout.setSelected(false);
-            rbOficina.setSelected(false);
-        } else if (negocio.equalsIgnoreCase("Oficina")) {
-            rbOficina.setSelected(true);
-            rbTransportes.setSelected(false);
-            rbComercial.setSelected(false);
-            rbPrestacaoServico.setSelected(false);
-            rbRestaurante.setSelected(false);
-            rbFarmacia.setSelected(false);
-            rbLavandaria.setSelected(false);
-            rbLayout.setSelected(false);
-        } else if (negocio.equalsIgnoreCase("Transportes")) {
-            rbTransportes.setSelected(true);
-            rbComercial.setSelected(false);
-            rbPrestacaoServico.setSelected(false);
-            rbRestaurante.setSelected(false);
-            rbFarmacia.setSelected(false);
-            rbLavandaria.setSelected(false);
-            rbLayout.setSelected(false);
-            rbOficina.setSelected(false);
-        } else if (negocio.equalsIgnoreCase("Restaurante")) {
-            rbRestaurante.setSelected(true);
-            rbTransportes.setSelected(false);
-            rbComercial.setSelected(false);
-            rbPrestacaoServico.setSelected(false);
-            rbFarmacia.setSelected(false);
-            rbLavandaria.setSelected(false);
-            rbLayout.setSelected(false);
-            rbOficina.setSelected(false);
-        } else if (negocio.equalsIgnoreCase("Farmacia")) {
-            rbFarmacia.setSelected(true);
-            rbLavandaria.setSelected(false);
-            rbTransportes.setSelected(false);
-            rbComercial.setSelected(false);
-            rbPrestacaoServico.setSelected(false);
-            rbRestaurante.setSelected(false);
-            rbLayout.setSelected(false);
-            rbOficina.setSelected(false);
-        } else if (negocio.equalsIgnoreCase("Lavandaria")) {
-            rbLavandaria.setSelected(true);
-            rbTransportes.setSelected(false);
-            rbComercial.setSelected(false);
-            rbPrestacaoServico.setSelected(false);
-            rbFarmacia.setSelected(false);
-            rbRestaurante.setSelected(false);
-            rbLayout.setSelected(false);
-            rbOficina.setSelected(false);
-        } else if (negocio.equalsIgnoreCase("Layout")) {
-            rbLayout.setSelected(true);
-            rbLavandaria.setSelected(false);
-            rbTransportes.setSelected(false);
-            rbComercial.setSelected(false);
-            rbPrestacaoServico.setSelected(false);
-            rbFarmacia.setSelected(false);
-            rbRestaurante.setSelected(false);
-            rbOficina.setSelected(false);
-        } else {
-            rbPrestacaoServico.setSelected(true);
-            rbLayout.setSelected(false);
-            rbTransportes.setSelected(false);
-            rbComercial.setSelected(false);
-            rbLavandaria.setSelected(false);
-            rbFarmacia.setSelected(false);
-            rbLavandaria.setSelected(false);
-            rbOficina.setSelected(false);
+    private void setActivarNegocio( String negocio )
+    {
+        negocioInicial = negocio;
+        if ( seletorNegocio != null )
+        {
+            seletorNegocio.setValor( negocio );
+            sincronizarRadios( seletorNegocio.getValor() );
+            actualizarEtiquetaNegocio();
+            return;
+        }
+        if ( negocio == null )
+        {
+            negocio = "Comercial";
+        }
+        if ( negocio.equalsIgnoreCase( "Comercial" ) )
+        {
+            rbComercial.setSelected( true );
+            rbTransportes.setSelected( false );
+            rbRestaurante.setSelected( false );
+            rbFarmacia.setSelected( false );
+            rbLavandaria.setSelected( false );
+            rbPrestacaoServico.setSelected( false );
+            rbLayout.setSelected( false );
+            rbOficina.setSelected( false );
+        }
+        else if ( negocio.equalsIgnoreCase( "Oficina" ) )
+        {
+            rbOficina.setSelected( true );
+            rbTransportes.setSelected( false );
+            rbComercial.setSelected( false );
+            rbPrestacaoServico.setSelected( false );
+            rbRestaurante.setSelected( false );
+            rbFarmacia.setSelected( false );
+            rbLavandaria.setSelected( false );
+            rbLayout.setSelected( false );
+        }
+        else if ( negocio.equalsIgnoreCase( "Transportes" ) )
+        {
+            rbTransportes.setSelected( true );
+            rbComercial.setSelected( false );
+            rbPrestacaoServico.setSelected( false );
+            rbRestaurante.setSelected( false );
+            rbFarmacia.setSelected( false );
+            rbLavandaria.setSelected( false );
+            rbLayout.setSelected( false );
+            rbOficina.setSelected( false );
+        }
+        else if ( negocio.equalsIgnoreCase( "Restaurante" ) )
+        {
+            rbRestaurante.setSelected( true );
+            rbTransportes.setSelected( false );
+            rbComercial.setSelected( false );
+            rbPrestacaoServico.setSelected( false );
+            rbFarmacia.setSelected( false );
+            rbLavandaria.setSelected( false );
+            rbLayout.setSelected( false );
+            rbOficina.setSelected( false );
+        }
+        else if ( negocio.equalsIgnoreCase( "Farmacia" ) )
+        {
+            rbFarmacia.setSelected( true );
+            rbLavandaria.setSelected( false );
+            rbTransportes.setSelected( false );
+            rbComercial.setSelected( false );
+            rbPrestacaoServico.setSelected( false );
+            rbRestaurante.setSelected( false );
+            rbLayout.setSelected( false );
+            rbOficina.setSelected( false );
+        }
+        else if ( negocio.equalsIgnoreCase( "Lavandaria" ) )
+        {
+            rbLavandaria.setSelected( true );
+            rbTransportes.setSelected( false );
+            rbComercial.setSelected( false );
+            rbPrestacaoServico.setSelected( false );
+            rbFarmacia.setSelected( false );
+            rbRestaurante.setSelected( false );
+            rbLayout.setSelected( false );
+            rbOficina.setSelected( false );
+        }
+        else if ( negocio.equalsIgnoreCase( "Layout" ) )
+        {
+            rbLayout.setSelected( true );
+            rbLavandaria.setSelected( false );
+            rbTransportes.setSelected( false );
+            rbComercial.setSelected( false );
+            rbPrestacaoServico.setSelected( false );
+            rbFarmacia.setSelected( false );
+            rbRestaurante.setSelected( false );
+            rbOficina.setSelected( false );
+        }
+        else
+        {
+            rbPrestacaoServico.setSelected( true );
+            rbLayout.setSelected( false );
+            rbTransportes.setSelected( false );
+            rbComercial.setSelected( false );
+            rbLavandaria.setSelected( false );
+            rbFarmacia.setSelected( false );
+            rbLavandaria.setSelected( false );
+            rbOficina.setSelected( false );
         }
     }
 

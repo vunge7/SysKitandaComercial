@@ -136,6 +136,7 @@ public class RootVisao extends javax.swing.JFrame {
         setWindowsListener();
         // aspecto do menu principal do SysKitandaHotel, sobre o initComponents
         util.ui.LayoutSeguro.aplicar( this, "ERP Kitanda", this::montarLayoutWeb );
+        comercial.caixa.MenuFechos.iniciarAgendadores();
 //        btn_abertura_dia_root.setVisible( false);
 //        btn_feicho_dia_root.setVisible( false);
 
@@ -168,6 +169,9 @@ public class RootVisao extends javax.swing.JFrame {
         pagina.grupo("Caixa");
         pagina.item(btn_abertura_dia_root, "Abertura de Caixa");
         pagina.item(btn_feicho_dia_root, "Fecho de Caixa");
+
+        // fechos de caixa e envio de relatórios por e-mail / WhatsApp (como no modo SAFT)
+        comercial.caixa.MenuFechos.adicionarAPagina(pagina, this, idUser);
 
         pagina.grupo("Sistema");
         pagina.item(bdBackupJButton, "Backup");
@@ -584,7 +588,8 @@ public class RootVisao extends javax.swing.JFrame {
         // TODO add your handling code here:
 //        OperacaoSistemaUtil.procedimento_abrir_dia( this.idUser );
 //        procedimento_abrir_contagem( this.idUser );
-        new CaixaAberturaVisao(idUser, conexao, false).setVisible(true);
+        // abertura nova (a mesma da lavandaria e do fecho): fundo de caixa, uma caixa por utilizador
+        comercial.caixa.AberturaCaixaWeb.abrir(this, idUser, false);
 
 
     }//GEN-LAST:event_btn_abertura_dia_rootActionPerformed
@@ -595,11 +600,9 @@ public class RootVisao extends javax.swing.JFrame {
 //        new CaixaVisao( this.idUser, BDConexao.getInstancia()).setVisible(true);
 //        btn_reabertura_dia.setEnabled(true);
 
-        if (dadosInstituicao.getTipoFechoCaixa().equals("Normal")) {
-            new CaixaFechoVisao(idUser, conexao, false).setVisible(true);
-        } else {
-            new CaixaFechoGoldVisao(idUser, conexao, false).setVisible(true);
-        }
+        // fecho novo: valor contado por forma de pagamento, talão com QR, facturas inválidas
+        // na AGT (estado I) fora das contas; os fechos antigos tiravam o troco duas vezes
+        comercial.caixa.FechoCaixaWeb.mostrar(this, idUser, "Administração", false);
 
 //        fazerBackupAgora();
     }//GEN-LAST:event_btn_feicho_dia_rootActionPerformed
@@ -970,17 +973,8 @@ public class RootVisao extends javax.swing.JFrame {
     }
 
     public void getFechoCaixaByNegocio(String negocio) {
-        switch (negocio) {
-            case "Transportes":
-            case "Comercial":
-            case "Farmacia":
-            case "Layout":
-            case "Restaurante":
-                new CaixaFechoVisao(idUser, conexao, false).setVisible(true);
-                break;
-            default:
-                new CaixaFechoGoldVisao(idUser, conexao, false).setVisible(true);
-        }
+        // fecho novo para todos os negócios (os ecrãs antigos tiravam o troco duas vezes)
+        comercial.caixa.FechoCaixaWeb.mostrar(this, idUser, "Administração", false);
 
     }
 

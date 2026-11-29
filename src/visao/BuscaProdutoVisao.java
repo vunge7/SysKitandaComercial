@@ -41,9 +41,29 @@ public class BuscaProdutoVisao extends javax.swing.JDialog
 
     private int cod_armazem = 0, cod_janela = 0;
 
+    /** Quem abriu a pesquisa recebe o código do produto escolhido (em vez do despacho por janela). */
+    private java.util.function.IntConsumer aoEscolher;
+
     public BuscaProdutoVisao( java.awt.Frame parent, boolean modal, int cod_armazem, int cod_janela, BDConexao conexao )
     {
         super( parent, modal );
+        preparar( cod_armazem, cod_janela, conexao );
+    }
+
+    /**
+     * Pesquisa aberta a partir de um diálogo (ex.: pedidos do ginásio): modal
+     * sobre ele e o produto escolhido vai para {@code aoEscolher}.
+     */
+    public BuscaProdutoVisao( java.awt.Window parent, int cod_armazem, BDConexao conexao, java.util.function.IntConsumer aoEscolher )
+    {
+        super( parent, java.awt.Dialog.ModalityType.APPLICATION_MODAL );
+        this.aoEscolher = aoEscolher;
+        preparar( cod_armazem, DVML.JANELA_VENDA, conexao );
+        setLocationRelativeTo( parent );
+    }
+
+    private void preparar( int cod_armazem, int cod_janela, BDConexao conexao )
+    {
         initComponents();
         setLocationRelativeTo( null );
 
@@ -968,6 +988,13 @@ public class BuscaProdutoVisao extends javax.swing.JDialog
     {
         DefaultTableModel modelo = ( DefaultTableModel ) tabela_busca.getModel();
         Integer codigo = Integer.parseInt( modelo.getValueAt( linha, 0 ).toString() );
+
+        if ( aoEscolher != null )
+        {
+            dispose();
+            aoEscolher.accept( codigo );
+            return;
+        }
 
         if ( DVML.JANELA_ENTRADA == cod_janela )
         {

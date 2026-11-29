@@ -304,11 +304,7 @@ public class MenuPrincipalRHNovoVisao extends javax.swing.JFrame
 
     }
 
-    // =====================================================================
-    // LAYOUT WEB (como os menus do SysKitandaHotel): barra lateral, saudação
-    // e cartões dos módulos de Recursos Humanos. Os botões, eventos e
-    // permissões são os do initComponents.
-    // =====================================================================
+    // aspecto Kitanda (barra lateral + página com indicadores e alertas do RH: rh.web.MenuRH)
     private void montarLayoutWeb()
     {
         String perfil = null;
@@ -321,29 +317,18 @@ public class MenuPrincipalRHNovoVisao extends javax.swing.JFrame
         {
             e.printStackTrace();
         }
-        util.ui.PaginaMenuWeb pagina = new util.ui.PaginaMenuWeb( "Recursos Humanos",
-                "Funcionários, salários e recibos num só lugar.", lbNome, perfil );
-        pagina.simboloMarca( util.ui.MenuWeb.Simbolo.PESSOAS );
-
-        pagina.grupo( "Gestão" );
-        pagina.item( jButton10, "Dados da Empresa" );
-        pagina.item( jButton9, "Utilizadores" );
-        pagina.grupo( "Sistema" );
-        pagina.item( jButton6, "Definições" );
-        pagina.item( jButton7, "Configurações" );
-
-        pagina.cartao( jButton2, util.ui.MenuWeb.Simbolo.PESSOAS, "Ficha do Funcionário",
-                "Dados pessoais, contrato e categoria" );
-        pagina.cartao( jButton3, util.ui.MenuWeb.Simbolo.RECIBO, "Recibos",
-                "Processamento e recibos de salário" );
-        pagina.cartao( jButton1, util.ui.MenuWeb.Simbolo.GRAFICO, "Mapas e Relatórios",
-                "Mapas de salários e relatórios" );
-        pagina.cartao( jButton4, util.ui.MenuWeb.Simbolo.CARTEIRA, "Outras Operações",
-                "Subsídios, extras e descontos" );
-        pagina.cartao( jButton5, util.ui.MenuWeb.Simbolo.PRANCHETA, "Tabelas Dinâmicas",
-                "Tabelas de IRT, segurança social e outras" );
-        pagina.sair( jButton8, "Terminar a sessão e voltar ao início de sessão" );
-        pagina.montar( this, "Kitanda  ·  Recursos Humanos", 5 );
+        rh.web.MenuRH.Antigos a = new rh.web.MenuRH.Antigos();
+        a.ficha = jButton2;
+        a.recibos = jButton3;
+        a.outras = jButton4;
+        a.tabelas = jButton5;
+        a.definicoes = jButton6;
+        a.mapas = jButton1;
+        a.usuario = jButton9;
+        a.empresa = jButton10;
+        a.configuracoes = jButton7;
+        a.sair = jButton8;
+        rh.web.MenuRH.montar( this, idUser, idEmpresa, new javax.swing.JLabel( lbNome.getText() ), perfil, a );
     }
 
     /**

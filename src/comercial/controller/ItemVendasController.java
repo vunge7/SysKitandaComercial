@@ -545,4 +545,48 @@ public class ItemVendasController implements EntidadeFactory {
         return lista;
     }
 
+
+    public List<TbItemVenda> listarItemVendasByClientesAndData(int codigo, Date data_inicio, Date data_fim) {
+        String FIND_ALL = "SELECT i.* FROM tb_item_venda i "
+                + " inner join tb_venda v on v.codigo = i.codigo_venda "
+                + " inner join tb_cliente c on c.codigo  = v.codigo_cliente "
+                + " WHERE v.status_eliminado = 'false' "
+                + " AND v.status_convertido_consulta = false "
+                + " AND v.fk_documento = 13 "
+                + " AND c.codigo = " + codigo + " "
+                + " AND DATE(v.dataVenda) BETWEEN '" + MetodosUtil.getDataBanco(data_inicio) + "' AND '" + MetodosUtil.getDataBanco(data_fim) + "'";
+        ResultSet result = conexao.executeQuery(FIND_ALL);
+        System.out.println(FIND_ALL);
+        List<TbItemVenda> lista_item_venda = new ArrayList<>();
+        TbItemVenda item;
+        try {
+            while (result.next()) {
+                item = new TbItemVenda();
+                item.setCodigo(result.getInt("codigo"));
+                item.setQuantidade(result.getInt("quantidade"));
+                item.setValorIva(result.getDouble("valor_iva"));
+                item.setMotivoIsensao(result.getString("motivo_isensao"));
+                item.setDesconto(result.getDouble("desconto"));
+                item.setTotal(result.getBigDecimal("total"));
+                item.setCodigoVenda(new TbVenda(result.getInt("codigo_venda")));
+                item.setCodigoProduto(new TbProduto(result.getInt("codigo_produto")));
+                item.setFkPreco(new TbPreco(result.getInt("fk_preco")));
+                item.setCodigoIsensao(result.getString("codigo_isensao"));
+                item.setFkLugares(new TbLugares(result.getInt("fk_lugares")));
+                item.setFkMesas(new TbMesas(result.getInt("fk_mesas")));
+                item.setDataServico(result.getDate("data_servico"));
+                item.setValorRetencao(result.getDouble("valor_retencao"));
+                item.setDesignacaoItem(result.getString("designacao_item"));
+
+                lista_item_venda.add(item);
+
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return lista_item_venda;
+    }
+
 }

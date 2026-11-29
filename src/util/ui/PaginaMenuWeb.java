@@ -304,6 +304,8 @@ public final class PaginaMenuWeb {
             this.dica = dica;
             // fundo branco sólido e texto escuro: bem legível com qualquer tema
             setOpaque(false);
+            // o Synthetica pinta o fundo do campo: branco, e não o ciano do tema geral
+            setBackground(Color.WHITE);
             setForeground(ComponentesWeb.TEXTO);
             setCaretColor(ComponentesWeb.TEXTO);
             setSelectionColor(MenuWeb.DOURADO_CLARO);
@@ -370,6 +372,13 @@ public final class PaginaMenuWeb {
         MenuWeb.botaoContorno(b, "Sair", dica);
         botaoSair = b;
     }
+
+    /** Painel de indicadores por cima dos cartões (ex.: PainelNegocio). */
+    public void painel(JComponent c) {
+        painel = c;
+    }
+
+    private JComponent painel;
 
     /** Conteúdo próprio por baixo da saudação, em vez da grelha de cartões. */
     public void conteudo(JComponent c) {
@@ -488,7 +497,9 @@ public final class PaginaMenuWeb {
         textos.add(lbSessao);
         identidade.add(textos, BorderLayout.CENTER);
         utilizador.add(identidade, BorderLayout.NORTH);
-        utilizador.add(botaoSair, BorderLayout.CENTER);
+        if (botaoSair != null) { // sem item de sair a página monta na mesma
+            utilizador.add(botaoSair, BorderLayout.CENTER);
+        }
         return utilizador;
     }
 
@@ -500,12 +511,24 @@ public final class PaginaMenuWeb {
         lbSub.setFont(EstiloUI.FONTE.deriveFont(14f));
         lbSub.setForeground(MenuWeb.TEXTO_SUAVE);
 
-        JPanel cabecalho = ComponentesWeb.transparente(null);
+        // o cabeçalho (saudação + indicadores) não encolhe: se a página não couber,
+        // desliza em vez de cortar as últimas filas de cartões
+        JPanel cabecalho = new JPanel() {
+            @Override
+            public Dimension getMinimumSize() {
+                return new Dimension(super.getMinimumSize().width, getPreferredSize().height);
+            }
+        };
+        cabecalho.setOpaque(false);
         cabecalho.setLayout(new BoxLayout(cabecalho, BoxLayout.Y_AXIS));
         cabecalho.add(lbSaudacao);
         cabecalho.add(Box.createVerticalStrut(2));
         cabecalho.add(lbSub);
         cabecalho.add(Box.createVerticalStrut(18));
+        if (painel != null) {
+            painel.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
+            cabecalho.add(painel);
+        }
         if (conteudo == null) {
             cabecalho.add(MenuWeb.rotuloGrupo("Operações principais", MenuWeb.DOURADO.darker()));
             cabecalho.add(Box.createVerticalStrut(8));

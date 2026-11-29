@@ -105,7 +105,7 @@ public class BDConexao
             String porta = (info.size() > 1 ? info.get( 1 ).trim() : "3306");
 
 
-            String url = "jdbc:mysql://" + ip + ":" + porta + "/kitanda_db_fe_hml"
+            String url = "jdbc:mysql://" + ip + ":" + porta + "/kitanda_db_fe_real_exp"
 
                     + "?zeroDateTimeBehavior=convertToNull"
                     + "&useSSL=false"
@@ -114,7 +114,8 @@ public class BDConexao
                     + "&connectTimeout=5000"
                     + "&socketTimeout=30000";
 
-            connection = DriverManager.getConnection( url, "root", "DoV90x?#" );
+            // o proxy regista em log_actividade os INSERT/UPDATE/DELETE (ver AuditoriaJdbc; nunca grava o SQL)
+            connection = AuditoriaJdbc.envolver( DriverManager.getConnection( url, "root", "DoV90x?#" ) );
 
             System.out.println( "[BDConexao] ✅ Conectado a: " + ip + ":" + porta );
             return connection;
@@ -166,6 +167,31 @@ public class BDConexao
         {
         }
         conectar();
+    }
+
+    // ===========================================================
+    // Ligação nova e independente (caixa, fechos, lavandaria)
+    // ===========================================================
+    /**
+     * Ligação nova, à mesma base de dados da ligação principal, para operações
+     * que não podem partilhar a transacção da ligação única (abertura/fecho de
+     * caixa, painéis da lavandaria). Quem chama é responsável por a fechar.
+     */
+    public static Connection novaLigacao() throws SQLException
+    {
+        BDConexao principal = getInstancia();
+        Vector<String> info = principal.leituraFicheiroSeguro();
+        if ( info == null || info.isEmpty() )
+        {
+            throw new SQLException( "ficheiro de credenciais não encontrado" );
+        }
+        String ip = info.get( 0 ).trim();
+        String porta = (info.size() > 1 ? info.get( 1 ).trim() : "3306");
+        String bd = principal.getConnectionAtiva().getCatalog();
+        String url = "jdbc:mysql://" + ip + ":" + porta + "/" + bd
+                + "?zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true"
+                + "&connectTimeout=5000&socketTimeout=120000";
+        return AuditoriaJdbc.envolver( DriverManager.getConnection( url, "root", "DoV90x?#" ) );
     }
 
     // ===========================================================
@@ -618,7 +644,7 @@ public class BDConexao
     public Vector getElementosProdutoStockLike( String desigancao )
     {
 
-        String sql = "SELECT p.designacao  FROM tb_stock s, tb_produto p WHERE s.cod_produto_codigo = p.codigo  AND p.designacao LIKE '" + desigancao + "%'";
+        String sql = "SELECT p.designacao  FROM tb_stock s, tb_produto p WHERE s.cod_produto_codigo = p.codigo AND p.status <> 'Desactivo' AND p.designacao LIKE '" + desigancao + "%'";
 
         ResultSet rs = executeQuery( sql );
         Vector vector = new Vector();
@@ -641,7 +667,7 @@ public class BDConexao
     public Vector getElementosProdutoStock( int idTipoProduto )
     {
 
-        String sql = "SELECT p.designacao  FROM tb_stock s, tb_produto p, tb_tipo_produto tp WHERE s.cod_produto_codigo = p.codigo  AND tp.codigo = p.cod_Tipo_Produto AND  p.cod_Tipo_Produto = " + idTipoProduto;
+        String sql = "SELECT p.designacao  FROM tb_stock s, tb_produto p, tb_tipo_produto tp WHERE s.cod_produto_codigo = p.codigo AND p.status <> 'Desactivo' AND tp.codigo = p.cod_Tipo_Produto AND  p.cod_Tipo_Produto = " + idTipoProduto;
 
         ResultSet rs = executeQuery( sql );
         Vector vector = new Vector();

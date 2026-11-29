@@ -91,12 +91,17 @@ public class MenuPrincipalLavandariaVisao extends javax.swing.JFrame
         jMenuItem12.setVisible( false );
         jMenuItemAlteracaoGuia.setVisible( false );
         jMenuItemConverterGuia.setVisible( false );
+        // fechos de caixa (como na gestão hoteleira)
+        comercial.caixa.MenuFechos.adicionarABarra( jMenuBar1, this, cod );
+        comercial.caixa.MenuFechos.iniciarAgendadores();
+        // a permissão continua a chamar-se "Front Office": só muda o nome que se vê
+        jmFrontOffice.putClientProperty( util.ui.MenuNegocioWeb.ROTULO, "Menu Lavandaria" );
         // aspecto do menu principal do SysKitandaHotel, com os desenhos do negócio
         util.ui.LayoutSeguro.aplicar( this, "Menu Lavandaria", () -> util.ui.MenuNegocioWeb.montar( this, jMenuBar1,
                 "Lavandaria", util.ui.MenuWeb.Simbolo.LAVANDARIA, cod,
                 util.ui.MenuNegocioWeb.procurar( jMenuBar1, "Log Out" ), null,
                 new util.ui.MenuNegocioWeb.Cartao( util.ui.MenuNegocioWeb.procurar( jMenuBar1, "Front Office" ), util.ui.MenuWeb.Simbolo.LAVANDARIA,
-                        "Recolha e Entrega", "Receber a roupa, acompanhar e entregar" ),
+                        "Menu Lavandaria", "Recolha, entrega e caixa" ),
                 new util.ui.MenuNegocioWeb.Cartao( util.ui.MenuNegocioWeb.procurar( jMenuBar1, "Venda" ), util.ui.MenuWeb.Simbolo.CAMISA,
                         "Venda", "Facturação dos serviços de lavandaria" ),
                 new util.ui.MenuNegocioWeb.Cartao( util.ui.MenuNegocioWeb.procurar( jMenuBar1, "Produto" ), util.ui.MenuWeb.Simbolo.FERRO,
@@ -1914,7 +1919,7 @@ public class MenuPrincipalLavandariaVisao extends javax.swing.JFrame
         {
             // TODO add your handling code here:
 
-            new ProdutosVisao(this, rootPaneCheckingEnabled, cod_utilizador, this.conexao ).setVisible( true );
+            new visao.produto.ProdutosModernoVisao( this, rootPaneCheckingEnabled, cod_utilizador, this.conexao ).setVisible( true );
         }
         catch ( Exception ex )
         {
@@ -2572,20 +2577,11 @@ public class MenuPrincipalLavandariaVisao extends javax.swing.JFrame
 
     private void setArmazem( String armazem )
     {
-        if ( !armazem.equalsIgnoreCase( "Multi_armazem" ) )
-        {
-            jmTransferenciaArmazem.setVisible( false );
-            jmVenda.setVisible( true );
-            jmFrontOffice.setVisible( false );
-
-        }
-        else
-        {
-            jmTransferenciaArmazem.setVisible( false );
-            jmFrontOffice.setVisible( true );
-            jmVenda.setVisible( false );
-
-        }
+        // a recolha/entrega (Front Office) e a venda são da lavandaria com um ou vários armazéns:
+        // o tipo de armazém só decide a transferência entre armazéns
+        jmFrontOffice.setVisible( true );
+        jmVenda.setVisible( true );
+        jmTransferenciaArmazem.setVisible( "Multi_armazem".equalsIgnoreCase( armazem ) );
     }
 
     public static void fazerBackupAgora()

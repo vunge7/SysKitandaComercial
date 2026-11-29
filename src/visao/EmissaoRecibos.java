@@ -2345,9 +2345,9 @@ public class EmissaoRecibos extends javax.swing.JFrame {
         doc.setDocumentDate(DataUtil.converterNormal(venda.getDataVenda()));
         doc.setDocumentType(documento.getAbreviacao());
         doc.setEacCode("12345");
-        doc.setSystemEntryDate(DataUtil.converter(venda.getDataVenda()));
+        doc.setSystemEntryDate(DataUtil.converter(venda.getDataEntradaSistema()));
         doc.setCustomerTaxID(cliente.getNif());
-        doc.setCustomerCountry(cliente.getPaisISO());
+        doc.setCustomerCountry(util.fe.FacturaElectronicaUtil.paisISO(cliente));
         doc.setCompanyName(cliente.getNome());
 
         BigDecimal totalBase = BigDecimal.ZERO;

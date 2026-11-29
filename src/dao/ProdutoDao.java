@@ -57,7 +57,7 @@ public class ProdutoDao extends TbProdutoJpaController
     {
 
         EntityManager em = getEntityManager();
-        Query query = em.createQuery( "SELECT p.designacao FROM TbProduto p " );
+        Query query = em.createQuery( "SELECT p.designacao FROM TbProduto p WHERE p.status <> 'Desactivo' " );
         Vector<String> result = ( Vector ) query.getResultList();
         return result;
     }
@@ -82,7 +82,7 @@ public class ProdutoDao extends TbProdutoJpaController
     public static TbProduto getProdutoByCodigoBarra( String codigo_barra )
     {
 
-        Query query = UtilDao.getEntityManager1().createQuery( "SELECT p FROM TbProduto  p WHERE p.codBarra = :codigo_barra" )
+        Query query = UtilDao.getEntityManager1().createQuery( "SELECT p FROM TbProduto  p WHERE p.codBarra = :codigo_barra AND p.status <> 'Desactivo'" )
                 .setParameter( "codigo_barra", codigo_barra );
 
         List<TbProduto> result = query.getResultList();
@@ -97,7 +97,7 @@ public class ProdutoDao extends TbProdutoJpaController
     public static TbProduto getProdutoByCodigoManual( String codigoManual )
     {
 
-        Query query = UtilDao.getEntityManager1().createQuery( "SELECT p FROM TbProduto  p WHERE p.codigoManual = :codigoManual" )
+        Query query = UtilDao.getEntityManager1().createQuery( "SELECT p FROM TbProduto  p WHERE p.codigoManual = :codigoManual AND p.status <> 'Desactivo'" )
                 .setParameter( "codigoManual", codigoManual );
 
         List<TbProduto> result = query.getResultList();
@@ -336,7 +336,7 @@ public class ProdutoDao extends TbProdutoJpaController
     {
 
         EntityManager em = getEntityManager();
-        Query query = em.createQuery( "SELECT p FROM TbProduto  p WHERE p.codTipoProduto.codigo = :codigo " )
+        Query query = em.createQuery( "SELECT p FROM TbProduto  p WHERE p.codTipoProduto.codigo = :codigo AND p.status <> 'Desactivo' " )
                 .setParameter( "codigo", codigo );
 
         Vector<TbProduto> result = ( Vector ) query.getResultList();
@@ -370,7 +370,7 @@ public class ProdutoDao extends TbProdutoJpaController
     {
 
         EntityManager em = getEntityManager();
-        Query query = em.createQuery( "SELECT p.designacao FROM TbProduto p ORDER BY p.designacao" );
+        Query query = em.createQuery( "SELECT p.designacao FROM TbProduto p WHERE p.status <> 'Desactivo' ORDER BY p.designacao" );
         Vector<String> lista = ( Vector ) query.getResultList();
         return lista;
 

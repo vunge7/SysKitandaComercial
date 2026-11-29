@@ -54,14 +54,14 @@ public class ProdutosController implements EntidadeFactory
                 + " preco_venda, "
                 + " quantidade_desconto , codigo_manual , cod_unidade , cod_local , "
                 + " cod_fornecedores , cod_Tipo_Produto , fk_modelo , fk_grupo , "
-                + " photo , status_iva , cozinha , unidade_compra "
+                + " photo , status_iva , cozinha , unidade_compra , controla_lote , factor_conversao "
                 + ")"
                 + " VALUES("
                 + " ? , ?, ? , ?, "
                 + " ? , ?, ? , ?, "
                 + " ? , ?, ? , ?, "
                 + " ? , ?, ? , ?, "
-                + " ? , ?, ?, ?, ? "
+                + " ? , ?, ?, ?, ?, IFNULL(?, DEFAULT(controla_lote)), IFNULL(?, DEFAULT(factor_conversao)) "
                 //                + " ?"
                 + " ) ";
 
@@ -98,6 +98,8 @@ public class ProdutosController implements EntidadeFactory
             stmt.setString( cod++, produto.getStatusIva() );
             stmt.setString( cod++, produto.getCozinha() );
             stmt.setDouble( cod++, produto.getUnidadeCompra() );
+            stmt.setObject( cod++, produto.getControlaLote() ); // lotes (farmácia / bens alimentares)
+            stmt.setObject( cod++, produto.getFactorConversao() );
             stmt.executeUpdate();
             stmt.close();
             return true;
@@ -192,6 +194,34 @@ public boolean desactivar(BDConexao conexao, TbProduto produto) {
 }
 
 
+    /** tb_produto.factor_conversao, se a consulta a trouxer; null se não. */
+    private static Double lerFactorConversao( ResultSet result )
+    {
+        try
+        {
+            Object v = result.getObject( "factor_conversao" );
+            return v == null ? null : result.getDouble( "factor_conversao" );
+        }
+        catch ( SQLException e )
+        {
+            return null;
+        }
+    }
+
+    /** tb_produto.controla_lote, se a consulta a trouxer (SELECT *); null se não. */
+    private static Boolean lerControlaLote( ResultSet result )
+    {
+        try
+        {
+            Object v = result.getObject( "controla_lote" );
+            return v == null ? null : result.getBoolean( "controla_lote" );
+        }
+        catch ( SQLException e )
+        {
+            return null;
+        }
+    }
+
     @Override
     public boolean actualizar( Object object )
     {
@@ -219,7 +249,9 @@ public boolean desactivar(BDConexao conexao, TbProduto produto) {
                 + " photo = ?, "
                 + " status_iva = ? , "
                 + " cozinha = ? , "
-                + " unidade_compra = ? "
+                + " unidade_compra = ?, "
+                + " controla_lote = IFNULL(?, controla_lote), "
+                + " factor_conversao = IFNULL(?, factor_conversao) "
                 + " WHERE codigo = ?";
         try
         {
@@ -250,6 +282,8 @@ public boolean desactivar(BDConexao conexao, TbProduto produto) {
             stmt.setString( cod++, produto.getStatusIva() );
             stmt.setString( cod++, produto.getCozinha() );
             stmt.setDouble( cod++, produto.getUnidadeCompra() );
+            stmt.setObject( cod++, produto.getControlaLote() );
+            stmt.setObject( cod++, produto.getFactorConversao() );
             stmt.setInt( cod++, produto.getCodigo() );
             stmt.executeUpdate();
             stmt.close();
@@ -293,6 +327,8 @@ public boolean desactivar(BDConexao conexao, TbProduto produto) {
                 produto.setDataExpiracao( result.getDate( "data_expiracao" ) );
                 produto.setCodBarra( result.getString( "codBarra" ) );
                 produto.setStatus( result.getString( "status" ) );
+                produto.setControlaLote( lerControlaLote( result ) );
+                produto.setFactorConversao( lerFactorConversao( result ) );
                 produto.setDataEntrada( result.getDate( "data_entrada" ) );
                 produto.setStocavel( result.getString( "stocavel" ) );
                 produto.setPrecoVenda( result.getDouble( "preco_venda" ) );
@@ -326,7 +362,7 @@ public boolean desactivar(BDConexao conexao, TbProduto produto) {
     @Override
     public Vector<String> getVector()
     {
-        String FIND_ALL = "SELECT designacao FROM tb_produto ORDER BY codigo ASC";
+        String FIND_ALL = "SELECT designacao FROM tb_produto WHERE status <> 'Desactivo' ORDER BY codigo ASC";
         ResultSet result = conexao.executeQuery( FIND_ALL );
         Vector<String> lista_mesas = new Vector<>();
         try
@@ -346,7 +382,7 @@ public boolean desactivar(BDConexao conexao, TbProduto produto) {
 
     public Vector<String> getVectorStocavel()
     {
-        String FIND_ALL = "SELECT designacao FROM tb_produto WHERE stocavel = true ORDER BY codigo ASC";
+        String FIND_ALL = "SELECT designacao FROM tb_produto WHERE stocavel = true AND status <> 'Desactivo' ORDER BY codigo ASC";
         ResultSet result = conexao.executeQuery( FIND_ALL );
         Vector<String> lista_mesas = new Vector<>();
         try
@@ -366,7 +402,7 @@ public boolean desactivar(BDConexao conexao, TbProduto produto) {
 
     public Vector<String> getVectorDesignacao()
     {
-        String FIND_ALL = "SELECT designacao FROM tb_produto ORDER BY designacao ASC";
+        String FIND_ALL = "SELECT designacao FROM tb_produto WHERE status <> 'Desactivo' ORDER BY designacao ASC";
         ResultSet result = conexao.executeQuery( FIND_ALL );
         Vector<String> lista_mesas = new Vector<>();
         try
@@ -386,7 +422,7 @@ public boolean desactivar(BDConexao conexao, TbProduto produto) {
 
     public Vector<String> getVectorRefeicao()
     {
-        String FIND_ALL = "SELECT designacao FROM tb_produto WHERE fk_grupo = 3 ORDER BY codigo ASC";
+        String FIND_ALL = "SELECT designacao FROM tb_produto WHERE fk_grupo = 3 AND status <> 'Desactivo' ORDER BY codigo ASC";
         ResultSet result = conexao.executeQuery( FIND_ALL );
         Vector<String> lista_mesas = new Vector<>();
         try
@@ -408,7 +444,7 @@ public boolean desactivar(BDConexao conexao, TbProduto produto) {
     {
         System.out.println( "D:SERVICO" );
         System.out.println( "ID_TIPO_PRODUTO: " + idTipoProduto );
-        String FIND_ALL = "SELECT * FROM tb_produto WHERE cod_Tipo_Produto = " + idTipoProduto + " ORDER BY codigo ASC";
+        String FIND_ALL = "SELECT * FROM tb_produto WHERE cod_Tipo_Produto = " + idTipoProduto + " AND status <> 'Desactivo' ORDER BY codigo ASC";
         ResultSet result = conexao.executeQuery( FIND_ALL );
         TbProduto produto;
         Vector<TbProduto> lista_produtos = new Vector<>();
@@ -455,7 +491,7 @@ public boolean desactivar(BDConexao conexao, TbProduto produto) {
     {
         System.out.println( "D:SERVICO" );
         System.out.println( "ID_TIPO_PRODUTO: " + idProduto );
-        String FIND_ALL = "SELECT * FROM tb_produto WHERE cod_pai = " + idProduto;
+        String FIND_ALL = "SELECT * FROM tb_produto WHERE cod_pai = " + idProduto + " AND status <> 'Desactivo'";
         System.out.println( FIND_ALL );
         ResultSet result = conexao.executeQuery( FIND_ALL );
         TbProduto produto;
@@ -483,6 +519,7 @@ public boolean desactivar(BDConexao conexao, TbProduto produto) {
         String FIND_ALL = "SELECT * FROM tb_produto "
                 + " WHERE cod_Tipo_Produto = " + idTipoProduto
                 + " AND fk_grupo = " + idGrupo
+                + " AND status <> 'Desactivo'"
                 + " ORDER BY codigo ASC";
         ResultSet result = conexao.executeQuery( FIND_ALL );
         TbProduto produto;
@@ -826,6 +863,8 @@ public boolean desactivar(BDConexao conexao, TbProduto produto) {
             produto.setDataExpiracao( result.getDate( "data_expiracao" ) );
             produto.setCodBarra( result.getString( "codBarra" ) );
             produto.setStatus( result.getString( "status" ) );
+            produto.setControlaLote( lerControlaLote( result ) );
+            produto.setFactorConversao( lerFactorConversao( result ) );
             produto.setDataEntrada( result.getDate( "data_entrada" ) );
             produto.setStocavel( result.getString( "stocavel" ) );
             produto.setPrecoVenda( result.getDouble( "preco_venda" ) );
@@ -852,7 +891,7 @@ public boolean desactivar(BDConexao conexao, TbProduto produto) {
 
     public Vector<String> getVectorByIdTipoProduto( int idTipoProduto )
     {
-        String FIND_ALL = "SELECT designacao FROM tb_produto WHERE  cod_Tipo_Produto = " + idTipoProduto + " ORDER BY designacao ASC";
+        String FIND_ALL = "SELECT designacao FROM tb_produto WHERE  cod_Tipo_Produto = " + idTipoProduto + " AND status <> 'Desactivo' ORDER BY designacao ASC";
         ResultSet result = conexao.executeQuery( FIND_ALL );
         Vector<String> lista_mesas = new Vector<>();
         try
@@ -872,7 +911,7 @@ public boolean desactivar(BDConexao conexao, TbProduto produto) {
 
     public Vector<String> getVectorByIdTipoProdutoRefeicao( int idTipoProduto )
     {
-        String FIND_ALL = "SELECT designacao FROM tb_produto WHERE fk_grupo = 3 AND cod_Tipo_Produto = " + idTipoProduto + " ORDER BY designacao ASC";
+        String FIND_ALL = "SELECT designacao FROM tb_produto WHERE fk_grupo = 3 AND status <> 'Desactivo' AND cod_Tipo_Produto = " + idTipoProduto + " ORDER BY designacao ASC";
         ResultSet result = conexao.executeQuery( FIND_ALL );
         Vector<String> lista_mesas = new Vector<>();
         try
@@ -1010,6 +1049,8 @@ public boolean exist_designacao_produto(BDConexao conexao, String designacao) {
                 produto.setDataExpiracao( result.getDate( "data_expiracao" ) );
                 produto.setCodBarra( result.getString( "codBarra" ) );
                 produto.setStatus( result.getString( "status" ) );
+                produto.setControlaLote( lerControlaLote( result ) );
+                produto.setFactorConversao( lerFactorConversao( result ) );
                 produto.setDataEntrada( result.getDate( "data_entrada" ) );
                 produto.setStocavel( result.getString( "stocavel" ) );
                 produto.setPrecoVenda( result.getDouble( "preco_venda" ) );
@@ -1056,6 +1097,8 @@ public boolean exist_designacao_produto(BDConexao conexao, String designacao) {
                 produto.setDataExpiracao( result.getDate( "data_expiracao" ) );
                 produto.setCodBarra( result.getString( "codBarra" ) );
                 produto.setStatus( result.getString( "status" ) );
+                produto.setControlaLote( lerControlaLote( result ) );
+                produto.setFactorConversao( lerFactorConversao( result ) );
                 produto.setDataEntrada( result.getDate( "data_entrada" ) );
                 produto.setStocavel( result.getString( "stocavel" ) );
                 produto.setPrecoVenda( result.getDouble( "preco_venda" ) );
@@ -1217,7 +1260,7 @@ public boolean exist_designacao_produto(BDConexao conexao, String designacao) {
                 + "            WHERE s.cod_produto_codigo = p.codigo AND s.cod_armazem = ?) AS qtd_existente "
                 + "FROM tb_produto p "
                 + "JOIN tb_tipo_produto tp ON tp.codigo = p.cod_Tipo_Produto "
-                + "WHERE EXISTS (SELECT 1 FROM tb_stock s2 WHERE s2.cod_produto_codigo = p.codigo AND s2.cod_armazem = ?) "
+                + "WHERE p.status <> 'Desactivo' AND EXISTS (SELECT 1 FROM tb_stock s2 WHERE s2.cod_produto_codigo = p.codigo AND s2.cod_armazem = ?) "
                 + "ORDER BY p.designacao ASC";
 
         try ( PreparedStatement pst = conn.prepareStatement( sql ) )
@@ -1299,6 +1342,7 @@ public boolean exist_designacao_produto(BDConexao conexao, String designacao) {
                 + ") pr ON pr.fk_produto = p.codigo "
                 + "LEFT JOIN produto_imposto pi ON pi.fk_produto = p.codigo "
                 + "LEFT JOIN imposto i ON i.pk_imposto = pi.fk_imposto "
+                + "WHERE p.status <> 'Desactivo' "
                 + "GROUP BY p.codigo, p.designacao, t.designacao, pr.preco_compra, pr.preco_venda, pr.preco_medio;";
 
         try ( PreparedStatement pst = conn.prepareStatement( sql ) )
@@ -1355,7 +1399,7 @@ public boolean exist_designacao_produto(BDConexao conexao, String designacao) {
                 + ") pr ON pr.fk_produto = p.codigo "
                 + "LEFT JOIN produto_imposto pi ON pi.fk_produto = p.codigo "
                 + "LEFT JOIN imposto i ON i.pk_imposto = pi.fk_imposto "
-                + "WHERE t.designacao = ? "
+                + "WHERE t.designacao = ? AND p.status <> 'Desactivo' "
                 + "GROUP BY p.codigo, p.designacao, t.designacao, pr.preco_compra, pr.preco_venda, pr.preco_medio;";
 
         try ( PreparedStatement pst = conn.prepareStatement( sql ) )
@@ -1401,7 +1445,7 @@ public boolean exist_designacao_produto(BDConexao conexao, String designacao) {
                 + "            WHERE s.cod_produto_codigo = p.codigo AND s.cod_armazem = ?) AS qtd_existente "
                 + "FROM tb_produto p "
                 + "JOIN tb_tipo_produto tp ON tp.codigo = p.cod_Tipo_Produto "
-                + "WHERE p.codigo_manual = ? "
+                + "WHERE p.codigo_manual = ? AND p.status <> 'Desactivo' "
                 + "  AND EXISTS (SELECT 1 FROM tb_stock s2 WHERE s2.cod_produto_codigo = p.codigo AND s2.cod_armazem = ?) "
                 + "ORDER BY p.designacao ASC";
 
@@ -1449,7 +1493,7 @@ public boolean exist_designacao_produto(BDConexao conexao, String designacao) {
                 + "            WHERE s.cod_produto_codigo = p.codigo AND s.cod_armazem = ?) AS qtd_existente "
                 + "FROM tb_produto p "
                 + "JOIN tb_tipo_produto tp ON tp.codigo = p.cod_Tipo_Produto "
-                + "WHERE p.codBarra = ? "
+                + "WHERE p.codBarra = ? AND p.status <> 'Desactivo' "
                 + "  AND EXISTS (SELECT 1 FROM tb_stock s2 WHERE s2.cod_produto_codigo = p.codigo AND s2.cod_armazem = ?) "
                 + "ORDER BY p.designacao ASC";
 
@@ -1511,7 +1555,7 @@ public boolean exist_designacao_produto(BDConexao conexao, String designacao) {
                 + ") pr ON pr.fk_produto = p.codigo "
                 + "LEFT JOIN produto_imposto pi ON pi.fk_produto = p.codigo "
                 + "LEFT JOIN imposto i ON i.pk_imposto = pi.fk_imposto "
-                + "WHERE p.codigo_manual = ? "
+                + "WHERE p.codigo_manual = ? AND p.status <> 'Desactivo' "
                 + "GROUP BY p.codigo, p.designacao, t.designacao, pr.preco_compra, pr.preco_venda, pr.preco_medio";
 
         try ( PreparedStatement pst = conn.prepareStatement( sql ) )
@@ -1552,6 +1596,58 @@ public boolean exist_designacao_produto(BDConexao conexao, String designacao) {
 //        .getSingleResult();
 //}
 
+
+    /** Produto pelo código de barras (só código, designação e código de barras). */
+    public TbProduto findProdutoByCodigoBarra( String codigoBarra )
+    {
+        String sql = "SELECT * FROM tb_produto WHERE codBarra = ? LIMIT 1";
+        try ( PreparedStatement ps = conexao.getConnectionAtiva().prepareStatement( sql ) )
+        {
+            ps.setString( 1, codigoBarra );
+            try ( ResultSet rs = ps.executeQuery() )
+            {
+                if ( rs.next() )
+                {
+                    TbProduto produto = new TbProduto();
+                    produto.setCodigo( rs.getInt( "codigo" ) );
+                    produto.setDesignacao( rs.getString( "designacao" ) );
+                    produto.setCodBarra( rs.getString( "codBarra" ) );
+                    return produto;
+                }
+            }
+        }
+        catch ( SQLException e )
+        {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    /** Produto pela designação exacta (só código, designação e código de barras). */
+    public TbProduto findProdutoByDesignacao( String designacao )
+    {
+        String sql = "SELECT * FROM tb_produto WHERE designacao = ? LIMIT 1";
+        try ( PreparedStatement ps = conexao.getConnectionAtiva().prepareStatement( sql ) )
+        {
+            ps.setString( 1, designacao );
+            try ( ResultSet rs = ps.executeQuery() )
+            {
+                if ( rs.next() )
+                {
+                    TbProduto produto = new TbProduto();
+                    produto.setCodigo( rs.getInt( "codigo" ) );
+                    produto.setDesignacao( rs.getString( "designacao" ) );
+                    produto.setCodBarra( rs.getString( "codBarra" ) );
+                    return produto;
+                }
+            }
+        }
+        catch ( SQLException e )
+        {
+            e.printStackTrace();
+        }
+        return null;
+    }
 
     public static void main( String[] args )
     {

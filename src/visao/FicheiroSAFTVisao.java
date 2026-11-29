@@ -699,7 +699,7 @@ public class FicheiroSAFTVisao extends javax.swing.JFrame
                             AGT_SAFT_STATUS_CASH_VAT_SCHEME_INDICATOR = "0";
                             AGT_SAFT_STATUS_THIRD_PARTIES_BILLING_INDICATOR = "0";
                             AGT_SAFT_INVOICE_SOURCE_ID = getStringValidaNomeUSuario( venda.getCodigoUsuario().getNome() );
-                            AGT_SAFT_INVOICE_SYSTEM_ENTRY_DATE = formateDate( YYYY_MM_DD_T_HH_MM_SS, venda.getDataVenda() );
+                            AGT_SAFT_INVOICE_SYSTEM_ENTRY_DATE = formateDate( YYYY_MM_DD_T_HH_MM_SS, venda.getDataEntradaSistema() );
                             AGT_SAFT_INVOICE_CUSTOMER_ID = String.valueOf( venda.getCodigoCliente().getCodigo() );
 
                             buffer.append( "<Invoice>" );
@@ -994,7 +994,7 @@ public class FicheiroSAFTVisao extends javax.swing.JFrame
                             AGT_SAFT_STATUS_CASH_VAT_SCHEME_INDICATOR = "0";
                             AGT_SAFT_STATUS_THIRD_PARTIES_BILLING_INDICATOR = "0";
                             AGT_SAFT_INVOICE_SOURCE_ID = getStringValidaNomeUSuario( workDocument.getCodigoUsuario().getNome() + " " + workDocument.getCodigoUsuario().getSobreNome() );
-                            AGT_SAFT_INVOICE_SYSTEM_ENTRY_DATE = formateDate( YYYY_MM_DD_T_HH_MM_SS, workDocument.getDataVenda() );
+                            AGT_SAFT_INVOICE_SYSTEM_ENTRY_DATE = formateDate( YYYY_MM_DD_T_HH_MM_SS, workDocument.getDataEntradaSistema() );
                             AGT_SAFT_INVOICE_CUSTOMER_ID = String.valueOf( workDocument.getCodigoCliente().getCodigo() );
 
                             buffer.append( "<WorkDocument>" );
@@ -1207,7 +1207,7 @@ public class FicheiroSAFTVisao extends javax.swing.JFrame
                             String usuario = getStringValidaNomeUSuario( recibo.getCodigoUsuario().getNome() + " " + recibo.getCodigoUsuario().getSobreNome() );;
                             AGT_PAYMENT_SOURCE_ID = getStringValidaNomeUSuario( usuario );
                             AGT_SOURCE_PAYMENT = "P";
-                            AGT_SYSTEM_ENTRY_DATE = formateDate( YYYY_MM_DD_T_HH_MM_SS, recibo.getDataVenda() );
+                            AGT_SYSTEM_ENTRY_DATE = formateDate( YYYY_MM_DD_T_HH_MM_SS, recibo.getDataEntradaSistema() );
                             AGT_CUSTOMER_ID = String.valueOf( recibo.getCodigoCliente().getCodigo() );
                             linhas_amortizacao = amortizacaoDividasController.findAllByCodRef( recibo.getCodFact() );
 

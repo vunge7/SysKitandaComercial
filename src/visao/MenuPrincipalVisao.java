@@ -101,7 +101,11 @@ public class MenuPrincipalVisao extends javax.swing.JFrame
         {
             e.printStackTrace();
         }
+        // registo de actividade: só o administrador o vê (antes do layout, para entrar na barra lateral)
+        adicionarVerLogs();
         util.ui.LayoutSeguro.aplicar( this, "Menu principal", this::montarLayoutWeb );
+        // fechos de caixa: envio automático por e-mail / WhatsApp (como no modo SAFT)
+        comercial.caixa.MenuFechos.iniciarAgendadores();
     }
 
     public void busca_permissao()
@@ -139,8 +143,41 @@ public class MenuPrincipalVisao extends javax.swing.JFrame
         {
             e.printStackTrace();
         }
-        util.ui.PaginaMenuWeb pagina = new util.ui.PaginaMenuWeb( "Gestão Comercial",
-                "Seleccione um módulo para começar.", new javax.swing.JLabel( nome ), perfil );
+        // nome, ícones e frase do negócio (Comercial, Ginásio, Centro Infantil, Prestação de Serviços...)
+        util.ui.Tema.Negocio negocio = util.ui.Tema.actual();
+        util.ui.MenuWeb.Simbolo[] simbolos = util.ui.Tema.simbolosModulos( negocio );
+        util.ui.PaginaMenuWeb pagina = new util.ui.PaginaMenuWeb( util.ui.Tema.area(),
+                util.ui.Tema.descricao( negocio ) + " · seleccione um módulo para começar.",
+                new javax.swing.JLabel( nome ), perfil );
+
+        // ---- relatórios novos (tabela no ecrã + iReport), no grupo "Relatórios e Mapas"
+        javax.swing.JMenuItem jmVendasPorClienteNovo = new javax.swing.JMenuItem( "Vendas por cliente (tabela e mapa)" );
+        jmVendasPorClienteNovo.addActionListener( e -> comercial.relatorios.VendasClientesVisao.abrir( this, BDConexao.getInstancia() ) );
+        jmenuRelatorios.insert( jmVendasPorClienteNovo, 0 );
+        // lotes e validades (Farmácia e Bens Alimentares)
+        if ( comercial.controller.LoteProdutoUtil.negocioActualUsaLotes() )
+        {
+            javax.swing.JMenuItem jmLotesExpirar = new javax.swing.JMenuItem( "Lotes a expirar" );
+            jmLotesExpirar.addActionListener( e -> new util.FrmLotesAExpirar( conexao ).setVisible( true ) );
+            jmenuRelatorios.insert( jmLotesExpirar, 1 );
+        }
+        if ( comercial.mensalidade.Mensalidades.activo() )
+        {
+            javax.swing.JMenuItem jmDevedores = new javax.swing.JMenuItem( "Controlo de devedores (mensalidades)" );
+            jmDevedores.addActionListener( e -> comercial.mensalidade.DevedoresVisao.abrir( this, BDConexao.getInstancia() ) );
+            jmenuRelatorios.insert( jmDevedores, 1 );
+            javax.swing.JMenuItem jmMultas = new javax.swing.JMenuItem( "Relatório de multas (mensalidades)" );
+            jmMultas.addActionListener( e -> comercial.mensalidade.MultasRelatorioVisao.abrir( this, BDConexao.getInstancia() ) );
+            jmenuRelatorios.insert( jmMultas, 2 );
+        }
+
+        // ---- lavandaria: o cartão "Gestão Comercial" abre este menu (e não o MenuPrincipalLavandariaVisao)
+        final boolean lavandaria = negocio == util.ui.Tema.Negocio.LAVANDARIA;
+        if ( lavandaria )
+        {
+            pagina.grupo( "Lavandaria" );
+            pagina.item( botaoMenuLavandaria(), "Menu Lavandaria" );
+        }
 
         // ---- barra lateral: um grupo por menu, com os itens (e submenus)
         java.util.Map<javax.swing.JMenu, String> grupos = new java.util.LinkedHashMap<>();
@@ -156,9 +193,20 @@ public class MenuPrincipalVisao extends javax.swing.JFrame
             pagina.grupo( g.getValue() );
             adicionarItensLateral( pagina, g.getKey() );
         }
+        // fechos de caixa e envio de relatórios por e-mail / WhatsApp (como na gestão hoteleira)
+        comercial.caixa.MenuFechos.adicionarAPagina( pagina, this, cod_utilizador );
+        // indicadores do negócio (vendas, gráfico, mais vendidos): só administradores
+        if (util.ui.PainelNegocio.podeVer(cod_utilizador)) {
+            pagina.painel(new util.ui.PainelNegocio(false));
+        }
 
         // ---- cartões dos módulos principais
-        pagina.cartao( espelho( jmVenda ), util.ui.MenuWeb.Simbolo.CARTEIRA, "Venda",
+        if ( lavandaria )
+        {
+            pagina.cartao( botaoMenuLavandaria(), util.ui.MenuWeb.Simbolo.LAVANDARIA, "Menu Lavandaria",
+                    "Recolha, entrega e caixa" );
+        }
+        pagina.cartao( espelho( jmVenda ), lavandaria ? util.ui.MenuWeb.Simbolo.CARRINHO : simbolos[0], "Venda",
                 "Facturação e ponto de venda" );
         pagina.cartao( espelho( jmFrontOffice ), util.ui.MenuWeb.Simbolo.TALHERES, "Front Office",
                 "Mesas, pedidos e vendas ao balcão" );
@@ -168,16 +216,46 @@ public class MenuPrincipalVisao extends javax.swing.JFrame
                 "Entradas em stock" );
         pagina.cartao( espelho( jmSaidasProdutos ), util.ui.MenuWeb.Simbolo.PRANCHETA, "Saídas de Produtos",
                 "Saídas e consumos de stock" );
-        pagina.cartao( espelho( jmProduto ), util.ui.MenuWeb.Simbolo.SINO, "Produtos",
+        pagina.cartao( espelho( jmProduto ), simbolos[2], "Produtos",
                 "Cadastro de produtos e serviços" );
-        pagina.cartao( espelho( jmCadastroCliente ), util.ui.MenuWeb.Simbolo.CALENDARIO, "Clientes",
+        pagina.cartao( espelho( jmCadastroCliente ), simbolos[1], "Clientes",
                 "Cadastro de clientes" );
         pagina.cartao( espelho( jmProcessarRecibo ), util.ui.MenuWeb.Simbolo.CARTEIRA, "Recibos",
                 "Processar recibos de factura" );
         pagina.cartao( espelho( jmListarProdutosStock ), util.ui.MenuWeb.Simbolo.GRAFICO, "Inventário",
                 "Existências por armazém" );
-        pagina.cartao( espelho( jmTodasVendas ), util.ui.MenuWeb.Simbolo.GRAFICO, "Relatório de Vendas",
+        pagina.cartao( espelho( jmTodasVendas ), simbolos[3], "Relatório de Vendas",
                 "Vendas por intervalo de datas" );
+
+        // ---- mensalidades (Ginásio, Centro Infantil, Prestação de Serviço): devedores e alertas de renovação
+        if ( comercial.mensalidade.Mensalidades.activo() )
+        {
+            javax.swing.JButton devedores = new javax.swing.JButton( "Controlo de devedores" );
+            devedores.addActionListener( e -> comercial.mensalidade.DevedoresVisao.abrir( this, BDConexao.getInstancia() ) );
+            pagina.cartao( devedores, util.ui.MenuWeb.Simbolo.CARTEIRA, "Devedores",
+                    "Mensalidades em atraso e a vencer" );
+            pagina.grupo( "Mensalidades" );
+            javax.swing.JButton itemDevedores = new javax.swing.JButton( "Controlo de devedores" );
+            itemDevedores.addActionListener( e -> comercial.mensalidade.DevedoresVisao.abrir( this, BDConexao.getInstancia() ) );
+            pagina.item( itemDevedores, "Controlo de devedores" );
+            javax.swing.JButton itemEstado = new javax.swing.JButton( "Estado dos clientes" );
+            itemEstado.addActionListener( e -> comercial.mensalidade.EstadoClientesDialog.abrir( this, BDConexao.getInstancia() ) );
+            pagina.item( itemEstado, "Estado dos clientes (cartões)" );
+            javax.swing.JButton itemInscricoes = new javax.swing.JButton( "Inscrições" );
+            itemInscricoes.addActionListener( e -> comercial.mensalidade.InscricoesVisao.abrir( this, BDConexao.getInstancia() ) );
+            pagina.item( itemInscricoes, "Desistências e reactivações" );
+            javax.swing.JButton itemMultas = new javax.swing.JButton( "Multas" );
+            itemMultas.addActionListener( e -> comercial.mensalidade.ConfigMultasVisao.abrir( this, BDConexao.getInstancia() ) );
+            pagina.item( itemMultas, "Regras das multas" );
+            javax.swing.JButton itemRelMultas = new javax.swing.JButton( "Relatório de multas" );
+            itemRelMultas.addActionListener( e -> comercial.mensalidade.MultasRelatorioVisao.abrir( this, BDConexao.getInstancia() ) );
+            pagina.item( itemRelMultas, "Relatório de multas" );
+            javax.swing.JButton itemAlertas = new javax.swing.JButton( "Alertas de renovação" );
+            itemAlertas.addActionListener( e -> comercial.mensalidade.AlertasMensalidade.verificarAgora( true ) );
+            pagina.item( itemAlertas, "Ver alertas de renovação" );
+            // alertas de hora a hora (configuráveis no controlo de devedores)
+            comercial.mensalidade.AlertasMensalidade.iniciar( this );
+        }
 
         // ---- sair: o mesmo item "Sair" do menu Ficheiro
         javax.swing.JButton sair = new javax.swing.JButton( jMenuItem3.getText() );
@@ -202,6 +280,63 @@ public class MenuPrincipalVisao extends javax.swing.JFrame
         }
         setJMenuBar( null );
         pagina.montar( this, "SysKitanda Comercial  ·  Gestão Comercial", 5 );
+    }
+
+    /** Abre o menu da lavandaria (recolha, entrega e o resto); segue a permissão "Front Office". */
+    /** "Ver Logs" (registo de actividade) no menu Sistema, só para administradores. */
+    private void adicionarVerLogs()
+    {
+        try
+        {
+            entity.TbUsuario u = usuarioDao.findTbUsuario( this.cod_utilizador );
+            if ( u == null || u.getIdTipoUsuario() == null
+                    || !DVML.COD_TIPO_USUARIO_ADMINISTRADOR.equals( u.getIdTipoUsuario().getIdTipoUsuario() ) )
+            {
+                return;
+            }
+        }
+        catch ( Exception e )
+        {
+            e.printStackTrace();
+            return;
+        }
+        javax.swing.JMenuItem verLogs = new javax.swing.JMenuItem( "Ver Logs" );
+        verLogs.addActionListener( e ->
+        {
+            try
+            {
+                visao.log.LogActividadeVisao janela = new visao.log.LogActividadeVisao( conexao );
+                janela.setVisible( true );
+                janela.toFront();
+            }
+            catch ( Throwable t )
+            {
+                t.printStackTrace();
+                javax.swing.JOptionPane.showMessageDialog( this, "Não foi possível abrir o Registo de Actividades:\n" + t,
+                        "Ver Logs", javax.swing.JOptionPane.ERROR_MESSAGE );
+            }
+        } );
+        jMenu3.add( verLogs );
+    }
+
+    private javax.swing.JButton botaoMenuLavandaria()
+    {
+        final javax.swing.JButton b = new javax.swing.JButton( "Menu Lavandaria" );
+        b.addActionListener( e ->
+        {
+            try
+            {
+                JanelaFrontOfficeLavandariaVisao.abrir( cod_utilizador );
+            }
+            catch ( RuntimeException ex )
+            {
+                ex.printStackTrace();
+                javax.swing.JOptionPane.showMessageDialog( this, "Não foi possível abrir o menu da lavandaria:\n" + ex.getMessage() );
+            }
+        } );
+        b.setEnabled( jmFrontOffice.isEnabled() );
+        jmFrontOffice.addPropertyChangeListener( "enabled", e -> b.setEnabled( jmFrontOffice.isEnabled() ) );
+        return b;
     }
 
     /** Todos os itens (também os dos submenus) da barra de menus original. */
@@ -2035,7 +2170,7 @@ public class MenuPrincipalVisao extends javax.swing.JFrame
         {
             // TODO add your handling code here:
 
-            new ProdutosVisao( this, rootPaneCheckingEnabled, cod_utilizador, this.conexao ).setVisible( true );
+            new visao.produto.ProdutosModernoVisao( this, rootPaneCheckingEnabled, cod_utilizador, this.conexao ).setVisible( true );
         }
         catch ( Exception ex )
         {

@@ -181,6 +181,12 @@ public class TbDadosInstituicao implements Serializable {
     private String janelaServico;
     @Column(name = "impressora_sala")
     private String impressoraSala;
+    // impressora da gaveta do dinheiro (restaurante: botão "Abrir gaveta")
+    @Column(name = "impressora_caixa")
+    private String impressoraCaixa;
+    // ENUM('Abrir','Esconder'): ecrã do cliente (preços) no segundo monitor da gestão de mesas
+    @Column(name = "segundo_monitor")
+    private String segundoMonitor;
     @Column(name = "prazo_proforma")
     private Integer prazoProforma;
     @Column(name = "desactivar_lugares")
@@ -358,6 +364,22 @@ public class TbDadosInstituicao implements Serializable {
 
     public void setImpressoraSala(String impressoraSala) {
         this.impressoraSala = impressoraSala;
+    }
+
+    public String getImpressoraCaixa() {
+        return impressoraCaixa;
+    }
+
+    public void setImpressoraCaixa(String impressoraCaixa) {
+        this.impressoraCaixa = impressoraCaixa;
+    }
+
+    public String getSegundoMonitor() {
+        return segundoMonitor;
+    }
+
+    public void setSegundoMonitor(String segundoMonitor) {
+        this.segundoMonitor = segundoMonitor;
     }
 
     public String getTelefone() {

@@ -325,6 +325,30 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
         instalarLimpezaConsumidorFinal();
 
+        // ginásio / restaurante: botão "Pedidos" (consumos abertos, pagos no fim) e a tecla F6
+        instalarPedidosGinasio();
+
+        // F9: estado das mensalidades de todos os clientes (cartões verde/laranja/vermelho)
+        caixaSilenciarMensalidades = null;
+        if (comercial.mensalidade.Mensalidades.activo()) {
+            comercial.mensalidade.BotaoMensalidades.instalarTecla(getRootPane());
+            caixaSilenciarMensalidades = comercial.mensalidade.AlertasMensalidade.criarCaixaSilenciar();
+        }
+
+        // F8: todas as mensalidades do cliente da venda numa só janela (meses vencidos já escolhidos).
+        // Só nos negócios com mensalidades (Ginásio, Centro Infantil, Prestação de Serviço).
+        if (comercial.mensalidade.Mensalidades.activo()) {
+            getRootPane().getInputMap(javax.swing.JComponent.WHEN_IN_FOCUSED_WINDOW)
+                    .put(javax.swing.KeyStroke.getKeyStroke("F8"), "mensalidadesCliente");
+            getRootPane().getActionMap().put("mensalidadesCliente", new javax.swing.AbstractAction() {
+                @Override
+                public void actionPerformed(java.awt.event.ActionEvent e) {
+                    comercial.mensalidade.MensalidadesClienteDialog.abrir(
+                            javax.swing.SwingUtilities.getWindowAncestor(getRootPane()), getIdCliente(), conexao);
+                }
+            });
+        }
+
         util.ui.LayoutSeguro.aplicar( this, "Vendas", this::montarLayoutWeb );
     }
 
@@ -362,6 +386,651 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
     // initComponents: componentes, eventos e regras são os mesmos; o .form
     // fica com o desenho antigo.
     // =====================================================================
+    // =====================================================================
+    // GINÁSIO: pedidos dos clientes durante o treino (2026-11-21)
+    // =====================================================================
+    /** Pedidos do ginásio que estão na tabela desta venda: id do pedido -> código do produto. */
+    private static final java.util.Map<Integer, Integer> pedidosGinasioNaVenda = new java.util.LinkedHashMap<>();
+    private static comercial.ginasio.BotaoPedidos botaoPedidosGinasio;
+    private javax.swing.Timer temporizadorPedidosGinasio;
+
+    /** Só no negócio Ginásio: botão "Pedidos" (com contador) ao lado da caixa do cliente e a tecla F6. */
+    private void instalarPedidosGinasio() {
+        // "Pedidos" (consumos abertos, pagos no fim): só Ginásio e Restaurante/Bar
+        util.ui.Tema.Negocio negocioPedidos = dadosInstituicao == null ? null
+                : util.ui.Tema.deTexto(dadosInstituicao.getNegocio());
+        if (negocioPedidos != util.ui.Tema.Negocio.GINASIO
+                && negocioPedidos != util.ui.Tema.Negocio.RESTAURANTE) {
+            return;
+        }
+        try (java.sql.Connection cn = BDConexao.novaLigacao()) {
+            comercial.ginasio.PedidosGinasio.garantirEstrutura(cn);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return;
+        }
+        pedidosGinasioNaVenda.clear();
+        botaoPedidosGinasio = new comercial.ginasio.BotaoPedidos();
+        botaoPedidosGinasio.addActionListener(e -> abrirPedidosGinasio());
+        // FE: o botão vai para o painel lateral do layout web (extrasClienteGinasio)
+
+        getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("F6"), "pedidosGinasio");
+        getRootPane().getActionMap().put("pedidosGinasio", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                abrirPedidosGinasio();
+            }
+        });
+
+        // outros postos também registam pedidos: o contador actualiza-se sozinho
+        temporizadorPedidosGinasio = new javax.swing.Timer(45000, e -> actualizarContadorPedidosGinasio());
+        temporizadorPedidosGinasio.start();
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                temporizadorPedidosGinasio.stop();
+            }
+        });
+        actualizarContadorPedidosGinasio();
+    }
+
+    /** Número de clientes com pedidos em aberto (sem os que já estão nesta venda), lido em segundo plano. */
+    private static void actualizarContadorPedidosGinasio() {
+        final comercial.ginasio.BotaoPedidos botao = botaoPedidosGinasio;
+        if (botao == null) {
+            return;
+        }
+        final java.util.Set<Integer> excluir = new java.util.HashSet<>(pedidosGinasioNaVenda.keySet());
+        new javax.swing.SwingWorker<Integer, Void>() {
+            @Override
+            protected Integer doInBackground() throws Exception {
+                return comercial.ginasio.PedidosGinasio.contarClientes(excluir);
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    botao.setContagem(get());
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        }.execute();
+    }
+
+    private void abrirPedidosGinasio() {
+        // com o Consumidor Final a janela abre sem cliente (só para ver/facturar pedidos);
+        // registar pedidos em nome do Consumidor Final é barrado dentro da própria janela
+        Object seleccionado = cmbCliente.getSelectedItem();
+        String nomeCliente = seleccionado == null ? "" : seleccionado.toString().trim();
+        int idCliente = 0;
+        if (!nomeCliente.isEmpty() && !comercial.ginasio.PedidosGinasio.ehConsumidorFinal(nomeCliente)) {
+            idCliente = getIdCliente();
+        }
+        String operador = "";
+        try {
+            operador = ((TbUsuario) usuariosController.findById(cod_usuario)).getNome();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        int armazem;
+        try {
+            armazem = getCodigoArmazem();
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Seleccione o armazém da venda.", "Pedidos", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        new comercial.ginasio.PedidosGinasioDialog(this, cod_usuario, operador, armazem, idCliente, nomeCliente,
+                new java.util.HashSet<>(pedidosGinasioNaVenda.keySet()), this::receberPedidosGinasio).setVisible(true);
+        actualizarContadorPedidosGinasio();
+        txtCodigoBarra.requestFocusInWindow();
+    }
+
+    /**
+     * "Adicionar à facturação": junta os pedidos (somados por produto) à
+     * tabela da venda, com o cliente deles. Um produto que já esteja na tabela
+     * fica com a quantidade somada. Devolve os ids dos pedidos que entraram.
+     */
+    private java.util.List<Integer> receberPedidosGinasio(int idCliente, String nomeCliente,
+            java.util.List<comercial.ginasio.PedidosGinasio.Pedido> pedidos) {
+        java.util.List<Integer> aceites = new java.util.ArrayList<>();
+        String actual = cmbCliente.getSelectedItem() == null ? "" : cmbCliente.getSelectedItem().toString().trim();
+        if (!pedidosGinasioNaVenda.isEmpty() && !comercial.ginasio.PedidosGinasio.ehConsumidorFinal(actual)
+                && !actual.equalsIgnoreCase(nomeCliente.trim())) {
+            int r = JOptionPane.showConfirmDialog(this, "A venda já tem pedidos de " + actual + ".\n"
+                    + "Juntar também os pedidos de " + nomeCliente + " na mesma factura (em nome de " + actual + ")?",
+                    "Pedidos", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+            if (r != JOptionPane.YES_OPTION) {
+                return aceites;
+            }
+        } else if (!actual.equalsIgnoreCase(nomeCliente.trim())) {
+            seleccionarClienteNaVenda(nomeCliente);
+        }
+
+        // somados por produto, pela ordem do primeiro pedido
+        java.util.Map<Integer, java.util.List<comercial.ginasio.PedidosGinasio.Pedido>> porProduto = new java.util.LinkedHashMap<>();
+        for (comercial.ginasio.PedidosGinasio.Pedido p : pedidos) {
+            porProduto.computeIfAbsent(p.idProduto, k -> new java.util.ArrayList<>()).add(p);
+        }
+        java.util.List<String> falhas = new java.util.ArrayList<>();
+        for (java.util.Map.Entry<Integer, java.util.List<comercial.ginasio.PedidosGinasio.Pedido>> e : porProduto.entrySet()) {
+            int codigo = e.getKey();
+            double q = 0;
+            for (comercial.ginasio.PedidosGinasio.Pedido p : e.getValue()) {
+                q += p.quantidade;
+            }
+            double antes = quantidadeNaTabelaVenda(codigo);
+            boolean entrou;
+            try {
+                if (antes > 0) {
+                    entrou = somarQuantidadeNaTabelaVenda(codigo, antes + q);
+                } else {
+                    txtQuatindade.setText(q == Math.rint(q) ? String.valueOf((long) q) : String.valueOf(q));
+                    accao_codigo_interno_enter_busca_exterior(codigo); // FE: a quantidade vai em txtQuatindade
+                    entrou = quantidadeNaTabelaVenda(codigo) >= q - 0.0001;
+                }
+            } catch (Exception ex) {
+                ex.printStackTrace();
+                entrou = false;
+            }
+            if (entrou) {
+                for (comercial.ginasio.PedidosGinasio.Pedido p : e.getValue()) {
+                    pedidosGinasioNaVenda.put(p.id, codigo);
+                    aceites.add(p.id);
+                }
+            } else {
+                falhas.add("• " + e.getValue().get(0).designacao);
+            }
+        }
+        txtQuatindade.setText("1");
+        if (!falhas.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Estes pedidos não entraram na venda (stock insuficiente ou produto indisponível):\n"
+                    + String.join("\n", falhas) + "\n\nContinuam em aberto nos pedidos do cliente.",
+                    "Pedidos", JOptionPane.WARNING_MESSAGE);
+        }
+        actualizarContadorPedidosGinasio();
+        return aceites;
+    }
+
+    private void seleccionarClienteNaVenda(String nome) {
+        boolean existe = false;
+        for (int i = 0; i < cmbCliente.getItemCount(); i++) {
+            if (String.valueOf(cmbCliente.getItemAt(i)).trim().equalsIgnoreCase(nome.trim())) {
+                existe = true;
+                break;
+            }
+        }
+        if (!existe) {
+            // a lista pode estar filtrada pelas iniciais (ou o cliente ser novo)
+            cmbCliente.setModel(new DefaultComboBoxModel(clientesController.getVector()));
+        }
+        cmbCliente.setSelectedItem(nome);
+    }
+
+    /** Soma das quantidades do produto nas linhas da venda (0 se não estiver). */
+    private static double quantidadeNaTabelaVenda(int codigo) {
+        DefaultTableModel modelo = (DefaultTableModel) table.getModel();
+        double q = 0;
+        for (int i = 0; i < modelo.getRowCount(); i++) {
+            if (String.valueOf(codigo).equals(String.valueOf(modelo.getValueAt(i, 0)).trim())) {
+                try {
+                    q += Double.parseDouble(String.valueOf(modelo.getValueAt(i, 4)).trim());
+                } catch (NumberFormatException e) {
+                    // linha a meio de edição
+                }
+            }
+        }
+        return q;
+    }
+
+    /** Põe a quantidade total na linha do produto (se houver stock), com os totais recalculados. */
+    private static boolean somarQuantidadeNaTabelaVenda(int codigo, double novaQuantidade) {
+        DefaultTableModel modelo = (DefaultTableModel) table.getModel();
+        int linha = -1;
+        for (int i = 0; i < modelo.getRowCount(); i++) {
+            if (String.valueOf(codigo).equals(String.valueOf(modelo.getValueAt(i, 0)).trim())) {
+                linha = i;
+                break;
+            }
+        }
+        if (linha < 0) {
+            return false;
+        }
+        if (table.isEditing() && table.getCellEditor() != null) {
+            table.getCellEditor().stopCellEditing();
+        }
+        TbProduto produto = (TbProduto) produtosController.findById(codigo);
+        TbTipoProduto tipo = (TbTipoProduto) tipoProdutoController.findById(produto.getCodTipoProduto().getCodigo());
+        boolean servico = tipo.getFkFamilia().getPkFamilia() == DVML.COD_SERVICO;
+        if (!servico && isStocavel(produto.getStocavel()) && !possivel_quantidade(codigo, novaQuantidade)) {
+            return false;
+        }
+        double desconto = 0;
+        try {
+            desconto = Double.parseDouble(String.valueOf(modelo.getValueAt(linha, 5)));
+        } catch (NumberFormatException e) {
+            // sem desconto
+        }
+        linha_actual = linha;
+        modelo.setValueAt(novaQuantidade, linha, 4);
+        actuazlizar_quantidade_tabela_formulario(String.valueOf(novaQuantidade), desconto);
+        setTotalRetencao();
+        setTotalPagar();
+        setTotalPagarGeral();
+        calculaTotalIVA();
+        valor_por_extenco();
+        return true;
+    }
+
+    /**
+     * Pedidos do ginásio na venda: a factura tem de ficar em nome de um cliente
+     * cadastrado, nunca do Consumidor Final. Avisa e devolve false se não estiver.
+     */
+    private static boolean clientePedidosGinasioValido(boolean avisar) {
+        boolean temPedidos = false;
+        for (Integer codigo : pedidosGinasioNaVenda.values()) {
+            if (quantidadeNaTabelaVenda(codigo) > 0) {
+                temPedidos = true;
+                break;
+            }
+        }
+        Object cliente = cmbCliente.getSelectedItem();
+        if (!temPedidos || !comercial.ginasio.PedidosGinasio.ehConsumidorFinal(cliente == null ? null : cliente.toString())) {
+            return true;
+        }
+        if (avisar) {
+            JOptionPane.showMessageDialog(null, "Esta venda tem pedidos do ginásio: a factura tem de ficar em nome\n"
+                    + "de um cliente cadastrado, não do Consumidor Final.\n\nEscolha o cliente dos pedidos.",
+                    "Pedidos do ginásio", JOptionPane.WARNING_MESSAGE);
+        }
+        return false;
+    }
+
+    /**
+     * Na transacção da venda: dá baixa (FACTURADO) dos pedidos do ginásio cujos
+     * produtos continuam na tabela. Se o operador tirou a linha de um produto,
+     * os pedidos dele ficam em aberto. Proformas não dão baixa.
+     */
+    private static void marcarPedidosGinasioFacturados(BDConexao transaccao, int idVenda) throws SQLException {
+        if (pedidosGinasioNaVenda.isEmpty() || getIdDocumento() == DVML.DOC_FACTURA_PROFORMA_PP) {
+            return;
+        }
+        if (!clientePedidosGinasioValido(false)) {
+            throw new SQLException("os pedidos do ginásio não podem ser facturados ao Consumidor Final");
+        }
+        java.util.List<Integer> ids = new java.util.ArrayList<>();
+        for (java.util.Map.Entry<Integer, Integer> e : pedidosGinasioNaVenda.entrySet()) {
+            if (quantidadeNaTabelaVenda(e.getValue()) > 0) {
+                ids.add(e.getKey());
+            }
+        }
+        comercial.ginasio.PedidosGinasio.marcarFacturados(transaccao.getConnectionAtiva(), ids, idVenda);
+    }
+
+    /** "Silenciar alarme" das mensalidades (só nos negócios com mensalidades). */
+    private static java.awt.Component caixaSilenciarMensalidades;
+
+    /** Painel lateral: botão "Pedidos" (F6) e "Silenciar alarme", quando existem. */
+    private static javax.swing.JComponent extrasClienteGinasio() {
+        javax.swing.JPanel p = util.ui.ComponentesWeb.transparente(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 8, 0));
+        if (botaoPedidosGinasio != null) {
+            botaoPedidosGinasio.setPreferredSize(new java.awt.Dimension(120, 34));
+            botaoPedidosGinasio.setToolTipText("Pedidos dos clientes em aberto (F6)");
+            p.add(botaoPedidosGinasio);
+        }
+        if (caixaSilenciarMensalidades != null) {
+            // texto claro: o painel lateral é escuro
+            caixaSilenciarMensalidades.setForeground(new java.awt.Color(225, 232, 240));
+            caixaSilenciarMensalidades.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(12f));
+            p.add(caixaSilenciarMensalidades);
+        }
+        p.setVisible(p.getComponentCount() > 0);
+        return p;
+    }
+
+    /** Linha com valor já decidido (ex.: multa de mensalidade), sem passar pela tabela de preços. */
+    public static void adicionarLinhaComValor(int codigoProduto, String designacao, BigDecimal preco) {
+        DefaultTableModel modelo = (DefaultTableModel) table.getModel();
+        if (table.isEditing() && table.getCellEditor() != null) {
+            table.getCellEditor().stopCellEditing();
+        }
+        String unidade = "UN";
+        try {
+            TbProduto produto = (TbProduto) produtosController.findById(codigoProduto);
+            Unidade u = (Unidade) unidadesController.findById(produto.getCodUnidade().getPkUnidade());
+            unidade = u.getAbreviacao();
+        } catch (Exception semUnidade) {
+            // fica "UN"
+        }
+        BigDecimal descontoPercent = BigDecimal.ZERO;
+        BigDecimal taxaIva = BigDecimal.valueOf(getTaxaImpostoIva(codigoProduto));
+        BigDecimal taxaRet = BigDecimal.valueOf(getTaxaImpostoRet(codigoProduto));
+        BigDecimal valorIliquido = FinanceUtils.getValorIliquido(BigDecimal.ONE, preco, descontoPercent);
+        double totalComIva = FinanceUtils.getValorComIVA(1d, taxaIva.doubleValue(), valorIliquido.doubleValue(), 0d);
+        String totalRetencao = CfMethods.formatarComoMoeda(
+                MetodosUtil.getValorComRetencao(1d, taxaRet.doubleValue(), preco.doubleValue(), 0d));
+
+        int row = -1;
+        for (int i = 0; i < modelo.getRowCount(); i++) {
+            if (linhaTabelaEstaVazia(modelo, i)) {
+                row = i;
+                break;
+            }
+        }
+        if (row == -1) {
+            modelo.addRow(new Object[]{"", "", "", "", "", "", "", "", "", "", ""});
+            row = modelo.getRowCount() - 1;
+        }
+        modelo.setValueAt(codigoProduto, row, 0);
+        modelo.setValueAt(designacao, row, 1);
+        modelo.setValueAt(unidade, row, 2);
+        modelo.setValueAt(CfMethods.formatarComoMoeda(preco), row, 3);
+        modelo.setValueAt(1.0, row, 4);
+        modelo.setValueAt(descontoPercent, row, 5);
+        modelo.setValueAt(taxaIva, row, 6);
+        modelo.setValueAt(taxaRet, row, 7);
+        modelo.setValueAt(totalRetencao, row, 8);
+        modelo.setValueAt(CfMethods.formatarComoMoeda(valorIliquido), row, 9);
+        modelo.setValueAt(CfMethods.formatarComoMoeda(BigDecimal.valueOf(totalComIva)), row, 10);
+        int last = modelo.getRowCount() - 1;
+        if (!linhaTabelaEstaVazia(modelo, last)) {
+            modelo.addRow(new Object[]{"", "", "", "", "", "", "", "", "", "", ""});
+        }
+        setTotalRetencao();
+        setTotalPagar();
+        setTotalPagarGeral();
+        calculaTotalIVA();
+        valor_por_extenco();
+    }
+
+    // =====================================================================
+    // FARMÁCIA: painel de lotes (como no modo SAFT) — só mostra; a baixa por
+    // lote é feita ao gravar, dentro da transacção da venda FE
+    // =====================================================================
+    private static PainelLotesVenda painelLotes;
+
+    private void instalarPainelLotes() {
+        cmbProduto.addActionListener(e -> mostrarLotesDoArtigo());
+        txtQuatindade.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                mostrarLotesDoArtigo();
+            }
+
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                mostrarLotesDoArtigo();
+            }
+
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+            }
+        });
+        table.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                mostrarLotesDaLinha();
+            }
+        });
+    }
+
+    /** Artigo escolhido no lançamento: a quantidade já na venda ou a do campo Qtd. */
+    private void mostrarLotesDoArtigo() {
+        if (painelLotes == null) {
+            return;
+        }
+        try {
+            if (cmbProduto.getSelectedItem() == null) {
+                painelLotes.limpar();
+                return;
+            }
+            int codigo = getCodigoProduto();
+            double qtd = 0;
+            for (int i = 0; i < table.getRowCount(); i++) {
+                Object c = table.getValueAt(i, 0);
+                if (c != null && String.valueOf(c).trim().equals(String.valueOf(codigo))) {
+                    qtd += Double.parseDouble(String.valueOf(table.getValueAt(i, 4)).replace(",", "."));
+                }
+            }
+            if (qtd <= 0) {
+                String t = txtQuatindade.getText().trim();
+                qtd = t.isEmpty() ? 0 : Double.parseDouble(t.replace(",", "."));
+            }
+            if (codigo <= 0 || qtd <= 0) {
+                painelLotes.limpar();
+                return;
+            }
+            actualizarPainelLotes(codigo, String.valueOf(cmbProduto.getSelectedItem()), qtd);
+        } catch (Exception e) {
+            painelLotes.limpar();
+        }
+    }
+
+    /** Linha seleccionada na tabela da venda. */
+    private void mostrarLotesDaLinha() {
+        if (painelLotes == null) {
+            return;
+        }
+        int linha = table.getSelectedRow();
+        if (linha < 0) {
+            return;
+        }
+        try {
+            Object c = table.getValueAt(linha, 0);
+            if (c == null || String.valueOf(c).trim().isEmpty()) {
+                return;
+            }
+            actualizarPainelLotes(Integer.parseInt(String.valueOf(c).trim()), String.valueOf(table.getValueAt(linha, 1)),
+                    Double.parseDouble(String.valueOf(table.getValueAt(linha, 4)).replace(",", ".")));
+        } catch (Exception e) {
+            painelLotes.limpar();
+        }
+    }
+
+    /** Lotes disponíveis (FEFO) e quanto sai de cada um para a quantidade dada. */
+    private static void actualizarPainelLotes(int codProduto, String descricao, double qtd) throws SQLException {
+        comercial.controller.LoteController lotes = new comercial.controller.LoteController(conexao);
+        if (!lotes.existeLotes(codProduto)) {
+            painelLotes.limpar();
+            return;
+        }
+        int armazem = getCodigoArmazem();
+        List<entity.Lote> disponiveis = lotes.listarDisponiveisFEFO(codProduto, armazem);
+        if (disponiveis.isEmpty()) {
+            painelLotes.mostrarAviso(descricao, "Este produto tem lotes registados, mas não possui lotes disponíveis, "
+                    + "activos e dentro da validade no armazém selecionado.");
+            return;
+        }
+        java.util.Map<Integer, Double> aRetirar = new java.util.HashMap<>();
+        String erro = null;
+        try {
+            for (comercial.controller.LoteController.LoteFEFO item : lotes.preverBaixaFEFO(codProduto, armazem, qtd)) {
+                aRetirar.put(item.getLote().getId(), (double) item.getQuantidadeRetirar());
+            }
+        } catch (IllegalStateException e) {
+            erro = e.getMessage();
+        }
+        List<PainelLotesVenda.Linha> linhas = new java.util.ArrayList<>();
+        for (entity.Lote l : disponiveis) {
+            linhas.add(new PainelLotesVenda.Linha(l.getNumeroLote(), l.getDataValidade(), l.getQtd(),
+                    aRetirar.getOrDefault(l.getId(), 0.0)));
+        }
+        if (erro != null) {
+            painelLotes.mostrarAviso(descricao, erro, linhas);
+        } else {
+            painelLotes.mostrar(descricao, qtd, linhas);
+        }
+    }
+
+    // =====================================================================
+    // FACTURAS PENDENTES E CONSULTAS DE MESA (modo SAFT)
+    // =====================================================================
+    /** Conversão de consultas de mesa em curso: o mesmo artigo pode vir de várias consultas. */
+    public static boolean statusConversao = false;
+    /** Consultas de mesa (cod_fact) que entram na factura em curso. */
+    public static Vector<String> consultaDoc = new Vector();
+
+    /** Mesa e lugar dos pendentes (criados na primeira vez que se pendura uma venda). */
+    private static void garantirMesaPendente(BDConexao cn) {
+        try (java.sql.Statement st = cn.getConnectionAtiva().createStatement()) {
+            st.executeUpdate("INSERT IGNORE INTO tb_mesas (pk_mesas, designacao) VALUES (" + DVML.MESA_PENDENTE
+                    + ", 'MESA " + DVML.MESA_PENDENTE + "')");
+            st.executeUpdate("INSERT IGNORE INTO tb_lugares (pk_lugares, designacao) VALUES (" + DVML.LUGAR_PENDENTE
+                    + ", 'LUGAR " + DVML.LUGAR_PENDENTE + "')");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    /** Lança um artigo com a quantidade dada (pendentes, consultas de mesa). */
+    public static void accao_codigo_interno_enter_busca_exterior(int codigo, double qtd) {
+        txtQuatindade.setText(qtd == Math.rint(qtd) ? String.valueOf((long) qtd) : String.valueOf(qtd));
+        accao_codigo_interno_enter_busca_exterior(codigo);
+    }
+
+    private void procedimentoPenderFactura() {
+
+        BDConexao conexaoTransactionLocal = new BDConexao();
+
+        comercial.controller.PedidosController pedidosController = new comercial.controller.PedidosController(conexaoTransactionLocal.getConnectionAtiva());
+        comercial.controller.ItemPedidosController itemPedidosController = new comercial.controller.ItemPedidosController(conexaoTransactionLocal.getConnectionAtiva());
+        // locais: os controllers estáticos do ecrã continuam na ligação partilhada (esta fecha no fim)
+        MesasController mesasController = new MesasController(conexaoTransactionLocal);
+        LugaresController lugaresController = new LugaresController(conexaoTransactionLocal);
+
+        DocumentosController.start(conexaoTransactionLocal); // Inicia a transação
+
+        if (table.getModel().getRowCount() > 1) {
+            removerUltimaLinhaVazia();
+            try {
+                garantirMesaPendente(conexaoTransactionLocal);
+                TbMesas mesa = (TbMesas) mesasController.findById(DVML.MESA_PENDENTE);
+                System.out.println("Mesa ID: " + mesa);
+                TbLugares lugar = (TbLugares) lugaresController.findById(DVML.LUGAR_PENDENTE);
+                entity.TbPedido pedido = new entity.TbPedido();
+                pedido.setDataPedido(new Date());
+                pedido.setHoraPedido(new Date());
+                pedido.setStatusPedido(false);
+                pedido.setDeposito(0d);
+                pedido.setValorEmFalta(0d);
+                pedido.setFkMesas(mesa);
+
+                try {
+                    pedidosController.create(pedido);
+                    int lastPedidoByMesa = pedidosController.getLastPedidoByMesa(mesa.getDesignacao());
+
+                    for (int i = 0; i < table.getRowCount(); i++) {
+                        entity.TbItemPedidos itemPedidos = new entity.TbItemPedidos();
+
+                        int idProduto = Integer.parseInt(table.getModel().getValueAt(i, 0).toString());
+                        double qtd = Double.parseDouble(table.getModel().getValueAt(i, 4).toString());
+                        double preco = CfMethods.parseMoedaFormatada(table.getModel().getValueAt(i, 3).toString());
+                        double totalItem = CfMethods.parseMoedaFormatada(table.getModel().getValueAt(i, 10).toString());
+
+                        itemPedidos.setFkProdutos(new TbProduto(idProduto));
+                        itemPedidos.setFkLugares(lugar);
+                        itemPedidos.setFkPedidos(new entity.TbPedido(lastPedidoByMesa));
+                        itemPedidos.setStatusConvertido(false);
+                        itemPedidos.setStatusEnviado(false);
+                        itemPedidos.setStatusEfectuado(false);
+                        itemPedidos.setDataEntrega(new Date());
+                        itemPedidos.setObs("");
+                        itemPedidos.setQtd(qtd);
+                        itemPedidos.setPreco(preco);
+                        itemPedidos.setTotalItem(totalItem);
+
+                        try {
+                            itemPedidosController.create(itemPedidos);
+                            System.out.println("Item do pedido criado com sucesso!");
+
+                        } catch (SQLException e) {
+                            JOptionPane.showMessageDialog(null,
+                                    "Falha ao pendurar a factura",
+                                    "FALHA",
+                                    JOptionPane.ERROR_MESSAGE);
+
+                            DocumentosController.rollback(conexaoTransactionLocal);
+                            break;
+                        }
+                    }
+
+                    DocumentosController.commit(conexaoTransactionLocal);
+                    MetodosUtil.esvaziar_tabela(table);
+                    JOptionPane.showMessageDialog(null, "Factura pendurada.");
+                    inserir_uma_linha();
+
+                } catch (SQLException e) {
+                    JOptionPane.showMessageDialog(null,
+                            "Falha ao pendurar a factura",
+                            "FALHA",
+                            JOptionPane.ERROR_MESSAGE);
+
+                    System.out.println("Erro ao finalizar a pendencia., " + e.getMessage());
+                    DocumentosController.rollback(conexaoTransactionLocal);
+                }
+            } catch (Exception e) {
+                JOptionPane.showMessageDialog(null,
+                        "Falha ao pendurar a factura",
+                        "FALHA",
+                        JOptionPane.ERROR_MESSAGE);
+
+                e.printStackTrace();
+                DocumentosController.rollback(conexaoTransactionLocal);
+            }
+        } else {
+            System.out.println("NAO EXISTE ITENS NA TABELA.");
+            JOptionPane.showMessageDialog(null, "Adiciona itens na tabela");
+            DocumentosController.rollback(conexaoTransactionLocal);
+        }
+
+        conexaoTransactionLocal.close();
+
+    }
+
+    private void procedimentoCharFacturasPendentes() {
+
+        if (table.getRowCount() > 1) {
+            int opcao = JOptionPane.showConfirmDialog(null, "Existem itens na tabela deseja pendurar?");
+
+            if (opcao == JOptionPane.YES_OPTION) {
+                procedimentoPenderFactura();
+            }
+
+        } else {
+            MetodosUtil.esvaziar_tabela(FormVendaResponsivaVisaoTop.table);
+            inserir_uma_linha();
+        }
+
+        new FacturasPendentesVisao(null, rootPaneCheckingEnabled, conexao).setVisible(true);
+    }
+
+    private static void procedimentoActualizarStausConsulta() {
+        for (String doc : consultaDoc) {
+            vendasController.actualiarStatusConsulta(doc);
+        }
+        consultaDoc.clear();
+    }
+
+    /** Botões "Pendurar", "Pendentes" e "Consultas de mesa" (coluna de cobrança). */
+    private javax.swing.JComponent botoesPendentes() {
+        javax.swing.JButton pendurar = new javax.swing.JButton("Pendurar");
+        pendurar.addActionListener(e -> procedimentoPenderFactura());
+        javax.swing.JButton pendentes = new javax.swing.JButton("Pendentes");
+        pendentes.addActionListener(e -> procedimentoCharFacturasPendentes());
+        javax.swing.JButton consultas = new javax.swing.JButton("Consultas de mesa");
+        consultas.addActionListener(e -> {
+            statusConversao = true;
+            new ModalConsultasMesas(conexao).setVisible(true);
+        });
+        util.ui.ComponentesWeb.botao(pendurar, util.ui.ComponentesWeb.Variante.SECUNDARIO, null, "Guardar esta venda para continuar depois");
+        util.ui.ComponentesWeb.botao(pendentes, util.ui.ComponentesWeb.Variante.SECUNDARIO, null, "Retomar uma venda pendurada");
+        util.ui.ComponentesWeb.botao(consultas, util.ui.ComponentesWeb.Variante.SECUNDARIO, null,
+                "Facturar as consultas de mesa de um cliente");
+        javax.swing.JPanel linha = util.ui.ComponentesWeb.transparente(new java.awt.GridLayout(1, 2, 6, 0));
+        linha.add(pendurar);
+        linha.add(pendentes);
+        return util.ui.FormularioWeb.pilha(6, linha, consultas);
+    }
+
     private static final java.awt.Color CLARO_LATERAL = util.ui.Tema.claro();
 
     private void montarLayoutWeb() {
@@ -444,6 +1113,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                 campoLateral("Pesquisar pelas iniciais", txtIniciaisCliente),
                 campoCliente,
                 campoNome,
+                extrasClienteGinasio(),
                 javax.swing.Box.createVerticalStrut(4),
                 util.ui.MenuWeb.rotuloGrupo("Documento", util.ui.MenuWeb.DOURADO),
                 campoLateral("Documento", cmbTipoDocumento),
@@ -565,6 +1235,13 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         javax.swing.JPanel centro = util.ui.ComponentesWeb.transparente(new java.awt.BorderLayout(0, 8));
         centro.add(cartaoLancar, java.awt.BorderLayout.NORTH);
         centro.add(cartaoTabela, java.awt.BorderLayout.CENTER);
+        // farmácia / bens alimentares: lotes do artigo (FEFO) por baixo da tabela
+        if (dadosInstituicao != null && comercial.controller.LoteProdutoUtil.negocioUsaLotes(dadosInstituicao.getNegocio())) {
+            painelLotes = new PainelLotesVenda();
+            painelLotes.setPreferredSize(new java.awt.Dimension(100, 190));
+            centro.add(painelLotes, java.awt.BorderLayout.SOUTH);
+            instalarPainelLotes();
+        }
 
         // ---------------------------------------------------------- coluna de cobrança
         lbCodigoProduto5.setText("TOTAL A PAGAR");
@@ -622,11 +1299,13 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         for (javax.swing.JButton b : new javax.swing.JButton[]{btnFormaPagamento, btnProcessar, btnCancelar}) {
             b.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         }
-        javax.swing.JPanel botoes = util.ui.FormularioWeb.pilha(8, btnFormaPagamento, btnProcessar);
+        javax.swing.JPanel botoes = util.ui.FormularioWeb.pilha(8, btnFormaPagamento, btnProcessar, botoesPendentes());
         javax.swing.JPanel cobranca = util.ui.ComponentesWeb.transparente(new java.awt.BorderLayout(0, 10));
         cobranca.add(util.ui.FormularioWeb.pilha(8, visor, cartaoResumo), java.awt.BorderLayout.NORTH);
         cobranca.add(botoes, java.awt.BorderLayout.CENTER);
-        cobranca.add(btnCancelar, java.awt.BorderLayout.SOUTH);
+        // Ajuda: perguntas com vídeos curtos (ajuda/vendas)
+        cobranca.add(util.ui.FormularioWeb.pilha(8, util.ajuda.AjudaTopicos.botao(() -> util.ajuda.AjudaTopicos.vendas(this)), btnCancelar),
+                java.awt.BorderLayout.SOUTH);
         cobranca.setPreferredSize(new java.awt.Dimension(260, 100));
 
         // ---------------------------------------------------------- janela
@@ -780,6 +1459,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         txtQuatindade.setText("1");
         txtQuatindade.requestFocus();
         dc_data_documento.setDate(new Date());
+        actualizar_data_documento_editavel();
         mostrar_ano_economico_serie();
         lb_proximo_documento.setText("");
         txtTotalPagar.setText(CfMethods.formatarComoMoeda(0.0));
@@ -1918,10 +2598,11 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         if (validar()) {
 
             configuracaoMesComecoController = new ConfiguracaoMesComecoController(conexao.getConnectionAtiva());
-            boolean existeConfiguracaoDoCliente = configuracaoMesComecoController.existeConfiguracaoDoCliente(getIdCliente(), getCodigoProduto());
+            boolean existeConfiguracaoDoCliente = comercial.mensalidade.Mensalidades.activo()
+                    && configuracaoMesComecoController.existeConfiguracaoDoCliente(getIdCliente(), getCodigoProduto());
 
             if (existeConfiguracaoDoCliente) {
-                new MesesPagoClienteVisao(this, rootPaneCheckingEnabled,
+                new comercial.mensalidade.MesesMensalidadeDialog(this, rootPaneCheckingEnabled,
                         getIdCliente(),
                         getCodigoProduto(), conexao).setVisible(true);
             } else {
@@ -2029,6 +2710,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         mostrar_proximo_codigo_documento();
 //        actualizar_abreviacao();
         desabilitar_campos();
+        actualizar_data_documento_editavel();
         atualizarCliente1();
         atualizarDataVencimentoFA();
         setTotalPagar();
@@ -2046,6 +2728,9 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                 if (!MetodosUtil.tabela_vazia(table)) {
                     if (!validarPrecos_tabela(table)) {
                         return; // Se houver erro, não abre forma de pagamento
+                    }
+                    if (!clientePedidosGinasioValido(true)) {
+                        return; // pedidos do ginásio nunca em nome do Consumidor Final
                     }
 
                     new FormaPagamentoVisao(this, rootPaneCheckingEnabled, null, DVML.VENDA_PONTUAL_TOP, BDConexao.getInstancia()).setVisible(true);
@@ -2074,6 +2759,9 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
                 if (!validarPrecos_tabela(table)) {
                     return; // Se houver erro, não abre forma de pagamento
+                }
+                if (!clientePedidosGinasioValido(true)) {
+                    return; // pedidos do ginásio nunca em nome do Consumidor Final
                 }
 
                 new FormaPagamentoVisao(
@@ -2111,7 +2799,12 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
     private void btnCancelarActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_btnCancelarActionPerformed
     {//GEN-HEADEREND:event_btnCancelarActionPerformed
-        // TODO add your handling code here:
+        if (table.getRowCount() > 1) {
+            int opcao = JOptionPane.showConfirmDialog(null, "Existem itens na tabela deseja pendurar?");
+            if (opcao == JOptionPane.YES_OPTION) {
+                procedimentoPenderFactura();
+            }
+        }
         actualizarPrecosAntigos2();
         dispose();
     }//GEN-LAST:event_btnCancelarActionPerformed
@@ -2618,6 +3311,11 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         for (int i = modelo.getRowCount() - 1; i >= 0; i--) {
             modelo.removeRow(i);
         }
+        // ginásio: pedidos que estavam nesta venda voltam a aparecer em aberto
+        if (!pedidosGinasioNaVenda.isEmpty()) {
+            pedidosGinasioNaVenda.clear();
+            actualizarContadorPedidosGinasio();
+        }
 
     }
 
@@ -2662,7 +3360,22 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         }
 
         // Verifica se a data do documento é válida
-        if (!data_documento_superior_ou_igual_ao_ultimo_doc()) {
+        if (isFrConsumidorFinal()) {
+            // FR a Consumidor Final: aceita data retroactiva (ex.: 02-01-2026), com confirmação
+            if (dc_data_documento.getDate() == null) {
+                JOptionPane.showMessageDialog(null, "Indique a data do documento", "Aviso", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            if (!data_documento_superior_ou_igual_ao_ultimo_doc()
+                    && JOptionPane.showConfirmDialog(null,
+                            "A data do documento ("
+                            + new java.text.SimpleDateFormat("dd-MM-yyyy").format(dc_data_documento.getDate())
+                            + ") é inferior ao último documento emitido nesta série.\n"
+                            + "Deseja emitir a Factura Recibo a Consumidor Final com esta data?",
+                            "Data retroactiva", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+                return;
+            }
+        } else if (!data_documento_superior_ou_igual_ao_ultimo_doc()) {
             JOptionPane.showMessageDialog(null, "A data do documento é inferior ao último documento emitido", "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -2678,6 +3391,11 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             return;
         }
 
+        // multas reduzidas no carrinho: administrador + motivo
+        if (!comercial.mensalidade.MultasMensalidade.validarVenda(table)) {
+            return;
+        }
+
         // Verifica se há algum erro lógico ou de transação anterior
 //        if ( transtorno() )
 //        {
@@ -2689,10 +3407,36 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         }
 
         // Agora chama o método que realmente salva a venda
-        salvar_venda_comercial(frNormal);
+        try {
+            salvar_venda_comercial(frNormal);
+        } finally {
+            // Atualiza a data após a venda (mesmo que a impressão falhe, uma data
+            // retroactiva não pode passar para a venda seguinte)
+            dc_data_documento.setDate(new Date());
+            actualizar_data_documento_editavel();
+        }
+    }
 
-        // Atualiza a data após a venda
-        dc_data_documento.setDate(new Date());
+    /**
+     * Factura Recibo (FR) emitida a Consumidor Final (cliente 1).
+     */
+    private static boolean isFrConsumidorFinal() {
+        return getIdDocumento() == DOC_FACTURA_RECIBO_FR && getIdCliente() == 1;
+    }
+
+    /**
+     * A data do documento só é editável numa FR a Consumidor Final; nos
+     * restantes casos volta à data actual e fica bloqueada.
+     */
+    private static void actualizar_data_documento_editavel() {
+        if (dc_data_documento == null) {
+            return;
+        }
+        boolean editavel = isFrConsumidorFinal();
+        dc_data_documento.setEnabled(editavel);
+        if (!editavel || dc_data_documento.getDate() == null) {
+            dc_data_documento.setDate(new Date());
+        }
     }
 
 //    private static void salvar_venda_comercial(boolean frNormal) {
@@ -2938,6 +3682,19 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             salvar_item_venda_comercial(idVendaGerada, conexaoTransactionLocal, stocksControllerLocal,
                     !DVML.ESTADO_INVALIDO.equalsIgnoreCase(venda.getEstado()));
 
+            // consultas de mesa convertidas nesta factura (uma factura inválida na AGT não as converte)
+            if (!consultaDoc.isEmpty() && getIdDocumento() != DOC_FACTURA_CONSULTA_MESA
+                    && !DVML.ESTADO_INVALIDO.equalsIgnoreCase(venda.getEstado())) {
+                procedimentoActualizarStausConsulta();
+            }
+            statusConversao = false;
+
+            // ginásio: os pedidos que entraram nesta factura deixam de estar em aberto
+            // (uma factura inválida na AGT não os fecha: continuam por facturar)
+            if (!DVML.ESTADO_INVALIDO.equalsIgnoreCase(venda.getEstado())) {
+                marcarPedidosGinasioFacturados(conexaoTransactionLocal, idVendaGerada);
+            }
+
             // Registrar formas de pagamento
             if (getIdDocumento() == DOC_FACTURA_RECIBO_FR) {
                 registrarFormaPagamento(idVendaGerada, venda.getTotalVenda(), frNormal);
@@ -2949,6 +3706,8 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
             // Finaliza transação
             DocumentosController.commit(conexaoTransactionLocal);
+            pedidosGinasioNaVenda.clear();
+            actualizarContadorPedidosGinasio();
 
             if (emitidaOffline) {
                 JOptionPane.showMessageDialog(null,
@@ -3142,6 +3901,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         txtNomeConsumidorFinal.setText(nomeCliente);
         String nif = clientesController.findByNome(nomeCliente).getNif();
         txtNifClientePesquisa.setText(nif);
+        actualizar_data_documento_editavel();
     }
 
     private static void accao_cliente_tel() {
@@ -3209,7 +3969,9 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         if ((getIdDocumento() == DVML.DOC_FACTURA_PROFORMA_PP) || (getIdDocumento() == DVML.DOC_FACTURA_FT)) {
             return dc_data_vencimento.getDate();
         } else {
-            return new Date();
+            // FR: vence na própria data do documento (pode ser retroactiva, ex.: 02-01-2026)
+            Date dataDocumento = dc_data_documento.getDate();
+            return dataDocumento != null ? dataDocumento : new Date();
         }
     }
 
@@ -3218,7 +3980,11 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
         // Datas
         venda.setDataVenda(dc_data_documento.getDate());
-        venda.setHora(new java.sql.Time(System.currentTimeMillis()));
+        // systemEntryDate: momento real da gravação (sem milissegundos, como fica no DATETIME).
+        // Fixado aqui porque o envio à AGT (criarFE) é montado antes de gravar a venda.
+        long agora = System.currentTimeMillis() / 1000L * 1000L;
+        venda.setDataRegisto(new Date(agora));
+        venda.setHora(new java.sql.Time(agora));
         venda.setDataVencimento(getDataVencimentoFr()); // se aplicável
 //        venda.setDataVencimento( dc_data_vencimento.getDate() ); // se aplicável
         venda.setRefDataFact(dc_data_documento.getDate());       // se aplicável
@@ -3288,6 +4054,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         venda.setAssinatura("");        // preencher se estiver em uso
         venda.setObs("");
         venda.setStatusEliminado("false");
+        venda.setStatusConvertidoConsulta(Boolean.FALSE);
         venda.setStatusRecibo(false); // ou true se for o caso
 
         // Cliente / usuário / banco / armazém
@@ -3381,9 +4148,17 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                     throw new Exception("Erro ao salvar item da venda. Produto: " + produto.getDesignacao());
                 } else {
                     String mes = getMes(designacaoItem);
-                    if (!mes.equals("N/S")) {
+                    // FE: numa factura inválida na AGT ('I') o mês não fica pago nem a multa registada
+                    if (!abaterStock) {
+                        // nada a registar
+                    } else if (!mes.equals("N/S")) {
                         procedimentoPagamentoMensalidadeServico(cod_venda, getIdCliente(), idProduto, mes, conexaoLocal);
-                        System.out.println("Pagmento de mensalidade pago com sucesso!..");
+                        // a multa deste mês (cobrada, ajustada ou perdoada) fica registada
+                        comercial.mensalidade.MultasMensalidade.aoGravarMes(conexaoLocal.getConnectionAtiva(), cod_venda,
+                                getIdCliente(), idProduto, mes, cod_usuario);
+                    } else {
+                        comercial.mensalidade.MultasMensalidade.aoGravarLinha(conexaoLocal.getConnectionAtiva(), cod_venda,
+                                designacaoItem, new BigDecimal(CfMethods.parseMoedaFormatada(table.getModel().getValueAt(i, 9).toString())));
                     }
                 }
 
@@ -3411,6 +4186,14 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                         );
 
                         if (getIdDocumento() == DOC_FACTURA_RECIBO_FR || getIdDocumento() == DOC_FACTURA_FT) {
+                            // farmácia / bens alimentares: sai dos lotes, primeiro o que vence primeiro (FEFO), na mesma transacção
+                            if (dadosInstituicao != null && comercial.controller.LoteProdutoUtil.negocioUsaLotes(dadosInstituicao.getNegocio())) {
+                                comercial.controller.LoteController lotes = new comercial.controller.LoteController(conexaoLocal);
+                                if (lotes.existeLotesDisponiveis(idProduto, idArmazem)) {
+                                    // a versão com Connection usa a transacção da venda (a outra faz commit a meio)
+                                    lotes.baixarStock(conexaoLocal.getConnectionAtiva(), idProduto, idArmazem, item.getQuantidade(), cod_venda);
+                                }
+                            }
                             actualizar_quantidade(idProduto, item.getQuantidade(), conexaoLocal);
                         }
                     }
@@ -3424,12 +4207,18 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
     private static boolean procedimentoPagamentoMensalidadeServico(int vendaId, int idCliente, int idProduto, String mes, BDConexao conexaoParm) {
 
-        mesRhController = new MesRhController(conexaoParm.getConnectionAtiva());
-        int mesId = mesRhController.getIdByDescricao(mes);
+        // "Março/2026" (ou só "Março" nas linhas antigas = ano corrente)
+        comercial.mensalidade.Periodo periodo = comercial.mensalidade.Periodo.ler(mes,
+                comercial.mensalidade.Periodo.actual().getAno());
+        if (periodo == null) {
+            System.err.println("Mensalidade: mês inválido na designação: " + mes);
+            return false;
+        }
         PagamentoMensalidade pagamentoMensalidade = new PagamentoMensalidade();
         pagamentoMensalidade.setClienteId(idCliente);
         pagamentoMensalidade.setProdutoId(idProduto);
-        pagamentoMensalidade.setMesId(mesId);
+        pagamentoMensalidade.setMesId(periodo.getMes());
+        pagamentoMensalidade.setAno(periodo.getAno());
         pagamentoMensalidade.setVendaId(vendaId);
         pagamentoMensalidade.setDataCadastro(new Date());
 
@@ -3560,7 +4349,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
     private javax.swing.JPanel painelTopo;
     private static javax.swing.JSpinner sp_desconto_financeiro;
     private static javax.swing.JSpinner spnCopia;
-    private static javax.swing.JTable table;
+    public static javax.swing.JTable table;
     private static javax.swing.JTextField txtBuscaRef;
     private javax.swing.JTextField txtCodClientePesquisa;
     public static javax.swing.JTextField txtCodigoBarra;
@@ -3623,13 +4412,13 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             configuracaoMesComecoController = new ConfiguracaoMesComecoController(conexao.getConnectionAtiva());
 
             System.out.println("***** Chegue 0");
-            boolean existeConfiguracaoDoCliente = configuracaoMesComecoController
+            boolean existeConfiguracaoDoCliente = comercial.mensalidade.Mensalidades.activo() && configuracaoMesComecoController
                     .existeConfiguracaoDoCliente(
                             getIdCliente(),
                             getCodigoProduto());
 
             if (existeConfiguracaoDoCliente) {
-                new MesesPagoClienteVisao(this,
+                new comercial.mensalidade.MesesMensalidadeDialog(this,
                         rootPaneCheckingEnabled,
                         getIdCliente(),
                         getCodigoProduto(), conexao).setVisible(true);
@@ -4002,8 +4791,8 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             descricao_produto = "Pgt. Ref. de " + descricao_produto + " de #" + mes;
         }
 
-        // Evitar produto duplicado
-        if (exist_produto_tabela_formulario(descricao_produto)) {
+        // Evitar produto duplicado (excepto ao converter consultas de mesa)
+        if (!statusConversao && exist_produto_tabela_formulario(descricao_produto)) {
             JOptionPane.showMessageDialog(null, "O produto já consta na tabela.");
             return;
         }
@@ -5526,7 +6315,21 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(null, "Não é permitido remover um  serviço ");
         }
 
+        // uma multa tirada sozinha é um perdão: administrador + motivo
+        if (!comercial.mensalidade.MultasMensalidade.aoRemoverLinha(table, designacao)) {
+            return;
+        }
+
         modelo.removeRow(table.getSelectedRow());
+        // a multa de um mês sai com o mês
+        String prefixoMulta = comercial.mensalidade.MultasMensalidade.prefixoDaMultaDoMes(designacao);
+        if (prefixoMulta != null) {
+            for (int i = modelo.getRowCount() - 1; i >= 0; i--) {
+                if (String.valueOf(modelo.getValueAt(i, 1)).startsWith(prefixoMulta)) {
+                    modelo.removeRow(i);
+                }
+            }
+        }
         setTotalPagar();
         setTotalPagarGeral();
         setTotalRetencao();
@@ -5573,11 +6376,11 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
             configuracaoMesComecoController = new ConfiguracaoMesComecoController(conexao.getConnectionAtiva());
 
-            boolean existeConfiguracaoDoCliente = configuracaoMesComecoController.existeConfiguracaoDoCliente(
+            boolean existeConfiguracaoDoCliente = comercial.mensalidade.Mensalidades.activo() && configuracaoMesComecoController.existeConfiguracaoDoCliente(
                     getIdCliente(), produtoLocal.getCodigo());
             if (existeConfiguracaoDoCliente) {
 
-                new MesesPagoClienteVisao(null,
+                new comercial.mensalidade.MesesMensalidadeDialog(null,
                         true,
                         getIdCliente(),
                         getCodigoProduto(), conexao).setVisible(true);
@@ -5845,7 +6648,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 //                );
 //
 //        if (existeConfiguracaoDoCliente) {
-//            new MesesPagoClienteVisao(
+//            new comercial.mensalidade.MesesMensalidadeDialog(
 //                    this,
 //                    rootPaneCheckingEnabled,
 //                    getIdCliente(),
@@ -5906,10 +6709,10 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             // Verificação da configuração do cliente
             configuracaoMesComecoController = new ConfiguracaoMesComecoController(conexao.getConnectionAtiva());
             boolean existeConfiguracaoDoCliente
-                    = configuracaoMesComecoController.existeConfiguracaoDoCliente(getIdCliente(), produto.getCodigo());
+                    = comercial.mensalidade.Mensalidades.activo() && configuracaoMesComecoController.existeConfiguracaoDoCliente(getIdCliente(), produto.getCodigo());
 
             if (existeConfiguracaoDoCliente) {
-                new MesesPagoClienteVisao(this, rootPaneCheckingEnabled, getIdCliente(),
+                new comercial.mensalidade.MesesMensalidadeDialog(this, rootPaneCheckingEnabled, getIdCliente(),
                         produto.getCodigo(), conexao).setVisible(true);
             } else {
                 // --- ADICIONA PRODUTO NA TABELA ---
@@ -6424,6 +7227,9 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
                     // tenta buscar por ID interno
                     produto = (TbProduto) produtosController.findById(codigo);
+                    if (produto != null && "Desactivo".equals(produto.getStatus())) {
+                        produto = null; // artigo desactivado: não se vende
+                    }
                 } catch (Exception e) {
                 }
 
@@ -6924,6 +7730,9 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             if (!MetodosUtil.tabela_vazia(table)) {
                 if (!validarPrecos_tabela(table)) {
                     return; // Se houver erro, não abre forma de pagamento
+                }
+                if (!clientePedidosGinasioValido(true)) {
+                    return; // pedidos do ginásio nunca em nome do Consumidor Final
                 }
 
                 new FormaPagamentoVisao(this, rootPaneCheckingEnabled, null, DVML.VENDA_PONTUAL_TOP, BDConexao.getInstancia()).setVisible(true);

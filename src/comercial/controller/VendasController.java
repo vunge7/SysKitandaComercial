@@ -277,6 +277,7 @@ public class VendasController implements EntidadeFactory {
                 venda.setRequestID(result.getString("requestID"));
                 venda.setEstado(result.getString("estado"));
                 venda.setSubmissionUUID(result.getString("submissionUUID"));
+                venda.setDataRegisto(lerDataRegisto(result));
 
             }
 
@@ -285,6 +286,15 @@ public class VendasController implements EntidadeFactory {
         }
         return venda;
 
+    }
+
+    /** data_registo, ou null se a coluna ainda não existir nesta base. */
+    private static java.util.Date lerDataRegisto(ResultSet result) {
+        try {
+            return result.getTimestamp("data_registo");
+        } catch (SQLException e) {
+            return null;
+        }
     }
 
     public void actualizar_hash_and_assinatura(int id_venda, double gross_total) throws SQLException {
@@ -304,8 +314,13 @@ public class VendasController implements EntidadeFactory {
                 + "total_iva, total_geral, cod_fact, assinatura, hash_cod, obs, ref_cod_fact, total_por_extenso, status_recibo, desconto_comercial, "
                 + "desconto_financeiro, total_incidencia, local_carga, local_descarga, idBanco, codigo_usuario, codigo_cliente, idArmazemFK, fk_documento, fk_ano_economico, "
                 + "fk_cambio, dataVencimento, cliente_nif, total_incidencia_isento, ref_data_fact, cont, nome_consumidor_final, referencia, matricula, modelo, "
-                + "num_chassi, num_motor, kilometro, nome_motorista, marca_carro, cor_carro, n_doc_motorista, total_retencao, gorjeta, estado,requestID, submissionUUID  "
-                + ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                + "num_chassi, num_motor, kilometro, nome_motorista, marca_carro, cor_carro, n_doc_motorista, total_retencao, gorjeta, estado,requestID, submissionUUID, data_registo  "
+                + ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+
+        // momento real da gravação (systemEntryDate), mesmo que a data do documento seja retroactiva
+        if (venda.getDataRegisto() == null) {
+            venda.setDataRegisto(new java.util.Date(System.currentTimeMillis() / 1000L * 1000L));
+        }
 
         try (PreparedStatement stmt = conexao.getConnectionAtiva().prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
@@ -383,6 +398,7 @@ public class VendasController implements EntidadeFactory {
             stmt.setString(50, venda.getEstado());
             stmt.setString(51, venda.getRequestID());
             stmt.setString(52, venda.getSubmissionUUID());
+            stmt.setTimestamp(53, new java.sql.Timestamp(venda.getDataRegisto().getTime()));
 
             int resultado = stmt.executeUpdate();
 
@@ -623,6 +639,7 @@ public class VendasController implements EntidadeFactory {
                 venda.setRequestID(result.getString("requestID"));
                 venda.setEstado(result.getString("estado"));
                 venda.setSubmissionUUID(result.getString("submissionUUID"));
+                venda.setDataRegisto(lerDataRegisto(result));
 
                 lista_venda.add(venda);
 
@@ -760,6 +777,7 @@ public class VendasController implements EntidadeFactory {
             venda.setRequestID(result.getString("requestID"));
             venda.setEstado(result.getString("estado"));
             venda.setSubmissionUUID(result.getString("submissionUUID"));
+            venda.setDataRegisto(lerDataRegisto(result));
 
         } catch (Exception e) {
         }
@@ -1089,6 +1107,7 @@ public class VendasController implements EntidadeFactory {
                 venda.setRequestID(result.getString("requestID"));
                 venda.setEstado(result.getString("estado"));
                 venda.setSubmissionUUID(result.getString("submissionUUID"));
+                venda.setDataRegisto(lerDataRegisto(result));
             }
 
         } catch (SQLException e) {
@@ -1262,6 +1281,7 @@ public class VendasController implements EntidadeFactory {
                 venda.setRequestID(result.getString("requestID"));
                 venda.setEstado(result.getString("estado"));
                 venda.setSubmissionUUID(result.getString("submissionUUID"));
+                venda.setDataRegisto(lerDataRegisto(result));
 //                venda.setAreaVenda( result.getString( "area_venda" ) );
 
             }
@@ -1668,6 +1688,7 @@ public class VendasController implements EntidadeFactory {
                     venda.setRequestID(rs.getString("requestID"));
                     venda.setEstado(rs.getString("estado"));
                     venda.setSubmissionUUID(rs.getString("submissionUUID"));
+                    venda.setDataRegisto(lerDataRegisto(rs));
                     // Adiciona mais campos conforme tua entidade TbVenda
                 }
             }
@@ -2570,6 +2591,12 @@ public Map<String, String> findClienteNifPorCodFact(Connection connection, Colle
             e.printStackTrace();
             return false;
         }
+    }
+
+
+    public void actualiarStatusConsulta(String codFact){
+        String query = "UPDATE tb_venda SET status_convertido_consulta = true WHERE cod_fact = '" +codFact + "'";
+        conexao.executeUpdate(query);
     }
 
 }

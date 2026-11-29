@@ -147,7 +147,7 @@ public class MetodosUtil {
         try {
             System.out.println("Cheguei no invoice date");
             String invoiceDate = new SimpleDateFormat(CfConstantes.YYYY_MM_DD).format(venda.getDataVenda());
-            String systemEntryDate = new SimpleDateFormat(CfConstantes.YYYY_MM_DD_T_HH_MM_SS).format(venda.getDataVenda());
+            String systemEntryDate = new SimpleDateFormat(CfConstantes.YYYY_MM_DD_T_HH_MM_SS).format(venda.getDataEntradaSistema());
             String invoiceNo = venda.getCodFact();
             System.err.println("InvoiceNO: " + invoiceNo);
 
@@ -255,7 +255,7 @@ public class MetodosUtil {
         String final_hash = "";
         try {
             String invoiceDate = new SimpleDateFormat(CfConstantes.YYYY_MM_DD).format(venda.getDataVenda());
-            String systemEntryDate = new SimpleDateFormat(CfConstantes.YYYY_MM_DD_T_HH_MM_SS).format(venda.getDataVenda());
+            String systemEntryDate = new SimpleDateFormat(CfConstantes.YYYY_MM_DD_T_HH_MM_SS).format(venda.getDataEntradaSistema());
             String invoiceNo = venda.getCodFact();
             System.err.println("InvoiceNO: " + invoiceNo);
 //            double grossoTotal = venda.getTotalGeral () + getTotalVendaIVASemIncluirDesconto ( venda.getTbItemVendaList () );
@@ -4702,17 +4702,19 @@ public class MetodosUtil {
         return soma;
     }
 
+    /**
+     * IVA do regime da instituição (Dados da Instituição): Regime Geral 14%,
+     * Regime Simplificado 7%, Regime de Exclusão sem IVA. Aceita o nome com ou
+     * sem acentos (a base de dados guarda "Regime de Exclusão").
+     */
     public static double getTaxaIva(String regime) {
-        if (regime.equals(DVML.REGIME_EXCLUSAO)) {
-            return 0d;
-        } else if (regime.equals(DVML.REGIME_SIMPLIFICADO)) {
+        String r = regime == null ? "" : regime.toLowerCase();
+        if (r.contains("geral")) {
+            return 14;
+        } else if (r.contains("simplificado")) {
             return 7;
-        } else if (regime.equals(DVML.REGIME_GERAL)) {
-            return 7;
-        } else {
-            return 0d;
         }
-
+        return 0d; // Regime de Exclusão (ou sem regime)
     }
 
     public static double getValorComIva(int idProduto, double preco, String regime) {
@@ -5428,6 +5430,20 @@ public class MetodosUtil {
         // Remove espaços no início e fim
         // Substitui múltiplos espaços no meio por apenas 1
         return nif.trim().replaceAll("\\s+", " ");
+    }
+
+
+    /** Mostra a janela no segundo monitor (maximizada); só com um monitor, centra-a. */
+    public static void abrirNoSegundoMonitor(JFrame frame) {
+        java.awt.GraphicsDevice[] devices = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices();
+        if (devices.length > 1) {
+            java.awt.Rectangle bounds = devices[1].getDefaultConfiguration().getBounds();
+            frame.setBounds(bounds);
+            frame.setExtendedState(JFrame.MAXIMIZED_BOTH);
+        } else {
+            frame.setLocationRelativeTo(null);
+        }
+        frame.setVisible(true);
     }
 
 }

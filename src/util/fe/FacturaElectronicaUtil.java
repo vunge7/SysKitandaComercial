@@ -60,9 +60,9 @@ public class FacturaElectronicaUtil {
         docDTO.setDocumentDate(DataUtil.converterNormal(recibo.getDataVenda()));
         docDTO.setDocumentType(doc.getAbreviacao());
         docDTO.setEacCode("12345");
-        docDTO.setSystemEntryDate(DataUtil.converter(recibo.getDataVenda()));
+        docDTO.setSystemEntryDate(DataUtil.converter(recibo.getDataEntradaSistema()));
         docDTO.setCustomerTaxID(cli.getNif());
-        docDTO.setCustomerCountry(cli.getPaisISO());
+        docDTO.setCustomerCountry(paisISO(cli));
         docDTO.setCompanyName(cli.getNome());
         docDTO.setSourceDocuments(documentosPagos);
 
@@ -234,9 +234,9 @@ public class FacturaElectronicaUtil {
         docDTO.setDocumentDate(DataUtil.converterNormal(venda.getDataVenda()));
         docDTO.setDocumentType(documento.getAbreviacao());
         docDTO.setEacCode("12345");
-        docDTO.setSystemEntryDate(DataUtil.converter(venda.getDataVenda()));
+        docDTO.setSystemEntryDate(DataUtil.converter(venda.getDataEntradaSistema()));
         docDTO.setCustomerTaxID(cliente.getNif());
-        docDTO.setCustomerCountry(cliente.getPaisISO());
+        docDTO.setCustomerCountry(paisISO(cliente));
         docDTO.setCompanyName(cliente.getNome());
         docDTO.setLines(lines);
 
@@ -340,6 +340,15 @@ public class FacturaElectronicaUtil {
 
     public static boolean isUltimoEnvioOffline() {
         return ULTIMO_ENVIO_OFFLINE.get();
+    }
+
+    /**
+     * customerCountry é obrigatório na AGT (mín. 2 caracteres). Cliente sem
+     * país ISO registado (ex.: Consumidor Final) segue como Angola (AO).
+     */
+    public static String paisISO(TbCliente cliente) {
+        String iso = cliente == null ? null : cliente.getPaisISO();
+        return (iso == null || iso.trim().length() < 2) ? "AO" : iso.trim();
     }
 
     private static boolean marcarOffline(TbVenda venda, String motivo) {

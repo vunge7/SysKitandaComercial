@@ -167,7 +167,8 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
     private int TAMANHO_ESQUERDO = 10;
     private int TAMANHO_CATEGORIA = 100;
     private final int idCategoria = 0;
-    private JPanel painel_central = new JPanel();
+    // grelha adaptável: as colunas acompanham a largura da janela (ignora o GridLayout fixo que o código pede)
+    private JPanel painel_central = new util.ui.GrelhaAdaptavel(150, 92, 8);
     private GridLayout gl;
     private ImageIcon imageIcon;
     private int codigo = 0;
@@ -268,6 +269,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
         }
 
         jPanel1.setLayout(new AbsoluteLayout());
+        comercial.lavandaria.TaxasLavandaria.prepararCategoria(); // taxas automáticas: a categoria existe sempre e fica fora do catálogo
         adicionar_catgorias();
         setSalvarPedidos();
         actualizar();
@@ -303,7 +305,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
         } catch (Exception e) {
         }
         // aspecto do SysKitandaHotel, com o circuito da lavandaria
-        util.ui.LayoutSeguro.aplicar( this, "Recolha de peças", this::montarLayoutWeb );
+        util.ui.LayoutSeguro.aplicar(this, "Recolha de Roupa", this::montarLayoutWeb);
     }
 
 //        @Override
@@ -320,396 +322,827 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
     // cliente, cobrança e reimpressão à direita. Componentes, eventos e regras
     // são os mesmos do initComponents; o catálogo só muda de grelha e aspecto.
     // =====================================================================
-    private void montarLayoutWeb()
-    {
-        java.awt.Color claro = util.ui.Tema.claro();
-        util.ui.FormularioWeb.campoTexto( txtIniciaisCliente, txtTelefoneCliente, txtLargura, txtAltura, txtQtdItens,
-                txtQuatidadeExistente );
-        util.ui.FormularioWeb.combo( cmbCliente, cmbTipoDocumento, cmbSeries, cmbAnoEconomico, cmbArmazem );
-        util.ui.FormularioWeb.data( dc_data_documento );
-        util.ui.FormularioWeb.data( dc_data_entrega );
-        util.ui.FormularioWeb.data( dcDataInicio );
-        util.ui.FormularioWeb.data( dcDataFim );
+    private void montarLayoutWeb() {
+        final util.ui.ComponentesWeb.Variante SEC = util.ui.ComponentesWeb.Variante.SECUNDARIO;
+        final java.awt.Color claroCabecalho = util.ui.Tema.claro();
 
-        // ---------------------------------------------------------- cabeçalho
-        JLabel titulo = new JLabel( "Recolha de Peças" );
-        titulo.setFont( util.ui.EstiloUI.FONTE_NEGRITO.deriveFont( 23f ) );
-        titulo.setForeground( java.awt.Color.WHITE );
-        String quem = jlUsuario.getText() == null || "Usuario".equals( jlUsuario.getText() ) ? "" : jlUsuario.getText();
-        JLabel sub = new JLabel( ( quem.isEmpty() ? "" : quem + " · " )
-                + new java.text.SimpleDateFormat( "dd/MM/yyyy" ).format( new java.util.Date() ) );
-        sub.setFont( util.ui.EstiloUI.FONTE.deriveFont( 13f ) );
-        sub.setForeground( claro );
-        JPanel titulos = util.ui.ComponentesWeb.transparente( new java.awt.GridLayout( 2, 1 ) );
-        titulos.add( titulo );
-        titulos.add( sub );
-        JPanel marca = util.ui.ComponentesWeb.transparente( new java.awt.BorderLayout( 12, 0 ) );
-        marca.add( new util.ui.MenuWeb.Logotipo( 48, util.ui.MenuWeb.Simbolo.LAVANDARIA ), java.awt.BorderLayout.WEST );
-        marca.add( titulos, java.awt.BorderLayout.CENTER );
-
-        lb_proximo_documento.setFont( util.ui.EstiloUI.FONTE_NEGRITO.deriveFont( 13f ) );
-        lb_proximo_documento.setForeground( java.awt.Color.WHITE );
-        lbPreco4.setText( "Série" );
-        cmbTipoDocumento.setPreferredSize( new java.awt.Dimension( 180, 30 ) );
-        cmbSeries.setPreferredSize( new java.awt.Dimension( 170, 30 ) );
-        cmbAnoEconomico.setPreferredSize( new java.awt.Dimension( 90, 30 ) );
-        cmbArmazem.setPreferredSize( new java.awt.Dimension( 160, 30 ) );
-        dc_data_documento.setPreferredSize( new java.awt.Dimension( 130, 30 ) );
-        JPanel campoAno = util.ui.FormularioWeb.campoCabecalho( new JLabel( "Ano" ), cmbAnoEconomico );
-        seguirWeb( cmbAnoEconomico, campoAno );
-        JPanel campoArmazem = util.ui.FormularioWeb.campoCabecalho( new JLabel( "Armazém" ), cmbArmazem );
-        seguirWeb( cmbArmazem, campoArmazem );
-        JPanel documento = util.ui.ComponentesWeb.transparente( new util.ui.EstiloUI.WrapLayout( java.awt.FlowLayout.RIGHT, 10, 0 ) );
-        documento.add( lb_proximo_documento );
-        documento.add( util.ui.FormularioWeb.campoCabecalho( new JLabel( "Documento" ), cmbTipoDocumento ) );
-        documento.add( util.ui.FormularioWeb.campoCabecalho( lbPreco4, cmbSeries ) );
-        documento.add( campoAno );
-        documento.add( util.ui.FormularioWeb.campoCabecalho( new JLabel( "Data" ), dc_data_documento ) );
-        documento.add( campoArmazem );
-        JPanel cabecalho = new util.ui.ComponentesWeb.PainelGradiente( new java.awt.BorderLayout( 16, 0 ),
-                util.ui.EstiloUI.AZUL_ESCURO, util.ui.Tema.gradienteFim() );
-        cabecalho.setBorder( javax.swing.BorderFactory.createEmptyBorder( 12, 20, 12, 20 ) );
-        cabecalho.add( marca, java.awt.BorderLayout.WEST );
-        cabecalho.add( documento, java.awt.BorderLayout.CENTER );
-
-        // ---------------------------------------------------------- serviços (catálogo)
-        // Lavagem / Engomagem: o modo activo é o botão desactivado; pílulas que o mostram
-        final javax.swing.JToggleButton pLavar = new javax.swing.JToggleButton( "Lavagem" );
-        final javax.swing.JToggleButton pEngomar = new javax.swing.JToggleButton( "Engomagem" );
-        javax.swing.ButtonGroup tabelas = new javax.swing.ButtonGroup();
-        Object[][] pares =
-        {
-            { pLavar, btnLavar }, { pEngomar, btnEngomar }
-        };
-        for ( Object[] p : pares )
-        {
-            final javax.swing.JToggleButton t = ( javax.swing.JToggleButton ) p[ 0 ];
-            final JButton original = ( JButton ) p[ 1 ];
-            util.ui.ComponentesWeb.pilulaCompacta( t );
-            tabelas.add( t );
-            t.setSelected( !original.isEnabled() );
-            t.addActionListener( e ->
-            {
-                if ( original.isEnabled() )
-                {
-                    original.doClick();
-                }
-            } );
-            original.addPropertyChangeListener( "enabled", e -> t.setSelected( !original.isEnabled() ) );
+        // ---- campos
+        util.ui.FormularioWeb.campoTexto(txtIniciaisCliente, txtTelefoneCliente, txtLargura, txtAltura, txtQtdItens,
+                txtTotalQTD, txtTotalGeral, txtDesconto);
+        util.ui.FormularioWeb.combo(cmbCliente, cmbTipoDocumento, cmbSeries);
+        // o .form pinta o texto destes combos de branco (desenho antigo, fundo escuro): no fundo branco não se via
+        cmbCliente.setForeground(util.ui.ComponentesWeb.TEXTO);
+        cmbTipoDocumento.setForeground(util.ui.ComponentesWeb.TEXTO);
+        cmbSeries.setForeground(util.ui.ComponentesWeb.TEXTO);
+        util.ui.FormularioWeb.data(dc_data_entrega);
+        util.ui.FormularioWeb.data(dc_data_documento);
+        txtIniciaisCliente.setToolTipText("Escreva parte do nome e carregue Enter");
+        txtTelefoneCliente.setToolTipText("Telefone do cliente");
+        for (javax.swing.JTextField t : new javax.swing.JTextField[]{txtTotalQTD, txtTotalGeral, txtDesconto}) {
+            t.setEditable(false);
+            t.setFocusable(false);
+            t.setHorizontalAlignment(javax.swing.JTextField.RIGHT);
+            t.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(13.5f));
         }
-        pLavar.setToolTipText( "Tabela de preços da lavagem" );
-        pEngomar.setToolTipText( "Tabela de preços da engomagem" );
-        jButton4.setText( "" );
-        util.ui.ComponentesWeb.botao( jButton4, util.ui.ComponentesWeb.Variante.SECUNDARIO, "/imagens/proucura.png",
-                "Pesquisar um serviço pelo nome" );
-        btn_voltar.setText( "<<" );
-        util.ui.ComponentesWeb.botao( btn_voltar, util.ui.ComponentesWeb.Variante.SECUNDARIO, null, "Voltar às categorias" );
-        designacao_categoria.setFont( util.ui.EstiloUI.FONTE_NEGRITO.deriveFont( 14f ) );
-        designacao_categoria.setForeground( util.ui.ComponentesWeb.TEXTO );
-        JPanel barraServicos = util.ui.ComponentesWeb.transparente( new java.awt.BorderLayout( 8, 0 ) );
-        JPanel esqServ = util.ui.ComponentesWeb.transparente( new java.awt.FlowLayout( java.awt.FlowLayout.LEFT, 8, 0 ) );
-        esqServ.add( btn_voltar );
-        esqServ.add( designacao_categoria );
-        JPanel dirServ = util.ui.ComponentesWeb.transparente( new java.awt.FlowLayout( java.awt.FlowLayout.RIGHT, 8, 0 ) );
-        dirServ.add( util.ui.FormularioWeb.pilulas( pLavar, pEngomar ) );
-        dirServ.add( jButton4 );
-        barraServicos.add( esqServ, java.awt.BorderLayout.CENTER );
-        barraServicos.add( dirServ, java.awt.BorderLayout.EAST );
+        txtObs.setLineWrap(true);
+        txtObs.setWrapStyleWord(true);
+        txtObs.setRows(2);
+        jScrollPane1.setBorder(javax.swing.BorderFactory.createLineBorder(util.ui.ComponentesWeb.LINHA));
+        jScrollPane1.setPreferredSize(new java.awt.Dimension(200, 34));
+        for (javax.swing.JLabel l : new javax.swing.JLabel[]{lbTelefoneCliente, lbEmailCliente, lbDesconto}) {
+            l.setFont(util.ui.EstiloUI.FONTE.deriveFont(12f));
+            l.setForeground(util.ui.ComponentesWeb.TEXTO_SUAVE);
+        }
+        lbServico.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(14f));
+        lbServico.setForeground(util.ui.ComponentesWeb.AZUL);
+        lbServico.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        lbSomaLarguraAltura.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(13f));
+        lbTotalQtd.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(13f));
+        lbSomaLarguraAltura.setForeground(util.ui.ComponentesWeb.TEXTO);
+        lbTotalQtd.setForeground(util.ui.ComponentesWeb.TEXTO);
+        // textos de exemplo do desenho antigo: o código preenche-os quando há dados
+        if ("serviço".equals(lbServico.getText())) {
+            lbServico.setText("Escolha a peça no catálogo");
+        }
+        if (lbSomaLarguraAltura.getText().trim().equals("X")) {
+            lbSomaLarguraAltura.setText("—");
+        }
+        if (lbTotalQtd.getText().contains("XXX")) {
+            lbTotalQtd.setText("—");
+        }
+        if (lbTelefoneCliente.getText().equals("Telefone")) {
+            lbTelefoneCliente.setText("");
+            lbEmailCliente.setText("");
+        }
+        if (status_mensagem_primaria.getText().equals("sahdbvhsdva")) {
+            status_mensagem_primaria.setText(" ");
+        }
 
-        painel_central.setOpaque( false );
-        painel_central.addContainerListener( new java.awt.event.ContainerAdapter()
-        {
+        // ================================================ cabeçalho
+        javax.swing.JComponent emblema = new javax.swing.JComponent() {
             @Override
-            public void componentAdded( java.awt.event.ContainerEvent e )
-            {
-                if ( !( painel_central.getLayout() instanceof util.ui.ComponentesWeb.GrelhaResponsiva ) )
-                {
-                    painel_central.setLayout( new util.ui.ComponentesWeb.GrelhaResponsiva( 150, 10, 8 ) );
-                }
-                if ( e.getChild() instanceof JButton )
-                {
-                    util.ui.MesasWeb.botaoCategoria( ( JButton ) e.getChild() );
-                }
-                embrulharCatalogoWeb();
+            protected void paintComponent(java.awt.Graphics g) {
+                java.awt.Graphics2D g2 = util.ui.ComponentesWeb.suave(g);
+                int w = getWidth(), h = getHeight();
+                g2.setColor(new java.awt.Color(255, 255, 255, 40));
+                g2.fillRoundRect(0, 2, w, h - 2, 16, 16);
+                g2.setColor(java.awt.Color.WHITE);
+                g2.fillRoundRect(0, 0, w - 1, h - 3, 16, 16);
+                util.ui.MenuWeb.desenharSimbolo(g2, util.ui.MenuWeb.Simbolo.CABIDE, (w - 34) / 2.0, (h - 37) / 2.0, 34,
+                        util.ui.ComponentesWeb.AZUL);
+                g2.dispose();
             }
-        } );
-        embrulharCatalogoWeb();
-        jScrollPane3.setBorder( null );
-        jScrollPane3.setOpaque( false );
-        jScrollPane3.getViewport().setOpaque( false );
-        jScrollPane3.setHorizontalScrollBarPolicy( javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER );
-        jScrollPane3.getVerticalScrollBar().setUnitIncrement( 24 );
-        jScrollPane3.setPreferredSize( new java.awt.Dimension( 380, 300 ) );
-        jScrollPane3.setMinimumSize( new java.awt.Dimension( 200, 160 ) );
-        lbQuantidadeExistente.setText( "Stock" );
-        JPanel campoStock = util.ui.ComponentesWeb.campo( lbQuantidadeExistente, txtQuatidadeExistente );
-        seguirWeb( txtQuatidadeExistente, campoStock );
-        JPanel corpoServicos = util.ui.ComponentesWeb.transparente( new java.awt.BorderLayout( 0, 8 ) );
-        corpoServicos.add( barraServicos, java.awt.BorderLayout.NORTH );
-        corpoServicos.add( jScrollPane3, java.awt.BorderLayout.CENTER );
-        corpoServicos.add( campoStock, java.awt.BorderLayout.SOUTH );
-        util.ui.ComponentesWeb.Cartao cartaoServicos = new util.ui.ComponentesWeb.Cartao( "Serviços", util.ui.ComponentesWeb.CIANO,
-                new java.awt.BorderLayout() );
-        cartaoServicos.getCorpo().add( corpoServicos, java.awt.BorderLayout.CENTER );
+        };
+        emblema.setPreferredSize(new java.awt.Dimension(58, 56));
+        javax.swing.JLabel titulo = new javax.swing.JLabel("Recolha de Roupa");
+        titulo.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(23f));
+        titulo.setForeground(java.awt.Color.WHITE);
+        jlUsuario.setForeground(claroCabecalho);
+        jlUsuario.setFont(util.ui.EstiloUI.FONTE.deriveFont(13f));
+        jlUsuario.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        final javax.swing.JLabel subtitulo = new javax.swing.JLabel();
+        subtitulo.setFont(util.ui.EstiloUI.FONTE.deriveFont(13f));
+        subtitulo.setForeground(claroCabecalho);
+        final Runnable textoSubtitulo = () -> subtitulo.setText(
+                new java.text.SimpleDateFormat("dd/MM/yyyy").format(new Date())
+                + (jlUsuario.getText() == null || jlUsuario.getText().trim().isEmpty() ? "" : "   ·   " + jlUsuario.getText().trim()));
+        jlUsuario.addPropertyChangeListener("text", e -> textoSubtitulo.run());
+        textoSubtitulo.run();
+        javax.swing.JPanel titulos = util.ui.ComponentesWeb.transparente(new java.awt.GridLayout(2, 1));
+        titulos.add(titulo);
+        titulos.add(subtitulo);
+        javax.swing.JPanel marca = util.ui.ComponentesWeb.transparente(new java.awt.BorderLayout(12, 0));
+        marca.add(emblema, java.awt.BorderLayout.WEST);
+        marca.add(titulos, java.awt.BorderLayout.CENTER);
+        // fotografias de roupa à direita do título (as peças do catálogo; sem fotos, as imagens da lavandaria)
+        FaixaRoupa faixa = new FaixaRoupa(fotosDeRoupa(6));
+        javax.swing.JPanel esquerdaCab = util.ui.ComponentesWeb.transparente(new java.awt.BorderLayout(26, 0));
+        esquerdaCab.add(marca, java.awt.BorderLayout.WEST);
+        esquerdaCab.add(faixa, java.awt.BorderLayout.CENTER);
 
-        // ---------------------------------------------------------- a peça
-        lbServico.setFont( util.ui.EstiloUI.FONTE_NEGRITO.deriveFont( 15f ) );
-        lbServico.setForeground( util.ui.ComponentesWeb.AZUL );
-        lbServico.setToolTipText( "Serviço escolhido" );
-        jLabel5.setText( "Largura" );
-        jLabel6.setText( "Altura" );
-        jLabel7.setText( "Qtd de itens" );
-        for ( JLabel l : new JLabel[]
-        {
-            jLabel5, jLabel6, jLabel7
-        } )
-        {
-            l.setHorizontalAlignment( javax.swing.SwingConstants.LEFT );
-        }
-        for ( javax.swing.JTextField t : new javax.swing.JTextField[]
-        {
-            txtLargura, txtAltura, txtQtdItens
-        } )
-        {
-            t.setHorizontalAlignment( javax.swing.JTextField.CENTER );
-            t.setFont( util.ui.EstiloUI.FONTE_NEGRITO.deriveFont( 14f ) );
-        }
-        lbSomaLarguraAltura.setFont( util.ui.EstiloUI.FONTE_NEGRITO.deriveFont( 13f ) );
-        lbSomaLarguraAltura.setForeground( util.ui.ComponentesWeb.TEXTO_SUAVE );
-        lbTotalQtd.setFont( util.ui.MesasWeb.fonteVisor( 18 ) );
-        lbTotalQtd.setForeground( util.ui.ComponentesWeb.AZUL );
-        jLabel8.setText( "=" );
-        JPanel medidas = util.ui.FormularioWeb.grelha( 110, 3,
-                util.ui.ComponentesWeb.campo( jLabel5, txtLargura ),
-                util.ui.ComponentesWeb.campo( jLabel6, txtAltura ),
-                util.ui.ComponentesWeb.campo( jLabel7, txtQtdItens ) );
-        JPanel resultadoMedidas = util.ui.ComponentesWeb.transparente( new java.awt.FlowLayout( java.awt.FlowLayout.LEFT, 8, 0 ) );
-        resultadoMedidas.add( lbSomaLarguraAltura );
-        resultadoMedidas.add( jLabel8 );
-        resultadoMedidas.add( lbTotalQtd );
-        for ( javax.swing.JRadioButton rb : new javax.swing.JRadioButton[]
-        {
-            jRadioButton1, rbTaxaUrgente50, rbTaxaExpresso100
-        } )
-        {
-            util.ui.ComponentesWeb.pilulaCompacta( rb );
-        }
-        jRadioButton1.setText( "Normal" );
-        rbTaxaUrgente50.setText( "Urgente +50%" );
-        rbTaxaExpresso100.setText( "Expresso +100%" );
-        jLabel3.setText( "Data de entrega" );
-        jLabel3.setHorizontalAlignment( javax.swing.SwingConstants.LEFT );
-        jButton1.setText( "Aplicar" );
-        jButton1.setIcon( null );
-        util.ui.ComponentesWeb.botao( jButton1, util.ui.ComponentesWeb.Variante.SECUNDARIO, null, "Aplicar esta data de entrega às peças" );
-        JPanel linhaData = util.ui.ComponentesWeb.transparente( new java.awt.BorderLayout( 8, 0 ) );
-        dc_data_entrega.setPreferredSize( new java.awt.Dimension( 150, 30 ) );
-        linhaData.add( dc_data_entrega, java.awt.BorderLayout.CENTER );
-        linhaData.add( jButton1, java.awt.BorderLayout.EAST );
-        jLabel2.setText( "Observações" );
-        jLabel2.setHorizontalAlignment( javax.swing.SwingConstants.LEFT );
-        txtObs.setFont( util.ui.EstiloUI.FONTE.deriveFont( 13.5f ) );
-        txtObs.setLineWrap( true );
-        txtObs.setWrapStyleWord( true );
-        jScrollPane1.setPreferredSize( new java.awt.Dimension( 240, 60 ) );
-        util.ui.ComponentesWeb.Cartao cartaoPeca = util.ui.FormularioWeb.cartao( "A peça", util.ui.ComponentesWeb.VERDE,
-                util.ui.FormularioWeb.pilha( 8, lbServico, medidas, resultadoMedidas,
-                        util.ui.ComponentesWeb.campo( "Urgência", util.ui.FormularioWeb.pilulas( jRadioButton1, rbTaxaUrgente50, rbTaxaExpresso100 ) ),
-                        util.ui.FormularioWeb.grelha( 200, 2,
-                                util.ui.ComponentesWeb.campo( jLabel3, linhaData ),
-                                util.ui.ComponentesWeb.campo( jLabel2, jScrollPane1 ) ) ) );
+        lb_proximo_documento.setForeground(java.awt.Color.WHITE);
+        lb_proximo_documento.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(13f));
+        cmbTipoDocumento.setPreferredSize(new java.awt.Dimension(170, 30));
+        cmbSeries.setPreferredSize(new java.awt.Dimension(150, 30));
+        cmbSeries.setToolTipText("Série do documento (facturação electrónica)");
+        dc_data_documento.setPreferredSize(new java.awt.Dimension(130, 30));
+        dc_data_documento.setToolTipText("Data do documento");
+        jButton3.setText("Reimprimir");
+        pilulaCabecalho(jButton3, SEC, "Reimprimir um talão de recolha");
+        jButton2.setText("Sair");
+        util.ui.FormularioWeb.botaoSair(jButton2, "Fechar a recolha");
+        pilulaCabecalho(jButton2, null, null);
+        javax.swing.JPanel botoesCab = util.ui.ComponentesWeb.transparente(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 8, 0));
+        botoesCab.add(jButton3);
+        javax.swing.JButton btAjuda = util.ajuda.AjudaTopicos.botao(() -> util.ajuda.AjudaTopicos.recolha(this));
+        pilulaCabecalho(btAjuda, SEC, "Vídeos curtos: como trabalhar com a recolha");
+        botoesCab.add(btAjuda);
+        javax.swing.JPanel documento = util.ui.ComponentesWeb.transparente(new util.ui.EstiloUI.WrapLayout(java.awt.FlowLayout.RIGHT, 10, 0));
+        documento.add(lb_proximo_documento);
+        documento.add(util.ui.FormularioWeb.campoCabecalho(new javax.swing.JLabel("Documento"), cmbTipoDocumento));
+        documento.add(util.ui.FormularioWeb.campoCabecalho(new javax.swing.JLabel("Série"), cmbSeries));
+        documento.add(util.ui.FormularioWeb.campoCabecalho(new javax.swing.JLabel("Data"), dc_data_documento));
+        javax.swing.JPanel botoesBaixo = util.ui.ComponentesWeb.transparente(new java.awt.BorderLayout());
+        botoesBaixo.add(botoesCab, java.awt.BorderLayout.SOUTH);
+        documento.add(botoesBaixo);
 
-        // ---------------------------------------------------------- peças da recolha + totais
-        util.ui.EstiloUI.estilizarTabela( table, true );
-        table.setRowHeight( 30 );
-        jScrollPane2.setBorder( new javax.swing.border.LineBorder( util.ui.ComponentesWeb.LINHA, 1, true ) );
-        jScrollPane2.getViewport().setBackground( java.awt.Color.WHITE );
-        jScrollPane2.setPreferredSize( new java.awt.Dimension( 420, 200 ) );
-        jScrollPane2.setMinimumSize( new java.awt.Dimension( 240, 120 ) );
-        jLabel1.setText( "TOTAL A PAGAR" );
-        jLabel1.setFont( util.ui.EstiloUI.FONTE_NEGRITO.deriveFont( 11.5f ) );
-        jLabel1.setForeground( new java.awt.Color( 148, 163, 184 ) );
-        txtTotalApagar.setFont( util.ui.MesasWeb.fonteVisor( 30 ) );
-        txtTotalApagar.setForeground( new java.awt.Color( 134, 239, 172 ) );
-        txtTotalApagar.setOpaque( false );
-        txtTotalApagar.setBorder( null );
-        txtTotalApagar.setHorizontalAlignment( javax.swing.SwingConstants.RIGHT );
-        txtTotalApagar.setFocusable( false );
+        javax.swing.JPanel cabecalho = new util.ui.ComponentesWeb.PainelGradiente(new java.awt.BorderLayout(16, 10),
+                util.ui.EstiloUI.AZUL_ESCURO, util.ui.Tema.gradienteFim());
+        cabecalho.setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 20, 12, 20));
+        cabecalho.add(esquerdaCab, java.awt.BorderLayout.CENTER);
+        cabecalho.add(documento, java.awt.BorderLayout.EAST);
+        // janela estreita: o documento, a data e os botões descem para uma 2.ª linha (o título não é cortado)
+        final javax.swing.JPanel cab = cabecalho;
+        cabecalho.addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentResized(java.awt.event.ComponentEvent e) {
+                java.awt.Insets in = cab.getInsets();
+                boolean estreito = cab.getWidth() - in.left - in.right < marca.getPreferredSize().width + 16
+                        + documento.getPreferredSize().width + 12;
+                Object onde = ((java.awt.BorderLayout) cab.getLayout()).getConstraints(documento);
+                Object quer = estreito ? java.awt.BorderLayout.SOUTH : java.awt.BorderLayout.EAST;
+                if (!quer.equals(onde)) {
+                    cab.remove(documento);
+                    cab.add(documento, quer);
+                    ((java.awt.FlowLayout) documento.getLayout()).setAlignment(estreito ? java.awt.FlowLayout.LEFT : java.awt.FlowLayout.RIGHT);
+                    cab.revalidate();
+                    cab.repaint();
+                }
+            }
+        });
+
+        // ================================================ catálogo (categorias e peças)
+        // Lavagem / Engomagem: a lógica desactiva o botão do serviço escolhido; aqui esse fica "seleccionado"
+        ServicoUI.aplicar(btnLavar, "Lavagem", util.ui.MenuWeb.Simbolo.LAVANDARIA, "Serviços de lavagem");
+        ServicoUI.aplicar(btnEngomar, "Engomagem", util.ui.MenuWeb.Simbolo.FERRO, "Serviços de engomagem");
+        jButton4.setText("Pesquisar");
+        util.ui.ComponentesWeb.botao(jButton4, SEC, "/imagens/proucura.png", "Pesquisar um serviço / artigo");
+        jButton4.putClientProperty("web.pilula", Boolean.TRUE);
+        jButton4.setBorder(javax.swing.BorderFactory.createEmptyBorder(5, 12, 5, 14));
+        btn_voltar.setText("<<");
+        util.ui.ComponentesWeb.botao(btn_voltar, SEC, null, "Voltar às categorias");
+        btn_voltar.putClientProperty("web.pilula", Boolean.TRUE);
+        btn_voltar.setBorder(javax.swing.BorderFactory.createEmptyBorder(5, 12, 5, 14));
+        designacao_categoria.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(14f));
+        designacao_categoria.setForeground(util.ui.ComponentesWeb.TEXTO);
+        designacao_categoria.setBorder(null); // o .form tinha uma moldura (TitledBorder vazio)
+        final javax.swing.JLabel lbCategorias = new javax.swing.JLabel("Categorias");
+        lbCategorias.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(14f));
+        lbCategorias.setForeground(util.ui.ComponentesWeb.TEXTO);
+        lbCategorias.setVisible(!designacao_categoria.isVisible());
+        designacao_categoria.addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentShown(java.awt.event.ComponentEvent e) {
+                lbCategorias.setVisible(false);
+            }
+
+            @Override
+            public void componentHidden(java.awt.event.ComponentEvent e) {
+                lbCategorias.setVisible(true);
+            }
+        });
+        javax.swing.JPanel caminho = util.ui.ComponentesWeb.transparente(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 8, 0));
+        caminho.add(btn_voltar);
+        caminho.add(lbCategorias);
+        caminho.add(designacao_categoria);
+        javax.swing.JPanel servicos = util.ui.ComponentesWeb.transparente(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 6, 0));
+        servicos.add(btnLavar);
+        servicos.add(btnEngomar);
+        javax.swing.JPanel linhaServicos = util.ui.ComponentesWeb.transparente(new java.awt.BorderLayout(8, 0));
+        linhaServicos.add(servicos, java.awt.BorderLayout.CENTER);
+        linhaServicos.add(jButton4, java.awt.BorderLayout.EAST);
+        javax.swing.JPanel barraCatalogo = util.ui.ComponentesWeb.transparente(new java.awt.BorderLayout(0, 8));
+        barraCatalogo.add(linhaServicos, java.awt.BorderLayout.NORTH);
+        barraCatalogo.add(caminho, java.awt.BorderLayout.CENTER);
+
+        // categorias coloridas, como no pedido das mesas (a lógica continua a pôr JButton simples)
+        painel_central.setOpaque(false);
+        painel_central.addContainerListener(new java.awt.event.ContainerAdapter() {
+            @Override
+            public void componentAdded(java.awt.event.ContainerEvent e) {
+                if (e.getChild() instanceof javax.swing.JButton) {
+                    botaoCategoriaRoupa((javax.swing.JButton) e.getChild());
+                }
+            }
+        });
+        for (java.awt.Component c : painel_central.getComponents()) {
+            if (c instanceof javax.swing.JButton) {
+                botaoCategoriaRoupa((javax.swing.JButton) c);
+            }
+        }
+        jScrollPane3.setBorder(null);
+        jScrollPane3.setOpaque(false);
+        jScrollPane3.getViewport().setOpaque(false);
+        jScrollPane3.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        jScrollPane3.getVerticalScrollBar().setUnitIncrement(24);
+        jScrollPane3.setPreferredSize(new java.awt.Dimension(380, 280));
+        jScrollPane3.setMinimumSize(new java.awt.Dimension(200, 160));
+        util.ui.ComponentesWeb.Cartao cartaoCatalogo = new util.ui.ComponentesWeb.Cartao("Catálogo",
+                util.ui.ComponentesWeb.CIANO, new java.awt.BorderLayout(0, 10));
+        cartaoCatalogo.getCorpo().add(barraCatalogo, java.awt.BorderLayout.NORTH);
+        cartaoCatalogo.getCorpo().add(jScrollPane3, java.awt.BorderLayout.CENTER);
+
+        // ================================================ peças da recolha (tabela grande, visor e cobrança)
+        comercial.caixa.UiCaixa.tabela(table, new int[0], util.ui.ComponentesWeb.AZUL);
+        // o .form limita as colunas (ID a 10 px, data e total a 100): cortava os valores
+        int[][] colunasTabela = {{36, 48}, {104, 120}, {220, Integer.MAX_VALUE}, {48, 60}, {112, 140}};
+        for (int i = 0; i < colunasTabela.length && i < table.getColumnCount(); i++) {
+            javax.swing.table.TableColumn col = table.getColumnModel().getColumn(i);
+            col.setMinWidth(i == 2 ? 120 : colunasTabela[i][0] - 10);
+            col.setMaxWidth(colunasTabela[i][1]);
+            col.setPreferredWidth(colunasTabela[i][0]);
+        }
+        jScrollPane2.setBorder(new javax.swing.border.LineBorder(util.ui.ComponentesWeb.LINHA, 1, true));
+        jScrollPane2.getViewport().setBackground(java.awt.Color.WHITE);
+        jScrollPane2.setPreferredSize(new java.awt.Dimension(400, 200));
+        jScrollPane2.setMinimumSize(new java.awt.Dimension(260, 160));
+
+        javax.swing.JPanel totais = util.ui.FormularioWeb.grelha(90, 3,
+                util.ui.ComponentesWeb.campo("Peças", txtTotalQTD),
+                util.ui.ComponentesWeb.campo("Total geral", txtTotalGeral),
+                util.ui.ComponentesWeb.campo("Desconto", txtDesconto));
+
+        // visor do total (escuro, números grandes, como na conta da mesa)
+        javax.swing.JLabel lbVisor = new javax.swing.JLabel("TOTAL A PAGAR");
+        lbVisor.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(11.5f));
+        lbVisor.setForeground(new java.awt.Color(71, 85, 105));
+        txtTotalApagar.setEditable(false);
+        txtTotalApagar.setFont(util.ui.MesasWeb.fonteVisor(32));
+        txtTotalApagar.setForeground(new java.awt.Color(21, 128, 61)); // verde escuro: bem visível no visor claro
+        txtTotalApagar.setOpaque(false);
+        txtTotalApagar.setBorder(null);
+        txtTotalApagar.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        txtTotalApagar.setFocusable(false);
+        final javax.swing.JLabel lbPecasVisor = new javax.swing.JLabel(" ");
+        lbPecasVisor.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(11.5f));
+        lbPecasVisor.setForeground(new java.awt.Color(71, 85, 105));
         final util.ui.ComponentesWeb.TextoQuebrado extenso = new util.ui.ComponentesWeb.TextoQuebrado();
-        extenso.setFont( util.ui.EstiloUI.FONTE.deriveFont( java.awt.Font.ITALIC, 11.5f ) );
-        extenso.setForeground( new java.awt.Color( 203, 213, 225 ) );
-        extenso.setText( "VALOR POR EXTENSO".equals( lbValorPorExtenco.getText() ) ? "" : lbValorPorExtenco.getText() );
-        lbValorPorExtenco.addPropertyChangeListener( "text", e -> extenso.setText( lbValorPorExtenco.getText() ) );
-        util.ui.ComponentesWeb.CaixaSuave visor = new util.ui.ComponentesWeb.CaixaSuave( new java.awt.BorderLayout( 0, 2 ),
-                new java.awt.Color( 15, 23, 42 ), null );
-        visor.setBorder( javax.swing.BorderFactory.createEmptyBorder( 10, 14, 10, 14 ) );
-        visor.add( jLabel1, java.awt.BorderLayout.NORTH );
-        visor.add( txtTotalApagar, java.awt.BorderLayout.CENTER );
-        visor.add( extenso, java.awt.BorderLayout.SOUTH );
-        jLabel9.setText( "Peças" );
-        jLabel10.setText( "Desconto" );
-        jLabel11.setText( "Total geral" );
-        for ( javax.swing.JTextField t : new javax.swing.JTextField[]
-        {
-            txtTotalQTD, txtDesconto, txtTotalGeral
-        } )
-        {
-            util.ui.FormularioWeb.campoTexto( t );
-            t.setHorizontalAlignment( javax.swing.JTextField.RIGHT );
-            t.setFont( util.ui.EstiloUI.FONTE_NEGRITO.deriveFont( 14f ) );
-        }
-        JPanel resumo = util.ui.FormularioWeb.grelha( 110, 3,
-                util.ui.ComponentesWeb.campo( jLabel9, txtTotalQTD ),
-                util.ui.ComponentesWeb.campo( jLabel10, txtDesconto ),
-                util.ui.ComponentesWeb.campo( jLabel11, txtTotalGeral ) );
-        util.ui.ComponentesWeb.Cartao cartaoRecolha = util.ui.FormularioWeb.cartao( "Peças desta recolha", util.ui.ComponentesWeb.AZUL_VIVO,
-                util.ui.FormularioWeb.pilha( 8, jScrollPane2, resumo, visor ) );
-        cartaoRecolha.adicionarAccao( etiquetaPecasWeb() );
+        extenso.setFont(util.ui.EstiloUI.FONTE.deriveFont(java.awt.Font.ITALIC, 11.5f));
+        extenso.setForeground(new java.awt.Color(220, 38, 38)); // vermelho: bem visível
+        extenso.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(java.awt.Font.BOLD | java.awt.Font.ITALIC, 13f));
+        extenso.setText(lbValorPorExtenco.getText());
+        lbValorPorExtenco.addPropertyChangeListener("text", e -> extenso.setText(lbValorPorExtenco.getText()));
+        txtTotalApagar.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            private void ver() {
+                javax.swing.SwingUtilities.invokeLater(() -> {
+                    double v = 0;
+                    try {
+                        v = CfMethods.parseMoedaFormatada(txtTotalApagar.getText());
+                    } catch (Exception ex) {
+                        // vazio
+                    }
+                    if (v <= 0.004) {
+                        extenso.setText("");
+                    } else {
+                        extenso.setText(MetodosUtil.valorPorExtenso(v, "Kwanza"));
+                    }
+                });
+            }
 
-        // ---------------------------------------------------------- cliente
-        lbClienteConsumidorFinal1.setText( "Pesquisar cliente (iniciais)" );
-        lbClienteConsumidorFinal2.setText( "Telefone (Enter procura)" );
-        for ( JLabel l : new JLabel[]
-        {
-            lbClienteConsumidorFinal1, lbClienteConsumidorFinal2
-        } )
-        {
-            l.setHorizontalAlignment( javax.swing.SwingConstants.LEFT );
-        }
-        for ( JLabel l : new JLabel[]
-        {
-            lbTelefoneCliente, lbEmailCliente, lbDesconto
-        } )
-        {
-            l.setFont( util.ui.EstiloUI.FONTE_NEGRITO.deriveFont( 12.5f ) );
-            l.setForeground( util.ui.ComponentesWeb.TEXTO_SUAVE );
-        }
-        btCliente.setText( "" );
-        util.ui.ComponentesWeb.Cartao cartaoCliente = util.ui.FormularioWeb.cartao( "Cliente", util.ui.ComponentesWeb.ROXO,
-                util.ui.FormularioWeb.pilha( 8,
-                        util.ui.ComponentesWeb.campo( lbClienteConsumidorFinal1, txtIniciaisCliente ),
-                        util.ui.ComponentesWeb.campo( "Cliente", util.ui.FormularioWeb.comBotao( cmbCliente, btCliente, "Cadastrar um cliente novo" ) ),
-                        util.ui.ComponentesWeb.campo( lbClienteConsumidorFinal2, txtTelefoneCliente ),
-                        util.ui.FormularioWeb.grelha( 120, 3, lbTelefoneCliente, lbEmailCliente, lbDesconto ) ) );
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                ver();
+            }
 
-        // ---------------------------------------------------------- cobrança
-        BT_Conversao.setText( "Cobrar" );
-        util.ui.ComponentesWeb.botao( BT_Conversao, util.ui.ComponentesWeb.Variante.SUCESSO, null, "Escolher a forma de pagamento e emitir o documento" );
-        BT_Conversao.setFont( util.ui.EstiloUI.FONTE_NEGRITO.deriveFont( 16f ) );
-        BT_Conversao.setBorder( javax.swing.BorderFactory.createEmptyBorder( 12, 16, 12, 16 ) );
-        util.ui.ComponentesWeb.botao( btFT, util.ui.ComponentesWeb.Variante.SUCESSO, null, "Processar o documento" );
-        btFT.setFont( util.ui.EstiloUI.FONTE_NEGRITO.deriveFont( 16f ) );
-        btFT.setBorder( javax.swing.BorderFactory.createEmptyBorder( 12, 16, 12, 16 ) );
-        util.ui.ComponentesWeb.botao( BtnProforma, util.ui.ComponentesWeb.Variante.PRIMARIO, null, "Emitir uma proforma" );
-        if ( "sahdbvhsdva".equals( status_mensagem_primaria.getText() ) )
-        {
-            status_mensagem_primaria.setText( " " );
-        }
-        if ( "...".equals( status_mensagem_secundaria.getText() ) )
-        {
-            status_mensagem_secundaria.setText( " " );
-        }
-        status_mensagem_primaria.setFont( util.ui.EstiloUI.FONTE_NEGRITO.deriveFont( 12.5f ) );
-        status_mensagem_primaria.setForeground( util.ui.ComponentesWeb.VERMELHO );
-        status_mensagem_secundaria.setFont( util.ui.EstiloUI.FONTE.deriveFont( 12.5f ) );
-        status_mensagem_secundaria.setForeground( util.ui.ComponentesWeb.TEXTO_SUAVE );
-        util.ui.ComponentesWeb.Cartao cartaoCobrar = util.ui.FormularioWeb.cartao( "Cobrança", util.ui.ComponentesWeb.VERDE,
-                util.ui.FormularioWeb.pilha( 8, BT_Conversao, btFT, BtnProforma, status_mensagem_primaria, status_mensagem_secundaria ) );
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                ver();
+            }
 
-        // ---------------------------------------------------------- reimpressão
-        util.ui.EstiloUI.estilizarTabela( jtable_reimpressao, true );
-        jScrollPane4.setBorder( new javax.swing.border.LineBorder( util.ui.ComponentesWeb.LINHA, 1, true ) );
-        jScrollPane4.setPreferredSize( new java.awt.Dimension( 240, 120 ) );
-        jButton6.setText( "" );
-        util.ui.ComponentesWeb.botao( jButton6, util.ui.ComponentesWeb.Variante.SECUNDARIO, "/imagens/actualizar_1.png", "Listar os documentos entre as datas" );
-        jButton3.setText( "Reimprimir documento" );
-        util.ui.ComponentesWeb.botao( jButton3, util.ui.ComponentesWeb.Variante.SECUNDARIO, null, "Reimprimir um documento de recolha" );
-        dcDataInicio.setPreferredSize( new java.awt.Dimension( 120, 30 ) );
-        dcDataFim.setPreferredSize( new java.awt.Dimension( 120, 30 ) );
-        JPanel datas = util.ui.FormularioWeb.grelha( 110, 2,
-                util.ui.ComponentesWeb.campo( "De", dcDataInicio ), util.ui.ComponentesWeb.campo( "Até", dcDataFim ) );
-        JPanel linhaDatas = util.ui.ComponentesWeb.transparente( new java.awt.BorderLayout( 6, 0 ) );
-        linhaDatas.add( datas, java.awt.BorderLayout.CENTER );
-        JPanel rodapeBt = util.ui.ComponentesWeb.transparente( new java.awt.BorderLayout() );
-        rodapeBt.add( jButton6, java.awt.BorderLayout.SOUTH );
-        linhaDatas.add( rodapeBt, java.awt.BorderLayout.EAST );
-        util.ui.ComponentesWeb.Cartao cartaoReimpressao = util.ui.FormularioWeb.cartao( "Reimpressão", util.ui.ComponentesWeb.CINZA,
-                util.ui.FormularioWeb.pilha( 8, linhaDatas, jScrollPane4, jButton3 ) );
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+            }
+        });
+        javax.swing.JPanel topoVisor = util.ui.ComponentesWeb.transparente(new java.awt.BorderLayout());
+        topoVisor.add(lbVisor, java.awt.BorderLayout.WEST);
+        topoVisor.add(lbPecasVisor, java.awt.BorderLayout.EAST);
+        util.ui.ComponentesWeb.CaixaSuave visor = new util.ui.ComponentesWeb.CaixaSuave(new java.awt.BorderLayout(0, 2),
+                new java.awt.Color(240, 253, 244), new java.awt.Color(134, 239, 172)); // visor claro
+        visor.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 14, 10, 14));
+        visor.add(topoVisor, java.awt.BorderLayout.NORTH);
+        visor.add(txtTotalApagar, java.awt.BorderLayout.CENTER);
+        visor.add(extenso, java.awt.BorderLayout.SOUTH);
 
-        // ---------------------------------------------------------- disposição responsiva
-        JPanel meio = util.ui.FormularioWeb.pilha( 10, cartaoPeca, cartaoRecolha );
-        JPanel direita = util.ui.FormularioWeb.pilha( 10, cartaoCliente, cartaoCobrar, cartaoReimpressao );
-        JPanel colunas = util.ui.ComponentesWeb.transparente( new util.ui.ComponentesWeb.ColunasResponsivas(
-                new double[]{ 0.36, 0.38, 0.26 }, new int[]{ 340, 380, 280 }, 10 ) );
-        colunas.add( cartaoServicos );
-        colunas.add( meio );
-        colunas.add( direita );
-
-        util.ui.ComponentesWeb.Cartao fluxo = util.ui.FormularioWeb.cartao( "O circuito da roupa", util.ui.ComponentesWeb.CIANO,
-                util.ui.FluxoWeb.lavandaria( 0 ) );
-
-        jButton2.setText( "Sair" );
-        jButton2.setIcon( null );
-        util.ui.FormularioWeb.botaoSair( jButton2, "Fechar a recolha de peças" );
-        jlEmpresa.setFont( util.ui.EstiloUI.FONTE.deriveFont( 12f ) );
-        jlEmpresa.setForeground( util.ui.ComponentesWeb.TEXTO_SUAVE );
-
-        util.ui.FormularioWeb.montar( this, cabecalho,
-                util.ui.FormularioWeb.pilha( 10, fluxo, colunas ),
-                util.ui.FormularioWeb.barraAccoes( jlEmpresa, jButton2 ),
-                "Lavandaria  ·  Recolha de Peças  ·  escolha o serviço, as medidas e a urgência" );
-        util.ui.EstiloUI.ajustarAoEcra( this, 1100, 680 );
-    }
-
-    /** O catálogo fica dentro de um painel que acompanha a largura (a grelha quebra em linhas). */
-    private void embrulharCatalogoWeb()
-    {
-        if ( jScrollPane3.getViewport().getView() == painel_central )
-        {
-            util.ui.MesasWeb.PainelLargura largura = new util.ui.MesasWeb.PainelLargura( new java.awt.BorderLayout() );
-            largura.setOpaque( false );
-            jScrollPane3.setViewportView( largura );
-            largura.add( painel_central, java.awt.BorderLayout.NORTH );
-        }
-    }
-
-    private util.ui.ComponentesWeb.Etiqueta etiquetaPecasWeb()
-    {
-        final util.ui.ComponentesWeb.Etiqueta e = new util.ui.ComponentesWeb.Etiqueta( "0 peças", util.ui.ComponentesWeb.CIANO );
-        final Runnable contar = () ->
-        {
+        final util.ui.ComponentesWeb.Etiqueta etiquetaPecas = new util.ui.ComponentesWeb.Etiqueta("0 peças", util.ui.ComponentesWeb.VERDE);
+        final Runnable contarPecas = () -> {
             int n = table.getRowCount();
-            e.setText( n + ( n == 1 ? " peça" : " peças" ) );
+            String t = n + (n == 1 ? " peça" : " peças");
+            etiquetaPecas.setText(t);
+            lbPecasVisor.setText(t.toUpperCase());
         };
-        table.getModel().addTableModelListener( ev -> contar.run() );
-        table.addPropertyChangeListener( "model", ev ->
-        {
-            table.getModel().addTableModelListener( x -> contar.run() );
-            contar.run();
-        } );
-        contar.run();
-        return e;
+        final javax.swing.event.TableModelListener ouvintePecas = e -> contarPecas.run();
+        table.getModel().addTableModelListener(ouvintePecas);
+        table.addPropertyChangeListener("model", e -> {
+            if (e.getOldValue() instanceof javax.swing.table.TableModel) {
+                ((javax.swing.table.TableModel) e.getOldValue()).removeTableModelListener(ouvintePecas);
+            }
+            if (e.getNewValue() instanceof javax.swing.table.TableModel) {
+                ((javax.swing.table.TableModel) e.getNewValue()).addTableModelListener(ouvintePecas);
+            }
+            contarPecas.run();
+        });
+        contarPecas.run();
+
+        // um botão de cada vez, conforme o documento (FR = Cobrar, FT = a crédito, PP = Proforma)
+        BT_Conversao.setText("Cobrar");
+        util.ui.ComponentesWeb.botao(BT_Conversao, util.ui.ComponentesWeb.Variante.SUCESSO, null, "Emitir a factura-recibo e receber agora");
+        btFT.setText("Processar (a crédito)");
+        util.ui.ComponentesWeb.botao(btFT, util.ui.ComponentesWeb.Variante.PRIMARIO, null, "Emitir factura para pagar na entrega");
+        BtnProforma.setText("Emitir Proforma");
+        util.ui.ComponentesWeb.botao(BtnProforma, util.ui.ComponentesWeb.Variante.PRIMARIO, null, "Factura proforma (orçamento)");
+        javax.swing.JPanel cobrar = util.ui.ComponentesWeb.transparente(new util.ui.ComponentesWeb.GrelhaResponsiva(160, 6, 3));
+        for (javax.swing.JButton b : new javax.swing.JButton[]{BtnProforma, btFT, BT_Conversao}) {
+            b.setIcon(null);
+            b.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(16f));
+            b.setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 12, 12, 12));
+            b.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+            cobrar.add(b);
+        }
+        // avisos (ex.: "Abra o caixa para poder cobrar") por cima dos botões de cobrança
+        status_mensagem_primaria.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        javax.swing.JPanel rodapePecas = util.ui.FormularioWeb.pilha(8, totais, visor, status_mensagem_primaria, cobrar);
+
+        util.ui.ComponentesWeb.Cartao cartaoPecas = new util.ui.ComponentesWeb.Cartao("Peças da recolha",
+                util.ui.ComponentesWeb.VERDE, new java.awt.BorderLayout(0, 10));
+        cartaoPecas.adicionarAccao(etiquetaPecas);
+        cartaoPecas.getCorpo().add(jScrollPane2, java.awt.BorderLayout.CENTER);
+        cartaoPecas.getCorpo().add(rodapePecas, java.awt.BorderLayout.SOUTH);
+
+        // ================================================ cliente (compacto)
+        btCliente.setText("");
+        util.ui.ComponentesWeb.botao(btCliente, SEC, null, "Cadastrar um cliente novo");
+        // telefone e desconto do cliente na linha do título do cartão (não gastam altura:
+        // a 1366 x 768 a linha a mais empurrava o "Fecho Caixa" para fora); o e-mail fica na dica
+        javax.swing.JPanel infoCliente = util.ui.ComponentesWeb.transparente(
+                new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 10, 0));
+        infoCliente.add(lbTelefoneCliente);
+        infoCliente.add(lbDesconto);
+        if ("Desconto".equals(lbDesconto.getText().trim())) {
+            lbDesconto.setText(""); // texto do .form: sem cliente não há desconto a mostrar
+        }
+        lbEmailCliente.addPropertyChangeListener("text", e -> lbTelefoneCliente.setToolTipText(lbEmailCliente.getText()));
+        // o desconto da ficha do cliente vê-se (a laranja) e o campo "Desconto" diz de onde vem
+        final Runnable destacarDesconto = () -> {
+            double pct = 0;
+            try {
+                pct = getDescontoClientePercentagem();
+            } catch (Exception e) {
+                // sem cliente
+            }
+            boolean tem = pct > 0;
+            lbDesconto.setForeground(tem ? new java.awt.Color(194, 65, 12) : util.ui.ComponentesWeb.TEXTO_SUAVE);
+            lbDesconto.setFont(tem ? util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(12.5f) : util.ui.EstiloUI.FONTE.deriveFont(12f));
+            txtDesconto.setForeground(tem ? new java.awt.Color(194, 65, 12) : util.ui.ComponentesWeb.TEXTO);
+            txtDesconto.setToolTipText(tem ? "Desconto de " + new java.text.DecimalFormat("#,##0.##").format(pct)
+                    + "% da ficha do cliente" : "Sem desconto");
+            if (pct >= 100) {
+                status_mensagem_primaria.setText("Atenção: cliente com 100% de desconto na ficha");
+            } else if (status_mensagem_primaria.getText().startsWith("Atenção: cliente")) {
+                status_mensagem_primaria.setText(" ");
+            }
+        };
+        lbDesconto.addPropertyChangeListener("text", e -> destacarDesconto.run());
+        javax.swing.JPanel cliente = util.ui.FormularioWeb.pilha(6,
+                util.ui.FormularioWeb.grelha(110, 2,
+                        util.ui.ComponentesWeb.campo("Pesquisar (nome)", txtIniciaisCliente),
+                        util.ui.ComponentesWeb.campo("Telefone", txtTelefoneCliente)),
+                util.ui.ComponentesWeb.campo("Cliente", util.ui.FormularioWeb.comBotao(cmbCliente, btCliente, "Cliente novo")));
+        util.ui.ComponentesWeb.Cartao cartaoCliente = new util.ui.ComponentesWeb.Cartao("Cliente", util.ui.ComponentesWeb.AZUL_VIVO,
+                new java.awt.BorderLayout());
+        cartaoCliente.adicionarAccao(infoCliente);
+        cartaoCliente.getCorpo().add(cliente, java.awt.BorderLayout.CENTER);
+
+        // ================================================ peça (compacto)
+        util.ui.ComponentesWeb.botao(jButton1, SEC, null, "Aplicar esta data de entrega às peças da lista");
+        for (javax.swing.JRadioButton rb : new javax.swing.JRadioButton[]{jRadioButton1, rbTaxaUrgente50, rbTaxaExpresso100}) {
+            util.ui.ComponentesWeb.pilulaCompacta(rb);
+        }
+        jRadioButton1.setText("Normal");
+        jRadioButton1.addActionListener(e -> procedimetoAdicionarUrgencia()); // "Normal" retira a taxa lançada
+        rbTaxaUrgente50.setText("Urgente +50%");
+        rbTaxaExpresso100.setText("Expresso +100%");
+        javax.swing.JPanel resumoMedidas = util.ui.ComponentesWeb.transparente(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 6, 0));
+        javax.swing.JLabel lbArea = new javax.swing.JLabel("Área");
+        javax.swing.JLabel lbTotalMedidas = new javax.swing.JLabel("   Total");
+        for (javax.swing.JLabel l : new javax.swing.JLabel[]{lbArea, lbTotalMedidas}) {
+            l.setFont(util.ui.EstiloUI.FONTE.deriveFont(12f));
+            l.setForeground(util.ui.ComponentesWeb.TEXTO_SUAVE);
+        }
+        resumoMedidas.add(lbArea);
+        resumoMedidas.add(lbSomaLarguraAltura);
+        resumoMedidas.add(lbTotalMedidas);
+        resumoMedidas.add(lbTotalQtd);
+        javax.swing.JPanel taxas = util.ui.ComponentesWeb.transparente(new util.ui.EstiloUI.WrapLayout(java.awt.FlowLayout.LEFT, 4, 2));
+        taxas.add(jRadioButton1);
+        taxas.add(rbTaxaUrgente50);
+        taxas.add(rbTaxaExpresso100);
+        javax.swing.JPanel linhaServico = util.ui.ComponentesWeb.transparente(new java.awt.BorderLayout(8, 0));
+        linhaServico.add(lbServico, java.awt.BorderLayout.CENTER);
+        linhaServico.add(resumoMedidas, java.awt.BorderLayout.EAST);
+        javax.swing.JPanel peca = util.ui.FormularioWeb.pilha(5,
+                linhaServico,
+                util.ui.FormularioWeb.grelha(70, 3,
+                        util.ui.ComponentesWeb.campo("Largura", txtLargura),
+                        util.ui.ComponentesWeb.campo("Altura", txtAltura),
+                        util.ui.ComponentesWeb.campo("Qtd.", txtQtdItens)),
+                util.ui.ComponentesWeb.campo("Observação (cor, nódoas, defeitos...)", jScrollPane1),
+                util.ui.ComponentesWeb.campo("Data de entrega", util.ui.FormularioWeb.comBotao(dc_data_entrega, jButton1, null)),
+                util.ui.ComponentesWeb.campo("Taxa", taxas));
+        javax.swing.JPanel cartaoPeca = util.ui.FormularioWeb.cartao("Peça", util.ui.ComponentesWeb.ROXO, peca);
+
+        status_mensagem_primaria.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(12.5f));
+        status_mensagem_primaria.setForeground(util.ui.ComponentesWeb.VERMELHO);
+        // ================================================ balcão (canto inferior direito): painel do dia, entregas e caixa
+        String nomeUtilizador = "";
+        try {
+            nomeUtilizador = usuariosController.getUsuarioByCodigo(idUser).getNome();
+        } catch (Exception e) {
+            // sem nome: o balcão mostra só o Sair
+        }
+        final comercial.lavandaria.BalcaoLavandaria balcao = new comercial.lavandaria.BalcaoLavandaria(this, idUser, nomeUtilizador,
+                () -> new EntregaLavandariaVisao(idUser, BDConexao.getInstancia()).setVisible(true),
+                jButton2::doClick, // o mesmo Sair de sempre (fecha a recolha)
+                aberto -> {
+                    // como na venda: sem caixa aberto não se cobra (a FT a crédito e a proforma continuam)
+                    BT_Conversao.setEnabled(aberto);
+                    String aviso = "Abra o caixa para poder cobrar";
+                    if (!aberto) {
+                        status_mensagem_primaria.setText(aviso);
+                    } else if (aviso.equals(status_mensagem_primaria.getText())) {
+                        status_mensagem_primaria.setText(" ");
+                    }
+                });
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowActivated(java.awt.event.WindowEvent e) {
+                balcao.verificarCaixa();
+                balcao.actualizar(false);
+            }
+        });
+        // depois de cobrar / processar, os números do dia acompanham
+        for (javax.swing.JButton b : new javax.swing.JButton[]{BT_Conversao, btFT}) {
+            b.addActionListener(e -> javax.swing.SwingUtilities.invokeLater(() -> balcao.actualizar(true)));
+        }
+        balcao.verificarCaixa();
+        balcao.actualizar(true);
+
+        // cliente e peça em cima, o balcão encostado ao fundo; se a janela for baixa, a coluna desliza
+        javax.swing.JPanel clientePeca = util.ui.FormularioWeb.pilha(10, cartaoCliente, cartaoPeca);
+        ColunaLateral lateralConteudo = new ColunaLateral(clientePeca, balcao);
+        javax.swing.JScrollPane lateral = new javax.swing.JScrollPane(lateralConteudo,
+                javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED, javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        lateral.setBorder(null);
+        lateral.setOpaque(false);
+        lateral.getViewport().setOpaque(false);
+        lateral.getVerticalScrollBar().setUnitIncrement(24);
+        lateral.setMinimumSize(new java.awt.Dimension(260, 200));
+
+        // ================================================ disposição responsiva
+        // catálogo | peças da recolha | cliente e peça (em janelas estreitas a 3.ª coluna passa para baixo)
+        javax.swing.JPanel colunas = util.ui.ComponentesWeb.transparente(
+                new util.ui.ComponentesWeb.ColunasResponsivas(new double[]{0.35, 0.38, 0.27}, new int[]{330, 370, 320}, 10));
+        colunas.add(cartaoCatalogo);
+        colunas.add(cartaoPecas);
+        colunas.add(lateral);
+
+        javax.swing.JPanel accoes = util.ui.ComponentesWeb.transparente(null); // os botões estão nos cartões e no cabeçalho
+        accoes.setPreferredSize(new java.awt.Dimension(0, 0));
+        util.ui.FormularioWeb.montar(this, cabecalho, colunas, accoes, "Lavandaria  ·  Recolha");
+        util.ui.EstiloUI.ajustarAoEcra(this, 1000, 650);
     }
 
-    /** O embrulho aparece e desaparece com o componente (regras antigas de visibilidade). */
-    private static void seguirWeb( java.awt.Component campo, java.awt.Component embrulho )
-    {
-        campo.addComponentListener( new java.awt.event.ComponentAdapter()
-        {
-            @Override
-            public void componentShown( java.awt.event.ComponentEvent e )
-            {
-                embrulho.setVisible( true );
-            }
+    /**
+     * Coluna direita dentro de um JScrollPane: acompanha a largura e, quando há
+     * altura de sobra, estica (o balcão fica no fundo); quando falta, desliza.
+     */
+    private static final class ColunaLateral extends javax.swing.JPanel implements javax.swing.Scrollable {
 
-            @Override
-            public void componentHidden( java.awt.event.ComponentEvent e )
-            {
-                embrulho.setVisible( false );
+        private final java.awt.Component norte;
+        private final comercial.lavandaria.BalcaoLavandaria balcao;
+
+        ColunaLateral(java.awt.Component norte, comercial.lavandaria.BalcaoLavandaria balcao) {
+            // sem vgap: o BorderLayout contava-o duas vezes (norte e sul) e a coluna deslizava a 1366 x 768
+            super(new java.awt.BorderLayout());
+            this.norte = norte;
+            this.balcao = balcao;
+            setOpaque(false);
+            balcao.setBorder(javax.swing.BorderFactory.createEmptyBorder(8, 0, 0, 0));
+            add(norte, java.awt.BorderLayout.NORTH);
+            add(balcao, java.awt.BorderLayout.SOUTH);
+        }
+
+        /** Balcão completo se couber por baixo do cliente e da peça (ou se a coluna estiver empilhada, larga); senão, a faixa. */
+        @Override
+        public void doLayout() {
+            if (getParent() instanceof javax.swing.JViewport) {
+                int disponivel = getParent().getHeight();
+                int precisa = norte.getPreferredSize().height + 10 + balcao.alturaCompleta(getWidth());
+                boolean compacto = disponivel < precisa && getWidth() < 600;
+                if (compacto != balcao.isCompacto()) {
+                    balcao.setCompacto(compacto);
+                    javax.swing.SwingUtilities.invokeLater(this::revalidate);
+                }
             }
-        } );
-        embrulho.setVisible( campo.isVisible() );
+            super.doLayout();
+        }
+
+        @Override
+        public java.awt.Dimension getPreferredScrollableViewportSize() {
+            return getPreferredSize();
+        }
+
+        @Override
+        public int getScrollableUnitIncrement(java.awt.Rectangle r, int o, int d) {
+            return 24;
+        }
+
+        @Override
+        public int getScrollableBlockIncrement(java.awt.Rectangle r, int o, int d) {
+            return Math.max(24, r.height - 40);
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportWidth() {
+            return true;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportHeight() {
+            return getParent() instanceof javax.swing.JViewport && getParent().getHeight() > getPreferredSize().height;
+        }
     }
+
+    /**
+     * Botão de serviço (Lavagem / Engomagem) em pílula: a lógica antiga desactiva
+     * o serviço escolhido, por isso "desactivado" desenha-se como seleccionado
+     * (azul, com visto) e continua a não se poder carregar outra vez.
+     */
+    private static final class ServicoUI extends javax.swing.plaf.basic.BasicButtonUI {
+
+        private final String texto;
+        private final util.ui.MenuWeb.Simbolo simbolo;
+
+        private ServicoUI(String texto, util.ui.MenuWeb.Simbolo simbolo) {
+            this.texto = texto;
+            this.simbolo = simbolo;
+        }
+
+        static void aplicar(javax.swing.JButton b, String texto, util.ui.MenuWeb.Simbolo simbolo, String dica) {
+            b.setUI(new ServicoUI(texto, simbolo));
+            b.setText(texto);
+            b.setIcon(null);
+            b.setOpaque(false);
+            b.setContentAreaFilled(false);
+            b.setBorderPainted(false);
+            b.setFocusPainted(false);
+            b.setRolloverEnabled(true);
+            b.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(13f));
+            b.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+            b.setToolTipText(dica);
+        }
+
+        @Override
+        public java.awt.Dimension getPreferredSize(javax.swing.JComponent c) {
+            java.awt.FontMetrics f = c.getFontMetrics(c.getFont());
+            return new java.awt.Dimension(f.stringWidth(texto) + 64, 34);
+        }
+
+        @Override
+        public void paint(java.awt.Graphics g, javax.swing.JComponent c) {
+            javax.swing.AbstractButton b = (javax.swing.AbstractButton) c;
+            boolean escolhido = !b.isEnabled();
+            boolean rato = b.getModel().isRollover() && !escolhido;
+            java.awt.Graphics2D g2 = util.ui.ComponentesWeb.suave(g);
+            int w = c.getWidth(), h = c.getHeight();
+            java.awt.Color azul = util.ui.ComponentesWeb.AZUL;
+            g2.setColor(escolhido ? azul : rato ? new java.awt.Color(239, 246, 255) : java.awt.Color.WHITE);
+            g2.fillRoundRect(0, 0, w - 1, h - 1, h, h);
+            g2.setColor(escolhido ? azul.darker() : util.ui.ComponentesWeb.LINHA);
+            g2.drawRoundRect(0, 0, w - 1, h - 1, h, h);
+            java.awt.Color fg = escolhido ? java.awt.Color.WHITE : azul;
+            util.ui.MenuWeb.desenharSimbolo(g2, simbolo, 12, (h - 18) / 2.0, 18, fg);
+            g2.setFont(c.getFont());
+            java.awt.FontMetrics f = g2.getFontMetrics();
+            g2.setColor(fg);
+            g2.drawString(texto, 36, (h + f.getAscent() - f.getDescent()) / 2);
+            if (escolhido) { // visto
+                int x = w - 20, y = h / 2;
+                g2.setStroke(new java.awt.BasicStroke(2.2f, java.awt.BasicStroke.CAP_ROUND, java.awt.BasicStroke.JOIN_ROUND));
+                g2.drawLine(x, y, x + 3, y + 3);
+                g2.drawLine(x + 3, y + 3, x + 9, y - 4);
+            }
+            g2.dispose();
+        }
+    }
+
+    private static void botaoCategoriaRoupa(javax.swing.JButton b) {
+        b.putClientProperty(util.ui.MesasWeb.SIMBOLO_CATEGORIA, util.ui.MenuWeb.Simbolo.CABIDE);
+        util.ui.MesasWeb.botaoCategoria(b);
+    }
+
+    private static void pilulaCabecalho(javax.swing.JButton b, util.ui.ComponentesWeb.Variante v, String dica) {
+        if (v != null) {
+            util.ui.ComponentesWeb.botao(b, v, null, dica);
+        }
+        b.setIcon(null);
+        b.putClientProperty("web.pilula", Boolean.TRUE);
+        b.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 14, 6, 16));
+        b.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(12.5f));
+    }
+
+    /**
+     * Fotografias de peças do catálogo (ao acaso) para o cabeçalho; se a base de
+     * dados tiver poucas, completa com as imagens da lavandaria do projecto.
+     */
+    private static java.util.List<java.awt.Image> fotosDeRoupa(int quantas) {
+        java.util.List<java.awt.Image> fotos = new java.util.ArrayList<>();
+        try {
+            java.util.List<Integer> codigos = new java.util.ArrayList<>();
+            java.sql.ResultSet rs = conexao.executeQuery("SELECT codigo FROM tb_produto WHERE status <> 'Desactivo' AND photo IS NOT NULL AND LENGTH(photo) > 0"
+                    + " ORDER BY RAND() LIMIT " + quantas);
+            while (rs != null && rs.next()) {
+                codigos.add(rs.getInt(1));
+            }
+            if (!codigos.isEmpty()) {
+                StringBuilder in = new StringBuilder();
+                for (Integer c : codigos) {
+                    in.append(in.length() == 0 ? "" : ",").append(c);
+                }
+                rs = conexao.executeQuery("SELECT photo FROM tb_produto WHERE codigo IN (" + in + ")");
+                while (rs != null && rs.next()) {
+                    java.awt.Image i = foto(rs.getBytes(1));
+                    if (i != null) {
+                        fotos.add(i);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            // sem fotografias: ficam as imagens do projecto
+        }
+        for (String r : new String[]{"/imagem/lavandaria/roupa_01_01.png", "/imagem/maquina-de-lavar.png",
+            "/imagem/ferro.png", "/imagem/lavandaria/recolha_01_01.png"}) {
+            if (fotos.size() >= Math.min(quantas, 4)) {
+                break;
+            }
+            java.net.URL url = RecolhaPedidosVisao.class.getResource(r);
+            if (url != null) {
+                fotos.add(new ImageIcon(url).getImage());
+            }
+        }
+        return fotos;
+    }
+
+    /** Fotografias redondas, lado a lado, para o cabeçalho escuro (mostra as que couberem). */
+    private static final class FaixaRoupa extends javax.swing.JComponent {
+
+        private static final int D = 52, PASSO = 60;
+        private final java.util.List<java.awt.Image> fotos = new java.util.ArrayList<>();
+
+        FaixaRoupa(java.util.List<java.awt.Image> origem) {
+            for (java.awt.Image i : origem) {
+                fotos.add(redonda(i));
+            }
+            setPreferredSize(new java.awt.Dimension(PASSO * fotos.size(), D + 6));
+            setMinimumSize(new java.awt.Dimension(0, D + 6));
+            setToolTipText("Lavandaria");
+        }
+
+        private static java.awt.image.BufferedImage redonda(java.awt.Image img) {
+            int s = D * 2; // o dobro, para ficar nítida em ecrãs com escala
+            java.awt.image.BufferedImage b = new java.awt.image.BufferedImage(s, s, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+            java.awt.Graphics2D g = b.createGraphics();
+            g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_ON);
+            g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            g.setRenderingHint(java.awt.RenderingHints.KEY_RENDERING, java.awt.RenderingHints.VALUE_RENDER_QUALITY);
+            g.setColor(java.awt.Color.WHITE);
+            g.fillOval(0, 0, s, s);
+            g.setClip(new java.awt.geom.Ellipse2D.Double(0, 0, s, s));
+            int w = Math.max(1, img.getWidth(null)), h = Math.max(1, img.getHeight(null));
+            double esc = Math.min((double) s * 0.86 / w, (double) s * 0.86 / h); // a peça inteira, com margem
+            int fw = (int) (w * esc), fh = (int) (h * esc);
+            g.drawImage(img, (s - fw) / 2, (s - fh) / 2, fw, fh, null);
+            g.dispose();
+            return b;
+        }
+
+        @Override
+        protected void paintComponent(java.awt.Graphics g) {
+            java.awt.Graphics2D g2 = util.ui.ComponentesWeb.suave(g);
+            g2.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            int y = (getHeight() - D) / 2;
+            int cabem = Math.min(fotos.size(), Math.max(0, (getWidth() - (D - PASSO)) / PASSO));
+            for (int i = 0; i < cabem; i++) {
+                int x = i * PASSO;
+                g2.setColor(new java.awt.Color(255, 255, 255, 60));
+                g2.fillOval(x - 3, y - 3, D + 6, D + 6);
+                g2.drawImage(fotos.get(i), x, y, D, D, null);
+            }
+            g2.dispose();
+        }
+    }
+
+    private static String nomeUtilizador = "";
+
+    /** Nome do utilizador com sessão nesta recolha (o pagamento mostra-o no cabeçalho). */
+    public static String getNomeUtilizador() {
+        return nomeUtilizador == null ? "" : nomeUtilizador;
+    }
+
+    /** A data escolhida no campo "Data de entrega" (hoje, se estiver vazio). */
+    static Date dataEntregaEscolhida() {
+        return dc_data_entrega != null && dc_data_entrega.getDate() != null ? dc_data_entrega.getDate() : new Date();
+    }
+
+    /** Total a pagar (depois do desconto) por extenso; vazio se for zero. */
+    public static String extensoTotalPagar() {
+        double v = 0;
+        try {
+            v = CfMethods.parseMoedaFormatada(txtTotalApagar.getText());
+        } catch (Exception e) {
+            // vazio
+        }
+        return v > 0.004 ? MetodosUtil.valorPorExtenso(v, "Kwanza") : "";
+    }
+
+    private static java.awt.Image foto(byte[] bytes) {
+        if (bytes == null || bytes.length == 0) {
+            return null;
+        }
+        try {
+            java.awt.Image i = new ImageIcon(bytes).getImage();
+            return i.getWidth(null) > 0 ? i : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Percentagem de desconto da ficha do cliente seleccionado (0 se não tiver). */
+    public static double getPercentagemDescontoCliente() {
+        try {
+            return getDescontoClientePercentagem();
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    /** Depois da venda: os totais e o valor por extenso voltam a zero (a tabela fica vazia). */
+    public static void limparTotais() {
+        String zero = CfMethods.formatarComoMoeda(0);
+        txtTotalQTD.setText("0");
+        txtTotalGeral.setText(zero);
+        txtDesconto.setText(zero);
+        txtTotalApagar.setText(zero);
+        lbValorPorExtenco.setText("");
+    }
+
+    /**
+     * "Factura efectuada com sucesso!" com a imagem de OK (como no SysKitandaHotel):
+     * nº do documento, total, recebido e troco (na FR) e o total por extenso.
+     */
+    private static void mensagemFacturaEfectuada(TbVenda venda) {
+        mensagemFacturaEfectuada(venda, CfMethods.parseMoedaFormatada(txtTotalApagar.getText()));
+    }
+
+    private static void mensagemFacturaEfectuada(TbVenda venda, double total) {
+        try {
+            java.util.List<String[]> linhas = new java.util.ArrayList<>();
+            linhas.add(new String[]{"Total", CfMethods.formatarComoMoeda(total)});
+            if (getIdDocumento() == DOC_FACTURA_RECIBO_FR) {
+                linhas.add(new String[]{"Recebido", CfMethods.formatarComoMoeda(getValor_entregue())});
+                linhas.add(new String[]{"Troco", CfMethods.formatarComoMoeda(getTroco())});
+            }
+            String extenso = total > 0.004 ? MetodosUtil.valorPorExtenso(total, "Kwanza") : null;
+            util.ui.MensagemSucesso.mostrar(table, "Factura efectuada com sucesso!",
+                    venda == null ? null : venda.getCodFact(), linhas.toArray(new String[0][]), extenso);
+        } catch (Exception e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(null, "Factura efectuada com sucesso!");
+        }
+    }
+
+    private void celulas(int largura, int altura) {
+        if (painel_central instanceof util.ui.GrelhaAdaptavel) {
+            ((util.ui.GrelhaAdaptavel) painel_central).setCelula(largura, altura);
+        }
+    }
+
+    /**
+     * Cartão do artigo com a fotografia da peça (ou as iniciais, se não tiver),
+     * o nome e o preço; o clique lança a peça na recolha. O ProdutoItemVisao
+     * antigo (desenho fixo de 230x225) ficava cortado na grelha adaptável.
+     */
+    private javax.swing.JComponent cartaoProduto(TbProduto produto, TbPreco preco) {
+        celulas(150, 176); // produtos: cartões altos, com a fotografia
+        final String designacao = produto.getDesignacao();
+        String textoPreco = (preco != null && preco.getPrecoVenda() != null)
+                ? CfMethods.formatarComoMoeda(preco.getPrecoVenda()) : "";
+        return new util.ui.MesasWeb.CartaoProduto(designacao, textoPreco, null, false, foto(produto.getPhoto()),
+                util.ui.MesasWeb.corCategoria(designacao_categoria.getText()),
+                () -> RecolhaPedidosVisao.adicionarImportar(designacao));
+    }
+
+
+
 
     private void setArmazem(String armazem) {
         if (armazem.equalsIgnoreCase("Multi_armazem")) {
@@ -725,7 +1158,8 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
         TbUsuario usuario = usuariosController.getUsuarioByCodigo(this.idUser);
 
         System.err.println(" codigo local do Usuario: " + this.idUser);
-        jlUsuario.setText("Usuario(a): " + usuario.getNome());
+        jlUsuario.setText("Utilizador: " + usuario.getNome());
+        nomeUtilizador = usuario.getNome() == null ? "" : usuario.getNome().trim();
         System.err.println("nome usuario1: " + usuario.getNome());
 
 //        if (usuario.getCodigoSexo().getCodigo() == 1) {
@@ -1809,6 +2243,21 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 
     private void procedimento_processar_facturacao() {
 
+        // desconto da ficha do cliente (ex.: 100%) que deixa a factura a zero: confirmar antes de cobrar
+        setTotalPagar();
+        double percentagem = getDescontoClientePercentagem();
+        if (table.getRowCount() > 0 && percentagem > 0
+                && CfMethods.parseMoedaFormatada(txtTotalApagar.getText()) <= 0.004) {
+            int r = JOptionPane.showConfirmDialog(this, "O cliente " + cmbCliente.getSelectedItem() + " tem "
+                    + new java.text.DecimalFormat("#,##0.##").format(percentagem) + "% de desconto na ficha:\n"
+                    + "o total a pagar fica 0,00.\n\nContinuar mesmo assim?\n"
+                    + "(Para cobrar o valor, corrija o desconto na ficha do cliente.)",
+                    "Desconto do cliente", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+            if (r != JOptionPane.YES_OPTION) {
+                return;
+            }
+        }
+
         if (verifica_ano_documento_igual_economico()) {
             if (data_documento_superior_ou_igual_ao_ultimo_doc()) {
                 if (true) {
@@ -2116,9 +2565,11 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 // 11 - Mensagem conforme estado AGT
 //==================================================
             String estadoAGT = venda_local.getEstado();
+            double totalFactura = venda_local.getTotalVenda() == null ? 0d : venda_local.getTotalVenda().doubleValue();
 
             if ("V".equalsIgnoreCase(estadoAGT)) {
 
+                mensagemFacturaEfectuada(venda_local, totalFactura);
 //                JOptionPane.showMessageDialog(
 //                        null,
 //                        "Factura validada com sucesso pela AGT.",
@@ -2165,6 +2616,8 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
             visualizarDocumento(
                     venda_local.getCodigo()
             );
+            // a recolha seguinte começa com os totais a zero
+            limparTotais();
 //            if (venda_local.getEstado() == null ? DVML.ESTADO_INVALIDO != null : !venda_local.getEstado().equals(DVML.ESTADO_INVALIDO)) {
 //                PrincipalPedidosVisao.procedimento_mesas_livre();
 //            }
@@ -2336,17 +2789,21 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
                 dataEntrega.setDate(dia);
 
                 itemVenda = new TbItemVenda();
-                String servico = modelo.getValueAt(i, 2).toString().split("-")[0];
-
-                String obs;
-
-                try {
-                    obs = modelo.getValueAt(i, 2).toString().split("-")[1];
-                } catch (Exception e) {
-                    obs = "";
+                // "Serviço-observação": o serviço pode ter '-' no nome, por isso procura-se o
+                // corte (da direita para a esquerda) que dá um produto existente
+                String linhaServico = modelo.getValueAt(i, 2).toString();
+                String servico = linhaServico, obs = "";
+                TbProduto produto_local = null;
+                for (int corte = linhaServico.lastIndexOf('-'); corte >= 0 && produto_local == null; corte = linhaServico.lastIndexOf('-', corte - 1)) {
+                    produto_local = (TbProduto) produtosController.findByDesignacao(linhaServico.substring(0, corte));
+                    if (produto_local != null) {
+                        servico = linhaServico.substring(0, corte);
+                        obs = linhaServico.substring(corte + 1);
+                    }
                 }
-
-                TbProduto produto_local = (TbProduto) produtosController.findByDesignacao(servico);
+                if (produto_local == null) {
+                    produto_local = (TbProduto) produtosController.findByDesignacao(servico);
+                }
 //                lugar = modelo.getValueAt( i, 1 ).toString();
 
                 idProduto = produto_local.getCodigo();
@@ -2354,8 +2811,9 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
                 qtd = Double.parseDouble(modelo.getValueAt(i, 3).toString());
                 preco_unitario = precosController.getLastIdPrecoByIdProduto(idProduto, qtd).getPrecoVenda().doubleValue();
 //                preco_unitario = precoDao.findTbPreco( precoDao.getUltimoIdPrecoByIdProduto( idProduto, qtd ) ).getPrecoVenda().doubleValue();
-                sub_total_iliquido = FinanceUtils.getValorComIVA(qtd, taxa, preco_unitario, desconto);
+                // a taxa do produto ANTES do total (antes o 1.º item ia sem IVA e os outros com a taxa do anterior)
                 taxa = MetodosUtil.getTaxaPercantagem(idProduto);
+                sub_total_iliquido = FinanceUtils.getValorComIVA(qtd, taxa, preco_unitario, desconto);
 
                 itemVenda.setCodigoProduto(produtosController.findByCod(idProduto));
                 itemVenda.setCodigoVenda(venda);
@@ -2507,7 +2965,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
         venda_local.setCodFact(prox_doc);
         System.out.println("COD FACT GERADO: " + venda_local.getCodFact());
         venda_local.setRefDataFact(data_documento);
-        venda_local.setTotalPorExtenso(iniciais_extenso() + lbValorPorExtenco.getText());
+        venda_local.setTotalPorExtenso(iniciais_extenso() + extensoTotalPagar());
 //        venda_local.setAreaVenda(setar_grupo());
 //        venda_local.setQuarto("");
         venda_local.setFkCambio(cambiosController.findByCodigo(DVML.ID_CAMBIO_NACIONAL));
@@ -2625,16 +3083,23 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
         if (true) {
             conexaoTransaction = BDConexao.getInstancia();
             DocumentosController.start(conexaoTransaction);
-            TbVenda salvar_venda = salvar_venda();
+            try {
+                TbVenda salvar_venda = salvar_venda();
 
-            if (salvar_venda != null) {
-//                vendasController.actualizar_hash_and_assinatura( salvar_venda.getCodigo(), getGrossTotal() );
-                System.err.println("VENDA AQUI " + salvar_venda.getCodigo());
-                salvarItemvenda(salvar_venda);
-                remover_dados_tabela();
+                if (salvar_venda != null) {
+    //                vendasController.actualizar_hash_and_assinatura( salvar_venda.getCodigo(), getGrossTotal() );
+                    System.err.println("VENDA AQUI " + salvar_venda.getCodigo());
+                    salvarItemvenda(salvar_venda);
+                    remover_dados_tabela();
 
-            } else {
-                System.err.println("  erro ao salvar venda!!!");
+                } else {
+                    System.err.println("  erro ao salvar venda!!!");
+                }
+            } catch (RuntimeException e) {
+                // nada fica a meio: sem isto a venda incompleta era confirmada no commit seguinte
+                e.printStackTrace();
+                DocumentosController.rollback(conexaoTransaction);
+                JOptionPane.showMessageDialog(null, "O documento não foi emitido:\n" + e, "Recolha", JOptionPane.ERROR_MESSAGE);
             }
         }
 
@@ -2914,16 +3379,23 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
         if (true) {
             conexaoTransaction = BDConexao.getInstancia();
             DocumentosController.start(conexaoTransaction);
-            TbVenda salvar_venda = salvar_venda();
+            try {
+                TbVenda salvar_venda = salvar_venda();
 
-            if (salvar_venda != null) {
-                System.err.println("VENDA AQUI " + salvar_venda.getCodigo());
-//                registrar_forma_pagamento( salvar_venda.getCodigo() );
-                salvarItemvenda(salvar_venda);
-                remover_dados_tabela();
+                if (salvar_venda != null) {
+                    System.err.println("VENDA AQUI " + salvar_venda.getCodigo());
+    //                registrar_forma_pagamento( salvar_venda.getCodigo() );
+                    salvarItemvenda(salvar_venda);
+                    remover_dados_tabela();
 
-            } else {
-                System.err.println("  erro ao salvar venda!!!");
+                } else {
+                    System.err.println("  erro ao salvar venda!!!");
+                }
+            } catch (RuntimeException e) {
+                // nada fica a meio: sem isto a venda incompleta era confirmada no commit seguinte
+                e.printStackTrace();
+                DocumentosController.rollback(conexaoTransaction);
+                JOptionPane.showMessageDialog(null, "O documento não foi emitido:\n" + e, "Recolha", JOptionPane.ERROR_MESSAGE);
             }
         }
 
@@ -4323,7 +4795,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
             itemPedidosLocal.setFkProdutos(produtoDao.findTbProduto(produtoDao.getIdByDescricao(designacao_produto)));
             itemPedidosLocal.setQtd(1);
             itemPedidosLocal.setObs("");
-            itemPedidosLocal.setDataEntrega(new Date());
+            itemPedidosLocal.setDataEntrega(dataEntregaEscolhida()); // a data do campo "Data de entrega" (por omissão, daqui a 2 dias)
             itemPedidosLocal.setStatusConvertido(false);
             /*Envia para a área da cozinha*/
             itemPedidosLocal.setStatusEnviado(true);
@@ -4365,9 +4837,12 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
             } catch (Exception e) {
                 e.printStackTrace();
             }
+            // fecha a transacção aberta no início (antes ficava aberta e a ligação partilhada em modo manual)
+            DocumentosController.commit(conexaoTransactionLocal);
 
         } catch (Exception e) {
             e.printStackTrace();
+            DocumentosController.rollback(conexaoTransactionLocal);
         }
     }
 
@@ -4964,7 +5439,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 //        venda_local.setCodFact ( getCodDocActualizador() );
         //venda_local.setHashCod( MetodosUtil.criptografia_hash( venda_local, getGrossTotal(), conexao ) );
 //        venda_local.setHashCod( MetodosUtil.criptografia_hash( prox_doc ) );
-        venda_local.setTotalPorExtenso(iniciais_extenso() + lbValorPorExtenco.getText());
+        venda_local.setTotalPorExtenso(iniciais_extenso() + extensoTotalPagar());
 //        venda_local.setTotalPorExtenso( MetodosUtil.iniciais_extenso( DOC_FACTURA_RECIBO_FR, documentoDao ) + MetodosUtil.valorPorExtenso( venda_local.getTotalVenda().doubleValue(), "Kwanza" ) );
         System.out.println("STATUS:hash cod processado.");
         venda_local.setHashCod(MetodosUtil.criptografia_hash(venda_local, getGrossTotal(), conexao));
@@ -5123,7 +5598,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 
 //        venda_local.setHashCod( MetodosUtil.criptografia_hash( venda_local, getGrossTotal( lugar ), conexaoTransaction ) );
         //venda_local.setHashCod(MetodosUtil.criptografia_hash(prox_doc));
-        venda_local.setTotalPorExtenso(iniciais_extenso() + lbValorPorExtenco.getText());
+        venda_local.setTotalPorExtenso(iniciais_extenso() + extensoTotalPagar());
 //        venda_local.setTotalPorExtenso( MetodosUtil.iniciais_extenso( DOC_FACTURA_RECIBO_FR, documentoDao ) + MetodosUtil.valorPorExtenso( venda_local.getTotalVenda().doubleValue(), "Kwanza" ) );
         System.out.println("STATUS:hash cod processado.");
         venda_local.setAssinatura(MetodosUtil.assinatura_doc(venda_local.getHashCod()));
@@ -5238,12 +5713,8 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
     private static void valor_por_extenco() {
 //        System.out.println( "Valor XXXXXXX: " + CfMethods.parseMoedaFormatada( txtTotalApagar.getText() ) );
 
-        if (!txtTotalApagar.getText().equals("") && !txtTotalApagar.getText().equals("0")) {
-
-            System.out.println("VALOR: " + txtTotalApagar.getText());
-            lbValorPorExtenco.setText(MetodosUtil.valorPorExtenso(CfMethods.parseMoedaFormatada(txtTotalApagar.getText()), "Kwanza"));
-
-        }
+        // antes só mudava com total diferente de zero e ficava o valor antigo (ex.: sem o desconto do cliente)
+        lbValorPorExtenco.setText(extensoTotalPagar());
     }
 
 //    private static void valor_por_extenco( Moeda moeda )
@@ -5349,17 +5820,21 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
                 dataEntrega.setDate(dia);
 
                 itemVenda = new TbItemVenda();
-                String servico = modelo.getValueAt(i, 2).toString().split("-")[0];
-
-                String obs;
-
-                try {
-                    obs = modelo.getValueAt(i, 2).toString().split("-")[1];
-                } catch (Exception e) {
-                    obs = "";
+                // a coluna tem "serviço-observação": o serviço pode ter hífenes no nome
+                // ("Lavagem - Fato"), por isso procura-se do último hífen para trás
+                String linhaServico = modelo.getValueAt(i, 2).toString();
+                String servico = linhaServico, obs = "";
+                TbProduto produto_local = null;
+                for (int corte = linhaServico.lastIndexOf('-'); corte >= 0 && produto_local == null; corte = linhaServico.lastIndexOf('-', corte - 1)) {
+                    produto_local = (TbProduto) produtosController.findByDesignacao(linhaServico.substring(0, corte));
+                    if (produto_local != null) {
+                        servico = linhaServico.substring(0, corte);
+                        obs = linhaServico.substring(corte + 1);
+                    }
                 }
-
-                TbProduto produto_local = (TbProduto) produtosController.findByDesignacao(servico);
+                if (produto_local == null) {
+                    produto_local = (TbProduto) produtosController.findByDesignacao(servico);
+                }
 //                lugar = modelo.getValueAt( i, 1 ).toString();
 
                 idProduto = produto_local.getCodigo();
@@ -5367,8 +5842,9 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
                 qtd = Double.parseDouble(modelo.getValueAt(i, 3).toString());
                 preco_unitario = precosController.getLastIdPrecoByIdProduto(idProduto, qtd).getPrecoVenda().doubleValue();
 //                preco_unitario = precoDao.findTbPreco( precoDao.getUltimoIdPrecoByIdProduto( idProduto, qtd ) ).getPrecoVenda().doubleValue();
-                sub_total_iliquido = FinanceUtils.getValorComIVA(qtd, taxa, preco_unitario, desconto);
+                // a taxa do próprio produto primeiro (antes ficava a do item anterior: o 1º ia sem IVA)
                 taxa = MetodosUtil.getTaxaPercantagem(idProduto);
+                sub_total_iliquido = FinanceUtils.getValorComIVA(qtd, taxa, preco_unitario, desconto);
 
                 itemVenda.setCodigoProduto(produtosController.findByCod(idProduto));
                 itemVenda.setCodigoVenda(venda);
@@ -5435,18 +5911,19 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
             if ((getIdDocumento() == DOC_FACTURA_RECIBO_FR)) {
                 registrar_forma_pagamento(venda.getCodigo());
             }
-            JOptionPane.showMessageDialog(null, "Factura efectuada com sucesso!..");
+            mensagemFacturaEfectuada(venda);
             limpar();
 //            setSalvarPedidos();
             txtObs.setText("");
-            txtTotalApagar.setText("");
-            txtTotalQTD.setText("");
+            limparTotais();
             TbPedido pedido = pedidoDao.findTbPedido(pedidoDao.getLastPedidoByDefignacaoMesaFALSE(mesa));
             System.out.println(" VARIAVEL PEDIDO: " + pedido);
             PedidoDao.eliminarPedido(pedido, conexaoTransaction); // Elimina o pedido
             setSalvarPedidoPosVenda(conexaoTransaction);
 
-            DocumentoDao.commitTransaction(conexaoTransaction);
+            // commit que devolve o autocommit (o "COMMIT" em SQL deixava a ligação partilhada em modo manual
+            // e o que os outros ecrãs gravassem a seguir ficava por confirmar)
+            DocumentosController.commit(conexaoTransaction);
             gorjeta = 0;
 
             if ((getIdDocumento() == DOC_FACTURA_RECIBO_FR)) {
@@ -5498,8 +5975,18 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 //    {
 //        return CfMethods.parseMoedaFormatada( FormaPagamentoVisao.lb_troco.getText() );
 //    }
+    /** O que o cliente entregou no diálogo de pagamento da recolha (dinheiro + cartão + transferência). */
     public static double getValor_entregue() {
-        return 0d;
+        try {
+            double v = 0;
+            for (javax.swing.JTextField t : new javax.swing.JTextField[]{FormaPagamentoGoldVisao.txtDinheiro,
+                FormaPagamentoGoldVisao.txtCartao, FormaPagamentoGoldVisao.txtTransferencia}) {
+                v += t == null ? 0 : CfMethods.parseMoedaFormatadaNovo(t.getText());
+            }
+            return v;
+        } catch (Exception e) {
+            return 0d;
+        }
     }
 
 //    public static double getTroco()
@@ -5509,7 +5996,8 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
     public static double getTroco() {
 
         try {
-            return CfMethods.parseMoedaFormatada(FormaPagamentoVisao.lb_troco.getText());
+            // a recolha cobra com o FormaPagamentoGoldVisao (o FormaPagamentoVisao não é aberto aqui)
+            return Math.max(0, CfMethods.parseMoedaFormatada(FormaPagamentoGoldVisao.lb_troco.getText()));
         } catch (Exception e) {
         }
 
@@ -5687,8 +6175,10 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
         contas = (Contas) contaController.findById(formaPagamento.getFkContaAssociada());
 
         String referencia = "n/a";
+        // o valor vem como o operador o escreveu (30400, 30.400, 30.400,00...): new BigDecimal(texto) rebentava e perdia a venda
+        BigDecimal valorPago = BigDecimal.valueOf(CfMethods.parseMoedaFormatadaNovo(valor));
 
-        formaPagamentoItem.setValor(new BigDecimal(valor));
+        formaPagamentoItem.setValor(valorPago);
         formaPagamentoItem.setReferencia(referencia);
         formaPagamentoItem.setTroco(new BigDecimal(troco));
         formaPagamentoItem.setValor_real(
@@ -5706,7 +6196,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
                             lb_proximo_documento.getText(),
                             formaPagamento,
                             referencia,
-                            new BigDecimal(valor),
+                            valorPago,
                             idUser,
                             usuariosController,
                             cmc,
@@ -5770,6 +6260,8 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
         txtTotalGeral.setText(CfMethods.formatarComoMoeda(totalGeral));
         txtDesconto.setText(CfMethods.formatarComoMoeda(desconto));
         txtTotalApagar.setText(CfMethods.formatarComoMoeda(total_pagar));
+        // o extenso acompanha sempre o total a pagar (também quando o desconto do cliente muda)
+        valor_por_extenco();
 
     }
 
@@ -6051,7 +6543,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
             gorjeta = 0;
 //          act actualizar_cod_doc ( venda_local.getDataVenda () );
             alterar_status_pedido_lugar(lugar);
-            JOptionPane.showMessageDialog(null, "Factura Convertida com sucesso!..");
+            util.ui.MensagemSucesso.mostrar(table, "Factura convertida com sucesso!");
             actualizar_lugar(lugar);
             procedimento_mesas_livre();
 
@@ -6218,11 +6710,13 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 //        this.gl = new GridLayout( TAMANHO_CENTRO, 1 );
         int raiz_quadrada = (int) Math.sqrt(TAMANHO_CATEGORIA);
 
-        int linhas = raiz_quadrada;
-        int colunas = raiz_quadrada;
+        // Base de dados sem categorias: GridLayout(0, 0) rebenta, por isso no mínimo 1x1.
+        int linhas = Math.max(1, raiz_quadrada);
+        int colunas = Math.max(1, raiz_quadrada);
 
         painel_central.setLayout(new java.awt.GridLayout(linhas, colunas));
         painel_central.removeAll();
+        celulas(150, 92); // categorias: mosaicos de texto
         jScrollPane3.setViewportView(painel_central);
 
         botoes_object.clear();
@@ -6307,17 +6801,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
                 TbPreco precoObject = precosController.getLastIdPrecoByIdProdutos(produto.getCodigo());
                 double quantidadeProduto = stocksController.getQuantidadeProduto(produto.getCodigo(), id_armzem);
 
-                ProdutoItemVisao item = new ProdutoItemVisao(
-                        produto.getStocavel(),
-                        produto.getDesignacao(),
-                        produto.getPhoto(),
-                        quantidadeProduto,
-                        precoObject,
-                        DVML.FORMULARIO_RECOLHA_LAVANDARIA,
-                        usuarioLocal.getIdTipoUsuario().getIdTipoUsuario()
-                );
-
-                painel_central.add(item);
+                painel_central.add(cartaoProduto(produto, precoObject));
             }
 
             painel_central.revalidate();
@@ -6373,7 +6857,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 
                     preco_object = precosController.getLastIdPrecoByIdProdutos(lista_prdutos.get(i).getCodigo());
                     double quantidadeProduto = stocksController.getQuantidadeProduto(get.getCodigo(), id_armzem);
-                    painel_central.add(new ProdutoItemVisao(get.getStocavel(), get.getDesignacao(), get.getPhoto(), quantidadeProduto, preco_object, DVML.FORMULARIO_RECOLHA_LAVANDARIA, usuarioLocal.getIdTipoUsuario().getIdTipoUsuario()));
+                    painel_central.add(cartaoProduto(get, preco_object));
 
                 }
 
@@ -8260,7 +8744,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
             itemPedidosLocal.setFkProdutos(produtoDao.findTbProduto(produtoDao.getIdByDescricao(designacao_produto)));
             itemPedidosLocal.setQtd(1);
             itemPedidosLocal.setObs("");
-            itemPedidosLocal.setDataEntrega(new Date());
+            itemPedidosLocal.setDataEntrega(dataEntregaEscolhida()); // a data do campo "Data de entrega" (por omissão, daqui a 2 dias)
             itemPedidosLocal.setStatusConvertido(false);
             /*Envia para a área da cozinha*/
             //para enviar  da cozinha
@@ -8362,47 +8846,75 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
     }
 
     private void procedimetoAdicionarUrgencia() {
-        TbProduto produto50 = null, produto100 = null, produto = null;
-        Double totalFactura;
-        totalFactura = 0d;
+        // As taxas são automáticas: se os serviços não existirem (base nova ou limpa)
+        // são criados na hora (comercial.lavandaria.TaxasLavandaria), sem cadastro.
+        TbProduto produto50 = produtosController.findByDesignacao(TAXA_URGENCIA_50);
+        TbProduto produto100 = produtosController.findByDesignacao(TAXA_EXPRESSO_100);
 
-        if (rbTaxaUrgente50.isSelected()) {
-            produto100 = produtosController.findByDesignacao(TAXA_EXPRESSO_100);
+        // 1) Tira sempre a taxa que já estiver lançada, para o total ficar só com as peças
+        //    (antes, voltar a clicar na mesma taxa calculava-a sobre um total que já a incluía).
+        removerTaxaSeExistir(produto50);
+        removerTaxaSeExistir(produto100);
 
-            if (ItemPedidosDao.existeProdutoIemPedidos(produto100.getCodigo(), conexao)) {
-                removerUrgente(produto100);
-            }
-
-            totalFactura = CfMethods.parseMoedaFormatada(txtTotalApagar.getText());
-            produto = produtosController.findByDesignacao(TAXA_URGENCIA_50);
-
-            if (Objects.isNull(produto)) {
-                JOptionPane.showMessageDialog(null, "Caro usuário deve pedir ao admin cadastrar o serviço 'Taxa de Urgência 50'");
-                return;
-            }
-            totalFactura = (totalFactura / 2);
-        } else if (rbTaxaExpresso100.isSelected()) {
-
-            produto50 = produtosController.findByDesignacao(TAXA_URGENCIA_50);
-
-            if (ItemPedidosDao.existeProdutoIemPedidos(produto50.getCodigo(), conexao)) {
-                removerUrgente(produto50);
-            }
-
-            totalFactura = CfMethods.parseMoedaFormatada(txtTotalApagar.getText());
-
-            produto = produtosController.findByDesignacao(TAXA_EXPRESSO_100);
-            if (Objects.isNull(produto)) {
-                JOptionPane.showMessageDialog(null, "Caro usuário deve pedir ao admin cadastrar o serviço 'Taxa Expresso 100'");
-                return;
-            }
+        // 2) "Normal": fica sem taxa.
+        if (!rbTaxaUrgente50.isSelected() && !rbTaxaExpresso100.isSelected()) {
+            return;
         }
 
-        removerUrgente(produto);
-//        totalFactura = CfMethods.parseMoedaFormatada( txtTotalApagar.getText() );
-        MetodosUtil.actualizarPrecoVendaManual(produto.getCodigo(), totalFactura, precosController, conexao);
-        procedimento_salvar_pedidos_iten_pedidos_urgencia(produto.getDesignacao());
+        boolean urgente = rbTaxaUrgente50.isSelected();
+        String nomeServico = urgente ? TAXA_URGENCIA_50 : TAXA_EXPRESSO_100;
 
+        double totalPecas;
+        try {
+            totalPecas = CfMethods.parseMoedaFormatada(txtTotalApagar.getText());
+        } catch (Exception e) {
+            totalPecas = 0d;
+        }
+        if (totalPecas <= 0) {
+            JOptionPane.showMessageDialog(null, "Adicione primeiro as peças da recolha; a taxa é calculada sobre o total.",
+                    DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+            jRadioButton1.setSelected(true);
+            return;
+        }
+
+        int idPedido = pedido == null || pedido.getPkPedido() == null ? 0 : pedido.getPkPedido();
+        int codigo = comercial.lavandaria.TaxasLavandaria.garantirServico(nomeServico, idPedido, idUser);
+        if (codigo <= 0) {
+            JOptionPane.showMessageDialog(null, "Não foi possível preparar o serviço '" + nomeServico + "'.",
+                    DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+            jRadioButton1.setSelected(true);
+            return;
+        }
+
+        // +50% ou +100% do total das peças (já com IVA). O preço do serviço é sem IVA:
+        // se o serviço levar IVA, desconta-se aqui para a linha dar exactamente a taxa.
+        double valorTaxa = urgente ? totalPecas / 2 : totalPecas;
+        double iva = MetodosUtil.getTaxaPercantagem(codigo);
+        double precoSemIva = iva > 0 ? valorTaxa / (1 + iva / 100d) : valorTaxa;
+
+        try {
+            MetodosUtil.actualizarPrecoVendaManual(codigo, precoSemIva, precosController, conexao);
+        } catch (Exception e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(null, "Não foi possível actualizar o preço do serviço '" + nomeServico + "'.",
+                    DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+            jRadioButton1.setSelected(true);
+            return;
+        }
+        procedimento_salvar_pedidos_iten_pedidos_urgencia(nomeServico);
+    }
+
+    private void removerTaxaSeExistir(TbProduto produto) {
+        if (produto == null) {
+            return;
+        }
+        try {
+            if (ItemPedidosDao.existeProdutoIemPedidos(produto.getCodigo(), conexao)) {
+                removerUrgente(produto);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     private static void removerUrgente(TbProduto produto) {

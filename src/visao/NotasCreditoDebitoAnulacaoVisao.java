@@ -1382,6 +1382,16 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
 //                    if ( stock_local.getCodigo() != 0 )
                     if ( Objects.nonNull( stock_local ) )
                     {
+                        // farmácia / bens alimentares: a quantidade devolvida volta ao(s) lote(s) de onde saiu
+                        comercial.controller.LoteController loteController = new comercial.controller.LoteController( conexao );
+                        if ( comercial.controller.LoteProdutoUtil.negocioActualUsaLotes()
+                                && loteController.existeLotes( itemDocumentos.getCodigoProduto().getCodigo() ) )
+                        {
+                            loteController.devolverStock( conexao.getConnectionAtiva(),
+                                    documentoParm.getCodigo(),
+                                    itemDocumentos.getCodigoProduto().getCodigo(),
+                                    itemDocumentos.getQuantidade() );
+                        }
                         MovimentacaoController.registrarMovimento(
                                 itemVendaLocal.getCodigoProduto().getCodigo(),
                                 documentoParm.getIdArmazemFK().getCodigo(),

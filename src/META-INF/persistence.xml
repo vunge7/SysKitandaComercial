@@ -133,6 +133,7 @@
     <class>entity.Movimentacao</class>
     <class>entity.ConfiguracaoMesComeco</class>
     <class>entity.PagamentoMensalidade</class>
+    <class>entity.Referencias</class>
     <class>entity.ConfiguracoesServicos</class>
     <shared-cache-mode>NONE</shared-cache-mode>
     <properties>
