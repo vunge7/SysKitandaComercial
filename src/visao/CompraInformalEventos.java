@@ -29,6 +29,12 @@ final class CompraInformalEventos {
         j.cmbArmazem.addActionListener(j::cmbArmazemActionPerformed);
         j.cmbAnoEconomico.addActionListener(j::cmbAnoEconomicoActionPerformed);
         j.cmbFornecedor.addActionListener(j::cmbFornecedorActionPerformed);
+        j.lkFornecedor.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                j.abrirCadastroFornecedor();
+            }
+        });
 
         // Produto
         j.txtCodigoInterno.addActionListener(j::txtCodigoInternoActionPerformed);

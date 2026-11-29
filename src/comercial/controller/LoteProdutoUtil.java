@@ -39,7 +39,14 @@ public final class LoteProdutoUtil
      * Usar nos formularios (compras, vendas, produtos) para decidir o que se
      * MOSTRA. Null devolve false.
      */
+    /** O negócio trabalha com lotes E a instituição escolheu usá-los (Configurações). */
     public static boolean negocioUsaLotes( String negocio )
+    {
+        return negocioPermiteLotes( negocio ) && lotesActivos();
+    }
+
+    /** O negócio é dos que podem trabalhar com lotes (sem olhar para a configuração). */
+    public static boolean negocioPermiteLotes( String negocio )
     {
         if ( negocio == null )
         {
@@ -48,6 +55,69 @@ public final class LoteProdutoUtil
         String n = java.text.Normalizer.normalize( negocio, java.text.Normalizer.Form.NFD )
                 .replaceAll( "\\p{M}", "" ).trim();
         return n.equalsIgnoreCase( "Farmacia" );
+    }
+
+    // ------------------------------------------------------------------
+    // Configuração: a farmácia pode escolher NÃO trabalhar com lotes
+    // ------------------------------------------------------------------
+    private static volatile Boolean lotesActivos;
+
+    /**
+     * A instituição trabalha com lotes e validades? (tb_dados_instituicao.usa_lotes;
+     * a coluna é criada na primeira vez, com 1 = sim, que era o comportamento de sempre).
+     */
+    public static boolean lotesActivos()
+    {
+        Boolean v = lotesActivos;
+        if ( v != null )
+        {
+            return v;
+        }
+        try ( java.sql.Connection c = BDConexao.novaLigacao() )
+        {
+            garantirColuna( c );
+            try ( java.sql.Statement st = c.createStatement();
+                    ResultSet rs = st.executeQuery( "SELECT usa_lotes FROM tb_dados_instituicao ORDER BY 1 LIMIT 1" ) )
+            {
+                v = !rs.next() || rs.getObject( 1 ) == null || rs.getInt( 1 ) != 0;
+            }
+        }
+        catch ( Exception e )
+        {
+            e.printStackTrace();
+            v = true;
+        }
+        lotesActivos = v;
+        return v;
+    }
+
+    /** Grava a escolha (Configurações) e passa a valer logo. */
+    public static void definirLotesActivos( boolean activos ) throws SQLException
+    {
+        try ( java.sql.Connection c = BDConexao.novaLigacao() )
+        {
+            garantirColuna( c );
+            try ( java.sql.Statement st = c.createStatement() )
+            {
+                st.executeUpdate( "UPDATE tb_dados_instituicao SET usa_lotes = " + ( activos ? 1 : 0 ) );
+            }
+        }
+        lotesActivos = activos;
+    }
+
+    private static void garantirColuna( java.sql.Connection c ) throws SQLException
+    {
+        try ( ResultSet rs = c.getMetaData().getColumns( c.getCatalog(), null, "tb_dados_instituicao", "usa_lotes" ) )
+        {
+            if ( rs.next() )
+            {
+                return;
+            }
+        }
+        try ( java.sql.Statement st = c.createStatement() )
+        {
+            st.executeUpdate( "ALTER TABLE tb_dados_instituicao ADD COLUMN usa_lotes TINYINT(1) NOT NULL DEFAULT 1" );
+        }
     }
 
     /**

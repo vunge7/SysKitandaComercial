@@ -79,6 +79,7 @@ final class ProdutoLayout {
                 "Registo, classificação, preços, impostos e stock");
         cabecalho.adicionarDireita(j.jLabelCodProduto);
         cabecalho.adicionarDireita(j.jLabel2);
+        cabecalho.adicionarDireita(j.btnAjuda);
         return cabecalho;
     }
 
@@ -314,6 +315,7 @@ final class ProdutoLayout {
         JPanel esquerda = transparente(new FlowLayout(FlowLayout.LEFT, 10, 0));
         esquerda.add(j.jButton2);
         esquerda.add(j.btnLimpar);
+        esquerda.add(j.btnActivarDesactivar);
         esquerda.add(Box.createHorizontalStrut(6));
         esquerda.add(nota("* campo obrigatório"));
 

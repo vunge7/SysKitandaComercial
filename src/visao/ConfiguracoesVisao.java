@@ -1137,7 +1137,43 @@ public class ConfiguracoesVisao extends javax.swing.JDialog {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    /** Farmácia / Bens Alimentares: trabalhar ou não com lotes e validades (tb_dados_instituicao.usa_lotes). */
+    private final javax.swing.JCheckBox ckUsaLotes = new javax.swing.JCheckBox( "Trabalhar com lotes e validades" );
+
+    private void configurarLotes()
+    {
+        util.ui.Tema.Negocio n = util.ui.Tema.actual();
+        String negocio = n == util.ui.Tema.Negocio.FARMACIA ? "Farmacia" : ""; // no SAFT só a farmácia trabalha com lotes
+        boolean permite = comercial.controller.LoteProdutoUtil.negocioPermiteLotes( negocio );
+        ckUsaLotes.setVisible( permite );
+        ckUsaLotes.setOpaque( false );
+        ckUsaLotes.setFont( new java.awt.Font( "Segoe UI", java.awt.Font.BOLD, 13 ) );
+        ckUsaLotes.setToolTipText( "Sim: compras e vendas com número de lote e validade (FEFO). Não: o stock é só por quantidade." );
+        if ( permite )
+        {
+            ckUsaLotes.setSelected( comercial.controller.LoteProdutoUtil.lotesActivos() );
+        }
+    }
+
+    private void gravarLotes()
+    {
+        if ( !ckUsaLotes.isVisible() )
+        {
+            return;
+        }
+        try
+        {
+            comercial.controller.LoteProdutoUtil.definirLotesActivos( ckUsaLotes.isSelected() );
+        }
+        catch ( Exception e )
+        {
+            e.printStackTrace();
+            javax.swing.JOptionPane.showMessageDialog( this, "Não foi possível gravar a opção dos lotes: " + e.getMessage() );
+        }
+    }
+
     private void okButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_okButtonActionPerformed
+        gravarLotes();
         actulizar_dados();
     }//GEN-LAST:event_okButtonActionPerformed
 
@@ -1421,6 +1457,8 @@ public class ConfiguracoesVisao extends javax.swing.JDialog {
                 + " (abrange desde a mesma hora do dia anterior)");
         rodape.add(lbFecho);
         rodape.add(spnHoraFechoGeral);
+        configurarLotes();
+        rodape.add(ckUsaLotes);
 
         content.add(jPanel7, java.awt.BorderLayout.NORTH);
         content.add(jPanel1, java.awt.BorderLayout.CENTER);

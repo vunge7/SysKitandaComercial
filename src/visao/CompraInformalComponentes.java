@@ -91,6 +91,12 @@ final class CompraInformalComponentes {
         estiloCombo(j.cmbTipoDocumento);
 
         j.lb_fornecedor_nome1 = rotuloObrigatorio("Fornecedor");
+        // link: cadastrar / alterar fornecedores sem sair da compra
+        j.lkFornecedor = new JLabel("<html><u>+ Cadastrar / alterar</u></html>");
+        j.lkFornecedor.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        j.lkFornecedor.setForeground(Tema.PRIMARIA);
+        j.lkFornecedor.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+        j.lkFornecedor.setToolTipText("Cadastrar um fornecedor novo ou alterar os dados de um existente");
         j.cmbFornecedor = new ComboModerno<>(new DefaultComboBoxModel<>(new String[]{"Item 1", "Item 2", "Item 3", "Item 4"}));
         estiloCombo(j.cmbFornecedor);
 

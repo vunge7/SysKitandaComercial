@@ -126,6 +126,7 @@ final class VendaLayout {
                 "F4 pesquisar produto  ·  F5 pagamento  ·  F7 facturas pendentes");
         cabecalho.adicionarDireita(j.lb_nome_usuario);
         cabecalho.adicionarDireita(j.jlEmpresa);
+        cabecalho.adicionarDireita(util.ajuda.AjudaTopicos.botao(() -> util.ajuda.AjudaTopicos.vendas(j)));
         return cabecalho;
     }
 

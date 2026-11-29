@@ -1256,6 +1256,8 @@ public class LoginVisao extends javax.swing.JFrame {
      * @param args the command line arguments
      */
     public static void main(String args[]) {
+        // Ajuda (vídeos) em todos os formulários que tenham ajuda/forms/<Formulario>/
+        util.ajuda.AjudaGlobal.instalar();
         /* Set the Nimbus look and feel */
         try {
 

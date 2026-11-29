@@ -1064,7 +1064,8 @@ public class ClienteInternoVisao extends javax.swing.JDialog
                 JOptionPane.showMessageDialog( null, "Este Cliente já existe.", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
                 return;
             }
-            if ( clientesController.existeClienteNIF( txtNif.getText(), BDConexao.getConexao() ) )
+            if ( !"999999999".equals( txtNif.getText().trim() ) // NIF genérico de consumidor final: vários clientes podem usá-lo
+                    && clientesController.existeClienteNIF( txtNif.getText(), BDConexao.getConexao() ) )
             {
                 JOptionPane.showMessageDialog( null, "Este NIF já existe.", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
                 return;

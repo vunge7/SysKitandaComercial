@@ -439,6 +439,7 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
     static javax.swing.JLabel lb_fornecedor_email;
     static javax.swing.JLabel lb_fornecedor_endereco;
     static javax.swing.JLabel lb_fornecedor_nome1;
+    javax.swing.JLabel lkFornecedor;
     static javax.swing.JLabel lb_fornecedor_telefone;
     static javax.swing.JLabel lb_numero_artigos;
     public static javax.swing.JLabel lb_produto;
@@ -1240,6 +1241,17 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
         modelo.setRowCount(0);
     }
 
+    /** Link ao lado de "Fornecedor": cadastrar um fornecedor novo ou alterar os dados de um existente. */
+    void abrirCadastroFornecedor() {
+        Object actual = cmbFornecedor.getSelectedItem();
+        String gravado = CadastroFornecedorDialog.abrir(this, actual == null ? null : actual.toString());
+        // a lista de fornecedores da compra passa a ter o fornecedor novo / o nome alterado
+        cmbFornecedor.setModel(new DefaultComboBoxModel<>(new comercial.controller.FornecedoresController(util.BDConexao.getInstancia()).getVector()));
+        // seleccionar dispara cmbFornecedorActionPerformed, que mostra os contactos
+        // (chamar mostrar_fornecedor outra vez repunha o primeiro fornecedor)
+        cmbFornecedor.setSelectedItem(gravado != null ? gravado : actual);
+    }
+
     private static void mostrar_fornecedor() {
         fornecedor = (TbFornecedor) fornecedoresController.findByName(cmbFornecedor.getSelectedItem().toString());
 
@@ -1266,6 +1278,7 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
             if (produto.getCodigo() != 0) {
 //                procedimento_actualizar_quantidade();
                 lb_produto.setText(produto.getDesignacao());
+                prepararCamposLote(produto); // lote e validade activos logo que o produto é escolhido
 
             } else {
                 lb_produto.setText("");
@@ -1397,6 +1410,7 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
 
         if (produto.getCodigo() != 0) {
             lb_produto.setText(produto.getDesignacao());
+            prepararCamposLote(produto); // lote e validade activos logo que o produto é escolhido
             txtCodigoInterno.setText(String.valueOf(produto.getCodigo()));
             spPrecoCompra.setValue(preco.getPrecoCompra());
 //            txtPrecoVenda.setText(String.valueOf(preco.getPrecoVenda()));
@@ -1455,6 +1469,7 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
         produto = (TbProduto) produtosController.findById(codigoInternoInt);
         if (produto.getCodigo() != 0) {
             lb_produto.setText(produto.getDesignacao());
+            prepararCamposLote(produto); // lote e validade activos logo que o produto é escolhido
             txtCodBarra.setText(String.valueOf(produto.getCodBarra()));
             spPrecoCompra.setValue(preco.getPrecoCompra());
 //            txtPrecoVenda.setText(String.valueOf(preco.getPrecoVenda()));
@@ -2162,6 +2177,7 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
         if (produto.getCodigo() != 0) {
             spPrecoCompra.setValue(preco.getPrecoCompra());
             lb_produto.setText(produto.getDesignacao());
+            prepararCamposLote(produto); // lote e validade activos logo que o produto é escolhido
             txtCodBarra.setText(produto.getCodBarra());
             txtCodigoInterno.setText(String.valueOf(produto.getCodigo()));
             convert(preco.getPrecoVenda().doubleValue(), txtPrecoVenda);

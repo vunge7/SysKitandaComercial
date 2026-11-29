@@ -429,7 +429,7 @@ public class ProdutosController implements EntidadeFactory {
 
     @Override
     public Vector<String> getVector() {
-        String FIND_ALL = "SELECT designacao FROM tb_produto ORDER BY codigo ASC";
+        String FIND_ALL = "SELECT designacao FROM tb_produto WHERE status <> 'Desactivo' ORDER BY codigo ASC";
         ResultSet result = conexao.executeQuery(FIND_ALL);
         Vector<String> lista_mesas = new Vector<>();
         try {
@@ -444,7 +444,7 @@ public class ProdutosController implements EntidadeFactory {
     }
 
     public Vector<String> getVectorStocavel() {
-        String FIND_ALL = "SELECT designacao FROM tb_produto WHERE stocavel = true ORDER BY codigo ASC";
+        String FIND_ALL = "SELECT designacao FROM tb_produto WHERE stocavel = true AND status <> 'Desactivo' ORDER BY codigo ASC";
         ResultSet result = conexao.executeQuery(FIND_ALL);
         Vector<String> lista_mesas = new Vector<>();
         try {
@@ -459,7 +459,7 @@ public class ProdutosController implements EntidadeFactory {
     }
 
     public Vector<String> getVectorDesignacao() {
-        String FIND_ALL = "SELECT designacao FROM tb_produto ORDER BY designacao ASC";
+        String FIND_ALL = "SELECT designacao FROM tb_produto WHERE status <> 'Desactivo' ORDER BY designacao ASC";
         ResultSet result = conexao.executeQuery(FIND_ALL);
         Vector<String> lista_mesas = new Vector<>();
         try {
@@ -474,7 +474,7 @@ public class ProdutosController implements EntidadeFactory {
     }
 
     public Vector<String> getVectorRefeicao() {
-        String FIND_ALL = "SELECT designacao FROM tb_produto WHERE fk_grupo = 3 ORDER BY codigo ASC";
+        String FIND_ALL = "SELECT designacao FROM tb_produto WHERE fk_grupo = 3 AND status <> 'Desactivo' ORDER BY codigo ASC";
         ResultSet result = conexao.executeQuery(FIND_ALL);
         Vector<String> lista_mesas = new Vector<>();
         try {
@@ -491,7 +491,7 @@ public class ProdutosController implements EntidadeFactory {
     public Vector<TbProduto> getProdutosByTipoProduto(int idTipoProduto) {
         System.out.println("D:SERVICO");
         System.out.println("ID_TIPO_PRODUTO: " + idTipoProduto);
-        String FIND_ALL = "SELECT * FROM tb_produto WHERE cod_Tipo_Produto = " + idTipoProduto + " ORDER BY codigo ASC";
+        String FIND_ALL = "SELECT * FROM tb_produto WHERE cod_Tipo_Produto = " + idTipoProduto + " AND status <> 'Desactivo' ORDER BY codigo ASC";
         ResultSet result = conexao.executeQuery(FIND_ALL);
         TbProduto produto;
         Vector<TbProduto> lista_produtos = new Vector<>();
@@ -572,7 +572,7 @@ public class ProdutosController implements EntidadeFactory {
     public Vector<TbProduto> getAllProdutosAssociados(int idProduto) {
         System.out.println("D:SERVICO");
         System.out.println("ID_TIPO_PRODUTO: " + idProduto);
-        String FIND_ALL = "SELECT * FROM tb_produto WHERE cod_pai = " + idProduto;
+        String FIND_ALL = "SELECT * FROM tb_produto WHERE cod_pai = " + idProduto + " AND status <> 'Desactivo'";
         System.out.println(FIND_ALL);
         ResultSet result = conexao.executeQuery(FIND_ALL);
         TbProduto produto;
@@ -595,6 +595,7 @@ public class ProdutosController implements EntidadeFactory {
         String FIND_ALL = "SELECT * FROM tb_produto "
                 + " WHERE cod_Tipo_Produto = " + idTipoProduto
                 + " AND fk_grupo = " + idGrupo
+                + " AND status <> 'Desactivo'"
                 + " ORDER BY codigo ASC";
         ResultSet result = conexao.executeQuery(FIND_ALL);
         TbProduto produto;
@@ -887,7 +888,7 @@ public class ProdutosController implements EntidadeFactory {
     }
 
     public Vector<String> getVectorByIdTipoProduto(int idTipoProduto) {
-        String FIND_ALL = "SELECT designacao FROM tb_produto WHERE  cod_Tipo_Produto = " + idTipoProduto + " ORDER BY designacao ASC";
+        String FIND_ALL = "SELECT designacao FROM tb_produto WHERE  cod_Tipo_Produto = " + idTipoProduto + " AND status <> 'Desactivo' ORDER BY designacao ASC";
         ResultSet result = conexao.executeQuery(FIND_ALL);
         Vector<String> lista_mesas = new Vector<>();
         try {
@@ -902,7 +903,7 @@ public class ProdutosController implements EntidadeFactory {
     }
 
     public Vector<String> getVectorByIdTipoProdutoRefeicao(int idTipoProduto) {
-        String FIND_ALL = "SELECT designacao FROM tb_produto WHERE fk_grupo = 3 AND cod_Tipo_Produto = " + idTipoProduto + " ORDER BY designacao ASC";
+        String FIND_ALL = "SELECT designacao FROM tb_produto WHERE fk_grupo = 3 AND status <> 'Desactivo' AND cod_Tipo_Produto = " + idTipoProduto + " ORDER BY designacao ASC";
         ResultSet result = conexao.executeQuery(FIND_ALL);
         Vector<String> lista_mesas = new Vector<>();
         try {
@@ -1201,7 +1202,7 @@ public class ProdutosController implements EntidadeFactory {
                 + "            WHERE s.cod_produto_codigo = p.codigo AND s.cod_armazem = ?) AS qtd_existente "
                 + "FROM tb_produto p "
                 + "JOIN tb_tipo_produto tp ON tp.codigo = p.cod_Tipo_Produto "
-                + "WHERE EXISTS (SELECT 1 FROM tb_stock s2 WHERE s2.cod_produto_codigo = p.codigo AND s2.cod_armazem = ?) "
+                + "WHERE p.status <> 'Desactivo' AND EXISTS (SELECT 1 FROM tb_stock s2 WHERE s2.cod_produto_codigo = p.codigo AND s2.cod_armazem = ?) "
                 + "ORDER BY p.designacao ASC";
 
         try (PreparedStatement pst = conn.prepareStatement(sql)) {
@@ -1276,6 +1277,7 @@ public class ProdutosController implements EntidadeFactory {
                 + ") pr ON pr.fk_produto = p.codigo "
                 + "LEFT JOIN produto_imposto pi ON pi.fk_produto = p.codigo "
                 + "LEFT JOIN imposto i ON i.pk_imposto = pi.fk_imposto "
+                + "WHERE p.status <> 'Desactivo' "
                 + "GROUP BY p.codigo, p.designacao, t.designacao, pr.preco_compra, pr.preco_venda, pr.preco_medio;";
 
         try (PreparedStatement pst = conn.prepareStatement(sql)) {
@@ -1325,7 +1327,7 @@ public class ProdutosController implements EntidadeFactory {
                 + ") pr ON pr.fk_produto = p.codigo "
                 + "LEFT JOIN produto_imposto pi ON pi.fk_produto = p.codigo "
                 + "LEFT JOIN imposto i ON i.pk_imposto = pi.fk_imposto "
-                + "WHERE t.designacao = ? "
+                + "WHERE t.designacao = ? AND p.status <> 'Desactivo' "
                 + "GROUP BY p.codigo, p.designacao, t.designacao, pr.preco_compra, pr.preco_venda, pr.preco_medio;";
 
         try (PreparedStatement pst = conn.prepareStatement(sql)) {
@@ -1364,7 +1366,7 @@ public class ProdutosController implements EntidadeFactory {
                 + "            WHERE s.cod_produto_codigo = p.codigo AND s.cod_armazem = ?) AS qtd_existente "
                 + "FROM tb_produto p "
                 + "JOIN tb_tipo_produto tp ON tp.codigo = p.cod_Tipo_Produto "
-                + "WHERE p.codigo_manual = ? "
+                + "WHERE p.codigo_manual = ? AND p.status <> 'Desactivo' "
                 + "  AND EXISTS (SELECT 1 FROM tb_stock s2 WHERE s2.cod_produto_codigo = p.codigo AND s2.cod_armazem = ?) "
                 + "ORDER BY p.designacao ASC";
 
@@ -1406,7 +1408,7 @@ public class ProdutosController implements EntidadeFactory {
                 + "            WHERE s.cod_produto_codigo = p.codigo AND s.cod_armazem = ?) AS qtd_existente "
                 + "FROM tb_produto p "
                 + "JOIN tb_tipo_produto tp ON tp.codigo = p.cod_Tipo_Produto "
-                + "WHERE p.codBarra = ? "
+                + "WHERE p.codBarra = ? AND p.status <> 'Desactivo' "
                 + "  AND EXISTS (SELECT 1 FROM tb_stock s2 WHERE s2.cod_produto_codigo = p.codigo AND s2.cod_armazem = ?) "
                 + "ORDER BY p.designacao ASC";
 
@@ -1512,7 +1514,7 @@ public class ProdutosController implements EntidadeFactory {
                 + ") pr ON pr.fk_produto = p.codigo "
                 + "LEFT JOIN produto_imposto pi ON pi.fk_produto = p.codigo "
                 + "LEFT JOIN imposto i ON i.pk_imposto = pi.fk_imposto "
-                + "WHERE p.codigo_manual = ? "
+                + "WHERE p.codigo_manual = ? AND p.status <> 'Desactivo' "
                 + "GROUP BY p.codigo, p.designacao, t.designacao, pr.preco_compra, pr.preco_venda, pr.preco_medio";
 
         try (PreparedStatement pst = conn.prepareStatement(sql)) {

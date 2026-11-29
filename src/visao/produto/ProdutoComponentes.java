@@ -86,6 +86,8 @@ final class ProdutoComponentes {
         j.jLabel2.setFont(new Font("Segoe UI", Font.BOLD, 18));
         j.jLabel2.setForeground(Color.WHITE);
         j.jLabelCodProduto = new Selo("Cód. Prod:");
+        j.btnAjuda = new BotaoModerno("Ajuda", Tema.INFO, false);
+        j.btnAjuda.setToolTipText("Vídeos curtos: como trabalhar com este formulário");
     }
 
     private void criarArmazens() {
@@ -256,11 +258,13 @@ final class ProdutoComponentes {
         j.jButton2 = new BotaoModerno("Novo", "/imagens/img32x32/_ok.png", Tema.PRIMARIA, true);
         j.btnLimpar = new BotaoModerno("Limpar", "/imagens/lixo.png", Tema.NEUTRA, true);
         j.jButton3 = new BotaoModerno("Desactivar", "/imagem/eliminar/destroy_32x32.png", Tema.PERIGO, true);
+        j.btnActivarDesactivar = new BotaoModerno("Activar / Desactivar", "/imagens/alterar_16x16.png", Tema.PRIMARIA, true);
+        j.btnActivarDesactivar.setToolTipText("Lista de todos os produtos e serviços: activar ou desactivar com um clique");
         j.btnAlterar2 = new BotaoModerno("Alterar", "/imagens/alterar_16x16.png", Tema.AVISO, false);
         j.btnAlterar2.setEnabled(false);
         j.btnSalvar = new BotaoModerno("Salvar", "/imagens/salvar_16x16.png", Tema.SUCESSO, false);
         j.btnCancelar = new BotaoModerno("Sair", "/imagens/LOGOUT - VERMELHO/Logout 32x32.png", Tema.NEUTRA, false);
-        for (JButton b : new JButton[]{j.jButton2, j.btnLimpar, j.jButton3, j.btnAlterar2, j.btnSalvar, j.btnCancelar}) {
+        for (JButton b : new JButton[]{j.jButton2, j.btnLimpar, j.btnActivarDesactivar, j.jButton3, j.btnAlterar2, j.btnSalvar, j.btnCancelar}) {
             dimensionar(b, Math.max(118, b.getPreferredSize().width), 40);
         }
     }

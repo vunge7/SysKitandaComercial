@@ -551,7 +551,7 @@ public class BDConexao {
 
     public Vector getElementosProdutoStockLike(String desigancao) {
 
-        String sql = "SELECT p.designacao  FROM tb_stock s, tb_produto p WHERE s.cod_produto_codigo = p.codigo  AND p.designacao LIKE '" + desigancao + "%'";
+        String sql = "SELECT p.designacao  FROM tb_stock s, tb_produto p WHERE s.cod_produto_codigo = p.codigo AND p.status <> 'Desactivo' AND p.designacao LIKE '" + desigancao + "%'";
 
         ResultSet rs = executeQuery(sql);
         Vector vector = new Vector();
@@ -569,7 +569,7 @@ public class BDConexao {
 
     public Vector getElementosProdutoStock(int idTipoProduto) {
 
-        String sql = "SELECT p.designacao  FROM tb_stock s, tb_produto p, tb_tipo_produto tp WHERE s.cod_produto_codigo = p.codigo  AND tp.codigo = p.cod_Tipo_Produto AND  p.cod_Tipo_Produto = " + idTipoProduto;
+        String sql = "SELECT p.designacao  FROM tb_stock s, tb_produto p, tb_tipo_produto tp WHERE s.cod_produto_codigo = p.codigo AND p.status <> 'Desactivo' AND tp.codigo = p.cod_Tipo_Produto AND  p.cod_Tipo_Produto = " + idTipoProduto;
 
         ResultSet rs = executeQuery(sql);
         Vector vector = new Vector();

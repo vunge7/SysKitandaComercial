@@ -66,11 +66,28 @@ final class ProdutoEventos {
         j.txtPrecoVendaRetalho.addActionListener(j::txtPrecoVendaRetalhoActionPerformed);
         j.txtQtdGrosso.addActionListener(j::txtQtdGrossoActionPerformed);
         j.txtPrecoVendaGrosso.addActionListener(j::txtPrecoVendaGrossoActionPerformed);
+        // o preço com IVA acompanha o que se escreve no preço de venda / preço unitário
+        javax.swing.event.DocumentListener precoComIva = new javax.swing.event.DocumentListener() {
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                javax.swing.SwingUtilities.invokeLater(j::actualizarPrecoComIva);
+            }
+
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                javax.swing.SwingUtilities.invokeLater(j::actualizarPrecoComIva);
+            }
+
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+            }
+        };
+        j.txtPrecoVendaRetalho.getDocument().addDocumentListener(precoComIva);
+        j.txtPrecoCompra.getDocument().addDocumentListener(precoComIva);
 
         // Acções do rodapé
         j.jButton2.addActionListener(j::jButton2ActionPerformed);
         j.btnLimpar.addActionListener(j::btnLimparActionPerformed);
         j.jButton3.addActionListener(j::jButton3ActionPerformed);
+        j.btnActivarDesactivar.addActionListener(j::btnActivarDesactivarActionPerformed);
+        j.btnAjuda.addActionListener(j::btnAjudaActionPerformed);
         j.btnAlterar2.addActionListener(j::btnAlterar2ActionPerformed);
         j.btnSalvar.addActionListener(j::btnSalvarActionPerformed);
         j.btnCancelar.addActionListener(j::btnCancelarActionPerformed);

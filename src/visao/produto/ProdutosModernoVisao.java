@@ -497,8 +497,43 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
 
     void btnCarregarActionPerformed(java.awt.event.ActionEvent evt)
     {
-        // TODO add your handling code here:
-        image_View.chooseImg(lbPhoto);
+        image_View.chooseImg(lbPhoto, pastaFotos());
+    }
+
+    /**
+     * Pasta onde "Carregar Foto" abre: a pasta com o nome do negócio (como está nos
+     * Dados da Instituição: Lavandaria, Restaurante, Oficina, Farmacia, Ginásio...)
+     * dentro da pasta do Kitanda. Sem essa pasta, abre a raiz da pasta do Kitanda.
+     * Aceita ainda os nomes antigos (FotosRoupas, ImagensRestaurante, FotosCarros).
+     */
+    private static java.io.File pastaFotos() {
+        java.io.File raiz = new java.io.File(System.getProperty("user.dir"));
+        String negocio = dadosInstituicao == null ? null : dadosInstituicao.getNegocio();
+        if (negocio == null || negocio.trim().isEmpty()) {
+            return raiz;
+        }
+        java.io.File pasta = new java.io.File(raiz, negocio.trim());
+        if (pasta.isDirectory()) {
+            return pasta;
+        }
+        String antiga = null;
+        switch (util.ui.Tema.deTexto(negocio)) {
+            case LAVANDARIA:
+                antiga = "FotosRoupas";
+                break;
+            case RESTAURANTE:
+                antiga = "ImagensRestaurante";
+                break;
+            case OFICINA:
+                antiga = "FotosCarros";
+                break;
+            default:
+                break;
+        }
+        if (antiga != null && new java.io.File(raiz, antiga).isDirectory()) {
+            return new java.io.File(raiz, antiga);
+        }
+        return raiz;
     }
 
     void retencaoAplicarJRadioButtonActionPerformed(java.awt.event.ActionEvent evt)
@@ -521,6 +556,7 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
         // TODO add your handling code here:
         calcularIva();
         calcularSemIva();
+        actualizarPrecoComIva();
     }
 
     void retencaoZeroTaxaJTextFieldActionPerformed(java.awt.event.ActionEvent evt)
@@ -588,6 +624,24 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
     void txtQtdGrossoActionPerformed(java.awt.event.ActionEvent evt)
     {
         // TODO add your handling code here:
+    }
+
+    /** Ajuda: perguntas do formulário conforme o negócio, cada uma com um vídeo curto (ajuda/produtos/). */
+    void btnAjudaActionPerformed(java.awt.event.ActionEvent evt) {
+        AjudaProdutos.abrir(this, dadosInstituicao == null ? null : dadosInstituicao.getNegocio());
+    }
+
+    /** Abre a lista de todos os artigos para activar / desactivar. */
+    void btnActivarDesactivarActionPerformed(java.awt.event.ActionEvent evt) {
+        ActivarProdutosDialog.abrir(this, idUser);
+        // o artigo aberto no formulário pode ter sido desactivado
+        if (produto != null && produto.getCodigo() != null) {
+            TbProduto p = (TbProduto) produtosController.findById(produto.getCodigo());
+            if (p != null && ActivarProdutosDialog.DESACTIVO.equalsIgnoreCase(p.getStatus())) {
+                procedimento_limpar();
+                produto = null;
+            }
+        }
     }
 
     void jButton3ActionPerformed(java.awt.event.ActionEvent evt)
@@ -828,6 +882,8 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
     javax.swing.JButton jButton1;
     javax.swing.JButton jButton2;
     javax.swing.JButton jButton3;
+    javax.swing.JButton btnActivarDesactivar;
+    javax.swing.JButton btnAjuda;
     javax.swing.JButton jButton4;
     javax.swing.JButton jButton5;
     static javax.swing.JButton jButtonCompras;
@@ -1013,7 +1069,7 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
             txtDesignacao.setBackground(backGround);
             txtDesignacao.setForeground(foreGround);
             txtDesignacao.setCaretColor(caretColor);
-            JOptionPane.showMessageDialog(null, "Pf. Preêncha o campo Produto: ");
+            util.ui.Mensagem.showMessageDialog(null, "Pf. Preêncha o campo Produto: ");
             return true;
         }
 
@@ -1031,13 +1087,13 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
                 ver_dados(produto_local.getCodigo());
             } else {
                 procedimento_limpar();
-                JOptionPane.showMessageDialog(null, "Não existe produto com este código", "Alerta", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Não existe produto com este código", "Alerta", JOptionPane.WARNING_MESSAGE);
             }
 
         } catch (Exception e) {
             e.printStackTrace();
             procedimento_limpar();
-            JOptionPane.showMessageDialog(null, e.getMessage(), "Falha na busca do produto\n"
+            util.ui.Mensagem.showMessageDialog(null, e.getMessage(), "Falha na busca do produto\n"
                     + "ou produto desactivado.", JOptionPane.WARNING_MESSAGE);
         }
 
@@ -1198,11 +1254,11 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
         boolean isProduto = ck_produto.isSelected();
 
         if (produtosController.existProdutoByCodigoBarraExcepto(produto.getCodigo(), codigoBarraText) && isProduto) {
-            JOptionPane.showMessageDialog(null, "Já existe um produto com este codigo de barra.");
+            util.ui.Mensagem.showMessageDialog(null, "Já existe um produto com este codigo de barra.");
             txtCodigoBarra.requestFocus();
             return false;
         } else if (produtosController.existProdutoByDesignacaoExcepto(produto.getCodigo(), getDesignacaoText())) {
-            JOptionPane.showMessageDialog(null, "Já existe um produto na base de dados com esta designacao!");
+            util.ui.Mensagem.showMessageDialog(null, "Já existe um produto na base de dados com esta designacao!");
             txtDesignacao.requestFocus();
             return false;
         }
@@ -1229,7 +1285,7 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
         try {
             produto.setStatus("Desactivo");
             produtosController.desactivar(conexao, produto);
-            JOptionPane.showMessageDialog(null, "Produto desactivado com sucesso!", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Produto desactivado com sucesso!", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
             procedimento_limpar_campos();
         } catch (Exception e) {
             e.printStackTrace();
@@ -1284,7 +1340,7 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
                 DocumentosController.commit(conexaoTransaction);
                 proximo_codigo(produtosControllerLocal);
                 proximo_codigo_manual(produtosControllerLocal);
-                JOptionPane.showMessageDialog(null, "Produto actualizado com sucesso!");
+                util.ui.Mensagem.showMessageDialog(null, "Produto actualizado com sucesso!");
                 return;
             }
 
@@ -1359,14 +1415,14 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
             e.printStackTrace();
             DocumentosController.rollback(conexaoTransaction);
             produto = null;
-            JOptionPane.showMessageDialog(null, "Falha ao registrar o produto: " + e.getMessage()
+            util.ui.Mensagem.showMessageDialog(null, "Falha ao registrar o produto: " + e.getMessage()
                     + ".\nNada foi gravado; corrija e tente de novo.", "Falha", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         proximo_codigo(produtosControllerLocal);
         proximo_codigo_manual(produtosControllerLocal);
-        JOptionPane.showMessageDialog(null, "Dados salvos com sucesso!", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+        util.ui.Mensagem.showMessageDialog(null, "Dados salvos com sucesso!", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
         setActivarNegocio(dadosInstituicao.getNegocio());
         if (rbJanelaServico.isSelected()) {
             painel_stock.setVisible(false);
@@ -1423,11 +1479,11 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
         } catch (Exception e) {
             e.printStackTrace();
             DocumentosController.rollback(conexaoTransaction);
-            JOptionPane.showMessageDialog(null, "Falha ao actualizar o produto: " + e.getMessage()
+            util.ui.Mensagem.showMessageDialog(null, "Falha ao actualizar o produto: " + e.getMessage()
                     + ".\nNenhuma alteração foi gravada.", "Falha", JOptionPane.WARNING_MESSAGE);
             return;
         }
-        JOptionPane.showMessageDialog(null, "Dados alterados com sucesso!", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+        util.ui.Mensagem.showMessageDialog(null, "Dados alterados com sucesso!", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
         proximo_codigo(produtosControllerLocal);
         proximo_codigo_manual(produtosControllerLocal);
     }
@@ -1439,7 +1495,7 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
 
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, e.getMessage(), "Falha ao desactivar produto", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, e.getMessage(), "Falha ao desactivar produto", JOptionPane.ERROR_MESSAGE);
         }
 
     }
@@ -1616,6 +1672,12 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
     public static void ver_dados(int codigo) {
 
         TbProduto produto_local = (TbProduto) produtosController.findById(codigo);
+        if (produto_local != null && ActivarProdutosDialog.DESACTIVO.equalsIgnoreCase(produto_local.getStatus())) {
+            // artigo desactivado: não aparece nas pesquisas (volta a ser usado em "Activar / Desactivar")
+            util.ui.Mensagem.showMessageDialog(null, "O artigo \"" + produto_local.getDesignacao() + "\" está desactivado.\n"
+                    + "Para o voltar a usar, active-o em \"Activar / Desactivar\".", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
         produto = produto_local;
         if (!Objects.isNull(produto_local)) {
             mostrar_painel(produto_local);
@@ -1757,7 +1819,7 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
             setCozinha(produto_local.getCozinha());
         } else {
             limpar_direito();
-            JOptionPane.showMessageDialog(null, "O Produto ainda não existe. ", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "O Produto ainda não existe. ", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
 
         }
 
@@ -1858,7 +1920,7 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
             }
         } else {
             procedimento_limpar();
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     null,
                     "Não existe produto com este código",
                     "Alerta",
@@ -1881,7 +1943,7 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
 //            else
 //            {
 //                procedimento_limpar();
-//                JOptionPane.showMessageDialog( null, "Não existe produto com este código", "Alerta", JOptionPane.WARNING_MESSAGE );
+//                util.ui.Mensagem.showMessageDialog( null, "Não existe produto com este código", "Alerta", JOptionPane.WARNING_MESSAGE );
 //            }
 //
 //            txtCodigoBarraProcura.requestFocus();
@@ -1911,7 +1973,7 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
 //            else
 //            {
 //                procedimento_limpar();
-//                JOptionPane.showMessageDialog( null, "Não existe produto com este código", "Alerta", JOptionPane.WARNING_MESSAGE );
+//                util.ui.Mensagem.showMessageDialog( null, "Não existe produto com este código", "Alerta", JOptionPane.WARNING_MESSAGE );
 //            }
         TbProduto produto_local = produtosController.findByCodManual1(txtCodigoManualProcura.getText().trim());
         if (!Objects.isNull(produto_local)) {
@@ -1927,7 +1989,7 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
 
         } else {
             procedimento_limpar();
-            JOptionPane.showMessageDialog(null, "Não existe produto com este código", "Alerta", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Não existe produto com este código", "Alerta", JOptionPane.WARNING_MESSAGE);
         }
     }
 
@@ -1949,7 +2011,7 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
             output += "Preço do Serviço      : " + preco_local.getPrecoCompra() + "\n";
         }
 
-        JOptionPane.showMessageDialog(null, output);
+        util.ui.Mensagem.showMessageDialog(null, output);
 
     }
 
@@ -1987,7 +2049,7 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
 
         if (designacao_produto.equals("")) {
 
-            JOptionPane.showMessageDialog(null, "Caro usuário " + usuarioLocal.getNome() + " " + usuarioLocal.getSobreNome() + " por favor digite a designação do produto");
+            util.ui.Mensagem.showMessageDialog(null, "Caro usuário " + usuarioLocal.getNome() + " " + usuarioLocal.getSobreNome() + " por favor digite a designação do produto");
             txtDesignacao.requestFocus();
             return false;
 
@@ -2003,7 +2065,7 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
                 codigoInterno = String.valueOf(produtoExistente.getCodigo());
             }
 
-            JOptionPane.showMessageDialog(null,
+            util.ui.Mensagem.showMessageDialog(null,
                     "Atenção: O produto '" + nomeProduto + "' já foi cadastrado no sistema"
                     + "\ncujo código interno é: " + codigoInterno + ".",
                     DVML.DVML_COMERCIAL,
@@ -2023,7 +2085,7 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
                 codigoInterno = String.valueOf(produtoExistente.getCodigo());
             }
 
-            JOptionPane.showMessageDialog(null,
+            util.ui.Mensagem.showMessageDialog(null,
                     "Atenção: Este código de barras já foi utilizado no produto: " + nomeProduto
                     + "\ncujo código interno é: " + codigoInterno + ".",
                     DVML.DVML_COMERCIAL,
@@ -2031,45 +2093,46 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
             txtCodigoBarra.requestFocus();
             return false;
 
-        } else if (produtosController.existProdutoByCodigoManual(txtCodigoManual.getText()) && isProduto) {
-            JOptionPane.showMessageDialog(null, "Este codigo manual já existe!!!", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+        } else if (isProduto && !txtCodigoManual.getText().trim().isEmpty() && !"0".equals(txtCodigoManual.getText().trim())
+                && produtosController.existProdutoByCodigoManual(txtCodigoManual.getText())) { // vazio não é "repetido"
+            util.ui.Mensagem.showMessageDialog(null, "Este codigo manual já existe!!!", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
             txtCodigoManual.requestFocus();
 //            txtCodigoManual.setBackground( Color.YELLOW );
             return false;
         } else if (txtPrecoCompra.getText().equals("")) {
 
-            JOptionPane.showMessageDialog(null, "Caro usuário " + usuarioLocal.getNome() + " " + usuarioLocal.getSobreNome() + " , insira o " + (isProduto ? "preço da compra do produto" : "preço unitário do serviço"));
+            util.ui.Mensagem.showMessageDialog(null, "Caro usuário " + usuarioLocal.getNome() + " " + usuarioLocal.getSobreNome() + " , insira o " + (isProduto ? "preço da compra do produto" : "preço unitário do serviço"));
             txtPrecoCompra.requestFocus();
             return false;
 
         } else if (valorZero(txtPrecoCompra.getText())) {
-            JOptionPane.showMessageDialog(null, "Caro usuário " + usuarioLocal.getNome() + " " + usuarioLocal.getSobreNome() + ", o " + (isProduto ? "preço da compra" : "preço unitário") + " não pode ser igual a zero(0).");
+            util.ui.Mensagem.showMessageDialog(null, "Caro usuário " + usuarioLocal.getNome() + " " + usuarioLocal.getSobreNome() + ", o " + (isProduto ? "preço da compra" : "preço unitário") + " não pode ser igual a zero(0).");
             txtPrecoCompra.requestFocus();
             return false;
         } else if (txtPrecoVendaRetalho.getText().equals("") && isProduto) {
 
-            JOptionPane.showMessageDialog(null, "Caro usuário " + usuarioLocal.getNome() + " " + usuarioLocal.getSobreNome() + " , insira o preço da venda do produto");
+            util.ui.Mensagem.showMessageDialog(null, "Caro usuário " + usuarioLocal.getNome() + " " + usuarioLocal.getSobreNome() + " , insira o preço da venda do produto");
             txtPrecoVendaRetalho.requestFocus();
             return false;
 
         } else if (valorZero(txtPrecoVendaRetalho.getText()) && isProduto) {
-            JOptionPane.showMessageDialog(null, "Caro usuário " + usuarioLocal.getNome() + " " + usuarioLocal.getSobreNome() + ",  o preço da venda não pode ser igual a zero(0).");
+            util.ui.Mensagem.showMessageDialog(null, "Caro usuário " + usuarioLocal.getNome() + " " + usuarioLocal.getSobreNome() + ",  o preço da venda não pode ser igual a zero(0).");
             txtPrecoVendaRetalho.requestFocus();
             return false;
-        } else if (isProduto && vendaAbaixoDoCusto() && JOptionPane.showConfirmDialog(null,
+        } else if (isProduto && vendaAbaixoDoCusto() && util.ui.Mensagem.showConfirmDialog(null,
                 "O preço de venda (" + txtPrecoVendaRetalho.getText() + ") é inferior ao preço de compra ("
                 + txtPrecoCompra.getText() + ").\nDeseja gravar assim mesmo?", DVML.DVML_COMERCIAL,
                 JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE) != JOptionPane.YES_OPTION) {
             txtPrecoVendaRetalho.requestFocus();
             return false;
         } else if (cmbUnidade.getSelectedItem().equals("--SELECIONE--")) {
-            JOptionPane.showMessageDialog(null, "Pf. Selecione a unidade de medida do produto", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Pf. Selecione a unidade de medida do produto", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
             return false;
         } else if (ivaAplicarJRadioButton.isSelected() && cmbImposto.getSelectedItem().equals("--SELECIONE--")) {
-            JOptionPane.showMessageDialog(null, "Pf. Selecione a taxa do IVA", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Pf. Selecione a taxa do IVA", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
             return false;
         } else if (cmbImposto.getSelectedItem().equals("--SELECIONE--") && ivaAplicarJRadioButton.isSelected()) {
-            JOptionPane.showMessageDialog(null, "Pf. Selecione a taxa do IVA do produto recomendado pela AGT", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Pf. Selecione a taxa do IVA do produto recomendado pela AGT", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
             return false;
         }
 
@@ -2124,26 +2187,26 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
     private boolean camposValidosQtdGrossoPrecoGrosso() {
         if (txtQtdGrosso.getText().equals("")) {
             txtQtdGrosso.requestFocus();
-            JOptionPane.showMessageDialog(null, "Pf. digite a quantidade grosso.", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Pf. digite a quantidade grosso.", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
             return false;
         } else if (Double.parseDouble(txtQtdGrosso.getText()) <= 1) {
             txtQtdGrosso.requestFocus();
-            JOptionPane.showMessageDialog(null, "A quantidade grosso, nao pode ser menor do que 2.", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "A quantidade grosso, nao pode ser menor do que 2.", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
             return false;
 
         } else if (txtPrecoVendaGrosso.getText().equals("")) {
             txtPrecoVendaGrosso.requestFocus();
-            JOptionPane.showMessageDialog(null, "Pf. Seleccione o preco de venda a grosso.", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Pf. Seleccione o preco de venda a grosso.", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
             return false;
         } else if (lerValor(txtPrecoVendaGrosso.getText()) == 0) {
             txtPrecoVendaGrosso.requestFocus();
-            JOptionPane.showMessageDialog(null, "O preco grosso nao pode ser zero..", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "O preco grosso nao pode ser zero..", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
             return false;
         }
 
         if (lerValor(txtPrecoVendaGrosso.getText()) < lerValor(txtPrecoCompra.getText())) {
             txtPrecoVendaGrosso.requestFocus();
-            int opcao = JOptionPane.showConfirmDialog(null, "O preco grosso e menor que o preco de compra ..");
+            int opcao = util.ui.Mensagem.showConfirmDialog(null, "O preco grosso e menor que o preco de compra ..");
 
             if (opcao == JOptionPane.YES_OPTION) {
                 return true;
@@ -2365,6 +2428,28 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
 
         }
 
+    }
+
+    /**
+     * "P. Venda c/ IVA" sempre em dia: preço de venda (num serviço, o preço unitário)
+     * mais a taxa escolhida. Antes só era calculado ao mudar a taxa e se houvesse
+     * preço de compra, por isso ficava vazio ao escrever o preço de venda.
+     */
+    void actualizarPrecoComIva() {
+        if (!ivaAplicarJRadioButton.isSelected() || cmbImposto.getSelectedItem() == null) {
+            return;
+        }
+        try {
+            String base = ck_servico.isSelected() ? txtPrecoCompra.getText() : txtPrecoVendaRetalho.getText();
+            if (base == null || base.trim().isEmpty()) {
+                txtPrecoDeVendaComIva.setText("");
+                return;
+            }
+            double taxa = Double.parseDouble(cmbImposto.getSelectedItem().toString());
+            txtPrecoDeVendaComIva.setText(new DecimalFormat("#,##0.00").format(lerValor(base) * (1 + taxa / 100d)));
+        } catch (Exception e) {
+            // taxa por escolher ("--SELECIONE--") ou valor ainda incompleto
+        }
     }
 
     private void calcularSemIva() {
@@ -2909,10 +2994,9 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
 
     private void configurarControloLotes() {
 
+        // lotes: negócio que os permite (farmácia...) e configurados para usar (Configurações)
         boolean farmacia = dadosInstituicao != null
-                && "Farmacia".equalsIgnoreCase(
-                        dadosInstituicao.getNegocio()
-                );
+                && comercial.controller.LoteProdutoUtil.negocioUsaLotes(dadosInstituicao.getNegocio());
 
         if (farmacia) {
             // Farmácia: permitir escolher se o produto tem lotes.

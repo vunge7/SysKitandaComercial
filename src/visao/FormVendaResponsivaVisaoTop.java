@@ -6600,6 +6600,9 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
             if (Objects.isNull(produtoLocal)) {
                 int idProdutoByCodigoBarra = referenciasController.getIdProdutoByCodigoBarra(codigoBarra);
                 produtoLocal = produtosController.findByCodInterno(idProdutoByCodigoBarra);
+                if (produtoLocal != null && "Desactivo".equals(produtoLocal.getStatus())) {
+                    produtoLocal = null; // artigo desactivado
+                }
             }
 
             /**
@@ -7270,6 +7273,9 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
 
                     // tenta buscar por ID interno
                     produto = (TbProduto) produtosController.findById(codigo);
+                    if (produto != null && "Desactivo".equals(produto.getStatus())) {
+                        produto = null; // artigo desactivado: não se vende
+                    }
                 } catch (Exception e) {
                 }
 

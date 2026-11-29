@@ -283,7 +283,7 @@ public class InventariosVisao extends JFrame {
         cmbProduto.addItem(new ItemCombo(0, TODOS_PRODUTOS));
         int n = 0;
         String sql = "SELECT codigo, designacao FROM tb_produto"
-                + (condicao.isEmpty() ? "" : " WHERE " + condicao)
+                + " WHERE status <> 'Desactivo'" + (condicao.isEmpty() ? "" : " AND (" + condicao + ")")
                 + " ORDER BY designacao LIMIT 5000";
         try (Connection cn = BDConexao.getConnection();
                 PreparedStatement ps = cn.prepareStatement(sql)) {
@@ -430,8 +430,8 @@ public class InventariosVisao extends JFrame {
             modelo.setRowCount(0);
             String like = "%" + txt.getText().trim() + "%";
             String sql = "SELECT codigo, designacao, codBarra, codigo_manual FROM tb_produto "
-                    + "WHERE designacao LIKE ? OR codBarra LIKE ? OR codigo_manual LIKE ? "
-                    + "OR CAST(codigo AS CHAR) LIKE ? ORDER BY designacao LIMIT 300";
+                    + "WHERE status <> 'Desactivo' AND (designacao LIKE ? OR codBarra LIKE ? OR codigo_manual LIKE ? "
+                    + "OR CAST(codigo AS CHAR) LIKE ?) ORDER BY designacao LIMIT 300";
             try (Connection cn = BDConexao.getConnection();
                     PreparedStatement ps = cn.prepareStatement(sql)) {
                 for (int i = 1; i <= 4; i++) {

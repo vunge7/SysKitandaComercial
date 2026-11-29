@@ -5903,7 +5903,7 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
         botoes_object.clear();
         int n = 0;
         String sql = "SELECT p.codigo, t.designacao FROM tb_produto p JOIN tb_tipo_produto t ON t.codigo = p.cod_Tipo_Produto"
-                + " WHERE p.designacao LIKE ?"
+                + " WHERE p.designacao LIKE ? AND p.status <> 'Desactivo'"
                 + " AND (t.fk_familia = ? OR EXISTS (SELECT 1 FROM tb_stock s WHERE s.cod_produto_codigo = p.codigo AND s.cod_armazem = ?))"
                 + " ORDER BY p.designacao LIMIT 60";
         try ( java.sql.PreparedStatement ps = conexao.getPreparedStatement( sql ) )

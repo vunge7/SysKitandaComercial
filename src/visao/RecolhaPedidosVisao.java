@@ -417,6 +417,9 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
         pilulaCabecalho(jButton2, null, null);
         javax.swing.JPanel botoesCab = util.ui.ComponentesWeb.transparente(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 8, 0));
         botoesCab.add(jButton3);
+        javax.swing.JButton btAjuda = util.ajuda.AjudaTopicos.botao(() -> util.ajuda.AjudaTopicos.recolha(this));
+        pilulaCabecalho(btAjuda, SEC, "Vídeos curtos: como trabalhar com a recolha");
+        botoesCab.add(btAjuda);
         javax.swing.JPanel documento = util.ui.ComponentesWeb.transparente(new util.ui.EstiloUI.WrapLayout(java.awt.FlowLayout.RIGHT, 10, 0));
         documento.add(lb_proximo_documento);
         documento.add(util.ui.FormularioWeb.campoCabecalho(new javax.swing.JLabel("Documento"), cmbTipoDocumento));
@@ -934,7 +937,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
         java.util.List<java.awt.Image> fotos = new java.util.ArrayList<>();
         try {
             java.util.List<Integer> codigos = new java.util.ArrayList<>();
-            java.sql.ResultSet rs = conexao.executeQuery("SELECT codigo FROM tb_produto WHERE photo IS NOT NULL AND LENGTH(photo) > 0"
+            java.sql.ResultSet rs = conexao.executeQuery("SELECT codigo FROM tb_produto WHERE status <> 'Desactivo' AND photo IS NOT NULL AND LENGTH(photo) > 0"
                     + " ORDER BY RAND() LIMIT " + quantas);
             while (rs != null && rs.next()) {
                 codigos.add(rs.getInt(1));

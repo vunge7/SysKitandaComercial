@@ -77,6 +77,7 @@ final class CompraInformalLayout {
         Cabecalho cabecalho = new Cabecalho("C", "Registo de Compras",
                 "Entrada de mercadoria: fornecedor, produtos, lotes, preços e stock");
         cabecalho.adicionarDireita(j.lb_proximo_documento);
+        cabecalho.adicionarDireita(util.ajuda.AjudaTopicos.botao(() -> util.ajuda.AjudaTopicos.compras(j)));
         j.jPanel6 = cabecalho;
         return cabecalho;
     }
@@ -122,7 +123,11 @@ final class CompraInformalLayout {
 
         adicionarCampo(cartao, 0, 0, 1, j.lbPreco1, j.cmbArmazem);
         adicionarCampo(cartao, 1, 0, 1, j.lb_ano_encomico, j.cmbAnoEconomico);
-        adicionarCampo(cartao, 0, 1, 2, j.lb_fornecedor_nome1, j.cmbFornecedor);
+        JPanel rotuloFornecedor = transparente(new java.awt.BorderLayout(10, 0));
+        rotuloFornecedor.add(j.lb_fornecedor_nome1, java.awt.BorderLayout.WEST);
+        rotuloFornecedor.add(j.lkFornecedor, java.awt.BorderLayout.EAST);
+        cartao.add(rotuloFornecedor, gbc(0, 2, 2, 1, 1, 0, GridBagConstraints.HORIZONTAL, new Insets(0, 0, 5, 0)));
+        cartao.add(j.cmbFornecedor, gbc(0, 3, 2, 1, 1, 0, GridBagConstraints.HORIZONTAL, new Insets(0, 0, 12, 0)));
 
         Caixa contactos = new Caixa("CONTACTOS DO FORNECEDOR");
         contactos.setLayout(new GridLayout(3, 1, 0, 4));

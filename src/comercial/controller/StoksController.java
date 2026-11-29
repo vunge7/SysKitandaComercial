@@ -201,7 +201,7 @@ public class StoksController implements EntidadeFactory {
     @Override
     public List<TbStock> listarTodos() {
 
-        String FIND_ALL = "SELECT * FROM tb_stock ORDER BY codigo ASC";
+        String FIND_ALL = "SELECT s.* FROM tb_stock s JOIN tb_produto p ON p.codigo = s.cod_produto_codigo WHERE p.status <> 'Desactivo' ORDER BY s.codigo ASC";
         ResultSet result = conexao.executeQuery(FIND_ALL);
         List<TbStock> lista_stock = new ArrayList<>();
         TbStock stock;
@@ -451,7 +451,7 @@ public class StoksController implements EntidadeFactory {
     public List<TbProduto> get_all_produtos_by_id_tipo_produto_and_id_armazem(int idTipoProduto, int idArmazem, BDConexao conexao) {
 
 //        String FIND__BY_CODIGO = "SELECT * FROM tb_stock s WHERE s.cod_produto_codigo = " + idProduto + " AND s.cod_armazem = " + idArmazem;s.cod_armazem = " + idArmazem + " AND
-        String FIND__BY_CODIGO = " SELECT p.* FROM tb_stock s INNER JOIN tb_produto p ON p.codigo = s.cod_produto_codigo WHERE p.cod_Tipo_Produto = " + idTipoProduto + " AND s.cod_armazem = " + idArmazem;
+        String FIND__BY_CODIGO = " SELECT p.* FROM tb_stock s INNER JOIN tb_produto p ON p.codigo = s.cod_produto_codigo WHERE p.status <> 'Desactivo' AND p.cod_Tipo_Produto = " + idTipoProduto + " AND s.cod_armazem = " + idArmazem;
         ResultSet result = conexao.executeQuery(FIND__BY_CODIGO);
 //        TbStock stock = null;
         List<TbProduto> lista_stock = new ArrayList<>();
@@ -856,7 +856,7 @@ public class StoksController implements EntidadeFactory {
                 + "FROM tb_produto p "
                 + "INNER JOIN tb_tipo_produto tp ON tp.codigo = p.cod_Tipo_Produto "
                 + "INNER JOIN familia f ON f.pk_familia = tp.fk_familia "
-                + " WHERE p.fk_grupo = 3 AND f.pk_familia " + codicao + " "
+                + " WHERE p.fk_grupo = 3 AND p.status <> 'Desactivo' AND f.pk_familia " + codicao + " "
                 //  + "AND p.codigo BETWEEN 1 AND 30  "
                 + "GROUP BY p.codigo "
                 + "ORDER BY p.designacao ";
@@ -964,7 +964,7 @@ public class StoksController implements EntidadeFactory {
                 + "FROM tb_produto p "
                 + "INNER JOIN tb_tipo_produto tp ON tp.codigo = p.cod_Tipo_Produto "
                 + "INNER JOIN familia f ON f.pk_familia = tp.fk_familia "
-                + " WHERE p.fk_grupo = 2 AND f.pk_familia " + codicao + " "
+                + " WHERE p.fk_grupo = 2 AND p.status <> 'Desactivo' AND f.pk_familia " + codicao + " "
                 //  + "AND p.codigo BETWEEN 1 AND 30  "
                 + "GROUP BY p.codigo "
                 + "ORDER BY p.designacao ";
@@ -1043,7 +1043,7 @@ public class StoksController implements EntidadeFactory {
 
     public List<TbStock> findStockByDesignacaoProduto(int idArmazem, String designacao) {
 
-        String FIND_ALL = "SELECT s.* FROM tb_stock s INNER JOIN tb_produto p ON p.codigo = s.cod_produto_codigo WHERE s.cod_armazem = " + idArmazem + " AND p.designacao LIKE '%" + designacao + "%' ";
+        String FIND_ALL = "SELECT s.* FROM tb_stock s INNER JOIN tb_produto p ON p.codigo = s.cod_produto_codigo WHERE s.cod_armazem = " + idArmazem + " AND p.status <> 'Desactivo' AND p.designacao LIKE '%" + designacao + "%' ";
         ResultSet result = conexao.executeQuery(FIND_ALL);
         System.out.println("Query " + FIND_ALL);
         List<TbStock> lista_stock = new ArrayList<>();
@@ -1079,7 +1079,7 @@ public class StoksController implements EntidadeFactory {
     public List<TbProduto> get_all_produtos_by_id_tipo_produto_and_id_armazem(int idTipoProduto, int idArmazem) {
 
 //        String FIND__BY_CODIGO = "SELECT * FROM tb_stock s WHERE s.cod_produto_codigo = " + idProduto + " AND s.cod_armazem = " + idArmazem;s.cod_armazem = " + idArmazem + " AND
-        String FIND__BY_CODIGO = " SELECT p.* FROM tb_stock s INNER JOIN tb_produto p ON p.codigo = s.cod_produto_codigo WHERE p.cod_Tipo_Produto = " + idTipoProduto + " AND s.cod_armazem = " + idArmazem;
+        String FIND__BY_CODIGO = " SELECT p.* FROM tb_stock s INNER JOIN tb_produto p ON p.codigo = s.cod_produto_codigo WHERE p.status <> 'Desactivo' AND p.cod_Tipo_Produto = " + idTipoProduto + " AND s.cod_armazem = " + idArmazem;
         ResultSet result = conexao.executeQuery(FIND__BY_CODIGO);
 //        TbStock stock = null;
         List<TbProduto> lista_stock = new ArrayList<>();
@@ -1128,7 +1128,8 @@ public class StoksController implements EntidadeFactory {
                 + " INNER JOIN tb_produto p ON p.codigo = s.cod_produto_codigo "
                 + " WHERE p.cod_Tipo_Produto = " + idTipoProduto
                 + " AND s.cod_armazem = " + idArmazem
-                + " AND p.fk_grupo = " + idGrupo;
+                + " AND p.fk_grupo = " + idGrupo
+                + " AND p.status <> 'Desactivo'";
         ResultSet result = conexao.executeQuery(FIND__BY_CODIGO);
 //        TbStock stock = null;
         List<TbProduto> lista_stock = new ArrayList<>();
@@ -1175,7 +1176,7 @@ public class StoksController implements EntidadeFactory {
 //        String FIND_ALL = "SELECT s.* FROM tb_stock s INNER JOIN tb_produto p ON p.codigo = s.cod_produto_codigo WHERE s.cod_armazem = " + idArmazem  + " AND p.designacao LIKE '%" + designacao+ "%' ";
         String FIND__BY_CODIGO = "SELECT s.* FROM tb_stock s "
                 + " INNER JOIN tb_produto p ON p.codigo = s.cod_produto_codigo "
-                + " WHERE p.codBarra = '" + codBarra + "' AND s.cod_armazem = " + idArmazem;
+                + " WHERE p.status <> 'Desactivo' AND p.codBarra = '" + codBarra + "' AND s.cod_armazem = " + idArmazem;
         ResultSet result = conexao.executeQuery(FIND__BY_CODIGO);
         TbStock stock = null;
         try {
@@ -1212,7 +1213,7 @@ public class StoksController implements EntidadeFactory {
 //        String FIND_ALL = "SELECT s.* FROM tb_stock s INNER JOIN tb_produto p ON p.codigo = s.cod_produto_codigo WHERE s.cod_armazem = " + idArmazem  + " AND p.designacao LIKE '%" + designacao+ "%' ";
         String FIND__BY_CODIGO = "SELECT s.* FROM tb_stock s "
                 + " INNER JOIN tb_produto p ON p.codigo = s.cod_produto_codigo "
-                + " WHERE p.codigo_manual = '" + codManueal + "' AND s.cod_armazem = " + idArmazem;
+                + " WHERE p.status <> 'Desactivo' AND p.codigo_manual = '" + codManueal + "' AND s.cod_armazem = " + idArmazem;
         ResultSet result = conexao.executeQuery(FIND__BY_CODIGO);
         TbStock stock = null;
         try {

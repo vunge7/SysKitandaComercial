@@ -1233,7 +1233,8 @@ public class ClienteVisao extends javax.swing.JDialog {
 
                 if (!clientesController.existeClienteNome(txtNomeCliente.getText(), BDConexao.getConexao())) {
 
-                    if (!clientesController.existeClienteNIF(txtNif.getText(), BDConexao.getConexao())) {
+                    if ("999999999".equals(txtNif.getText().trim()) // NIF genérico de consumidor final: vários clientes podem usá-lo
+                            || !clientesController.existeClienteNIF(txtNif.getText(), BDConexao.getConexao())) {
                         this.clienteGlobal = new TbCliente();
                         setDados();
                         try {
