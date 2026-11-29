@@ -86,6 +86,8 @@ public class InventarioVisao extends javax.swing.JFrame
 //       cmbArmazem.setSelectedItem(DVML.select_armazem);
         adicionar_tipo_de_servicos();
 
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Inventário", "Ver o stock de cada produto e imprimir o inventário" );
     }
 
     /**

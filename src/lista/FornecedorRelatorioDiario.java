@@ -67,6 +67,8 @@ public class FornecedorRelatorioDiario extends javax.swing.JFrame {
         
       
        
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Relatório por Fornecedor", "Ver o que foi comprado a cada fornecedor" );
     }
 
     //SELECT distinct  SUM(total_venda) as soma FROM tb_venda WHERE codigo_usuario = 4;

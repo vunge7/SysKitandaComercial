@@ -78,6 +78,8 @@ public class ListarVendasByClientes extends javax.swing.JFrame
         cmbArmazem.setModel( new DefaultComboBoxModel( accessoArmazemDao.getAllArmazemByIdUSuario( idUser ) ) );
 //        tabela.setVisible( false );
 //        bt_pesquisa.setVisible( false );
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Vendas por Cliente e Data", "Ver as vendas feitas a um cliente num período" );
     }
 
     //SELECT distinct  SUM(total_venda) as soma FROM tb_venda WHERE codigo_cliente = 4;

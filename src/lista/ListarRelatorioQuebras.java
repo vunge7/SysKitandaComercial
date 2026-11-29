@@ -55,6 +55,8 @@ public class ListarRelatorioQuebras extends javax.swing.JFrame {
 //        cmbArmazem.setModel(new DefaultComboBoxModel(armazemDao.buscaTodos()));
         
        
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Relatório de Quebras", "Ver as quebras (perdas) registadas" );
     }
 
     

@@ -41,6 +41,8 @@ public class ListarServicosVisao extends javax.swing.JFrame {
 //        cmbArmazem.setModel(new DefaultComboBoxModel(armazemDao.buscaTodos()));
 //        cmbArmazem.setModel( new DefaultComboBoxModel( accessoArmazemDao.getAllArmazemByIdUSuario( idUser ) ) );
 
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Relatório de Todos os Serviços", "Listar e imprimir todos os serviços e preços" );
     }
 
    

@@ -63,6 +63,8 @@ public class ListarRelatorioComprasDiario extends javax.swing.JFrame {
         
       
        
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Quantidades de Produtos Comprados", "Saber quanto se comprou de cada produto" );
     }
 
     //SELECT distinct  SUM(total_venda) as soma FROM tb_venda WHERE codigo_usuario = 4;

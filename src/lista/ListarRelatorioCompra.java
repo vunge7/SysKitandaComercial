@@ -72,6 +72,8 @@ public class ListarRelatorioCompra extends javax.swing.JFrame
         cmbFornecedor.setModel( new DefaultComboBoxModel( fornecedorDao.buscaTodos() ) );
         habilitar_campo();
 
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Compras por Fornecedor", "Listar as compras feitas a cada fornecedor" );
     }
 
     @SuppressWarnings("unchecked")

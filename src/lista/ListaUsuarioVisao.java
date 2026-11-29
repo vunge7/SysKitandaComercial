@@ -33,6 +33,8 @@ public class ListaUsuarioVisao extends javax.swing.JFrame {
         setLocationRelativeTo(null);
         confLabel();
         conexao = BDConexao.getInstancia();
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Listar Utilizadores", "Ver os utilizadores do programa" );
     }
 
     

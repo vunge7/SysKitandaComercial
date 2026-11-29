@@ -73,6 +73,8 @@ public class ReemprimirDocumentoVisao extends javax.swing.JFrame
 //        rb_A6.setVisible( false );
         txtFactura.requestFocus();
 
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Reimprimir Factura", "Imprimir de novo (2.ª via) um documento de venda" );
     }
 
     public void confLabel()

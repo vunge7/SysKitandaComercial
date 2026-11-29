@@ -62,6 +62,8 @@ public class ListarRelatorioDiario extends javax.swing.JFrame {
         cmbFornecedor.setModel(new DefaultComboBoxModel(fornecedorDao.buscaTodos()));
         this.conexao = conexao;
 
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Vendas por Intervalo de Datas", "Ver e imprimir as vendas entre duas datas" );
     }
 
     //SELECT distinct  SUM(total_venda) as soma FROM tb_venda WHERE codigo_usuario = 4;
