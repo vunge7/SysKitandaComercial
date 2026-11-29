@@ -65,6 +65,8 @@ public class ListarRelatorioDiarioByQtdDetalhado extends javax.swing.JFrame
         cmbProdutoServico.setModel( new DefaultComboBoxModel( produtoDao.buscaTodos() ) );
         this.conexao = conexao;
 
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Quantidades Vendidas (detalhado)", "Quantidades vendidas de cada produto, venda a venda" );
     }
 
     //SELECT distinct  SUM(total_venda) as soma FROM tb_venda WHERE codigo_usuario = 4;

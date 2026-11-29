@@ -52,6 +52,8 @@ public class ListarRelatorioEntradaByIntervalo extends javax.swing.JFrame
         dcDataFim.setDate( new Date() );
 //        cmbArmazem.setModel(new DefaultComboBoxModel(armazemDao.buscaTodos()));
 
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Relatório de Entradas", "Listar as entradas de produtos num período" );
     }
 
     @SuppressWarnings( "unchecked" )

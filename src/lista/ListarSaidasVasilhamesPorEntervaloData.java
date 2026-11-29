@@ -74,6 +74,8 @@ public class ListarSaidasVasilhamesPorEntervaloData extends javax.swing.JFrame {
         id_armzem = getCodigoArmazem();
         
         
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Relatório de Saídas de Vasilhame", "Listar as saídas de vasilhame num período" );
     }
 
     //SELECT distinct  SUM(total_venda) as soma FROM tb_venda WHERE codigo_usuario = 4;

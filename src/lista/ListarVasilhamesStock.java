@@ -40,6 +40,8 @@ public class ListarVasilhamesStock extends javax.swing.JFrame {
         conexao = BDConexao.getInstancia();
         cmbArmazem.setModel( new DefaultComboBoxModel( conexao.getElementos("tb_armazem", "designacao", false)   ) );
         //cmbArmazem.setSelectedItem("AR");
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Listar Vasilhames", "Ver o stock de vasilhame" );
     }
 
     

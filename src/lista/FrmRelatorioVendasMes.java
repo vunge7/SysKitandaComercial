@@ -47,6 +47,8 @@ public class FrmRelatorioVendasMes extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setVisible(true);
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Vendas do Mês", "Comparar as vendas mês a mês" );
     }
 
     private void carregarMeses() {

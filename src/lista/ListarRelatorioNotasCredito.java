@@ -64,6 +64,8 @@ public class ListarRelatorioNotasCredito extends javax.swing.JFrame
         configurar_clientes();
         metodo_radio();
 
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Relatório de Notas de Crédito", "Listar as notas de crédito emitidas" );
     }
 
     @SuppressWarnings( "unchecked" )

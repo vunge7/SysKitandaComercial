@@ -69,6 +69,8 @@ public class ListarRelatorioVendaConsultaRestaurante extends javax.swing.JFrame
         configurar_clientes();
         metodo_radio();
 
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Consultas (Restaurante)", "Consultar as vendas do restaurante" );
     }
 
     @SuppressWarnings("unchecked")

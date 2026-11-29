@@ -54,6 +54,8 @@ public class RelatorioVendaEmTempoRealVisao extends javax.swing.JFrame implement
         t  = new Thread(this);
         t.start();
        
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Vendas em Tempo Real", "Acompanhar as vendas do dia à medida que acontecem" );
     }
 
     

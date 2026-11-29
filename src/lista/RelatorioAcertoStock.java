@@ -39,6 +39,8 @@ public class RelatorioAcertoStock extends javax.swing.JFrame
         dc_inicio.setDate( new Date() );
         dc_fim.setDate( new Date() );
         this.conexao = conexao;
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Relatório de Acerto de Stock", "Ver os acertos de stock feitos" );
     }
 
     /**

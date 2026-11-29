@@ -94,6 +94,8 @@ public class ListarRelatorioVenda extends javax.swing.JFrame
         {
         }
 
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Quantidades de Produtos Vendidos", "Saber quanto se vendeu de cada produto" );
     }
 
     @SuppressWarnings( "unchecked" )

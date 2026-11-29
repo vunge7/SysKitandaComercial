@@ -72,6 +72,8 @@ public class ListarRelatorioFormaPagamento extends javax.swing.JFrame
 //        configurar_clientes();
 //        metodo_radio();
 
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Vendas por Forma de Pagamento", "Ver quanto entrou em numerário, cartão, transferência..." );
     }
 
     @SuppressWarnings("unchecked")

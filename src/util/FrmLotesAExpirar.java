@@ -269,6 +269,8 @@ public class FrmLotesAExpirar extends JFrame {
         });
         setSize(1100, 680);
         setLocationRelativeTo(null);
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Lotes a Expirar", "Ver os lotes que estão a chegar ao fim da validade" );
     }
 
     // ------------------------------------------------------------------

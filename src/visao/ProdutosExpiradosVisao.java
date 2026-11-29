@@ -29,6 +29,8 @@ public class ProdutosExpiradosVisao extends javax.swing.JDialog
         initComponents();
         setLocationRelativeTo( null );
         adicionarTabela();
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Produtos Expirados", "Ver os produtos com a validade ultrapassada" );
     }
 
     /**

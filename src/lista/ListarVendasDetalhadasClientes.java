@@ -54,6 +54,8 @@ public class ListarVendasDetalhadasClientes extends javax.swing.JFrame
         this.conexao = conexao;
         cmbCliente.setModel( new DefaultComboBoxModel( ( Vector ) clienteDao.buscaTodosClientesExceptoConsumidorFinal() ) );
 //        cmbCliente.setModel( new DefaultComboBoxModel( conexao.getElementos( "tb_cliente", "nome", false ) ) );
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Vendas Detalhadas por Cliente", "Ver as vendas de cada cliente, artigo a artigo" );
     }
 
     //SELECT distinct  SUM(total_venda) as soma FROM tb_venda WHERE codigo_cliente = 4;

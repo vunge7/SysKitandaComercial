@@ -66,6 +66,8 @@ public class RelatorioBonusDeClientesVipsVisao extends javax.swing.JFrame {
 //        DVML.activar_cmb_armazem(cmbArmazem);
         
        
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Clientes VIP (mensal)", "Ver o bónus dos clientes VIP no mês" );
     }
 
     
