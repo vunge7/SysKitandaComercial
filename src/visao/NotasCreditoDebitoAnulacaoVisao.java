@@ -635,7 +635,7 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
     public boolean campos_invalido_imprimir() {
 
         if (cambio == null) {
-            JOptionPane.showMessageDialog(null, "Por favor seleccione a moeda", "AVISO", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Por favor seleccione a moeda", "AVISO", JOptionPane.WARNING_MESSAGE);
             return true;
         }
 
@@ -819,7 +819,7 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
             sql = "SELECT preco_venda FROM tb_stock WHERE( cod_produto_codigo = " + codProduto + " AND cod_armazem = " + getVenda().getIdArmazemFK().getCodigo() + ")";
         } else {
             sql = "SELECT preco FROM tb_produto WHERE( codigo = " + codProduto + ")";
-            JOptionPane.showMessageDialog(null, "O produto provavelmente nap estocavel!...");
+            util.ui.Mensagem.showMessageDialog(null, "O produto provavelmente nap estocavel!...");
         }
         ResultSet rs = conexao.executeQuery(sql);
 
@@ -949,7 +949,7 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
                 Date documento_ref_data = venda.getDataVenda();
                 if (documento_ref_data != null) {
                     if (MetodosUtil.menor_data_1_data_2(data_actual, documento_ref_data)) {
-                        JOptionPane.showMessageDialog(null, "Caro usário verifique a data do sistema", "AVISO", JOptionPane.WARNING_MESSAGE);
+                        util.ui.Mensagem.showMessageDialog(null, "Caro usário verifique a data do sistema", "AVISO", JOptionPane.WARNING_MESSAGE);
                     } else {
                         anularFaturaNota();
                     }
@@ -958,7 +958,7 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
                 showMessageUtil("Este documento já foi eliminado.", TIPO_MENSAGEM_INFOR);
             }
         } else {
-            JOptionPane.showMessageDialog(null, "Não existe documento com esta referência ou já foi eliminado.", "Aviso", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Não existe documento com esta referência ou já foi eliminado.", "Aviso", JOptionPane.WARNING_MESSAGE);
         }
 
     }
@@ -1116,14 +1116,14 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
 //                {
 //                    System.err.println( "STATUS: falha ao actualizar a factura" );
 //                    e.printStackTrace();
-//                    JOptionPane.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
+//                    util.ui.Mensagem.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
 //                }
 //
 //                atualizarFormulario();
 //            }
 //            else
 //            {
-//                JOptionPane.showMessageDialog( null, "Erro: Não é permitido processar um documento com data anterior a factura.", "FALHA", JOptionPane.ERROR_MESSAGE );
+//                util.ui.Mensagem.showMessageDialog( null, "Erro: Não é permitido processar um documento com data anterior a factura.", "FALHA", JOptionPane.ERROR_MESSAGE );
 //            }
 //
 //        }
@@ -1148,7 +1148,7 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
         boolean dataDeHojePosteriorADataDaVenda = calendarHoje.after(calendarVenda);
 
         if (!dataDeHojePosteriorADataDaVenda) {
-            JOptionPane.showMessageDialog(null, "Erro: Não é permitido processar um documento com data anterior a factura.", "FALHA", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Erro: Não é permitido processar um documento com data anterior a factura.", "FALHA", JOptionPane.ERROR_MESSAGE);
             return;
         }
 
@@ -1277,7 +1277,7 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
 
             System.err.println("STATUS: falha ao actualizar a factura");
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null,
+            util.ui.Mensagem.showMessageDialog(null,
                     "Falha ao processar a factura: " + e.getMessage(),
                     "FALHA", JOptionPane.ERROR_MESSAGE);
         } finally {
@@ -1460,7 +1460,7 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
     }
 
     public static void exibirMensagemErro(Component rootPane, String tituloJanela, String menssagem) {
-        JOptionPane.showMessageDialog(rootPane, menssagem, tituloJanela, JOptionPane.ERROR_MESSAGE);
+        util.ui.Mensagem.showMessageDialog(rootPane, menssagem, tituloJanela, JOptionPane.ERROR_MESSAGE);
     }
 
     public static int exibirMensagemConfirmacao(Component rootPane, String tituloJanela, String menssagem) {
@@ -1761,12 +1761,12 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
                         }
 
                     } else {
-                        JOptionPane.showMessageDialog(null, "Atenção:\nO documento a ser anulado, deve estar no mesmo período do mês em curso.", "Aviso", JOptionPane.WARNING_MESSAGE);
+                        util.ui.Mensagem.showMessageDialog(null, "Atenção:\nO documento a ser anulado, deve estar no mesmo período do mês em curso.", "Aviso", JOptionPane.WARNING_MESSAGE);
                     }
 
                 } else {
                     procedimento_limpar_dados();
-                    JOptionPane.showMessageDialog(null, "Não existe factura com esta referência", "AVISO", JOptionPane.WARNING_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Não existe factura com esta referência", "AVISO", JOptionPane.WARNING_MESSAGE);
                 }
 
             } else {
@@ -1774,11 +1774,11 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
                 txtRefDoc.setText("");
                 txtRefDoc.requestFocus();
                 procedimento_limpar_dados();
-                JOptionPane.showMessageDialog(null, "Atenção: não existe factura relacionada a esta referência.", "AVISO", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Atenção: não existe factura relacionada a esta referência.", "AVISO", JOptionPane.WARNING_MESSAGE);
             }
 
         } else {
-            JOptionPane.showMessageDialog(null, "Por favor insira a refrência da factura ", "AVISO", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Por favor insira a refrência da factura ", "AVISO", JOptionPane.WARNING_MESSAGE);
         }
     }
 
@@ -1828,7 +1828,7 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
     private void resetValue(String msg, int columnValue) {
         System.out.println("Cheguei aqui...");
         table.setValueAt(1, linha_actual, columnValue);
-        JOptionPane.showMessageDialog(null, msg);
+        util.ui.Mensagem.showMessageDialog(null, msg);
         table.clearSelection();
     }
 

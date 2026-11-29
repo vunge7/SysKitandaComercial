@@ -303,7 +303,7 @@ public class MultasRelatorioVisao extends JDialog {
 
     private void relatorio() {
         if (visiveis.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Não há multas para os filtros escolhidos.");
+            util.ui.Mensagem.showMessageDialog(this, "Não há multas para os filtros escolhidos.");
             return;
         }
         String periodo = "De " + data(dcDe, LocalDate.now()).format(DATA) + " a " + data(dcAte, LocalDate.now()).format(DATA);
@@ -335,9 +335,9 @@ public class MultasRelatorioVisao extends JDialog {
                 }
                 w.println();
             }
-            JOptionPane.showMessageDialog(this, "Gravado em:\n" + f.getAbsolutePath());
+            util.ui.Mensagem.showMessageDialog(this, "Gravado em:\n" + f.getAbsolutePath());
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Não foi possível gravar: " + e.getMessage());
+            util.ui.Mensagem.showMessageDialog(this, "Não foi possível gravar: " + e.getMessage());
         }
     }
 }

@@ -678,7 +678,7 @@ public class EntregaLavandariaVisao extends javax.swing.JFrame
         catch ( Exception e )
         {
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Não há registro para esse armazém", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Não há registro para esse armazém", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -772,7 +772,7 @@ public class EntregaLavandariaVisao extends javax.swing.JFrame
             System.out.println( "SIZE: " + listarTodosByCodFact.size() );
             if ( Objects.isNull( listarTodosByCodFact ) || listarTodosByCodFact.size() == 0 )
             {
-                JOptionPane.showMessageDialog( null, "Não existe recolha com esta referência ou já foi entregue as peças." );
+                util.ui.Mensagem.showMessageDialog( null, "Não existe recolha com esta referência ou já foi entregue as peças." );
                 return;
             }
 
@@ -851,11 +851,11 @@ public class EntregaLavandariaVisao extends javax.swing.JFrame
         int[] linhas = jTable1.getSelectedRows();
         if ( venda == null || linhas.length == 0 )
         {
-            JOptionPane.showMessageDialog( this, "Seleccione na lista as peças a entregar (Ctrl+clique para várias)." );
+            util.ui.Mensagem.showMessageDialog( this, "Seleccione na lista as peças a entregar (Ctrl+clique para várias)." );
             return;
         }
 
-        int opcao = JOptionPane.showConfirmDialog( this, linhas.length == 1 ? "Entregar esta peça ao cliente?"
+        int opcao = util.ui.Mensagem.showConfirmDialog( this, linhas.length == 1 ? "Entregar esta peça ao cliente?"
                 : "Entregar estas " + linhas.length + " peças ao cliente?", "Entrega", JOptionPane.YES_NO_OPTION );
         if ( opcao == JOptionPane.YES_OPTION )
         {
@@ -884,10 +884,10 @@ public class EntregaLavandariaVisao extends javax.swing.JFrame
 
         if ( venda == null || jTable1.getRowCount() == 0 )
         {
-            JOptionPane.showMessageDialog( this, "Procure primeiro a recolha (nº do documento ou na lista \"Por entregar\")." );
+            util.ui.Mensagem.showMessageDialog( this, "Procure primeiro a recolha (nº do documento ou na lista \"Por entregar\")." );
             return;
         }
-        int opcao = JOptionPane.showConfirmDialog( this, "Entregar todas as peças desta recolha ao cliente?", "Entrega",
+        int opcao = util.ui.Mensagem.showConfirmDialog( this, "Entregar todas as peças desta recolha ao cliente?", "Entrega",
                 JOptionPane.YES_NO_OPTION );
         if ( opcao == JOptionPane.YES_OPTION )
         {
@@ -981,7 +981,7 @@ public class EntregaLavandariaVisao extends javax.swing.JFrame
             salvarItemVenda( last_venda, itemVendasController.listarTodosByCodFact( codFact, false ) );
             // txtClienteNome.requestFocus();
             actualizar_abreviacao();
-            JOptionPane.showMessageDialog( null, "Documento criado com sucesso!" );
+            util.ui.Mensagem.showMessageDialog( null, "Documento criado com sucesso!" );
 
             imprimiRecibo( last_venda );
 
@@ -992,7 +992,7 @@ public class EntregaLavandariaVisao extends javax.swing.JFrame
         {
             System.err.println( "STATUS: falha ao actualizar a factura" );
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
             return false;
         }
 

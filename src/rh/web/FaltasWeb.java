@@ -320,7 +320,7 @@ public class FaltasWeb extends JFrame {
         JTextField motivo = new JTextField();
         JPanel p = FormularioWeb.pilha(8, ComponentesWeb.campo("Motivo (tipo)", cb), ComponentesWeb.campo("Documento / nota (opcional)", motivo));
         p.setPreferredSize(new Dimension(420, 120));
-        if (JOptionPane.showConfirmDialog(this, p, "Justificar " + ids.size() + (ids.size() == 1 ? " falta" : " faltas"),
+        if (util.ui.Mensagem.showConfirmDialog(this, p, "Justificar " + ids.size() + (ids.size() == 1 ? " falta" : " faltas"),
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION || cb.getSelectedItem() == null) {
             return;
         }

@@ -282,7 +282,7 @@ public class AcertoStockPorProdutoVisao extends javax.swing.JDialog
 
         if ( qtd_acerto.equals( "" ) )
         {
-            JOptionPane.showMessageDialog( null, "Por favor define a quantidade à acertar no stock", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Por favor define a quantidade à acertar no stock", "AVISO", JOptionPane.WARNING_MESSAGE );
             return false;
         }
         else
@@ -294,7 +294,7 @@ public class AcertoStockPorProdutoVisao extends javax.swing.JDialog
             }
             catch ( Exception e )
             {
-                JOptionPane.showMessageDialog( null, "Tem quer ser um número", "AVISO", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Tem quer ser um número", "AVISO", JOptionPane.WARNING_MESSAGE );
                 return false;
             }
         }
@@ -314,17 +314,17 @@ public class AcertoStockPorProdutoVisao extends javax.swing.JDialog
                 {
                     MetodosUtil.adiciona_quantidade( cod_produto, qtd, cod_armazem, conexao );
 //                    AcertoStockVisao.mostrar_qtd_existente( cod_produto, cod_armazem );
-                    JOptionPane.showMessageDialog( null, "Produto actualizado com sucesso!...", "INFO", JOptionPane.INFORMATION_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Produto actualizado com sucesso!...", "INFO", JOptionPane.INFORMATION_MESSAGE );
                     dispose();
                 }
                 catch ( Exception e )
                 {
-                    JOptionPane.showMessageDialog( null, "Falha ao actualizar no stock", "ERROR", JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Falha ao actualizar no stock", "ERROR", JOptionPane.ERROR_MESSAGE );
                 }
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Impossivel realizar o acerto de stock", "ERROR", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Impossivel realizar o acerto de stock", "ERROR", JOptionPane.ERROR_MESSAGE );
             }
 
         }

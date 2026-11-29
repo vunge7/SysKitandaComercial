@@ -743,7 +743,7 @@ public class ConverterEncomendasCompraVisao extends javax.swing.JFrame implement
     private void jButton4ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jButton4ActionPerformed
     {//GEN-HEADEREND:event_jButton4ActionPerformed
 
-        int opcao = JOptionPane.showConfirmDialog( null, "Deseja continuar com a operação?" );
+        int opcao = util.ui.Mensagem.showConfirmDialog( null, "Deseja continuar com a operação?" );
         if ( opcao == JOptionPane.YES_OPTION )
         {
             procedimento_salvar_compra();
@@ -1030,7 +1030,7 @@ public class ConverterEncomendasCompraVisao extends javax.swing.JFrame implement
                 {
                     sucesso = false;
                     e.printStackTrace();
-                    JOptionPane.showMessageDialog( null, "Falha ao registrar a compra", "Falha", JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar a compra", "Falha", JOptionPane.ERROR_MESSAGE );
                     DocumentosController.rollback( conexaoTransaction );
                     conexaoTransaction.close();
                     return false;
@@ -1050,7 +1050,7 @@ public class ConverterEncomendasCompraVisao extends javax.swing.JFrame implement
                 esvaziar_tabela();
                 compra = null;
                 fornecedor = null;
-                JOptionPane.showMessageDialog( null, "Compra efectuada com sucesso!.." );
+                util.ui.Mensagem.showMessageDialog( null, "Compra efectuada com sucesso!.." );
                 exibirReciboDeCompras();
 //                FornecedorOutroVisao.adicionar_compras();
                 conexaoTransaction.close();
@@ -1061,7 +1061,7 @@ public class ConverterEncomendasCompraVisao extends javax.swing.JFrame implement
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Adiciona itens na tabela caro usuário", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Adiciona itens na tabela caro usuário", "AVISO", JOptionPane.WARNING_MESSAGE );
         }
         return false;
     }
@@ -1136,20 +1136,20 @@ public class ConverterEncomendasCompraVisao extends javax.swing.JFrame implement
                     }
                     catch ( HeadlessException e )
                     {
-                        JOptionPane.showMessageDialog( null, "Falha ao criar o documento", "Falha", JOptionPane.ERROR_MESSAGE );
+                        util.ui.Mensagem.showMessageDialog( null, "Falha ao criar o documento", "Falha", JOptionPane.ERROR_MESSAGE );
                     }
                 }
 
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Caro usuário seleccione o fornecedor", "Aviso", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Caro usuário seleccione o fornecedor", "Aviso", JOptionPane.WARNING_MESSAGE );
             }
 
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Caro usuário adiciona item na tabela", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Caro usuário adiciona item na tabela", "Aviso", JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -1220,7 +1220,7 @@ public class ConverterEncomendasCompraVisao extends javax.swing.JFrame implement
         compra_local.setValorPago( BigDecimal.ZERO );
         compra_local.setValorPorPagar( new BigDecimal( compra_local.getTotalCompra() ) );
 
-//        JOptionPane.showMessageDialog( null, +getIdFornecedor() );
+//        util.ui.Mensagem.showMessageDialog( null, +getIdFornecedor() );
         try
         {
             if ( comprasController.salvar_encomenda_to_compra( compra_local ) )
@@ -1269,7 +1269,7 @@ public class ConverterEncomendasCompraVisao extends javax.swing.JFrame implement
             e.printStackTrace();
             System.err.println( "STATUS: falha ao actualizar a factura" );
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
             DocumentosController.rollback( conexaoTransaction );
             conexaoTransaction.close();
 
@@ -1515,19 +1515,19 @@ public class ConverterEncomendasCompraVisao extends javax.swing.JFrame implement
                 }
                 else
                 {
-                    JOptionPane.showMessageDialog( null, "Nao Existem Operações!..." );
+                    util.ui.Mensagem.showMessageDialog( null, "Nao Existem Operações!..." );
                 }
             }
             catch ( JRException jex )
             {
                 jex.printStackTrace();
                 //System.out.println("aqui");
-                JOptionPane.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR A FACTURA!..." );
+                util.ui.Mensagem.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR A FACTURA!..." );
             }
             catch ( Exception ex )
             {
                 ex.printStackTrace();
-                JOptionPane.showMessageDialog( null, "ERRO AO EFECTUAR A FACTURA!..." );
+                util.ui.Mensagem.showMessageDialog( null, "ERRO AO EFECTUAR A FACTURA!..." );
             }
         }
         catch ( SQLException ex )
@@ -1642,7 +1642,7 @@ public class ConverterEncomendasCompraVisao extends javax.swing.JFrame implement
         {
             //  ex.printStackTrace();
             Logger.getLogger( VendaUsuarioVisao.class.getName() ).log( Level.SEVERE, null, ex );
-            JOptionPane.showMessageDialog( null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -1772,7 +1772,7 @@ public class ConverterEncomendasCompraVisao extends javax.swing.JFrame implement
 //String rodar_camando = "cmd /c mysqldump --single-transaction=TRUE -uroot -pDoV90x?# --dump-date --triggers --add-drop-database  --routines --skip-quote-names --compact --skip-opt --skip-set-charset --hex-blob --add-locks --disable-keys --lock-tables  --databases kitanda_db > \"..\\BD_BACKUP\\_database_backup_" + data + ".sql\"";
         Process rodarComandoWindows = rodarComandoWindows( rodar_camando, true );
 
-//        JOptionPane.showMessageDialog ( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
+//        util.ui.Mensagem.showMessageDialog( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
         System.err.println( "Backup realizado com sucesso! " );
 
     }
@@ -1933,7 +1933,7 @@ public class ConverterEncomendasCompraVisao extends javax.swing.JFrame implement
             else
             {
                 modelo.setValueAt( 0.0, linha_actual, 5 );
-                JOptionPane.showMessageDialog( null, "Caro usuário o desconto não pode ser maior que 100%", "AVISO", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Caro usuário o desconto não pode ser maior que 100%", "AVISO", JOptionPane.WARNING_MESSAGE );
             }
 
         }
@@ -1989,7 +1989,7 @@ public class ConverterEncomendasCompraVisao extends javax.swing.JFrame implement
 
         if ( txtNumeroDocumento.getText().equals( "" ) )
         {
-            JOptionPane.showMessageDialog( null, "Insira a ref. do documento.", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Insira a ref. do documento.", "Aviso", JOptionPane.WARNING_MESSAGE );
             return false;
         }
 
@@ -1997,12 +1997,12 @@ public class ConverterEncomendasCompraVisao extends javax.swing.JFrame implement
         {
             if ( dcDataDocumento.getCalendar() == null )
             {
-                JOptionPane.showMessageDialog( null, "Seleccione a data do documeto", "Aviso", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Seleccione a data do documeto", "Aviso", JOptionPane.WARNING_MESSAGE );
                 return false;
             }
             if ( dcDataVencimento.getCalendar() == null )
             {
-                JOptionPane.showMessageDialog( null, "Seleccione a data de vencimento do documento.", "Aviso", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Seleccione a data de vencimento do documento.", "Aviso", JOptionPane.WARNING_MESSAGE );
                 return false;
             }
         }

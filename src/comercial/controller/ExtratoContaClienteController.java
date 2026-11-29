@@ -475,7 +475,7 @@ public class ExtratoContaClienteController implements EntidadeFactory
                 }
 
             }
-            JOptionPane.showMessageDialog( null, "Operacao efectuada com sucesso!..." );
+            util.ui.Mensagem.showMessageDialog( null, "Operacao efectuada com sucesso!..." );
 
         }
 

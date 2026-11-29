@@ -432,7 +432,7 @@ public class NotasCreditoDebitoVisao extends javax.swing.JFrame implements Runna
 
         if ( efectuada )
         {
-            JOptionPane.showMessageDialog( null, "Factura efectuada com sucesso!.." );
+            util.ui.Mensagem.showMessageDialog( null, "Factura efectuada com sucesso!.." );
             try
             {
 
@@ -2026,7 +2026,7 @@ public class NotasCreditoDebitoVisao extends javax.swing.JFrame implements Runna
 
                     if ( estado_critico() )
                     {
-                        JOptionPane.showMessageDialog( null, "O produto: " + produtoDao.findTbProduto( getFkProduto() ).getDesignacao() + " precisa de ser actualizado no stock", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+                        util.ui.Mensagem.showMessageDialog( null, "O produto: " + produtoDao.findTbProduto( getFkProduto() ).getDesignacao() + " precisa de ser actualizado no stock", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
                     }
 
                     adicionar_produto();
@@ -2040,7 +2040,7 @@ public class NotasCreditoDebitoVisao extends javax.swing.JFrame implements Runna
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Por Favor Digite a Quantidade" );
+                util.ui.Mensagem.showMessageDialog( null, "Por Favor Digite a Quantidade" );
             }
 
         }
@@ -2076,7 +2076,7 @@ public class NotasCreditoDebitoVisao extends javax.swing.JFrame implements Runna
         {
             ex.printStackTrace();
             Logger.getLogger( NotasCreditoDebitoVisao.class.getName() ).log( Level.SEVERE, null, ex );
-            JOptionPane.showMessageDialog( null, "Não existe produto com este código de barra.", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Não existe produto com este código de barra.", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -2246,7 +2246,7 @@ public class NotasCreditoDebitoVisao extends javax.swing.JFrame implements Runna
                 {
                     if ( estado_critico() )
                     {
-                        JOptionPane.showMessageDialog( null, "O produto: " + new ProdutoController( conexao ).getProduto( getFkProduto() ).getDesignacao() + " precisa de ser actualizado no stock", "DVML", JOptionPane.WARNING_MESSAGE );
+                        util.ui.Mensagem.showMessageDialog( null, "O produto: " + new ProdutoController( conexao ).getProduto( getFkProduto() ).getDesignacao() + " precisa de ser actualizado no stock", "DVML", JOptionPane.WARNING_MESSAGE );
                     }
 
                 }
@@ -2257,7 +2257,7 @@ public class NotasCreditoDebitoVisao extends javax.swing.JFrame implements Runna
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Por Favor Digite a Quantidade" );
+                util.ui.Mensagem.showMessageDialog( null, "Por Favor Digite a Quantidade" );
             }
 
         }
@@ -2302,7 +2302,7 @@ public class NotasCreditoDebitoVisao extends javax.swing.JFrame implements Runna
         if ( txtClienteNome.getText().equals( "" ) || txtClienteNome.getText() == null )
         {
             txtClienteNome.requestFocus();
-            JOptionPane.showMessageDialog( null, "Por favor digite o nome do cliente", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Por favor digite o nome do cliente", "AVISO", JOptionPane.WARNING_MESSAGE );
             return true;
         }
 
@@ -2315,7 +2315,7 @@ public class NotasCreditoDebitoVisao extends javax.swing.JFrame implements Runna
         if ( txtClienteNome1.getText().equals( "" ) || txtClienteNome1.getText() == null )
         {
             txtClienteNome1.requestFocus();
-            JOptionPane.showMessageDialog( null, "Por favor digite o nome do cliente", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Por favor digite o nome do cliente", "AVISO", JOptionPane.WARNING_MESSAGE );
             return true;
         }
 
@@ -2357,7 +2357,7 @@ public class NotasCreditoDebitoVisao extends javax.swing.JFrame implements Runna
                 if ( qtd_aceite != 0 )
                 {
 
-                    int opcao = JOptionPane.showConfirmDialog( null, "Desculpe pelo transtorno, o produto " + produtoDao.findTbProduto( cod_produto ).getDesignacao() + " só é possivel  a " + qtd_aceite + " quantidade(s)" + ", contrariamente de " + qtd + "\n Deseja actualizar ou remover da tabela ?" );
+                    int opcao = util.ui.Mensagem.showConfirmDialog( null, "Desculpe pelo transtorno, o produto " + produtoDao.findTbProduto( cod_produto ).getDesignacao() + " só é possivel  a " + qtd_aceite + " quantidade(s)" + ", contrariamente de " + qtd + "\n Deseja actualizar ou remover da tabela ?" );
 
                     if ( opcao == JOptionPane.YES_OPTION )
                     {
@@ -2384,7 +2384,7 @@ public class NotasCreditoDebitoVisao extends javax.swing.JFrame implements Runna
                 {
                     modelo.removeRow( i );
                     adicionar_preco_quantidade_anitgo();
-                    JOptionPane.showMessageDialog( null, "Desculpe pelo transtorno o produto " + produtoDao.findTbProduto( cod_produto ).getDesignacao() + " já não se encontra disponível no stock", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Desculpe pelo transtorno o produto " + produtoDao.findTbProduto( cod_produto ).getDesignacao() + " já não se encontra disponível no stock", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
                 }
 
             }
@@ -2409,7 +2409,7 @@ public class NotasCreditoDebitoVisao extends javax.swing.JFrame implements Runna
         {
             if ( MetodosUtil.menor_data_1_data_2( data_actual, documento_ref_data ) )
             {
-                JOptionPane.showMessageDialog( null, "Caro usário verifiue a data do sistema", "AVISO", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Caro usário verifiue a data do sistema", "AVISO", JOptionPane.WARNING_MESSAGE );
             }
             else
             {
@@ -2430,7 +2430,7 @@ public class NotasCreditoDebitoVisao extends javax.swing.JFrame implements Runna
         {
             if ( MetodosUtil.menor_data_1_data_2( data_actual, documento_ref_data ) )
             {
-                JOptionPane.showMessageDialog( null, "Caro usário verifiue a data do sistema", "AVISO", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Caro usário verifiue a data do sistema", "AVISO", JOptionPane.WARNING_MESSAGE );
             }
             else
             {
@@ -2507,7 +2507,7 @@ public class NotasCreditoDebitoVisao extends javax.swing.JFrame implements Runna
                     {
                         System.err.println( "STATUS: falha ao actualizar a factura" );
                         e.printStackTrace();
-                        JOptionPane.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
+                        util.ui.Mensagem.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
                     }
 
                     em.getTransaction().commit();
@@ -2517,7 +2517,7 @@ public class NotasCreditoDebitoVisao extends javax.swing.JFrame implements Runna
             else
             {
                 txtClienteNome.requestFocus();
-                JOptionPane.showMessageDialog( null, "Pf. Digite o Nome do Cliente!...", "AVISO", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Pf. Digite o Nome do Cliente!...", "AVISO", JOptionPane.WARNING_MESSAGE );
             }
         }
 
@@ -2592,7 +2592,7 @@ public class NotasCreditoDebitoVisao extends javax.swing.JFrame implements Runna
                 {
                     System.err.println( "STATUS: falha ao actualizar a factura" );
                     e.printStackTrace();
-                    JOptionPane.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
                 }
 
                 em.getTransaction().commit();
@@ -3184,14 +3184,14 @@ public class NotasCreditoDebitoVisao extends javax.swing.JFrame implements Runna
             {
                 e.printStackTrace();
                 efectuada = false;
-                JOptionPane.showMessageDialog( null, "Falha ao registrar o produto: " + notasItem.getFkProduto().getCodigo() + " na Factura" );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar o produto: " + notasItem.getFkProduto().getCodigo() + " na Factura" );
                 break;
             }
         }
 
         if ( efectuada )
         {
-            JOptionPane.showMessageDialog( null, "Nota efectuada com sucesso!.." );
+            util.ui.Mensagem.showMessageDialog( null, "Nota efectuada com sucesso!.." );
             List<TbProduto> lista_produto_isentos = new ArrayList<>();
             lista_produto_isentos = getProdutosIsentos();
             this.motivos_isentos = MetodosUtil.getMotivoIsensaoProdutos( lista_produto_isentos );
@@ -3384,7 +3384,7 @@ public class NotasCreditoDebitoVisao extends javax.swing.JFrame implements Runna
         else
         {
             sql = "SELECT preco FROM tb_produto WHERE( codigo = " + codProduto + ")";
-            JOptionPane.showMessageDialog( null, "O produto provavelmente nap estocavel!..." );
+            util.ui.Mensagem.showMessageDialog( null, "O produto provavelmente nap estocavel!..." );
         }
         ResultSet rs = conexao.executeQuery( sql );
 

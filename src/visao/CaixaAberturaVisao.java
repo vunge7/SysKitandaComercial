@@ -403,7 +403,7 @@ public class CaixaAberturaVisao extends javax.swing.JFrame
 //                }
 //                else
 //                {
-//                    JOptionPane.showMessageDialog( null, "Caro usuário deve fechar o caixa actual (nº  " + caixa_actual.getPkCaixa() + ")", "Aviso", JOptionPane.WARNING_MESSAGE );
+//                    util.ui.Mensagem.showMessageDialog( null, "Caro usuário deve fechar o caixa actual (nº  " + caixa_actual.getPkCaixa() + ")", "Aviso", JOptionPane.WARNING_MESSAGE );
 //                }
 //
 //            }
@@ -457,7 +457,7 @@ public class CaixaAberturaVisao extends javax.swing.JFrame
                 }
                 else
                 {
-                    JOptionPane.showMessageDialog( null, "Caro usuário deve fechar o caixa actual (nº  " + caixa_actual.getPkCaixa() + ")", "Aviso", JOptionPane.WARNING_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Caro usuário deve fechar o caixa actual (nº  " + caixa_actual.getPkCaixa() + ")", "Aviso", JOptionPane.WARNING_MESSAGE );
                 }
 
             }
@@ -489,7 +489,7 @@ public class CaixaAberturaVisao extends javax.swing.JFrame
         {
             if ( caixa_controller.salvar( caixa ) )
             {
-                JOptionPane.showMessageDialog( null, "Caixa aberto com sucesso!" );
+                util.ui.Mensagem.showMessageDialog( null, "Caixa aberto com sucesso!" );
                 DocumentosController.commit( conexaoTransaction );
                 conexaoTransaction.close();
 
@@ -499,7 +499,7 @@ public class CaixaAberturaVisao extends javax.swing.JFrame
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Falha ao abrir o caixa", "Aviso", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao abrir o caixa", "Aviso", JOptionPane.WARNING_MESSAGE );
             }
 
 //            RootVisao.alterar_status_botao();
@@ -507,7 +507,7 @@ public class CaixaAberturaVisao extends javax.swing.JFrame
         }
         catch ( HeadlessException e )
         {
-            JOptionPane.showMessageDialog( null, "Falha ao abrir o caixa: " + e.getLocalizedMessage(), "Falha", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao abrir o caixa: " + e.getLocalizedMessage(), "Falha", JOptionPane.ERROR_MESSAGE );
             DocumentosController.rollback( conexaoTransaction );
             conexaoTransaction.close();
         }
@@ -522,7 +522,7 @@ public class CaixaAberturaVisao extends javax.swing.JFrame
     {
         if ( txtValorInicial.getText().equals( "" ) )
         {
-            JOptionPane.showMessageDialog( null, "Caro usuário insira o valor inicial", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Caro usuário insira o valor inicial", "Aviso", JOptionPane.WARNING_MESSAGE );
             txtValorInicial.requestFocus();
             return false;
         }
@@ -598,7 +598,7 @@ public class CaixaAberturaVisao extends javax.swing.JFrame
 //String rodar_camando = "cmd /c mysqldump --single-transaction=TRUE -uroot -pDoV90x?# --dump-date --triggers --add-drop-database  --routines --skip-quote-names --compact --skip-opt --skip-set-charset --hex-blob --add-locks --disable-keys --lock-tables  --databases kitanda_db > \"..\\BD_BACKUP\\_database_backup_" + data + ".sql\"";
         Process rodarComandoWindows = rodarComandoWindows( rodar_camando, true );
 
-//        JOptionPane.showMessageDialog ( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
+//        util.ui.Mensagem.showMessageDialog( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
         System.err.println( "Backup realizado com sucesso! " );
 
     }

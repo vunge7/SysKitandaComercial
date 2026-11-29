@@ -181,7 +181,7 @@ public class FrmSaftInventario extends JFrame {
 
     private void showMsg(String msg) {
         SwingUtilities.invokeLater(() ->
-                JOptionPane.showMessageDialog(this, msg));
+                util.ui.Mensagem.showMessageDialog(this, msg));
     }
 
     public static void main(String[] args) {

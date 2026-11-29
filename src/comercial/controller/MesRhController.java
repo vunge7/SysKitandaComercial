@@ -57,7 +57,7 @@ public class MesRhController
         }
         catch ( Exception e )
         {
-            JOptionPane.showMessageDialog( null, "Erro ao buscar meses: " + e.getMessage() );
+            util.ui.Mensagem.showMessageDialog( null, "Erro ao buscar meses: " + e.getMessage() );
         }
 
         return lista;
@@ -80,7 +80,7 @@ public class MesRhController
         }
         catch ( Exception e )
         {
-            JOptionPane.showMessageDialog( null, "Erro ao buscar produtos: " + e.getMessage() );
+            util.ui.Mensagem.showMessageDialog( null, "Erro ao buscar produtos: " + e.getMessage() );
         }
 
         return lista;
@@ -103,7 +103,7 @@ public class MesRhController
         }
         catch ( Exception e )
         {
-            JOptionPane.showMessageDialog( null, "Erro ao buscar descrição: " + e.getMessage() );
+            util.ui.Mensagem.showMessageDialog( null, "Erro ao buscar descrição: " + e.getMessage() );
         }
         return "";
     }
@@ -125,7 +125,7 @@ public class MesRhController
         }
         catch ( Exception e )
         {
-            JOptionPane.showMessageDialog( null, "Erro ao buscar ID do mês: " + e.getMessage() );
+            util.ui.Mensagem.showMessageDialog( null, "Erro ao buscar ID do mês: " + e.getMessage() );
         }
         return 0;
     }
@@ -189,7 +189,7 @@ public class MesRhController
 //        }
 //        catch ( Exception e )
 //        {
-//            JOptionPane.showMessageDialog( null, "Erro ao carregar meses: " + e.getMessage() );
+//            util.ui.Mensagem.showMessageDialog( null, "Erro ao carregar meses: " + e.getMessage() );
 //            e.printStackTrace();
 //        }
 //    }
@@ -282,7 +282,7 @@ public class MesRhController
         }
         catch ( Exception e )
         {
-            JOptionPane.showMessageDialog( null, "Erro ao carregar meses: " + e.getMessage() );
+            util.ui.Mensagem.showMessageDialog( null, "Erro ao carregar meses: " + e.getMessage() );
             e.printStackTrace();
         }
     }

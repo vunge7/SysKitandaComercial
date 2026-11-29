@@ -79,7 +79,7 @@ public class PagamentoMensalidadeController
         }
         catch ( SQLException e )
         {
-            JOptionPane.showMessageDialog( null, "Erro ao atualizar pagamento: " + e.getMessage() );
+            util.ui.Mensagem.showMessageDialog( null, "Erro ao atualizar pagamento: " + e.getMessage() );
             return false;
         }
     }
@@ -94,18 +94,18 @@ public class PagamentoMensalidadeController
             int linhas = ps.executeUpdate();
             if ( linhas > 0 )
             {
-                JOptionPane.showMessageDialog( null, "Pagamento excluído com sucesso!" );
+                util.ui.Mensagem.showMessageDialog( null, "Pagamento excluído com sucesso!" );
                 return true;
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Nenhum registro encontrado para excluir." );
+                util.ui.Mensagem.showMessageDialog( null, "Nenhum registro encontrado para excluir." );
                 return false;
             }
         }
         catch ( SQLException e )
         {
-            JOptionPane.showMessageDialog( null, "Erro ao excluir pagamento: " + e.getMessage() );
+            util.ui.Mensagem.showMessageDialog( null, "Erro ao excluir pagamento: " + e.getMessage() );
             return false;
         }
     }
@@ -133,7 +133,7 @@ public class PagamentoMensalidadeController
         }
         catch ( SQLException e )
         {
-            JOptionPane.showMessageDialog( null, "Erro ao buscar pagamento: " + e.getMessage() );
+            util.ui.Mensagem.showMessageDialog( null, "Erro ao buscar pagamento: " + e.getMessage() );
         }
         return null;
     }
@@ -160,7 +160,7 @@ public class PagamentoMensalidadeController
         }
         catch ( SQLException e )
         {
-            JOptionPane.showMessageDialog( null, "Erro ao listar pagamentos: " + e.getMessage() );
+            util.ui.Mensagem.showMessageDialog( null, "Erro ao listar pagamentos: " + e.getMessage() );
         }
         return lista;
     }
@@ -189,7 +189,7 @@ public class PagamentoMensalidadeController
         }
         catch ( SQLException e )
         {
-            JOptionPane.showMessageDialog( null, "Erro ao listar pagamentos: " + e.getMessage() );
+            util.ui.Mensagem.showMessageDialog( null, "Erro ao listar pagamentos: " + e.getMessage() );
         }
         return lista;
     }

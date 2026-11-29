@@ -2036,7 +2036,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
             if (MetodosUtil.licencaValidada(conexao)) {
 
                 if (cmbTipoDocumento.getSelectedIndex() == 0) {
-                    JOptionPane.showMessageDialog(null, "Atenção\nSelecione o tipo de documento!");
+                    util.ui.Mensagem.showMessageDialog(null, "Atenção\nSelecione o tipo de documento!");
                 } else {
                     if (validar_cliente()) {
                         procedimento_processar_facturacao();
@@ -2055,7 +2055,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
     public boolean validar_cliente() {
         if (cmbCliente.getSelectedItem().equals("--Seleccione o Cliente--")) {
 
-            JOptionPane.showMessageDialog(null, "Por favor, Seleccione ou Digite o nome do Cliente!");
+            util.ui.Mensagem.showMessageDialog(null, "Por favor, Seleccione ou Digite o nome do Cliente!");
             txtIniciaisCliente.requestFocus();
             return false;
 
@@ -2072,7 +2072,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
         double percentagem = getDescontoClientePercentagem();
         if (table.getRowCount() > 0 && percentagem > 0
                 && CfMethods.parseMoedaFormatada(txtTotalApagar.getText()) <= 0.004) {
-            int r = JOptionPane.showConfirmDialog(this, "O cliente " + cmbCliente.getSelectedItem() + " tem "
+            int r = util.ui.Mensagem.showConfirmDialog(this, "O cliente " + cmbCliente.getSelectedItem() + " tem "
                     + new java.text.DecimalFormat("#,##0.##").format(percentagem) + "% de desconto na ficha:\n"
                     + "o total a pagar fica 0,00.\n\nContinuar mesmo assim?\n"
                     + "(Para cobrar o valor, corrija o desconto na ficha do cliente.)",
@@ -2088,11 +2088,11 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 //                    new FormaPagamentoVisao( this, rootPaneCheckingEnabled, emf, DVML.VENDA_LAVANDARIA, BDConexao.getInstancia()).setVisible(true);
                     new FormaPagamentoGoldVisao(this, rootPaneCheckingEnabled, BDConexao.getInstancia()).setVisible(true);
                 } else {
-                    JOptionPane.showMessageDialog(null, "O documento não pode ser processado porque possui uma data inferior ao úlimo documento efectuado", "AVISO", JOptionPane.WARNING_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "O documento não pode ser processado porque possui uma data inferior ao úlimo documento efectuado", "AVISO", JOptionPane.WARNING_MESSAGE);
                 }
             }
         } else {
-            JOptionPane.showMessageDialog(null, "A data do documento a ser emitido deve estar no intervalo do ano economico", "Aviso", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "A data do documento a ser emitido deve estar no intervalo do ano economico", "Aviso", JOptionPane.WARNING_MESSAGE);
         }
 
     }
@@ -2118,7 +2118,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
                 // nada fica a meio: sem isto a venda incompleta era confirmada no commit seguinte
                 e.printStackTrace();
                 DocumentosController.rollback(conexaoTransaction);
-                JOptionPane.showMessageDialog(null, "O documento não foi emitido:\n" + e, "Recolha", JOptionPane.ERROR_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "O documento não foi emitido:\n" + e, "Recolha", JOptionPane.ERROR_MESSAGE);
             }
         }
 
@@ -2145,7 +2145,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
                 // nada fica a meio: sem isto a venda incompleta era confirmada no commit seguinte
                 e.printStackTrace();
                 DocumentosController.rollback(conexaoTransaction);
-                JOptionPane.showMessageDialog(null, "O documento não foi emitido:\n" + e, "Recolha", JOptionPane.ERROR_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "O documento não foi emitido:\n" + e, "Recolha", JOptionPane.ERROR_MESSAGE);
             }
         }
 
@@ -2335,7 +2335,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
             }
 
         } else {
-            JOptionPane.showMessageDialog(null, "Seleccione um serviço a aplicar!", "Aviso", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Seleccione um serviço a aplicar!", "Aviso", JOptionPane.WARNING_MESSAGE);
         }
 
 
@@ -2408,7 +2408,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
     public boolean validar() {
         if (cmbCliente.getSelectedItem().equals("--Seleccione o Cliente--")) {
 
-            JOptionPane.showMessageDialog(null, "Por favor, Seleccione ou Digite o nome do Cliente!");
+            util.ui.Mensagem.showMessageDialog(null, "Por favor, Seleccione ou Digite o nome do Cliente!");
             txtIniciaisCliente.requestFocus();
             txtIniciaisCliente.setBackground(Color.YELLOW);
             return false;
@@ -2440,7 +2440,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
                 // nada fica a meio: sem isto a venda incompleta era confirmada no commit seguinte
                 e.printStackTrace();
                 DocumentosController.rollback(conexaoTransaction);
-                JOptionPane.showMessageDialog(null, "O documento não foi emitido:\n" + e, "Recolha", JOptionPane.ERROR_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "O documento não foi emitido:\n" + e, "Recolha", JOptionPane.ERROR_MESSAGE);
             }
         }
 
@@ -3243,7 +3243,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 ////            {
 //////                if ( estado_critico( produto.getCodigo() ) )
 //////                {
-//////                    JOptionPane.showMessageDialog(
+//////                    util.ui.Mensagem.showMessageDialog(
 //////                            null,
 //////                            "O produto: " + designacao_produto + " está em estado crítico de stock",
 //////                            "AVISO",
@@ -3281,7 +3281,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 //                ex.printStackTrace();
 //            }
 //
-//            JOptionPane.showMessageDialog(
+//            util.ui.Mensagem.showMessageDialog(
 //                    null,
 //                    e.getMessage(),
 //                    "Erro ao salvar item do pedido",
@@ -3343,7 +3343,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
                     // if( (conexao.getQtdSolicitados(  itemPedidos.getFkProdutos().getCodigo() ) + 1 ) <=  conexao.getQtdExistenteStock(codigo_produto, 1)  ){
                     if (produto_local.getCodTipoProduto().getFkFamilia().getPkFamilia() == DVML.COD_PRODUTO) {
                         if (estado_critico(itemPedidosLocal.getFkProdutos().getCodigo())) {
-                            JOptionPane.showMessageDialog(null, "O produto: " + designacao_produto + " precisa de ser actualizado no stock", "AVISO", JOptionPane.WARNING_MESSAGE);
+                            util.ui.Mensagem.showMessageDialog(null, "O produto: " + designacao_produto + " precisa de ser actualizado no stock", "AVISO", JOptionPane.WARNING_MESSAGE);
                         }
 
                     }
@@ -3360,7 +3360,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
                     }
 
                 } else {
-                    JOptionPane.showMessageDialog(null, "O Produto " + designacao_produto + " não pode ser vendido para esta quantidade.", "AVISO", JOptionPane.WARNING_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "O Produto " + designacao_produto + " não pode ser vendido para esta quantidade.", "AVISO", JOptionPane.WARNING_MESSAGE);
                 }
 
             } catch (Exception e) {
@@ -3456,7 +3456,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
             }
 
         } else {
-            //JOptionPane.showMessageDialog(null, "Não Houve Feicho");
+            //util.ui.Mensagem.showMessageDialog(null, "Não Houve Feicho");
         }
 
     }
@@ -3492,7 +3492,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
             }
 
         } else {
-            //JOptionPane.showMessageDialog(null, "Não Houve Feicho");
+            //util.ui.Mensagem.showMessageDialog(null, "Não Houve Feicho");
         }
 
     }
@@ -3600,7 +3600,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 //        }
 //        else
 //        {
-//            JOptionPane.showMessageDialog( null, "Atenção\nA quantidade a sair não pode ser igual a zero!" );
+//            util.ui.Mensagem.showMessageDialog( null, "Atenção\nA quantidade a sair não pode ser igual a zero!" );
 //        }
 
     }
@@ -3673,14 +3673,14 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 //        }
 //        else
 //        {
-//            JOptionPane.showMessageDialog( null, "Atenção\nA quantidade a sair não pode ser igual a zero!" );
+//            util.ui.Mensagem.showMessageDialog( null, "Atenção\nA quantidade a sair não pode ser igual a zero!" );
 //        }
 
     }
 
     public boolean validar_zero() {
         if (Double.parseDouble(txtQuatidadeExistente.getText()) == 0.0) {
-            JOptionPane.showMessageDialog(null, "Atenção\nA quantidade a sair não pode ser igual a zero!");
+            util.ui.Mensagem.showMessageDialog(null, "Atenção\nA quantidade a sair não pode ser igual a zero!");
 
             return false;
         }
@@ -3799,7 +3799,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 //    }
     private void eliminar() {
 
-        int opcao = JOptionPane.showConfirmDialog(null, "Tens a certeza que queres mesmo eliminar esse pedido\n Uma vez eliminado todas as tabelas relacionadas com o mesmo deixaram de existir", "AVISO", JOptionPane.WARNING_MESSAGE);
+        int opcao = util.ui.Mensagem.showConfirmDialog(null, "Tens a certeza que queres mesmo eliminar esse pedido\n Uma vez eliminado todas as tabelas relacionadas com o mesmo deixaram de existir", "AVISO", JOptionPane.WARNING_MESSAGE);
 
         System.out.println("OPCAO " + opcao);
         if (opcao == 0) {
@@ -3811,15 +3811,15 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
                 itemPedidosDao.destroy(idpedido);
                 // limpar();
                 adicionar_tabela(itemPedidosDao.getAllPedidosNovos());
-                JOptionPane.showMessageDialog(null, "Item eliminado com sucesso!...");
+                util.ui.Mensagem.showMessageDialog(null, "Item eliminado com sucesso!...");
 
             } catch (Exception e) {
                 e.printStackTrace();
-                JOptionPane.showMessageDialog(null, "Erro ao eliminar o Item", "ERRO", JOptionPane.ERROR_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Erro ao eliminar o Item", "ERRO", JOptionPane.ERROR_MESSAGE);
             }
 
         } else {
-            JOptionPane.showMessageDialog(null, "O Item não foi eliminado");
+            util.ui.Mensagem.showMessageDialog(null, "O Item não foi eliminado");
         }
 
     }
@@ -3851,7 +3851,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
             actualizar();
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Erro:\n Não foi eliminado o Item");
+            util.ui.Mensagem.showMessageDialog(null, "Erro:\n Não foi eliminado o Item");
         }
 
     }
@@ -3867,7 +3867,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
             actualizar();
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Erro:\n Não foi eliminado o Item");
+            util.ui.Mensagem.showMessageDialog(null, "Erro:\n Não foi eliminado o Item");
         }
 
     }
@@ -3897,7 +3897,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 //            actualizar();
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Erro:\n Não foi salvo o Item");
+            util.ui.Mensagem.showMessageDialog(null, "Erro:\n Não foi salvo o Item");
         }
 
     }
@@ -3915,7 +3915,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
             }
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Erro:\n Não foi eliminado o Item");
+            util.ui.Mensagem.showMessageDialog(null, "Erro:\n Não foi eliminado o Item");
         }
 
     }
@@ -4023,7 +4023,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
         } catch (Exception e) {
             System.err.println("STATUS: falha ao actualizar a factura");
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE);
             DocumentosController.rollback(conexao);
 //            conexaoTransaction.close();
         }
@@ -4180,7 +4180,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
         } catch (Exception e) {
             System.err.println("STATUS: falha ao actualizar a factura");
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE);
             DocumentosController.rollback(conexao);
 //            conexaoTransaction.close();
         }
@@ -4446,7 +4446,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
             } catch (Exception e) {
                 e.printStackTrace();
                 efectuada = false;
-                JOptionPane.showMessageDialog(null, "Falha ao registrar o produto: " + itemVenda.getCodigoProduto().getCodigo() + " na Factura");
+                util.ui.Mensagem.showMessageDialog(null, "Falha ao registrar o produto: " + itemVenda.getCodigoProduto().getCodigo() + " na Factura");
                 break;
             }
         }
@@ -4519,7 +4519,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
                     venda == null ? null : venda.getCodFact(), linhas.toArray(new String[0][]), extenso);
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Factura efectuada com sucesso!");
+            util.ui.Mensagem.showMessageDialog(null, "Factura efectuada com sucesso!");
         }
     }
 
@@ -4623,7 +4623,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
     public boolean campos_invalido_imprimir() {
 
         if (getValor_entregue() < Double.parseDouble(txtTotalApagar.getText())) {
-            JOptionPane.showMessageDialog(null, "O valor entregue tem quer ser maior ou igual ao Total a Pagar", "AVISO", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "O valor entregue tem quer ser maior ou igual ao Total a Pagar", "AVISO", JOptionPane.WARNING_MESSAGE);
 //            txtValorEntregue.requestFocus();
             return true;
         }
@@ -4997,7 +4997,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 
     private void procedimento_processar_pedidos() {
 
-        int opcao = JOptionPane.showConfirmDialog(null, "Por Favor\nDeseja ver a Conta da Mesa Completa?");
+        int opcao = util.ui.Mensagem.showConfirmDialog(null, "Por Favor\nDeseja ver a Conta da Mesa Completa?");
         //Mostra Pedidos Gerais ou seja Pedidos de todos lugares de uma Mesa
         if (opcao == JOptionPane.YES_OPTION) {
             imprimirPedidos();
@@ -5010,16 +5010,16 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
                     //Mostra Pedidos Por TbLugares ou seja TbPedido de um lugar na Mesa
                     imprimirPedidosPorLugar(opcao);
                 } else {
-                    JOptionPane.showMessageDialog(null, "Não existe pedido neste lugar!", "AVISO", JOptionPane.WARNING_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Não existe pedido neste lugar!", "AVISO", JOptionPane.WARNING_MESSAGE);
                 }
 
             } catch (Exception e) {
                 e.printStackTrace();
-                JOptionPane.showMessageDialog(null, "Erro: tem que ser um número.");
+                util.ui.Mensagem.showMessageDialog(null, "Erro: tem que ser um número.");
             }
 
         } else {
-            JOptionPane.showMessageDialog(null, "Operação cancelada");
+            util.ui.Mensagem.showMessageDialog(null, "Operação cancelada");
         }
 
     }
@@ -5117,7 +5117,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
             catch (Exception e) {
                 e.printStackTrace();
                 efectuada = false;
-                JOptionPane.showMessageDialog(null, "Falha ao registrar o produto: " + itemVenda.getCodigoProduto().getCodigo() + " na Factura");
+                util.ui.Mensagem.showMessageDialog(null, "Falha ao registrar o produto: " + itemVenda.getCodigoProduto().getCodigo() + " na Factura");
                 DocumentosController.rollback(conexaoTransaction);
                 conexaoTransaction.close();
                 return;
@@ -5515,11 +5515,11 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
                             procedimento_salvar_pedidos_iten_pedidos(designacao);
                             status_button_lugar(true);
                         } catch (Exception e) {
-                            JOptionPane.showMessageDialog(null, "Fallha ao adicionar o pedido", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                            util.ui.Mensagem.showMessageDialog(null, "Fallha ao adicionar o pedido", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
                             e.printStackTrace();
                         }
                     } else {
-                        JOptionPane.showMessageDialog(null, "Nao existe quantidade no stock.", "Aviso", JOptionPane.WARNING_MESSAGE);
+                        util.ui.Mensagem.showMessageDialog(null, "Nao existe quantidade no stock.", "Aviso", JOptionPane.WARNING_MESSAGE);
                     }
 
 //                    }
@@ -5615,7 +5615,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 //                    MetodosUtil.adiciona_quantidade( item.getFkProduto().getCodigo(), item.getQtd(), DVML.ARMAZEM_DEFAUTL, conexao );
 //                }
 //                adicionar_consumos_tabela();
-//                JOptionPane.showMessageDialog( null, "Produto removido com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+//                util.ui.Mensagem.showMessageDialog( null, "Produto removido com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
         } catch (Exception e) {
         }
 
@@ -5666,7 +5666,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
                 e.printStackTrace();
             }
         } else {
-            JOptionPane.showMessageDialog(null, "Accesso negado.");
+            util.ui.Mensagem.showMessageDialog(null, "Accesso negado.");
         }
 
     }
@@ -5699,7 +5699,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 ////                    MetodosUtil.adiciona_quantidade( item.getFkProduto().getCodigo(), item.getQtd(), DVML.ARMAZEM_DEFAUTL, conexao );
 ////                }
 ////                adicionar_consumos_tabela();
-////                JOptionPane.showMessageDialog( null, "Produto removido com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+////                util.ui.Mensagem.showMessageDialog( null, "Produto removido com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
 //            }
 //            catch ( Exception e )
 //            {
@@ -5707,7 +5707,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 //        }
 //        else
 //        {
-//            JOptionPane.showMessageDialog( null, "Accesso negado." );
+//            util.ui.Mensagem.showMessageDialog( null, "Accesso negado." );
 //        }
 //
 //    }
@@ -5733,7 +5733,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 ////                    MetodosUtil.adiciona_quantidade( item.getFkProduto().getCodigo(), item.getQtd(), DVML.ARMAZEM_DEFAUTL, conexao );
 ////                }
 ////                adicionar_consumos_tabela();
-////                JOptionPane.showMessageDialog( null, "Produto removido com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+////                util.ui.Mensagem.showMessageDialog( null, "Produto removido com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
 //        }
 //        catch ( Exception e )
 //        {
@@ -5743,7 +5743,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 //    private static boolean activo_um_lugar()
 //    {
 //
-//        JOptionPane.showMessageDialog( null, "Caro usuário seleccione pelo menos um lugar da " + mesa, DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+//        util.ui.Mensagem.showMessageDialog( null, "Caro usuário seleccione pelo menos um lugar da " + mesa, DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
 //
 //        return false;
 //
@@ -5851,7 +5851,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 //
 //                    diferenca = ( MetodosUtil.getQtdInItemPedidos ( conexao, codigo_produto ) - qtd_diferenca_existente_baixa ( codigo_produto ) );
 //                    remover_item_all_pedidos_amais_tabela ( codigo_produto, diferenca );
-//                    opcao = JOptionPane.showConfirmDialog ( null, "De momento encontra-se apenas disponível a quantidade "
+//                    opcao = util.ui.Mensagem.showConfirmDialog( null, "De momento encontra-se apenas disponível a quantidade "
 //                            + qtd_possivel_quantidade ( codigo_produto ) + " do produto " + produtoDao.findTbProduto ( codigo_produto ).getDesignacao () );
 //                    return false;
 //                }
@@ -6016,7 +6016,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
     public static boolean validar1() {
 
         if (table.getModel().getRowCount() < 0) {
-            JOptionPane.showMessageDialog(null, "Atenção\nNão existe itens na tabela!");
+            util.ui.Mensagem.showMessageDialog(null, "Atenção\nNão existe itens na tabela!");
             return false;
         }
         return true;
@@ -6026,7 +6026,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 //    {
 //        if ( cmbCliente.getSelectedIndex() == 0 )
 //        {
-//            JOptionPane.showMessageDialog( null, "Atenção\nSeleccione a Entidade ou o Cliente!..." );
+//            util.ui.Mensagem.showMessageDialog( null, "Atenção\nSeleccione a Entidade ou o Cliente!..." );
 //            return true;
 //        }
 //        else
@@ -6039,7 +6039,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 //    {
 //        if ( cmbFormaPagamento.getSelectedIndex() == 0 )
 //        {
-//            JOptionPane.showMessageDialog( null, "Atenção\nSeleccione a Forma de Pagamento!..." );
+//            util.ui.Mensagem.showMessageDialog( null, "Atenção\nSeleccione a Forma de Pagamento!..." );
 //            return true;
 //        }
 //        else
@@ -6557,11 +6557,11 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 //        //comparar as datas
 //        if ( MetodosUtil.maior_data_1_data_2( data_documento, data_sistema ) )
 //        {
-//            JOptionPane.showMessageDialog( null, "Após essa emissão, não poderá ser emitido um novo documento\n "
+//            util.ui.Mensagem.showMessageDialog( null, "Após essa emissão, não poderá ser emitido um novo documento\n "
 //                    + "com a data actual ou anterior, dentro da mesma série.",
 //                    "AVISO", JOptionPane.WARNING_MESSAGE );
 //
-//            this.aviso_continuar_documento = JOptionPane.showConfirmDialog( null, "Ainda assim deseja continuar com a operação ?" )
+//            this.aviso_continuar_documento = util.ui.Mensagem.showConfirmDialog( null, "Ainda assim deseja continuar com a operação ?" )
 //                    == JOptionPane.YES_OPTION;
 //
 //        }
@@ -6677,7 +6677,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 //String rodar_camando = "cmd /c mysqldump --single-transaction=TRUE -uroot -pDoV90x?# --dump-date --triggers --add-drop-database  --routines --skip-quote-names --compact --skip-opt --skip-set-charset --hex-blob --add-locks --disable-keys --lock-tables  --databases kitanda_db > \"..\\BD_BACKUP\\_database_backup_" + data + ".sql\"";
         Process rodarComandoWindows = rodarComandoWindows(rodar_camando, true);
 
-//        JOptionPane.showMessageDialog ( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
+//        util.ui.Mensagem.showMessageDialog( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
         System.err.println("Backup realizado com sucesso! ");
 
     }
@@ -6746,7 +6746,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
         } catch (Exception ex) {
             Logger.getLogger(RecolhaPedidosVisao.class
                     .getName()).log(Level.SEVERE, null, ex);
-            JOptionPane.showMessageDialog(null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
         }
 
     }
@@ -6756,7 +6756,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
         try {
 //            if ( txtQuatindade.getText().isEmpty() )
 //            {
-//                JOptionPane.showMessageDialog( null, "Não informou a quantidade, por favor informe a quantidade!" );
+//                util.ui.Mensagem.showMessageDialog( null, "Não informou a quantidade, por favor informe a quantidade!" );
 //            }
 //            else
 //            {
@@ -6798,7 +6798,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 //        {
 //            ex.printStackTrace();
 //            Logger.getLogger( VendaUsuarioVisao.class.getName() ).log( Level.SEVERE, null, ex );
-//            JOptionPane.showMessageDialog( null, "Não existe produto com este código de barra.", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+//            util.ui.Mensagem.showMessageDialog( null, "Não existe produto com este código de barra.", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
 //        }
 //
 //    }
@@ -6818,11 +6818,11 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
                 procedimento_salvar_pedidos_iten_pedidos(designacao1);
                 status_button_lugar(true);
             } catch (Exception e) {
-                JOptionPane.showMessageDialog(null, "Fallha ao adicionar o pedido", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Fallha ao adicionar o pedido", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
                 e.printStackTrace();
             }
         } else {
-            JOptionPane.showMessageDialog(null, "Atenção!!!\nNão existe quantidade no stock.", "Aviso", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Atenção!!!\nNão existe quantidade no stock.", "Aviso", JOptionPane.WARNING_MESSAGE);
         }
 
 //        }
@@ -6830,12 +6830,12 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 //                }
 //                else
 //                {
-//                    JOptionPane.showMessageDialog( null, "Impossivel adicionar o produto porque já foi expirado.", "Aviso", JOptionPane.WARNING_MESSAGE );
+//                    util.ui.Mensagem.showMessageDialog( null, "Impossivel adicionar o produto porque já foi expirado.", "Aviso", JOptionPane.WARNING_MESSAGE );
 //                }
 //        }
 //        else
 //        {
-//            JOptionPane.showMessageDialog( null, "Por Favor Digite a Quantidade" );
+//            util.ui.Mensagem.showMessageDialog( null, "Por Favor Digite a Quantidade" );
 //        }
     }
 
@@ -7010,7 +7010,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 
     private static void resetQtd(String msg) {
         table.setValueAt(1, table.getSelectedRow(), 3);
-        JOptionPane.showMessageDialog(null, msg);
+        util.ui.Mensagem.showMessageDialog(null, msg);
         table.clearSelection();
     }
 
@@ -7024,11 +7024,11 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
                     procedimento_salvar_pedidos_iten_pedidos(designacao);
                     status_button_lugar(true);
                 } catch (Exception e) {
-                    JOptionPane.showMessageDialog(null, "Fallha ao adicionar o pedido", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Fallha ao adicionar o pedido", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
                     e.printStackTrace();
                 }
             } else {
-                JOptionPane.showMessageDialog(null, "Nao existe quantidade no stock.", "Aviso", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Nao existe quantidade no stock.", "Aviso", JOptionPane.WARNING_MESSAGE);
 
             }
 
@@ -7285,7 +7285,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 //    }
     private static void procedimentoImprimirTicketCada() {
         String impressora = dadosInstituicaoController.findByCodigo(1).getImpressoraCozinha();
-//        JOptionPane.showMessageDialog( null, "Cheguei aqui...." );
+//        util.ui.Mensagem.showMessageDialog( null, "Cheguei aqui...." );
         TbVenda vendaLocal = vendasController.getLastVenda();
         List<TbItemVenda> listaItem = itemVendasController.listarTodosByCodigoVenda(vendaLocal.getCodigo());
         String file = "ticket_recolha_singular.jasper";
@@ -7414,7 +7414,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Não há registro para esse armazém", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Não há registro para esse armazém", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
         }
 
     }
@@ -7445,7 +7445,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 //            ListaVenda2 listaVenda2 = new ListaVenda2( venda.getCodigo(), abreviacao, false, false, DVML.SEGUNDA_VIA_CONFORMIDADE_COM_ORIGINAL, motivos_isentos );
 
         } else {
-            JOptionPane.showMessageDialog(null, "Atenção\nO Documento não existe na base de dados. \nObs: Verifique a referência. ");
+            util.ui.Mensagem.showMessageDialog(null, "Atenção\nO Documento não existe na base de dados. \nObs: Verifique a referência. ");
         }
 
     }
@@ -7459,7 +7459,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
             mostra_consumidor_final();
 
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(null, "Não existe cliente com código");
+            util.ui.Mensagem.showMessageDialog(null, "Não existe cliente com código");
             cmbCliente.setSelectedItem("Consumidor Final");
         }
 
@@ -7491,7 +7491,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
             totalPecas = 0d;
         }
         if (totalPecas <= 0) {
-            JOptionPane.showMessageDialog(null, "Adicione primeiro as peças da recolha; a taxa é calculada sobre o total.",
+            util.ui.Mensagem.showMessageDialog(null, "Adicione primeiro as peças da recolha; a taxa é calculada sobre o total.",
                     DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
             jRadioButton1.setSelected(true);
             return;
@@ -7500,7 +7500,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
         int idPedido = pedido == null || pedido.getPkPedido() == null ? 0 : pedido.getPkPedido();
         int codigo = comercial.lavandaria.TaxasLavandaria.garantirServico(nomeServico, idPedido, idUser);
         if (codigo <= 0) {
-            JOptionPane.showMessageDialog(null, "Não foi possível preparar o serviço '" + nomeServico + "'.",
+            util.ui.Mensagem.showMessageDialog(null, "Não foi possível preparar o serviço '" + nomeServico + "'.",
                     DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
             jRadioButton1.setSelected(true);
             return;
@@ -7516,7 +7516,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
             MetodosUtil.actualizarPrecoVendaManual(codigo, precoSemIva, precosController, conexao);
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Não foi possível actualizar o preço do serviço '" + nomeServico + "'.",
+            util.ui.Mensagem.showMessageDialog(null, "Não foi possível actualizar o preço do serviço '" + nomeServico + "'.",
                     DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
             jRadioButton1.setSelected(true);
             return;

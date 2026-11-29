@@ -76,7 +76,7 @@ public class MensalidadesClienteDialog extends JDialog {
     /** Abre a janela; se o cliente não tiver mensalidades, avisa e não abre. */
     public static void abrir(Window parent, int clienteId, BDConexao conexao) {
         if (clienteId <= 0) {
-            JOptionPane.showMessageDialog(parent, "Escolha primeiro o cliente da venda.");
+            util.ui.Mensagem.showMessageDialog(parent, "Escolha primeiro o cliente da venda.");
             return;
         }
         if (!InscricoesVisao.podeCobrar(parent, clienteId, conexao)) {
@@ -85,7 +85,7 @@ public class MensalidadesClienteDialog extends JDialog {
         MensalidadesClienteDialog d = new MensalidadesClienteDialog(parent, clienteId, conexao);
         if (d.linhas.isEmpty()) {
             d.dispose();
-            JOptionPane.showMessageDialog(parent,
+            util.ui.Mensagem.showMessageDialog(parent,
                     "Este cliente não tem mensalidades por pagar.\n(Os contratos configuram-se em Clientes → Mensalidades.)");
             return;
         }

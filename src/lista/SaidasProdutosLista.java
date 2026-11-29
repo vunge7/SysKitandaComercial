@@ -64,15 +64,15 @@ public class SaidasProdutosLista {
                 jasperViewer.setVisible(true);
      
             } else {
-                JOptionPane.showMessageDialog(null, "Não Existem Requisições!...");
+                util.ui.Mensagem.showMessageDialog(null, "Não Existem Requisições!...");
             }
         } catch (JRException jex) {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR A REQUISIÇÃO!...");
+            util.ui.Mensagem.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR A REQUISIÇÃO!...");
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "ERRO AO EFECTUAR A REQUISIÇÃO...");
+            util.ui.Mensagem.showMessageDialog(null, "ERRO AO EFECTUAR A REQUISIÇÃO...");
         }
     }
     

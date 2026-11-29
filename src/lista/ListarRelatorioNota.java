@@ -415,7 +415,7 @@ public class ListarRelatorioNota extends javax.swing.JFrame
         {
             e.printStackTrace();
 //            lb_total.setText( "" );
-//            JOptionPane.showMessageDialog( null, "Não há registro para esse armazém", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+//            util.ui.Mensagem.showMessageDialog( null, "Não há registro para esse armazém", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
         }
 
     }

@@ -89,13 +89,13 @@ public class SaldoBanco extends javax.swing.JFrame {
 //                            bancoDao.edit(banco);
 //                            actualizar();
 //                            limpar();
-//                            JOptionPane.showMessageDialog(null, "Dados alterados com sucesso!...");  
+//                            util.ui.Mensagem.showMessageDialog(null, "Dados alterados com sucesso!...");  
 //                            
 //                } catch (Exception e) {
-//                    JOptionPane.showMessageDialog(null, "Erro ao alterar o tipo de pagamento ", "ERRO", JOptionPane.ERROR_MESSAGE);
+//                    util.ui.Mensagem.showMessageDialog(null, "Erro ao alterar o tipo de pagamento ", "ERRO", JOptionPane.ERROR_MESSAGE);
 //                }
 //        
-//        }else  JOptionPane.showMessageDialog(null, "Este tipo de pagamento não ja existe ", "AVISO", JOptionPane.WARNING_MESSAGE);
+//        }else  util.ui.Mensagem.showMessageDialog(null, "Este tipo de pagamento não ja existe ", "AVISO", JOptionPane.WARNING_MESSAGE);
 //    
 //    }
 //    

@@ -523,7 +523,7 @@ public class AdiantamentoVisao extends javax.swing.JFrame {
     public boolean validar_valor_saldo(){
 
         if((Double.parseDouble(txtValor.getText())) >  MetodosUtil.getSaldoByBanco(  DVML.COD_BANCO_CAIXA) ){
-            JOptionPane.showMessageDialog(null, "Atenção\nO valor a Sair não pode ser superior ao saldo do Caixa!");
+            util.ui.Mensagem.showMessageDialog(null, "Atenção\nO valor a Sair não pode ser superior ao saldo do Caixa!");
             return false;
         }return true;
     }
@@ -542,21 +542,21 @@ public class AdiantamentoVisao extends javax.swing.JFrame {
 
                     limpar();
                     busca_adiantamento();
-                    JOptionPane.showMessageDialog(null, "Adiantamento Efectuado Com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Adiantamento Efectuado Com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
                                             try {
                             new RelatorioAdiantamentoCaixa(adiantamentoDao.getUltimoAdiantamento());
 
                         } catch (Exception e) {
                         }
                 } catch (Exception e) {
-                    JOptionPane.showMessageDialog(null, "Falha ao Registrar o Subsidio do Professor", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Falha ao Registrar o Subsidio do Professor", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
                 }
                 
                  }
                 
           }else {
             
-                JOptionPane.showMessageDialog( null, 
+                util.ui.Mensagem.showMessageDialog( null, 
                                                       "Pf. Digite a quantia!",
                                                       DVML_COMERCIAL,
                                                       JOptionPane.WARNING_MESSAGE);               
@@ -575,9 +575,9 @@ public class AdiantamentoVisao extends javax.swing.JFrame {
                 try {
                     alterar_adiantamento();
                     busca_adiantamento();
-                    JOptionPane.showMessageDialog(null, "Adiantamento Alterado com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Adiantamento Alterado com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
                 } catch (Exception e) {
-                    JOptionPane.showMessageDialog(null, "Falha ao Alterar o Adiantamento do Professor", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Falha ao Alterar o Adiantamento do Professor", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
                 }
 
        }
@@ -586,15 +586,15 @@ public class AdiantamentoVisao extends javax.swing.JFrame {
 
     private void procedimento_elimniar()
     {                  
-            if( JOptionPane.YES_OPTION == JOptionPane.showConfirmDialog(null, "Tens a Plena Certeza que Pretendes Eliminar Adiantamento ?  ") ) 
+            if( JOptionPane.YES_OPTION == util.ui.Mensagem.showConfirmDialog(null, "Tens a Plena Certeza que Pretendes Eliminar Adiantamento ?  ") ) 
             {                        
                 try {
                     eliminar_adiantamento();
                     busca_adiantamento();
                     limpar();
-                    JOptionPane.showMessageDialog(null, "Registro Eliminado com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Registro Eliminado com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
                 } catch (Exception e) {
-                    JOptionPane.showMessageDialog(null, "Falha ao Eliminar o Adiantamento", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Falha ao Eliminar o Adiantamento", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
                 }
 
            }

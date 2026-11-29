@@ -1168,7 +1168,7 @@ public class ConfiguracoesVisao extends javax.swing.JDialog {
         catch ( Exception e )
         {
             e.printStackTrace();
-            javax.swing.JOptionPane.showMessageDialog( this, "Não foi possível gravar a opção dos lotes: " + e.getMessage() );
+            util.ui.Mensagem.showMessageDialog( this, "Não foi possível gravar a opção dos lotes: " + e.getMessage() );
         }
     }
 
@@ -1432,7 +1432,7 @@ public class ConfiguracoesVisao extends javax.swing.JDialog {
             return true;
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Falha ao gravar a hora do fecho geral: " + e.getMessage(), "AVISO", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Falha ao gravar a hora do fecho geral: " + e.getMessage(), "AVISO", JOptionPane.WARNING_MESSAGE);
             return false;
         }
     }
@@ -1567,10 +1567,10 @@ public class ConfiguracoesVisao extends javax.swing.JDialog {
             if (!gravarHoraFechoGeral()) {
                 return;
             }
-            JOptionPane.showMessageDialog(null, "Dados configurados com sucesso!....");
+            util.ui.Mensagem.showMessageDialog(null, "Dados configurados com sucesso!....");
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Falha ao tentar configurar os dados", "AVISO", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Falha ao tentar configurar os dados", "AVISO", JOptionPane.WARNING_MESSAGE);
         }
 
     }
@@ -1996,7 +1996,7 @@ public class ConfiguracoesVisao extends javax.swing.JDialog {
         int horaTermino = Integer.parseInt(cmbTermino.getSelectedItem().toString());
 
         if (horaComeco >= horaTermino) {
-            JOptionPane.showMessageDialog(null, "A hora do começo não pode ser maior ou igual que a hora do término.");
+            util.ui.Mensagem.showMessageDialog(null, "A hora do começo não pode ser maior ou igual que a hora do término.");
             return false;
         }
 

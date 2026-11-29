@@ -548,7 +548,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
         try {
             armazem = getCodigoArmazem();
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Seleccione o armazém da venda.", "Pedidos", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(this, "Seleccione o armazém da venda.", "Pedidos", JOptionPane.WARNING_MESSAGE);
             return;
         }
         new comercial.ginasio.PedidosGinasioDialog(this, cod_usuario, operador, armazem, idCliente, nomeCliente,
@@ -568,7 +568,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
         String actual = cmbCliente.getSelectedItem() == null ? "" : cmbCliente.getSelectedItem().toString().trim();
         if (!pedidosGinasioNaVenda.isEmpty() && !comercial.ginasio.PedidosGinasio.ehConsumidorFinal(actual)
                 && !actual.equalsIgnoreCase(nomeCliente.trim())) {
-            int r = JOptionPane.showConfirmDialog(this, "A venda já tem pedidos de " + actual + ".\n"
+            int r = util.ui.Mensagem.showConfirmDialog(this, "A venda já tem pedidos de " + actual + ".\n"
                     + "Juntar também os pedidos de " + nomeCliente + " na mesma factura (em nome de " + actual + ")?",
                     "Pedidos", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
             if (r != JOptionPane.YES_OPTION) {
@@ -615,7 +615,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
         }
         txtQuatindade.setText("1");
         if (!falhas.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Estes pedidos não entraram na venda (stock insuficiente ou produto indisponível):\n"
+            util.ui.Mensagem.showMessageDialog(this, "Estes pedidos não entraram na venda (stock insuficiente ou produto indisponível):\n"
                     + String.join("\n", falhas) + "\n\nContinuam em aberto nos pedidos do cliente.",
                     "Pedidos", JOptionPane.WARNING_MESSAGE);
         }
@@ -710,7 +710,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
             return true;
         }
         if (avisar) {
-            JOptionPane.showMessageDialog(null, "Esta venda tem pedidos do ginásio: a factura tem de ficar em nome\n"
+            util.ui.Mensagem.showMessageDialog(null, "Esta venda tem pedidos do ginásio: a factura tem de ficar em nome\n"
                     + "de um cliente cadastrado, não do Consumidor Final.\n\nEscolha o cliente dos pedidos.",
                     "Pedidos do ginásio", JOptionPane.WARNING_MESSAGE);
         }
@@ -2122,7 +2122,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
             accao_cliente();
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Não existe cliente com código");
+            util.ui.Mensagem.showMessageDialog(null, "Não existe cliente com código");
             cmbCliente.setSelectedItem("Consumidor Final");
         }
         txtCodClientePesquisa.setText("");
@@ -2138,7 +2138,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
             accao_cliente();
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Não existe cliente com este código");
+            util.ui.Mensagem.showMessageDialog(null, "Não existe cliente com este código");
             cmbCliente.setSelectedItem("Consumidor Final");
         }
         txtNifClientePesquisa.requestFocus();
@@ -2156,7 +2156,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
 //        catch ( Exception e )
 //        {
 //            e.printStackTrace();
-//            JOptionPane.showMessageDialog( null, "Não existe cliente com este código" );
+//            util.ui.Mensagem.showMessageDialog( null, "Não existe cliente com este código" );
 //            cmbCliente.setSelectedItem( "Consumidor Final" );
 //        }
 //        txtTelClientePesquisa.requestFocus();
@@ -2275,7 +2275,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
         } catch (Exception ex) {
             ex.printStackTrace();
 
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     this,
                     "Erro ao remover o produto: " + ex.getMessage(),
                     "Erro",
@@ -2390,7 +2390,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
 
                 new FormaPagamentoVisao(this, rootPaneCheckingEnabled, null, DVML.VENDA_PONTUAL_TOP, BDConexao.getInstancia()).setVisible(true);
             } else {
-                JOptionPane.showMessageDialog(null, "Caro usuário, adicione itens na tabela");
+                util.ui.Mensagem.showMessageDialog(null, "Caro usuário, adicione itens na tabela");
             }
         }
 
@@ -2422,7 +2422,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
                 ).setVisible(true);
 
             } else {
-                JOptionPane.showMessageDialog(null, "Caro usuário, adicione itens na tabela");
+                util.ui.Mensagem.showMessageDialog(null, "Caro usuário, adicione itens na tabela");
             }
         }
 
@@ -2448,7 +2448,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
         // TODO add your handling code here:
 
         if (table.getRowCount() > 1) {
-            int opcao = JOptionPane.showConfirmDialog(null, "Existem itens na tabela deseja pendurar?");
+            int opcao = util.ui.Mensagem.showConfirmDialog(null, "Existem itens na tabela deseja pendurar?");
 
             if (opcao == JOptionPane.YES_OPTION) {
                 procedimentoPenderFactura();
@@ -2522,7 +2522,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
                 }
                 procedimento_salvar_venda_comercial(false);
             } else {
-                JOptionPane.showMessageDialog(null, "Caro usuário, adicione itens na tabela");
+                util.ui.Mensagem.showMessageDialog(null, "Caro usuário, adicione itens na tabela");
             }
         }
     }//GEN-LAST:event_btnSemFormaPagamentoActionPerformed
@@ -2533,7 +2533,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
         if (table.getSelectedColumn() == 3 || table.getSelectedColumn() == 4 || table.getSelectedColumn() == 5) {
             System.out.println("Preparar para actualiza a Qtd......");
             actualizarPreco();
-//            JOptionPane.showMessageDialog( null, "Preparar para actualizar qtd" );
+//            util.ui.Mensagem.showMessageDialog( null, "Preparar para actualizar qtd" );
             actualizarQtdTable();
         }
     }//GEN-LAST:event_tablePropertyChange
@@ -2584,7 +2584,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
             }
 
             if (impressora == null) {
-                JOptionPane.showMessageDialog(null, "Impressora não encontrada! " + nomeImpressora);
+                util.ui.Mensagem.showMessageDialog(null, "Impressora não encontrada! " + nomeImpressora);
                 return;
             }
 
@@ -2602,7 +2602,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
 
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Erro ao abrir gaveta: " + e.getMessage());
+            util.ui.Mensagem.showMessageDialog(null, "Erro ao abrir gaveta: " + e.getMessage());
         }
     }//GEN-LAST:event_jButton6ActionPerformed
     public void busca_permissao() {
@@ -3215,13 +3215,13 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
 
     public static void procedimento_salvar_venda_comercial(boolean frNormal) {
         if (MetodosUtil.tabela_vazia(table)) {
-            JOptionPane.showMessageDialog(null, "Caro usuário, adicione item na tabela", "Aviso", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Caro usuário, adicione item na tabela", "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         // Verifica se a data do documento é válida
         if (!data_documento_superior_ou_igual_ao_ultimo_doc()) {
-            JOptionPane.showMessageDialog(null, "A data do documento é inferior ao último documento emitido", "Aviso", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "A data do documento é inferior ao último documento emitido", "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -3342,7 +3342,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
             actualizarContadorPedidosGinasio();
 
             txtCodigoBarra.requestFocus();
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     null,
                     getIdDocumento() == DOC_FACTURA_CONSULTA_MESA
                     ? "Consulta Mesa registada com sucesso!\nPara facturar, use o botão de Consultas Mesas."
@@ -3354,7 +3354,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
 
             DocumentosController.rollback(conexaoTransactionLocal);
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Erro ao processar a venda: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Erro ao processar a venda: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
         } finally {
             conexaoTransactionLocal.close();
         }
@@ -3373,7 +3373,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
             } catch (Exception ex) {
                 ex.printStackTrace();
 
-                JOptionPane.showMessageDialog(
+                util.ui.Mensagem.showMessageDialog(
                         null,
                         "A venda foi gravada, mas ocorreu um erro ao imprimir a factura: "
                         + ex.getMessage(),
@@ -3388,7 +3388,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
 //
 //        } catch (Exception ex) {
 //            ex.printStackTrace();
-//            JOptionPane.showMessageDialog(null, "Erro ao imprimir factura: " + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+//            util.ui.Mensagem.showMessageDialog(null, "Erro ao imprimir factura: " + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
 //        }
     }
 
@@ -3578,11 +3578,11 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
         Date data_sistema = new Date();
         //comparar as datas
         if (MetodosUtil.maior_data_1_data_2(data_documento, data_sistema)) {
-            JOptionPane.showMessageDialog(null, "Após essa emissão, não poderá ser emitido um novo documento\n "
+            util.ui.Mensagem.showMessageDialog(null, "Após essa emissão, não poderá ser emitido um novo documento\n "
                     + "com a data actual ou anterior, dentro da mesma série.",
                     "AVISO", JOptionPane.WARNING_MESSAGE);
 
-            aviso_continuar_documento = JOptionPane.showConfirmDialog(null, "Ainda assim deseja continuar com a operação ?")
+            aviso_continuar_documento = util.ui.Mensagem.showConfirmDialog(null, "Ainda assim deseja continuar com a operação ?")
                     == JOptionPane.YES_OPTION;
 
         } else {
@@ -4038,14 +4038,14 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
         boolean seguradoras = DVML.DOC_FACTURA_PROFORMA_PP == getIdDocumento();
         if (cmbCliente.getSelectedItem().equals("--Seleccione o Cliente--")) {
 
-            JOptionPane.showMessageDialog(null, "Por favor, Seleccione ou Digite o nome do Cliente!");
+            util.ui.Mensagem.showMessageDialog(null, "Por favor, Seleccione ou Digite o nome do Cliente!");
             txtIniciaisCliente.requestFocus();
             txtIniciaisCliente.setBackground(Color.YELLOW);
             return false;
 
         } else if (documentoIsFA && dc_data_vencimento.getDate() == null || documentoIsPP && dc_data_vencimento.getDate() == null) {
 
-            JOptionPane.showMessageDialog(null, "Por favor, Seleccione a data de Vencimento para este cliente!");
+            util.ui.Mensagem.showMessageDialog(null, "Por favor, Seleccione a data de Vencimento para este cliente!");
             dc_data_vencimento.requestFocus();
             dc_data_vencimento.setBackground(Color.YELLOW);
             return false;
@@ -4255,7 +4255,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
                     if (isStocavel(produto.getStocavel())) {
 
                         if (estado_critico()) {
-                            JOptionPane.showMessageDialog(null, "O produto: " + produto.getDesignacao() + " precisa de ser actualizado no stock", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+                            util.ui.Mensagem.showMessageDialog(null, "O produto: " + produto.getDesignacao() + " precisa de ser actualizado no stock", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
                         }
                         adicionar_produto(mes, qtd);
 
@@ -4263,11 +4263,11 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
                         adicionar_produto(mes, qtd);
                     }
                 } else {
-                    JOptionPane.showMessageDialog(null, "Impossivel adicionar o produto porque já foi expirado.", "Aviso", JOptionPane.WARNING_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Impossivel adicionar o produto porque já foi expirado.", "Aviso", JOptionPane.WARNING_MESSAGE);
                 }
 
             } else {
-                JOptionPane.showMessageDialog(null, "Por Favor Digite a Quantidade");
+                util.ui.Mensagem.showMessageDialog(null, "Por Favor Digite a Quantidade");
             }
 
         } catch (SQLException ex) {
@@ -4292,20 +4292,20 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
                     if (isStocavel(produto.getStocavel()) && (documentoIsFR || documentoIsFA)) {
                         if (possivel_quantidade()) {
                             if (estado_critico()) {
-                                JOptionPane.showMessageDialog(null, "O produto: " + produto.getDesignacao() + " precisa de ser actualizado no stock\nEmitindo compra ou transferência!", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+                                util.ui.Mensagem.showMessageDialog(null, "O produto: " + produto.getDesignacao() + " precisa de ser actualizado no stock\nEmitindo compra ou transferência!", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
                             }
                             adicionar_produto(mes, qtd);
                         } else {
-                            JOptionPane.showMessageDialog(null, "O produto: " + produto.getDesignacao() + " não pode ser vendido pra esta quantidade\nDeve-se emitir compra ou tranferência pra preencher o stock!", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                            util.ui.Mensagem.showMessageDialog(null, "O produto: " + produto.getDesignacao() + " não pode ser vendido pra esta quantidade\nDeve-se emitir compra ou tranferência pra preencher o stock!", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
                         }
                     } else {
                         adicionar_produto(mes, qtd);
                     }
                 } else {
-                    JOptionPane.showMessageDialog(null, "Impossivel adicionar o produto porque já foi expirado.", "Aviso", JOptionPane.WARNING_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Impossivel adicionar o produto porque já foi expirado.", "Aviso", JOptionPane.WARNING_MESSAGE);
                 }
             } else {
-                JOptionPane.showMessageDialog(null, "Por Favor Digite a Quantidade");
+                util.ui.Mensagem.showMessageDialog(null, "Por Favor Digite a Quantidade");
             }
 
         } catch (SQLException ex) {
@@ -4329,7 +4329,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
         } catch (Exception ex) {
             ex.printStackTrace();
             Logger.getLogger(FormVendaResponsivaVisaoTop.class.getName()).log(Level.SEVERE, null, ex);
-            JOptionPane.showMessageDialog(null, "Não existe produto com este código de barra.", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Não existe produto com este código de barra.", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
         }
 
     }
@@ -4345,11 +4345,11 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
                     if (possivel_quantidade()) {
 
                         if (estado_critico()) {
-                            JOptionPane.showMessageDialog(null, "O produto: " + produto.getDesignacao() + " precisa de ser actualizado no stock", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+                            util.ui.Mensagem.showMessageDialog(null, "O produto: " + produto.getDesignacao() + " precisa de ser actualizado no stock", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
                         }
                         adicionar_produto(mes, qtd);
                     } else {
-                        JOptionPane.showMessageDialog(null, "O produto: " + produto.getDesignacao() + " não pode ser vendido pra esta quantidade\nDeve-se emitir compra ou tranferência pra preencher o stock!", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                        util.ui.Mensagem.showMessageDialog(null, "O produto: " + produto.getDesignacao() + " não pode ser vendido pra esta quantidade\nDeve-se emitir compra ou tranferência pra preencher o stock!", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
                     }
 
                 } else {
@@ -4357,7 +4357,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
                 }
 
             } else {
-                JOptionPane.showMessageDialog(null, "Por Favor Digite a Quantidade");
+                util.ui.Mensagem.showMessageDialog(null, "Por Favor Digite a Quantidade");
             }
 
         } catch (SQLException ex) {
@@ -4449,7 +4449,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
         // Evitar produto duplicado
         if (!statusConversao
                 && exist_produto_tabela_formulario(descricao_produto)) {
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     null, "O produto já consta na tabela."
             );
             return;
@@ -4457,7 +4457,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
 
         // Validar quantidade
         if (validar_zero() || qtd <= 0) {
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     null,
                     "Atenção!\nA quantidade a sair deve ser superior a zero."
             );
@@ -4471,7 +4471,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
 
         String erroLotes = actualizarPainelLotes(codigoProdutoLocal, descricao_produto, qtd);
         if (erroLotes != null) {
-            JOptionPane.showMessageDialog(null, erroLotes, "Lotes / stock", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, erroLotes, "Lotes / stock", JOptionPane.WARNING_MESSAGE);
             return;
 
         }
@@ -4648,14 +4648,14 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
         if (!statusConversao) {
             // Evitar produto duplicado
             if (exist_produto_tabela_formulario(descricao_produto)) {
-                JOptionPane.showMessageDialog(null, "O produto já consta na tabela.");
+                util.ui.Mensagem.showMessageDialog(null, "O produto já consta na tabela.");
                 return;
             }
         }
 
         // Quantidade inválida
         if (validar_zero()) {
-            JOptionPane.showMessageDialog(null, "Atenção\nA quantidade a sair não pode ser igual a zero!");
+            util.ui.Mensagem.showMessageDialog(null, "Atenção\nA quantidade a sair não pode ser igual a zero!");
             return;
         }
 
@@ -4811,14 +4811,14 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
 //        // Não permitir duplicados
 //        if ( exist_produto_tabela_formulario( descricao_produto ) )
 //        {
-//            JOptionPane.showMessageDialog( null, "O produto já consta na tabela." );
+//            util.ui.Mensagem.showMessageDialog( null, "O produto já consta na tabela." );
 //            return;
 //        }
 //
 //        // Quantidade inválida
 //        if ( validar_zero() )
 //        {
-//            JOptionPane.showMessageDialog( null, "Atenção\nA quantidade a sair não pode ser igual a zero!" );
+//            util.ui.Mensagem.showMessageDialog( null, "Atenção\nA quantidade a sair não pode ser igual a zero!" );
 //            return;
 //        }
 //
@@ -5068,12 +5068,12 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
 //            }
 //            else
 //            {
-//                JOptionPane.showMessageDialog( null, "Atenção\nA quantidade a sair não pode ser igual a zero!" );
+//                util.ui.Mensagem.showMessageDialog( null, "Atenção\nA quantidade a sair não pode ser igual a zero!" );
 //            }
 //        }
 //        else
 //        {
-//            JOptionPane.showMessageDialog( null, "O produto já consta na tabela." );
+//            util.ui.Mensagem.showMessageDialog( null, "O produto já consta na tabela." );
 //        }
 //
 //        // Atualização de totais
@@ -5175,7 +5175,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
                 txtQuatindade.requestFocus();
 
             } else {
-                JOptionPane.showMessageDialog(null, "Nao existe produto/servico relacionado com esta referencia");
+                util.ui.Mensagem.showMessageDialog(null, "Nao existe produto/servico relacionado com esta referencia");
             }
 
         } catch (Exception e) {
@@ -5188,7 +5188,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
     public static void adicionar_preco_quantidade_anitgo() {
         try {
             if (txtQuatindade.getText().isEmpty()) {
-                JOptionPane.showMessageDialog(null, "Não informou a quantidade, por favor informe a quantidade!");
+                util.ui.Mensagem.showMessageDialog(null, "Não informou a quantidade, por favor informe a quantidade!");
             } else {
                 TbStock stockLocal = stocksController.getStockByIdProdutoAndIdArmazem(getCodigoProduto(), getCodigoArmazem());
                 if (stockLocal != (null)) {
@@ -5216,7 +5216,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
     public static void adicionar_preco_quantidade_anitgo(int codigo_produto) {
         try {
             if (txtQuatindade.getText().isEmpty()) {
-                JOptionPane.showMessageDialog(null, "Não informou a quantidade, por favor informe a quantidade!");
+                util.ui.Mensagem.showMessageDialog(null, "Não informou a quantidade, por favor informe a quantidade!");
             } else {
                 TbStock stockLocal = stocksController.getStockByIdProdutoAndIdArmazem(codigo_produto, getCodigoArmazem());
                 if (stockLocal != (null)) {
@@ -5250,28 +5250,28 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
                     if (isStocavel(produtoLocal.getStocavel())) {
                         if (possivel_quantidade()) {
                             if (estado_critico()) {
-                                JOptionPane.showMessageDialog(null, "O produto: " + produtoLocal.getDesignacao() + " precisa de ser actualizado no stock\nEmitindo compra ou transfrência!", "DVML", JOptionPane.WARNING_MESSAGE);
+                                util.ui.Mensagem.showMessageDialog(null, "O produto: " + produtoLocal.getDesignacao() + " precisa de ser actualizado no stock\nEmitindo compra ou transfrência!", "DVML", JOptionPane.WARNING_MESSAGE);
                             }
                             adicionar_produto("", qtd);
 
                         } else {
-                            JOptionPane.showMessageDialog(null, "O produto: " + produtoLocal.getDesignacao() + " não pode ser vendido pra esta quantidade\nDeve-se emitir compra ou tranferência pra preencher o stock!", "DVML", JOptionPane.ERROR_MESSAGE);
+                            util.ui.Mensagem.showMessageDialog(null, "O produto: " + produtoLocal.getDesignacao() + " não pode ser vendido pra esta quantidade\nDeve-se emitir compra ou tranferência pra preencher o stock!", "DVML", JOptionPane.ERROR_MESSAGE);
                         }
 
                     } else {
                         adicionar_produto("", qtd);
                     }
                 } else {
-                    JOptionPane.showMessageDialog(null, "Produto não pode ser vendido porque foi expirado.", "Aviso", JOptionPane.WARNING_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Produto não pode ser vendido porque foi expirado.", "Aviso", JOptionPane.WARNING_MESSAGE);
                 }
 
             } else {
-                JOptionPane.showMessageDialog(null, "Por Favor Digite a Quantidade");
+                util.ui.Mensagem.showMessageDialog(null, "Por Favor Digite a Quantidade");
             }
 
         } catch (SQLException ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Erro ao adicionar o produto: " + ex.getMessage(),
+            util.ui.Mensagem.showMessageDialog(null, "Erro ao adicionar o produto: " + ex.getMessage(),
                     "Erro", JOptionPane.ERROR_MESSAGE);
         }
 
@@ -5317,18 +5317,18 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
 
 //        if ( getValor_entregue() < CfMethods.parseMoedaFormatada( txtTotal_AOA_liquido.getText() ) && ( getIdDocumento() != DVML.DOC_FACTURA_PROFORMA_PP ) && ( getIdDocumento() != DVML.DOC_FACTURA_FT ) )
         if (false) {
-            JOptionPane.showMessageDialog(null, "O valor entregue tem quer ser maior ou igual ao Total a Pagar", "AVISO", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "O valor entregue tem quer ser maior ou igual ao Total a Pagar", "AVISO", JOptionPane.WARNING_MESSAGE);
 //            txtValorEntregue.requestFocus();
             return true;
         }
 
         if (cambio == null) {
-            JOptionPane.showMessageDialog(null, "Por favor seleccione a moeda", "AVISO", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Por favor seleccione a moeda", "AVISO", JOptionPane.WARNING_MESSAGE);
             return true;
         }
 
         if (cmbTipoDocumento == null) {
-            JOptionPane.showMessageDialog(null, "Por favor seleccione o Tipo de Documento", "AVISO", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Por favor seleccione o Tipo de Documento", "AVISO", JOptionPane.WARNING_MESSAGE);
             return true;
         }
 
@@ -5643,7 +5643,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
 
         // Se encontrou produtos com erro
         if (produtosComErro.length() > 0) {
-            int opcao = JOptionPane.showConfirmDialog(
+            int opcao = util.ui.Mensagem.showConfirmDialog(
                     null,
                     "Atenção\nO(s) produto(s):\n" + produtosComErro
                     + ". Possuem preços Zero.\n\nDeve-se removê-lo(s) da lista!!!",
@@ -5977,7 +5977,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
 //                    this.abreviacao = Abreviacao.FA;
     ////                    ck_A4.setSelected( true );
 //                } else if (ck_simplificada_A7.isSelected() || ck_simplificada.isSelected() || ck_S_A6.isSelected()) {
-////                    JOptionPane.showMessageDialog( null, "Atenção, selecione outro formato pra venda a crédito!" );
+////                    util.ui.Mensagem.showMessageDialog( null, "Atenção, selecione outro formato pra venda a crédito!" );
 //                    ck_A4.setSelected(true);
 //                } else {
 //                    this.abreviacao = Abreviacao.FT_A4_Duplicado;
@@ -6109,7 +6109,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
         Object cliente = cmbCliente.getSelectedItem();
         if (exigeCliente && (cliente == null || getIdCliente() <= 1
                 || comercial.ginasio.PedidosGinasio.ehConsumidorFinal(cliente.toString()))) {
-            JOptionPane.showMessageDialog(this, "Para " + cmbTipoDocumento.getSelectedItem()
+            util.ui.Mensagem.showMessageDialog(this, "Para " + cmbTipoDocumento.getSelectedItem()
                     + " seleccione um cliente (não pode ser Consumidor Final).",
                     DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
             txtIniciaisCliente.requestFocus();
@@ -6129,7 +6129,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
         } catch (Exception ex) {
             ex.printStackTrace();
             Logger.getLogger(FormVendaResponsivaVisaoTop.class.getName()).log(Level.SEVERE, null, ex);
-            JOptionPane.showMessageDialog(null, "Não existe produto com este código manual.", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Não existe produto com este código manual.", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
         }
 
     }
@@ -6201,7 +6201,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
 
         // Não permitir remover serviços
         if (designacao.contentEquals("#")) {
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     null,
                     "Não é permitido remover um serviço."
             );
@@ -6289,7 +6289,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
 //
 //        String designacao = modelo.getValueAt(table.getSelectedRow(), 1).toString();
 //        if (designacao.contentEquals("#")) {
-//            JOptionPane.showMessageDialog(null, "Não é permitido remover um  serviço ");
+//            util.ui.Mensagem.showMessageDialog(null, "Não é permitido remover um  serviço ");
 //        }
 //
 //        modelo.removeRow(table.getSelectedRow());
@@ -6358,7 +6358,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
             Logger
                     .getLogger(FormVendaResponsivaVisaoTop.class
                             .getName()).log(Level.SEVERE, null, ex);
-            JOptionPane.showMessageDialog(null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
         }
 
     }
@@ -6409,7 +6409,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
      */
     private boolean podeRemoverServico(DefaultTableModel model, int selectedRow) {
         if (selectedRow == -1) {
-            JOptionPane.showMessageDialog(null, "Selecione um serviço para remover!");
+            util.ui.Mensagem.showMessageDialog(null, "Selecione um serviço para remover!");
             return false;
         }
 
@@ -6435,13 +6435,13 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
         }
 
         if (ultimo != null && periodo.compareTo(ultimo) < 0) {
-            JOptionPane.showMessageDialog(null,
+            util.ui.Mensagem.showMessageDialog(null,
                     "Não pode remover " + periodo.texto() + " antes de remover " + ultimo.texto()
                     + " (remova do último para o primeiro).");
             return false;
         }
         if (linhaUltimo >= 0 && selectedRow != linhaUltimo && periodo.equals(ultimo)) {
-            JOptionPane.showMessageDialog(null,
+            util.ui.Mensagem.showMessageDialog(null,
                     "Existem várias entradas para " + ultimo.texto()
                     + ". Remova a linha mais abaixo (última ocorrência) primeiro.");
             return false;
@@ -6476,7 +6476,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
 //        String codigoBarra = txtCodigoBarra.getText().trim();
 //
 //        if (codigoBarra.isEmpty()) {
-//            JOptionPane.showMessageDialog(null, 
+//            util.ui.Mensagem.showMessageDialog(null, 
 //                "Digite o código de barra!", 
 //                DVML.DVML_COMERCIAL, 
 //                JOptionPane.WARNING_MESSAGE
@@ -6488,7 +6488,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
 //        TbProduto produto = produtosController.findByCodBarra(codigoBarra);
 //
 //        if (produto == null) {
-//            JOptionPane.showMessageDialog(
+//            util.ui.Mensagem.showMessageDialog(
 //                null,
 //                "Nenhum produto encontrado com o código de barra informado.",
 //                DVML.DVML_COMERCIAL,
@@ -6532,7 +6532,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
 //
 //    } catch (Exception ex) {
 //        Logger.getLogger(FormVendaResponsivaVisaoTop.class.getName()).log(Level.SEVERE, null, ex);
-//        JOptionPane.showMessageDialog(null,
+//        util.ui.Mensagem.showMessageDialog(null,
 //            "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(),
 //            DVML.DVML_COMERCIAL,
 //            JOptionPane.ERROR_MESSAGE
@@ -6579,7 +6579,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
 
         } catch (Exception ex) {
             Logger.getLogger(FormVendaResponsivaVisaoTop.class.getName()).log(Level.SEVERE, null, ex);
-            JOptionPane.showMessageDialog(null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
         } finally {
         }
 
@@ -6624,7 +6624,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
 
             if (!existProduto(produtoLocal.getCodigo())) {
                 if (codigoBarra.isEmpty()) {
-                    JOptionPane.showMessageDialog(null,
+                    util.ui.Mensagem.showMessageDialog(null,
                             "Digite o código de barra!",
                             DVML.DVML_COMERCIAL,
                             JOptionPane.WARNING_MESSAGE
@@ -6633,7 +6633,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
                 }
 
                 if (produtoLocal == null) {
-                    JOptionPane.showMessageDialog(
+                    util.ui.Mensagem.showMessageDialog(
                             null,
                             "Nenhum produto encontrado com o código de barra informado.",
                             DVML.DVML_COMERCIAL,
@@ -6700,7 +6700,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
                     modelo.setValueAt(CfMethods.formatarComoMoeda(totalComIva), linha_existente_produto, 10);
 
                 } else {
-                    JOptionPane.showMessageDialog(null, "O Produto não pode ser vendido para esta quantidade\nDeve-se emitir compra ou tranferência pra preencher o stock!");
+                    util.ui.Mensagem.showMessageDialog(null, "O Produto não pode ser vendido para esta quantidade\nDeve-se emitir compra ou tranferência pra preencher o stock!");
                 }
 
                 actualizaTotaisVerificacaoExistencia();
@@ -6711,7 +6711,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
 
         } catch (Exception ex) {
             Logger.getLogger(FormVendaResponsivaVisaoTop.class.getName()).log(Level.SEVERE, null, ex);
-            JOptionPane.showMessageDialog(null,
+            util.ui.Mensagem.showMessageDialog(null,
                     "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(),
                     DVML.DVML_COMERCIAL,
                     JOptionPane.ERROR_MESSAGE
@@ -6734,7 +6734,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
                 txtQuatindade.requestFocus();
 
             } else {
-                JOptionPane.showMessageDialog(null, "Nao existe produto/servico relacionado com esta referencia");
+                util.ui.Mensagem.showMessageDialog(null, "Nao existe produto/servico relacionado com esta referencia");
             }
 
         } catch (Exception e) {
@@ -6858,7 +6858,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
                     table.requestFocus();
 
                 } else {
-                    JOptionPane.showMessageDialog(null, "O produto: " + produto.getDesignacao() + " não pode ser vendido pra esta quantidade\nDeve-se emitir compra ou tranferência pra preencher o stock!", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "O produto: " + produto.getDesignacao() + " não pode ser vendido pra esta quantidade\nDeve-se emitir compra ou tranferência pra preencher o stock!", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
                 }
 
                 actualizaTotaisVerificacaoExistencia();
@@ -6918,7 +6918,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
             String codigoBarra = model.getValueAt(row, 0).toString().trim();
 
             if (codigoBarra.isEmpty()) {
-                JOptionPane.showMessageDialog(null,
+                util.ui.Mensagem.showMessageDialog(null,
                         "Digite o código de barra!",
                         DVML.DVML_COMERCIAL,
                         JOptionPane.WARNING_MESSAGE);
@@ -6929,7 +6929,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
             TbProduto produto = produtosController.findByCodBarra(codigoBarra);
 
             if (produto == null) {
-                JOptionPane.showMessageDialog(null,
+                util.ui.Mensagem.showMessageDialog(null,
                         "Produto não encontrado!",
                         DVML.DVML_COMERCIAL,
                         JOptionPane.ERROR_MESSAGE);
@@ -7253,7 +7253,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
             String valorDigitado = model.getValueAt(row, 0).toString().trim();
 
             if (valorDigitado.isEmpty()) {
-                JOptionPane.showMessageDialog(null,
+                util.ui.Mensagem.showMessageDialog(null,
                         "Digite o código!",
                         DVML.DVML_COMERCIAL,
                         JOptionPane.WARNING_MESSAGE);
@@ -7293,7 +7293,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
             // 2) Se mesmo assim não encontrou
             // -------------------------------
             if (produto == null) {
-                JOptionPane.showMessageDialog(null,
+                util.ui.Mensagem.showMessageDialog(null,
                         "Produto não encontrado!",
                         DVML.DVML_COMERCIAL,
                         JOptionPane.ERROR_MESSAGE);
@@ -7317,7 +7317,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
 
                 // focar próxima linha
             } else {
-                JOptionPane.showMessageDialog(null, "Quantidade inexistente no Stock.");
+                util.ui.Mensagem.showMessageDialog(null, "Quantidade inexistente no Stock.");
             }
 
 //            int last = model.getRowCount() - 1;
@@ -7813,7 +7813,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
     private void resetValue(String msg, int columnValue) {
         System.out.println("Cheguei aqui...");
         table.setValueAt(1, linha_actual, columnValue);
-        JOptionPane.showMessageDialog(null, msg);
+        util.ui.Mensagem.showMessageDialog(null, msg);
         table.clearSelection();
 
     }
@@ -7833,7 +7833,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
             Logger
                     .getLogger(VendaUsuarioVisao.class
                             .getName()).log(Level.SEVERE, null, ex);
-            JOptionPane.showMessageDialog(null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
         }
 
     }
@@ -7845,7 +7845,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
             double valor_desconto_geral = (double) sp_desconto_financeiro.getValue();
 
             if (valor_desconto_geral > total_pagar) {
-                JOptionPane.showMessageDialog(null, "O desconto global não pode ser maior que o total à pagar.", "AVISO", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "O desconto global não pode ser maior que o total à pagar.", "AVISO", JOptionPane.WARNING_MESSAGE);
                 //reset desconto global
                 reset_desconto_global();
                 setTotalPagar();
@@ -7887,7 +7887,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
 
                 new FormaPagamentoVisao(this, rootPaneCheckingEnabled, null, DVML.VENDA_PONTUAL_TOP, BDConexao.getInstancia()).setVisible(true);
             } else {
-                JOptionPane.showMessageDialog(null, "Caro usuário, adicione itens na tabela");
+                util.ui.Mensagem.showMessageDialog(null, "Caro usuário, adicione itens na tabela");
             }
         }
 
@@ -8105,7 +8105,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
                             System.out.println("Item do pedido criado com sucesso!");
 
                         } catch (SQLException e) {
-                            JOptionPane.showMessageDialog(null,
+                            util.ui.Mensagem.showMessageDialog(null,
                                     "Falha ao pendurar a factura",
                                     "FALHA",
                                     JOptionPane.ERROR_MESSAGE);
@@ -8117,12 +8117,12 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
 
                     DocumentosController.commit(conexaoTransactionLocal);
                     MetodosUtil.esvaziar_tabela(table);
-                    JOptionPane.showMessageDialog(null, "Factura pendurada.");
+                    util.ui.Mensagem.showMessageDialog(null, "Factura pendurada.");
                     inserirLinhaEmBranco();
                     configurarQTDTabela();
 
                 } catch (SQLException e) {
-                    JOptionPane.showMessageDialog(null,
+                    util.ui.Mensagem.showMessageDialog(null,
                             "Falha ao pendurar a factura",
                             "FALHA",
                             JOptionPane.ERROR_MESSAGE);
@@ -8131,7 +8131,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
                     DocumentosController.rollback(conexaoTransactionLocal);
                 }
             } catch (Exception e) {
-                JOptionPane.showMessageDialog(null,
+                util.ui.Mensagem.showMessageDialog(null,
                         "Falha ao pendurar a factura",
                         "FALHA",
                         JOptionPane.ERROR_MESSAGE);
@@ -8141,7 +8141,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
             }
         } else {
             System.out.println("NAO EXISTE ITENS NA TABELA.");
-            JOptionPane.showMessageDialog(null, "Adiciona itens na tabela");
+            util.ui.Mensagem.showMessageDialog(null, "Adiciona itens na tabela");
             DocumentosController.rollback(conexaoTransactionLocal);
         }
 
@@ -8152,7 +8152,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
     private void procedimentoCharFacturasPendentes() {
 
         if (table.getRowCount() > 1) {
-            int opcao = JOptionPane.showConfirmDialog(null, "Existem itens na tabela deseja pendurar?");
+            int opcao = util.ui.Mensagem.showConfirmDialog(null, "Existem itens na tabela deseja pendurar?");
 
             if (opcao == JOptionPane.YES_OPTION) {
                 procedimentoPenderFactura();
@@ -8171,7 +8171,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
         String referencia = txtBuscaRef.getText().trim();
 
         if (referencia.isEmpty()) {
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     this,
                     "Informe a referência da factura proforma.",
                     "AVISO",
@@ -8213,7 +8213,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
             rsVenda = psVenda.executeQuery();
 
             if (!rsVenda.next()) {
-                JOptionPane.showMessageDialog(
+                util.ui.Mensagem.showMessageDialog(
                         this,
                         "Factura proforma não encontrada.",
                         "AVISO",
@@ -8354,14 +8354,14 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
             setTotalPagarGeral();
             valor_por_extenco();
 
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     this,
                     "factura proforma carregada com sucesso."
             );
         } catch (Exception e) {
             e.printStackTrace();
 
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     this,
                     "Erro ao carregar factura proforma:\n"
                     + e.getMessage(),

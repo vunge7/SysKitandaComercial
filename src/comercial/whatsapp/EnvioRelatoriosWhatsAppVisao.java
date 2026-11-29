@@ -388,7 +388,7 @@ public class EnvioRelatoriosWhatsAppVisao extends JDialog {
 
     private void erro(String accao, Exception e) {
         e.printStackTrace();
-        JOptionPane.showMessageDialog(this, "Não foi possível " + accao + ":\n" + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+        util.ui.Mensagem.showMessageDialog(this, "Não foi possível " + accao + ":\n" + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
     }
 
     // =====================================================================
@@ -420,17 +420,17 @@ public class EnvioRelatoriosWhatsAppVisao extends JDialog {
             {"", chFecho}
         });
         while (true) {
-            if (JOptionPane.showConfirmDialog(this, f, original == null ? "Novo contacto" : "Editar contacto",
+            if (util.ui.Mensagem.showConfirmDialog(this, f, original == null ? "Novo contacto" : "Editar contacto",
                     JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
                 return;
             }
             String numero = WhatsAppDados.normalizarNumero(tfNumero.getText(), WhatsAppEnvio.daBase(cn()).indicativo());
             if (tfNome.getText().trim().isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Indique o nome.", "Contacto", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(this, "Indique o nome.", "Contacto", JOptionPane.WARNING_MESSAGE);
                 continue;
             }
             if (numero == null) {
-                JOptionPane.showMessageDialog(this, "O número de WhatsApp não é válido.", "Contacto", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(this, "O número de WhatsApp não é válido.", "Contacto", JOptionPane.WARNING_MESSAGE);
                 continue;
             }
             c.nome = tfNome.getText().trim();
@@ -442,7 +442,7 @@ public class EnvioRelatoriosWhatsAppVisao extends JDialog {
                 WhatsAppDados.gravarContacto(cn(), c);
             } catch (SQLException e) {
                 if (e.getErrorCode() == 1062) {
-                    JOptionPane.showMessageDialog(this, "Já existe um contacto com o número " + WhatsAppDados.numeroLegivel(numero) + ".",
+                    util.ui.Mensagem.showMessageDialog(this, "Já existe um contacto com o número " + WhatsAppDados.numeroLegivel(numero) + ".",
                             "Contacto", JOptionPane.WARNING_MESSAGE);
                     continue;
                 }
@@ -450,7 +450,7 @@ public class EnvioRelatoriosWhatsAppVisao extends JDialog {
                 return;
             }
             carregarContactos(c.id);
-            if (original == null && JOptionPane.showConfirmDialog(this, "Quer já marcar um horário de envio para " + c.nome + "?",
+            if (original == null && util.ui.Mensagem.showConfirmDialog(this, "Quer já marcar um horário de envio para " + c.nome + "?",
                     "Novo contacto", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
                 editarHorario(null);
             }
@@ -460,7 +460,7 @@ public class EnvioRelatoriosWhatsAppVisao extends JDialog {
 
     private void removerContacto() {
         Contacto c = contactoSeleccionado();
-        if (c == null || JOptionPane.showConfirmDialog(this, "Remover " + c.nome + " e todos os horários dele?\n"
+        if (c == null || util.ui.Mensagem.showConfirmDialog(this, "Remover " + c.nome + " e todos os horários dele?\n"
                 + "(O histórico de envios fica.)", "Remover contacto", JOptionPane.YES_NO_OPTION,
                 JOptionPane.WARNING_MESSAGE) != JOptionPane.YES_OPTION) {
             return;
@@ -517,7 +517,7 @@ public class EnvioRelatoriosWhatsAppVisao extends JDialog {
             {"", chActivo}
         });
         while (true) {
-            if (JOptionPane.showConfirmDialog(this, f, original == null ? "Novo horário de envio" : "Editar horário",
+            if (util.ui.Mensagem.showConfirmDialog(this, f, original == null ? "Novo horário de envio" : "Editar horário",
                     JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
                 return;
             }
@@ -527,7 +527,7 @@ public class EnvioRelatoriosWhatsAppVisao extends JDialog {
             }
             List<RelatorioWhatsApp> rels = escolhidos(chRel);
             if (dias.indexOf("1") < 0 || rels.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Escolha pelo menos um dia e um relatório.", "Horário", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(this, "Escolha pelo menos um dia e um relatório.", "Horário", JOptionPane.WARNING_MESSAGE);
                 continue;
             }
             a.hora = new SimpleDateFormat("HH:mm").format((Date) spHora.getValue());
@@ -547,7 +547,7 @@ public class EnvioRelatoriosWhatsAppVisao extends JDialog {
 
     private void removerHorario() {
         Agendamento a = horarioSeleccionado();
-        if (a == null || JOptionPane.showConfirmDialog(this, "Remover o envio das " + a.hora + "?", "Remover horário",
+        if (a == null || util.ui.Mensagem.showConfirmDialog(this, "Remover o envio das " + a.hora + "?", "Remover horário",
                 JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
             return;
         }
@@ -621,7 +621,7 @@ public class EnvioRelatoriosWhatsAppVisao extends JDialog {
             }
         }
         if (activos.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Registe primeiro um contacto activo.", "Enviar agora", JOptionPane.INFORMATION_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(this, "Registe primeiro um contacto activo.", "Enviar agora", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
         Contacto foco = contactoSeleccionado();
@@ -664,14 +664,14 @@ public class EnvioRelatoriosWhatsAppVisao extends JDialog {
         }
         List<RelatorioWhatsApp> rels = escolhidos(chRel);
         if (para.isEmpty() || rels.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Escolha pelo menos um contacto e um relatório.", "Enviar agora", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(this, "Escolha pelo menos um contacto e um relatório.", "Enviar agora", JOptionPane.WARNING_MESSAGE);
             return;
         }
         if (op == 0) {
             WhatsAppEnvio envio = WhatsAppEnvio.daBase(cn());
             String problema = envio.problemaConfiguracao();
             if (problema != null) {
-                JOptionPane.showMessageDialog(this, problema + "\nUse \"Configurar API\" ou \"Abrir no WhatsApp (sem API)\".",
+                util.ui.Mensagem.showMessageDialog(this, problema + "\nUse \"Configurar API\" ou \"Abrir no WhatsApp (sem API)\".",
                         "Enviar agora", JOptionPane.WARNING_MESSAGE);
                 return;
             }
@@ -732,7 +732,7 @@ public class EnvioRelatoriosWhatsAppVisao extends JDialog {
         }
         carregarHistorico();
         if (temPdf) {
-            JOptionPane.showMessageDialog(this, "Abriu-se o WhatsApp com a mensagem escrita e a pasta dos PDFs.\n"
+            util.ui.Mensagem.showMessageDialog(this, "Abriu-se o WhatsApp com a mensagem escrita e a pasta dos PDFs.\n"
                     + "Arraste os PDFs para a conversa e carregue em Enviar.", "Enviar sem API", JOptionPane.INFORMATION_MESSAGE);
         }
     }
@@ -894,7 +894,7 @@ public class EnvioRelatoriosWhatsAppVisao extends JDialog {
         };
         btTeste.addActionListener(e -> testar(new WhatsAppEnvio(valores.get()), tudo));
 
-        if (JOptionPane.showConfirmDialog(this, tudo, "Configurar WhatsApp", JOptionPane.OK_CANCEL_OPTION,
+        if (util.ui.Mensagem.showConfirmDialog(this, tudo, "Configurar WhatsApp", JOptionPane.OK_CANCEL_OPTION,
                 JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
             return;
         }
@@ -909,7 +909,7 @@ public class EnvioRelatoriosWhatsAppVisao extends JDialog {
     private void testar(WhatsAppEnvio envio, Component pai) {
         String problema = envio.problemaConfiguracao();
         if (problema != null) {
-            JOptionPane.showMessageDialog(pai, problema, "Teste", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(pai, problema, "Teste", JOptionPane.WARNING_MESSAGE);
             return;
         }
         Contacto c = contactoSeleccionado();
@@ -929,7 +929,7 @@ public class EnvioRelatoriosWhatsAppVisao extends JDialog {
                     envio.simulacao() ? WhatsAppDados.ESTADO_SIMULADO : WhatsAppDados.ESTADO_ENVIADO, detalhe, usuario);
             if (envio.simulacao()) {
                 // sem fornecedor: o teste real só pelo WhatsApp aberto neste computador (conta do remetente)
-                if (JOptionPane.showConfirmDialog(pai, "<html>Simulação: o sistema não enviou nada.<br><br>"
+                if (util.ui.Mensagem.showConfirmDialog(pai, "<html>Simulação: o sistema não enviou nada.<br><br>"
                         + "Quer abrir a mensagem de teste no WhatsApp deste computador?<br>"
                         + "Tem de estar aberto com a conta do remetente (" + WhatsAppDados.numeroLegivel(envio.remetente()) + ");"
                         + "<br>depois basta carregar em <b>Enviar</b>.</html>", "Teste", JOptionPane.YES_NO_OPTION,
@@ -937,13 +937,13 @@ public class EnvioRelatoriosWhatsAppVisao extends JDialog {
                     Desktop.getDesktop().browse(new URI(WhatsAppEnvio.ligacaoManual(numero, r.texto)));
                 }
             } else {
-                JOptionPane.showMessageDialog(pai, "Enviado de " + WhatsAppDados.numeroLegivel(envio.remetente())
+                util.ui.Mensagem.showMessageDialog(pai, "Enviado de " + WhatsAppDados.numeroLegivel(envio.remetente())
                         + " (" + detalhe + ").\nConfirme no telemóvel.", "Teste", JOptionPane.INFORMATION_MESSAGE);
             }
         } catch (Exception e) {
             WhatsAppDados.registarEnvio(cn(), null, "Teste", numero, "Mensagem de teste", WhatsAppDados.MODO_MANUAL,
                     WhatsAppDados.ESTADO_FALHOU, e.getMessage(), usuario);
-            JOptionPane.showMessageDialog(pai, "O teste falhou:\n" + e.getMessage(), "Teste", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(pai, "O teste falhou:\n" + e.getMessage(), "Teste", JOptionPane.ERROR_MESSAGE);
         } finally {
             janela.setCursor(null);
         }

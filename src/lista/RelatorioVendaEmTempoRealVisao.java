@@ -448,7 +448,7 @@ public class RelatorioVendaEmTempoRealVisao extends javax.swing.JFrame implement
         } catch (Exception e) {
             e.printStackTrace();
              //lb_total.setText("");
-             //JOptionPane.showMessageDialog(null, "Não há registro para esse armazém", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+             //util.ui.Mensagem.showMessageDialog(null, "Não há registro para esse armazém", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
         }
     
     }

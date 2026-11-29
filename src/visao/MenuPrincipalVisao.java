@@ -262,7 +262,7 @@ public class MenuPrincipalVisao extends javax.swing.JFrame {
             catch ( RuntimeException ex )
             {
                 ex.printStackTrace();
-                javax.swing.JOptionPane.showMessageDialog( this, "Não foi possível abrir o menu da lavandaria:\n" + ex.getMessage() );
+                util.ui.Mensagem.showMessageDialog( this, "Não foi possível abrir o menu da lavandaria:\n" + ex.getMessage() );
             }
         } );
         b.setEnabled( jmFrontOffice.isEnabled() );
@@ -2356,7 +2356,7 @@ public class MenuPrincipalVisao extends javax.swing.JFrame {
         } catch (Throwable e) {
             // erro visível ao utilizador (antes só aparecia na consola)
             e.printStackTrace();
-            javax.swing.JOptionPane.showMessageDialog(this,
+            util.ui.Mensagem.showMessageDialog(this,
                     "Não foi possível abrir o Registo de Actividades:\n" + e,
                     "Ver Logs", javax.swing.JOptionPane.ERROR_MESSAGE);
         }
@@ -2715,7 +2715,7 @@ public class MenuPrincipalVisao extends javax.swing.JFrame {
 //String rodar_camando = "cmd /c mysqldump --single-transaction=TRUE -uroot -pDoV90x?# --dump-date --triggers --add-drop-database  --routines --skip-quote-names --compact --skip-opt --skip-set-charset --hex-blob --add-locks --disable-keys --lock-tables  --databases kitanda_db > \"..\\BD_BACKUP\\_database_backup_" + data + ".sql\"";
         Process rodarComandoWindows = rodarComandoWindows(rodar_camando, true);
 
-//        JOptionPane.showMessageDialog ( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
+//        util.ui.Mensagem.showMessageDialog( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
         System.err.println("Backup realizado com sucesso! ");
 
     }

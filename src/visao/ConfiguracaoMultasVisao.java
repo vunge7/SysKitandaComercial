@@ -538,7 +538,7 @@ public class ConfiguracaoMultasVisao extends javax.swing.JDialog
         catch ( Exception e )
         {
             e.printStackTrace();
-            JOptionPane.showMessageDialog( this, "Erro ao carregar produtos", "Erro", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( this, "Erro ao carregar produtos", "Erro", JOptionPane.ERROR_MESSAGE );
         }
     }
 
@@ -553,7 +553,7 @@ public class ConfiguracaoMultasVisao extends javax.swing.JDialog
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "O Produto não existe. ", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "O Produto não existe. ", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
 
         }
 
@@ -566,7 +566,7 @@ public class ConfiguracaoMultasVisao extends javax.swing.JDialog
 
         long idReferencia = Long.parseLong( jTableMulta.getModel().getValueAt( linhaSeleccionada, 0 ).toString() );
 
-        int opcao = JOptionPane.showConfirmDialog( null, "Tens a plena certeza que pretendes eliminar essa referencia?" );
+        int opcao = util.ui.Mensagem.showConfirmDialog( null, "Tens a plena certeza que pretendes eliminar essa referencia?" );
 
         if ( opcao == JOptionPane.YES_OPTION )
         {
@@ -575,20 +575,20 @@ public class ConfiguracaoMultasVisao extends javax.swing.JDialog
             {
                 multaServicoController.delete( ( int ) idReferencia );
                 procedimento_adcionar_dados_tabela();
-                JOptionPane.showMessageDialog( null, "Referencia eliminada com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Referencia eliminada com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
 
             }
             catch ( Exception e )
             {
 
                 e.printStackTrace();
-                JOptionPane.showMessageDialog( null, "Erro ao eliminar essa referencia.\nPossivelmente já esta realcionada", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Erro ao eliminar essa referencia.\nPossivelmente já esta realcionada", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
             }
 
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Referencia não eliminada", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Referencia não eliminada", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
         }
 
     }
@@ -640,7 +640,7 @@ public class ConfiguracaoMultasVisao extends javax.swing.JDialog
         catch ( Exception e )
         {
             e.printStackTrace();
-            JOptionPane.showMessageDialog( this, "Erro ao salvar multa: " + e.getMessage() );
+            util.ui.Mensagem.showMessageDialog( this, "Erro ao salvar multa: " + e.getMessage() );
         }
     }
 
@@ -693,7 +693,7 @@ public class ConfiguracaoMultasVisao extends javax.swing.JDialog
 
             procedimento_adcionar_dados_tabela();
 
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     null,
                     "Multa actualizada com sucesso!",
                     DVML.DVML_COMERCIAL_LDA,
@@ -704,7 +704,7 @@ public class ConfiguracaoMultasVisao extends javax.swing.JDialog
         catch ( Exception e )
         {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     null,
                     "Erro ao actualizar a multa",
                     DVML.DVML_COMERCIAL_LDA,

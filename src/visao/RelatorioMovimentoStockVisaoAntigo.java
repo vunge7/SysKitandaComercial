@@ -303,7 +303,7 @@ public class RelatorioMovimentoStockVisaoAntigo extends JFrame {
     /** Depois de pesquisar: 1 resultado fica seleccionado; vários abrem a lista. */
     private void aposPesquisa(int n, String vazio) {
         if (n == 0) {
-            JOptionPane.showMessageDialog(this, vazio, "AVISO", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(this, vazio, "AVISO", JOptionPane.WARNING_MESSAGE);
             return;
         }
         seleccionarPrimeiro(true);
@@ -455,14 +455,14 @@ public class RelatorioMovimentoStockVisaoAntigo extends JFrame {
 
     private void gerar() {
         if (dcInicio.getDate() == null || dcFim.getDate() == null) {
-            JOptionPane.showMessageDialog(this, "Indique a data inicial e a data final.",
+            util.ui.Mensagem.showMessageDialog(this, "Indique a data inicial e a data final.",
                     "AVISO", JOptionPane.WARNING_MESSAGE);
             return;
         }
         Date inicio = inicioDoDia(dcInicio.getDate());
         Date fim = inicioDoDia(dcFim.getDate()); // o SQL inclui o dia todo (< fim + 1 dia)
         if (inicio.after(fim)) {
-            JOptionPane.showMessageDialog(this, "A data inicial não pode ser posterior à data final.",
+            util.ui.Mensagem.showMessageDialog(this, "A data inicial não pode ser posterior à data final.",
                     "AVISO", JOptionPane.WARNING_MESSAGE);
             dcInicio.requestFocus();
             return;
@@ -487,7 +487,7 @@ public class RelatorioMovimentoStockVisaoAntigo extends JFrame {
 
     private void erro(String msg, Exception ex) {
         ex.printStackTrace();
-        JOptionPane.showMessageDialog(this, msg + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+        util.ui.Mensagem.showMessageDialog(this, msg + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
     }
 
     public static void main(String[] args) {

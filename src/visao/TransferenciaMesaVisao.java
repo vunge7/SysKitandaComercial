@@ -354,7 +354,7 @@ public class TransferenciaMesaVisao extends JDialog {
             return;
         }
         int lugar = codigosLugar.get(Math.max(0, cmbLugar.getSelectedIndex()));
-        int r = JOptionPane.showConfirmDialog(this, lbResumo.getText() + "\n\nConfirma a transferência?",
+        int r = util.ui.Mensagem.showConfirmDialog(this, lbResumo.getText() + "\n\nConfirma a transferência?",
                 "Transferir pedidos", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
         if (r != JOptionPane.YES_OPTION) {
             return;
@@ -363,7 +363,7 @@ public class TransferenciaMesaVisao extends JDialog {
             mesasController.transferir(pedidoOrigem, para, m, lugar);
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(this, "A transferência não foi feita (nada foi alterado):\n" + e.getMessage(),
+            util.ui.Mensagem.showMessageDialog(this, "A transferência não foi feita (nada foi alterado):\n" + e.getMessage(),
                     "Transferir pedidos", JOptionPane.ERROR_MESSAGE);
             carregar();
             actualizarModo();

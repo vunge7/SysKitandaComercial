@@ -1584,7 +1584,7 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
         catch ( Exception ex )
         {
             //Logger.getLogger(VendaUsuarioVisao.class.getName()).log(Level.SEVERE, null, ex);
-//            JOptionPane.showMessageDialog( null, "Possivelmente não selecionaste \n nenhuma linha ou não existe dados na tabela", "AVISO", JOptionPane.WARNING_MESSAGE );
+//            util.ui.Mensagem.showMessageDialog( null, "Possivelmente não selecionaste \n nenhuma linha ou não existe dados na tabela", "AVISO", JOptionPane.WARNING_MESSAGE );
         }
 
 
@@ -2082,7 +2082,7 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
         {
             ex.printStackTrace();
             Logger.getLogger(VendaOficinaUsuarioVisao.class.getName() ).log( Level.SEVERE, null, ex );
-            JOptionPane.showMessageDialog( null, "Não existe produto com este código de barra.", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Não existe produto com este código de barra.", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -2164,7 +2164,7 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
 //                                }
 //                                else
 //                                {
-//                                    // JOptionPane.showMessageDialog(null, "Moeda Estrangeira");
+//                                    // util.ui.Mensagem.showMessageDialog(null, "Moeda Estrangeira");
 //                                    actualizar_moeda( DVML.MOEDA_KWANZA );
 //                                    salvar_venda();
 //                                }
@@ -2181,18 +2181,18 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
 //                }
 //                else
 //                {
-//                    JOptionPane.showMessageDialog( null, "O documento não pode ser processado porque possui uma data inferior ao úlimo documento efectuado", "AVISO", JOptionPane.WARNING_MESSAGE );
+//                    util.ui.Mensagem.showMessageDialog( null, "O documento não pode ser processado porque possui uma data inferior ao úlimo documento efectuado", "AVISO", JOptionPane.WARNING_MESSAGE );
 //                }
 //
 //            }
 //            else
 //            {
-//                JOptionPane.showMessageDialog( null, "A data do documento a ser emitido deve estar no intervalo do ano economico", "Aviso", JOptionPane.WARNING_MESSAGE );
+//                util.ui.Mensagem.showMessageDialog( null, "A data do documento a ser emitido deve estar no intervalo do ano economico", "Aviso", JOptionPane.WARNING_MESSAGE );
 //            }
 //        }
 //        else
 //        {
-//            JOptionPane.showMessageDialog( null, "Caro usuário adicione item na tabela", "Aviso", JOptionPane.WARNING_MESSAGE );
+//            util.ui.Mensagem.showMessageDialog( null, "Caro usuário adicione item na tabela", "Aviso", JOptionPane.WARNING_MESSAGE );
 //        }
 //
 //    }
@@ -2253,14 +2253,14 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
                         {
                             if ( estado_critico() )
                             {
-                                JOptionPane.showMessageDialog( null, "O produto: " + produto.getDesignacao() + " precisa de ser actualizado no stock", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+                                util.ui.Mensagem.showMessageDialog( null, "O produto: " + produto.getDesignacao() + " precisa de ser actualizado no stock", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
                             }
                             adicionar_produto();
 
                         }
                         else
                         {
-                            JOptionPane.showMessageDialog( null, "O produto: " + produto.getDesignacao() + " nao pode ser vendido pra esta quantidade", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+                            util.ui.Mensagem.showMessageDialog( null, "O produto: " + produto.getDesignacao() + " nao pode ser vendido pra esta quantidade", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
                         }
 
                     }
@@ -2271,13 +2271,13 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
                 }
                 else
                 {
-                    JOptionPane.showMessageDialog( null, "Impossivel adicionar o produto porque já foi expirado.", "Aviso", JOptionPane.WARNING_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Impossivel adicionar o produto porque já foi expirado.", "Aviso", JOptionPane.WARNING_MESSAGE );
                 }
 
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Por Favor Digite a Quantidade" );
+                util.ui.Mensagem.showMessageDialog( null, "Por Favor Digite a Quantidade" );
             }
 
         }
@@ -2304,7 +2304,7 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
 
                         if ( estado_critico() )
                         {
-                            JOptionPane.showMessageDialog( null, "O produto: " + produto.getDesignacao() + " precisa de ser actualizado no stock", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+                            util.ui.Mensagem.showMessageDialog( null, "O produto: " + produto.getDesignacao() + " precisa de ser actualizado no stock", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
                         }
                         adicionar_produto();
 
@@ -2316,13 +2316,13 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
                 }
                 else
                 {
-                    JOptionPane.showMessageDialog( null, "Impossivel adicionar o produto porque já foi expirado.", "Aviso", JOptionPane.WARNING_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Impossivel adicionar o produto porque já foi expirado.", "Aviso", JOptionPane.WARNING_MESSAGE );
                 }
 
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Por Favor Digite a Quantidade" );
+                util.ui.Mensagem.showMessageDialog( null, "Por Favor Digite a Quantidade" );
             }
 
         }
@@ -2345,7 +2345,7 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
         {
             ex.printStackTrace();
             Logger.getLogger(VendaOficinaUsuarioVisao.class.getName() ).log( Level.SEVERE, null, ex );
-            JOptionPane.showMessageDialog( null, "Não existe produto com este código de barra.", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Não existe produto com este código de barra.", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -2367,13 +2367,13 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
 
                         if ( estado_critico() )
                         {
-                            JOptionPane.showMessageDialog( null, "O produto: " + produto.getDesignacao() + " precisa de ser actualizado no stock", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+                            util.ui.Mensagem.showMessageDialog( null, "O produto: " + produto.getDesignacao() + " precisa de ser actualizado no stock", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
                         }
                         adicionar_produto();
                     }
                     else
                     {
-                        JOptionPane.showMessageDialog( null, "O produto: " + produto.getDesignacao() + " nao pode ser vendido pra esta quantidade", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+                        util.ui.Mensagem.showMessageDialog( null, "O produto: " + produto.getDesignacao() + " nao pode ser vendido pra esta quantidade", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
                     }
 
                 }
@@ -2385,7 +2385,7 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Por Favor Digite a Quantidade" );
+                util.ui.Mensagem.showMessageDialog( null, "Por Favor Digite a Quantidade" );
             }
 
         }
@@ -2433,7 +2433,7 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Nao existe produto/servico relacionado a esta referencia" );
+                util.ui.Mensagem.showMessageDialog( null, "Nao existe produto/servico relacionado a esta referencia" );
             }
 
         }
@@ -2457,7 +2457,7 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
         {
 //            ex.printStackTrace();
             Logger.getLogger(VendaOficinaUsuarioVisao.class.getName() ).log( Level.SEVERE, null, ex );
-            JOptionPane.showMessageDialog( null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -2475,7 +2475,7 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
         {
             ex.printStackTrace();
             Logger.getLogger(VendaOficinaUsuarioVisao.class.getName() ).log( Level.SEVERE, null, ex );
-            JOptionPane.showMessageDialog( null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -2567,7 +2567,7 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
         {
             if ( txtQuatindade.getText().isEmpty() )
             {
-                JOptionPane.showMessageDialog( null, "Não informou a quantidade, por favor informe a quantidade!" );
+                util.ui.Mensagem.showMessageDialog( null, "Não informou a quantidade, por favor informe a quantidade!" );
             }
             else
             {
@@ -2603,7 +2603,7 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
         {
             if ( txtQuatindade.getText().isEmpty() )
             {
-                JOptionPane.showMessageDialog( null, "Não informou a quantidade, por favor informe a quantidade!" );
+                util.ui.Mensagem.showMessageDialog( null, "Não informou a quantidade, por favor informe a quantidade!" );
             }
             else
             {
@@ -2660,14 +2660,14 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
                         {
                             if ( estado_critico() )
                             {
-                                JOptionPane.showMessageDialog( null, "O produto: " + produtoLocal.getDesignacao() + " precisa de ser actualizado no stock", "DVML", JOptionPane.WARNING_MESSAGE );
+                                util.ui.Mensagem.showMessageDialog( null, "O produto: " + produtoLocal.getDesignacao() + " precisa de ser actualizado no stock", "DVML", JOptionPane.WARNING_MESSAGE );
                             }
                             adicionar_produto();
 
                         }
                         else
                         {
-                            JOptionPane.showMessageDialog( null, "O produto: " + produtoLocal.getDesignacao() + " nao pode ser vendido pra esta quantidade", "DVML", JOptionPane.ERROR_MESSAGE );
+                            util.ui.Mensagem.showMessageDialog( null, "O produto: " + produtoLocal.getDesignacao() + " nao pode ser vendido pra esta quantidade", "DVML", JOptionPane.ERROR_MESSAGE );
                         }
 
                     }
@@ -2678,13 +2678,13 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
                 }
                 else
                 {
-                    JOptionPane.showMessageDialog( null, "Produto não pode ser vendido porque foi expirado.", "Aviso", JOptionPane.WARNING_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Produto não pode ser vendido porque foi expirado.", "Aviso", JOptionPane.WARNING_MESSAGE );
                 }
 
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Por Favor Digite a Quantidade" );
+                util.ui.Mensagem.showMessageDialog( null, "Por Favor Digite a Quantidade" );
             }
 
         }
@@ -2724,20 +2724,20 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
 //        if ( getValor_entregue() < CfMethods.parseMoedaFormatada( txtTotal_AOA_liquido.getText() ) && ( getIdDocumento() != DVML.DOC_FACTURA_PROFORMA_PP ) && ( getIdDocumento() != DVML.DOC_FACTURA_FT ) )
         if ( false )
         {
-            JOptionPane.showMessageDialog( null, "O valor entregue tem quer ser maior ou igual ao Total a Pagar", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "O valor entregue tem quer ser maior ou igual ao Total a Pagar", "AVISO", JOptionPane.WARNING_MESSAGE );
 //            txtValorEntregue.requestFocus();
             return true;
         }
 
         if ( cambio == null )
         {
-            JOptionPane.showMessageDialog( null, "Por favor seleccione a moeda", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Por favor seleccione a moeda", "AVISO", JOptionPane.WARNING_MESSAGE );
             return true;
         }
 
         if ( cmbTipoDocumento == null )
         {
-            JOptionPane.showMessageDialog( null, "Por favor seleccione o Tipo de Documento", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Por favor seleccione o Tipo de Documento", "AVISO", JOptionPane.WARNING_MESSAGE );
             return true;
         }
 
@@ -2792,7 +2792,7 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
                 {
 
                     TbProduto produto = (TbProduto) produtosController.findById( getCodigoProduto() );
-                    int opcao = JOptionPane.showConfirmDialog( null, "Desculpe pelo transtorno"
+                    int opcao = util.ui.Mensagem.showConfirmDialog( null, "Desculpe pelo transtorno"
                             + ", o produto " + produto.getDesignacao() + " só é possivel  a " + qtd_aceite + " quantidade(s)" + ", contrariamente de " + qtd + "\n Deseja actualizar(Yes) ou remover da tabela(No) ?" );
 
                     if ( opcao == JOptionPane.YES_OPTION )
@@ -2819,7 +2819,7 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
                 {
                     modelo.removeRow( i );
                     adicionar_preco_quantidade_anitgo();
-                    JOptionPane.showMessageDialog( null, "Desculpe pelo transtorno o produto " + produto_local.getDesignacao() + " já não se encontra disponível no stock", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Desculpe pelo transtorno o produto " + produto_local.getDesignacao() + " já não se encontra disponível no stock", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
                 }
 
             }
@@ -2864,7 +2864,7 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
                                 }
                                 else
                                 {
-                                    // JOptionPane.showMessageDialog(null, "Moeda Estrangeira");
+                                    // util.ui.Mensagem.showMessageDialog(null, "Moeda Estrangeira");
                                     actualizar_moeda( DVML.MOEDA_KWANZA );
                                     salvar_venda_comercial();
 //                                    salvar_venda();
@@ -2882,18 +2882,18 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
                 }
                 else
                 {
-                    JOptionPane.showMessageDialog( null, "O documento não pode ser processado porque possui uma data inferior ao úlimo documento efectuado", "AVISO", JOptionPane.WARNING_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "O documento não pode ser processado porque possui uma data inferior ao úlimo documento efectuado", "AVISO", JOptionPane.WARNING_MESSAGE );
                 }
 
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "A data do documento a ser emitido deve estar no intervalo do ano economico", "Aviso", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "A data do documento a ser emitido deve estar no intervalo do ano economico", "Aviso", JOptionPane.WARNING_MESSAGE );
             }
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Caro usuário adicione item na tabela", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Caro usuário adicione item na tabela", "Aviso", JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -3123,7 +3123,7 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
 
             if ( valor_desconto_geral > total_pagar )
             {
-                JOptionPane.showMessageDialog( null, "O desconto global não pode ser maior que o total à pagar.", "AVISO", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "O desconto global não pode ser maior que o total à pagar.", "AVISO", JOptionPane.WARNING_MESSAGE );
                 //reset desconto global
                 reset_desconto_global();
                 setTotalPagar();
@@ -3535,7 +3535,7 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Atenção\nA quantidade a sair não pode ser igual a zero!" );
+                util.ui.Mensagem.showMessageDialog( null, "Atenção\nA quantidade a sair não pode ser igual a zero!" );
             }
 
             TbProduto findByDesignacao = produtosController.findByDesignacao( cmbProduto.getSelectedItem().toString() );
@@ -3562,7 +3562,7 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "O produto já consta na tabela." );
+            util.ui.Mensagem.showMessageDialog( null, "O produto já consta na tabela." );
             //actuazlizar_quantidade_tabela_formulario( txtQuatindade.getText(), getDesconto_produto( total_deconto ) );
             // actuazlizar_quantidade_tabela_formulario( txtQuatindade.getText(), getDescontoPercentagem() );
         }
@@ -3650,7 +3650,7 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Atenção\nA quantidade a sair não pode ser igual a zero!" );
+                util.ui.Mensagem.showMessageDialog( null, "Atenção\nA quantidade a sair não pode ser igual a zero!" );
             }
 
             TbProduto findByDesignacao = produtosController.findByDesignacao( cmbProduto.getSelectedItem().toString() );
@@ -3677,7 +3677,7 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "O produto já consta na tabela." );
+            util.ui.Mensagem.showMessageDialog( null, "O produto já consta na tabela." );
             //actuazlizar_quantidade_tabela_formulario( txtQuatindade.getText(), getDesconto_produto( total_deconto ) );
             // actuazlizar_quantidade_tabela_formulario( txtQuatindade.getText(), getDescontoPercentagem() );
         }
@@ -3836,7 +3836,7 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
                 vendasController.eliminar( cod_venda );
                 e.printStackTrace();
                 efectuada = false;
-                JOptionPane.showMessageDialog( null, "Falha ao registrar o produto: " + itemVenda.getCodigoProduto().getCodigo() + " na Factura" );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar o produto: " + itemVenda.getCodigoProduto().getCodigo() + " na Factura" );
                 DocumentosController.rollback( conexaoTransaction );
                 conexaoTransaction.close();
                 return;
@@ -3852,12 +3852,12 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
                 {
                     DocumentosController.rollback( conexaoTransaction );
                     conexaoTransaction.close();
-                    JOptionPane.showMessageDialog( null, "Falha ao registrar a forma de pagamento.", "Falha", JOptionPane.WARNING_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar a forma de pagamento.", "Falha", JOptionPane.WARNING_MESSAGE );
                     return;
                 }
             }
 
-            JOptionPane.showMessageDialog( null, "Factura efectuada com sucesso!.." );
+            util.ui.Mensagem.showMessageDialog( null, "Factura efectuada com sucesso!.." );
             DocumentosController.commit( conexaoTransaction );
 
             List<TbProduto> lista_produto_isentos = new ArrayList<>();
@@ -4321,7 +4321,7 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Impossivel Remover Produtos na Tabela!...." );
+            util.ui.Mensagem.showMessageDialog( null, "Impossivel Remover Produtos na Tabela!...." );
         }
 
     }
@@ -4521,7 +4521,7 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
         {
             System.err.println( "STATUS: falha ao actualizar a factura" );
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
             DocumentosController.rollback( conexaoTransaction );
             conexaoTransaction.close();
         }
@@ -4651,7 +4651,7 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
         else
         {
             sql = "SELECT preco FROM tb_produto WHERE( codigo = " + codProduto + ")";
-            JOptionPane.showMessageDialog( null, "O produto provavelmente nao é estocavel!..." );
+            util.ui.Mensagem.showMessageDialog( null, "O produto provavelmente nao é estocavel!..." );
         }
         ResultSet rs = conexao.executeQuery( sql );
 
@@ -5039,7 +5039,7 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
                 }
                 else if ( ck_A7.isSelected() || ck_simplificada.isSelected() || ck_S_A6.isSelected() )
                 {
-//                    JOptionPane.showMessageDialog( null, "Atenção, selecione outro formato pra venda a crédito!" );
+//                    util.ui.Mensagem.showMessageDialog( null, "Atenção, selecione outro formato pra venda a crédito!" );
                     ck_A4.setSelected( true );
                 }
                 else
@@ -5290,11 +5290,11 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
 //        //comparar as datas
 //        if ( MetodosUtil.maior_data_1_data_2( data_documento, data_sistema ) )
 //        {
-//            JOptionPane.showMessageDialog( null, "Após essa emissão, não poderá ser emitido um novo documento\n "
+//            util.ui.Mensagem.showMessageDialog( null, "Após essa emissão, não poderá ser emitido um novo documento\n "
 //                    + "com a data actual ou anterior, dentro da mesma série.",
 //                    "AVISO", JOptionPane.WARNING_MESSAGE );
 //
-//            this.aviso_continuar_documento = JOptionPane.showConfirmDialog( null, "Ainda assim deseja continuar com a operação ?" )
+//            this.aviso_continuar_documento = util.ui.Mensagem.showConfirmDialog( null, "Ainda assim deseja continuar com a operação ?" )
 //                    == JOptionPane.YES_OPTION;
 //
 //        }
@@ -5314,11 +5314,11 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
         //comparar as datas
         if ( MetodosUtil.maior_data_1_data_2( data_documento, data_sistema ) )
         {
-            JOptionPane.showMessageDialog( null, "Após essa emissão, não poderá ser emitido um novo documento\n "
+            util.ui.Mensagem.showMessageDialog( null, "Após essa emissão, não poderá ser emitido um novo documento\n "
                     + "com a data actual ou anterior, dentro da mesma série.",
                     "AVISO", JOptionPane.WARNING_MESSAGE );
 
-            aviso_continuar_documento = JOptionPane.showConfirmDialog( null, "Ainda assim deseja continuar com a operação ?" )
+            aviso_continuar_documento = util.ui.Mensagem.showConfirmDialog( null, "Ainda assim deseja continuar com a operação ?" )
                     == JOptionPane.YES_OPTION;
 
         }
@@ -5645,7 +5645,7 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
         catch ( Exception e )
         {
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Não existe cliente com código" );
+            util.ui.Mensagem.showMessageDialog( null, "Não existe cliente com código" );
             cmbCliente.setSelectedItem( "Consumidor Final" );
         }
         txtCodClientePesquisa.setText( "" );
@@ -5666,7 +5666,7 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
         catch ( Exception e )
         {
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Não existe cliente com código" );
+            util.ui.Mensagem.showMessageDialog( null, "Não existe cliente com código" );
             cmbCliente.setSelectedItem( "Consumidor Final" );
         }
         txtNifClientePesquisa.setText( "" );
@@ -6152,7 +6152,7 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
         if ( cmbCliente.getSelectedItem().equals( "--Seleccione o Cliente--" ) )
         {
 
-            JOptionPane.showMessageDialog( null, "Por favor, Seleccione ou Digite o nome do Cliente!" );
+            util.ui.Mensagem.showMessageDialog( null, "Por favor, Seleccione ou Digite o nome do Cliente!" );
             txtIniciaisCliente.requestFocus();
             txtIniciaisCliente.setBackground( Color.YELLOW );
             return false;
@@ -6171,7 +6171,7 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
 //String rodar_camando = "cmd /c mysqldump --single-transaction=TRUE -uroot -pDoV90x?# --dump-date --triggers --add-drop-database  --routines --skip-quote-names --compact --skip-opt --skip-set-charset --hex-blob --add-locks --disable-keys --lock-tables  --databases kitanda_db > \"..\\BD_BACKUP\\_database_backup_" + data + ".sql\"";
         Process rodarComandoWindows = rodarComandoWindows( rodar_camando, true );
 
-//        JOptionPane.showMessageDialog ( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
+//        util.ui.Mensagem.showMessageDialog( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
         System.err.println( "Backup realizado com sucesso! " );
 
     }
@@ -6235,7 +6235,7 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
     {
         System.out.println( "Cheguei aqui..." );
         table.setValueAt( 1, linha_actual, columnValue );
-        JOptionPane.showMessageDialog( null, msg );
+        util.ui.Mensagem.showMessageDialog( null, msg );
         table.clearSelection();
     }
 

@@ -340,7 +340,7 @@ public final class TicketCozinha {
     }
 
     private static void aviso(String msg) {
-        SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(null, msg, "Talão da cozinha", JOptionPane.WARNING_MESSAGE));
+        SwingUtilities.invokeLater(() -> util.ui.Mensagem.showMessageDialog(null, msg, "Talão da cozinha", JOptionPane.WARNING_MESSAGE));
     }
 
     private static void erro(Throwable e) {

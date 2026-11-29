@@ -556,18 +556,18 @@ public class FaltaVisao extends javax.swing.JFrame
     
     private void procedimento_elimniar()
     {
-        if ( JOptionPane.YES_OPTION == JOptionPane.showConfirmDialog( null, "Tens a Plena Certeza que Pretendes Eliminar Falta ?  " ) )
+        if ( JOptionPane.YES_OPTION == util.ui.Mensagem.showConfirmDialog( null, "Tens a Plena Certeza que Pretendes Eliminar Falta ?  " ) )
         {
             try
             {
                 eliminar_falta();
                 busca_falta( getIdFuncionario() );
                 limpar();
-                JOptionPane.showMessageDialog( null, "Registro Eliminado com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Registro Eliminado com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
             }
             catch ( HeadlessException e )
             {
-                JOptionPane.showMessageDialog( null, "Falha ao Eliminar o Falta", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao Eliminar o Falta", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
             }
             
         }

@@ -1004,13 +1004,13 @@ public class PrevioAvisoVisao extends javax.swing.JFrame
 //                actualizarDatas();
                 limpar();
 //                busca_pedido_ferias();
-                JOptionPane.showMessageDialog( null, "Contrato Renovado Com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Contrato Renovado Com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
            
                 new PrevioAviso(idRecibo );
             }
             catch ( Exception e )
             {
-                JOptionPane.showMessageDialog( null, "Falha ao Renovar Contrato", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao Renovar Contrato", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
             }
             
         }
@@ -1030,13 +1030,13 @@ public class PrevioAvisoVisao extends javax.swing.JFrame
 //                actualizarDatas();
                 limpar();
 //                busca_pedido_ferias();
-                JOptionPane.showMessageDialog( null, "Prévio Aviso Efectuado Com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Prévio Aviso Efectuado Com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
                 new RelatorioPrevioAviso(idRecibo );
             
             }
             catch ( Exception e )
             {
-                JOptionPane.showMessageDialog( null, "Falha ao Registrar o Prévio Aviso", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao Registrar o Prévio Aviso", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
             }
             
 //        }
@@ -1057,14 +1057,14 @@ public class PrevioAvisoVisao extends javax.swing.JFrame
                         this.funcionarioDao.edit(funcionario);
                         //actualizar();
                         limpar();
-                        JOptionPane.showMessageDialog(null, "Dados alterados com sucesso!...");
+                        util.ui.Mensagem.showMessageDialog(null, "Dados alterados com sucesso!...");
 
                 } catch (Exception e) {
                     e.printStackTrace();
-                    JOptionPane.showMessageDialog(null, "Erro ao alterar o funcionário", DVML.DVML_COMECIAL_LDA, JOptionPane.ERROR_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Erro ao alterar o funcionário", DVML.DVML_COMECIAL_LDA, JOptionPane.ERROR_MESSAGE);
                 }
 
-             //}else   JOptionPane.showMessageDialog(null, "Este funcionário não existe, impossivel alterar", DVML.DVML_COMECIAL_LDA, JOptionPane.WARNING_MESSAGE);
+             //}else   util.ui.Mensagem.showMessageDialog(null, "Este funcionário não existe, impossivel alterar", DVML.DVML_COMECIAL_LDA, JOptionPane.WARNING_MESSAGE);
             
         }
         
@@ -1084,7 +1084,7 @@ public class PrevioAvisoVisao extends javax.swing.JFrame
     
 //    private void procedimento_elimniar()
 //    {
-//        if ( JOptionPane.YES_OPTION == JOptionPane.showConfirmDialog( null, "Tens a Plena Certeza que Pretendes Eliminar Falta ?  " ) )
+//        if ( JOptionPane.YES_OPTION == util.ui.Mensagem.showConfirmDialog( null, "Tens a Plena Certeza que Pretendes Eliminar Falta ?  " ) )
 //        {
 //            try
 //            {
@@ -1093,11 +1093,11 @@ public class PrevioAvisoVisao extends javax.swing.JFrame
 //                eliminar_pedido_feria();
 //                busca_pedido_ferias();
 //                limpar();
-//                JOptionPane.showMessageDialog( null, "Registro Eliminado com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+//                util.ui.Mensagem.showMessageDialog( null, "Registro Eliminado com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
 //            }
 //            catch ( Exception e )
 //            {
-//                JOptionPane.showMessageDialog( null, "Falha ao Eliminar o Falta", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+//                util.ui.Mensagem.showMessageDialog( null, "Falha ao Eliminar o Falta", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
 //            }
 //            
 //        }
@@ -1279,12 +1279,12 @@ public class PrevioAvisoVisao extends javax.swing.JFrame
         
         if ( dcDataInicioContrato.getCalendar() == null )
         {
-            JOptionPane.showMessageDialog( null, "Caro usuário seleccione a data de começo.", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Caro usuário seleccione a data de começo.", "Aviso", JOptionPane.WARNING_MESSAGE );
             return false;
         }
         else if ( dcDataFimContrato.getCalendar() == null )
         {
-            JOptionPane.showMessageDialog( null, "Caro usuário seleccione a data de termino.", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Caro usuário seleccione a data de termino.", "Aviso", JOptionPane.WARNING_MESSAGE );
             return false;
         }
         

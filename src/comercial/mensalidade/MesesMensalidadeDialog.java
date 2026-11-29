@@ -140,7 +140,7 @@ public class MesesMensalidadeDialog extends JDialog {
             try {
                 meses.addAll(Mensalidades.meses(conexao.getConnectionAtiva(), contrato));
             } catch (Exception e) {
-                JOptionPane.showMessageDialog(null, "Erro ao carregar os meses: " + e.getMessage());
+                util.ui.Mensagem.showMessageDialog(null, "Erro ao carregar os meses: " + e.getMessage());
             }
         }
         noCarrinho.addAll(Mensalidades.noCarrinho(produtoId));
@@ -472,14 +472,14 @@ public class MesesMensalidadeDialog extends JDialog {
      */
     static String autorizarReducao(java.awt.Component pai) {
         if (!util.ui.SoAdministrador.administrador()) {
-            JOptionPane.showMessageDialog(pai, "Só um administrador pode reduzir ou perdoar multas.\n"
+            util.ui.Mensagem.showMessageDialog(pai, "Só um administrador pode reduzir ou perdoar multas.\n"
                     + "Volte a pôr o valor calculado ou peça a um administrador.", "Multas", JOptionPane.WARNING_MESSAGE);
             return null;
         }
         String motivo = JOptionPane.showInputDialog(pai, "Motivo da redução / perdão da multa:", "Multas",
                 JOptionPane.QUESTION_MESSAGE);
         if (motivo == null || motivo.trim().isEmpty()) {
-            JOptionPane.showMessageDialog(pai, "Indique o motivo (fica registado com a multa).", "Multas", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(pai, "Indique o motivo (fica registado com a multa).", "Multas", JOptionPane.WARNING_MESSAGE);
             return null;
         }
         return motivo.trim();

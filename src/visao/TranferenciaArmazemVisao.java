@@ -776,7 +776,7 @@ public class TranferenciaArmazemVisao extends javax.swing.JFrame implements Runn
 
             return true;
         }
-        JOptionPane.showMessageDialog(null, "Adiciona itens na tabela caro usuário", "AVISO", JOptionPane.WARNING_MESSAGE);
+        util.ui.Mensagem.showMessageDialog(null, "Adiciona itens na tabela caro usuário", "AVISO", JOptionPane.WARNING_MESSAGE);
         return false;
 
     }
@@ -855,7 +855,7 @@ public class TranferenciaArmazemVisao extends javax.swing.JFrame implements Runn
 
         } catch (Exception ex) {
             Logger.getLogger(VendaUsuarioVisao.class.getName()).log(Level.SEVERE, null, ex);
-            JOptionPane.showMessageDialog(null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
         }
 
     }
@@ -918,7 +918,7 @@ public class TranferenciaArmazemVisao extends javax.swing.JFrame implements Runn
 
     public static boolean validar_zero() {
         if (Double.parseDouble(txtQtdTransferir.getText()) == 0) {
-            JOptionPane.showMessageDialog(null, "Atenção\nA quantidade a sair não pode ser igual a zero!");
+            util.ui.Mensagem.showMessageDialog(null, "Atenção\nA quantidade a sair não pode ser igual a zero!");
 
             return false;
         }
@@ -933,7 +933,7 @@ public class TranferenciaArmazemVisao extends javax.swing.JFrame implements Runn
 
     public static boolean validar_zero_qtd_preco() {
         if (Double.parseDouble(txtQtdTransferir.getText()) == 0) {
-            JOptionPane.showMessageDialog(null, "Atenção\nA quantidade a entrar não pode ser igual a zero!");
+            util.ui.Mensagem.showMessageDialog(null, "Atenção\nA quantidade a entrar não pode ser igual a zero!");
 
             return false;
         }
@@ -966,7 +966,7 @@ public class TranferenciaArmazemVisao extends javax.swing.JFrame implements Runn
 
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, e.getMessage(), "Falha ao efectuar a tranferencia.", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, e.getMessage(), "Falha ao efectuar a tranferencia.", JOptionPane.ERROR_MESSAGE);
             DocumentoDao.rollBackTransaction(conexaoTransacao);
             conexaoTransacao.close();
 
@@ -1221,7 +1221,7 @@ public class TranferenciaArmazemVisao extends javax.swing.JFrame implements Runn
 //        if ( efectuada )
 //        {
 //            esvaziar_tabela();
-//            JOptionPane.showMessageDialog( null, "Transferencia efectuada com sucesso." );
+//            util.ui.Mensagem.showMessageDialog( null, "Transferencia efectuada com sucesso." );
 //            HashMap hashMap = new HashMap();
 //            System.out.println( "ID_TRANSFERENCIA(1): " + lastTransferencia );
 //            System.out.println( "ID_TRANSFERENCIA(2): " + transferencia.getPkTransferenciaArmazem() );
@@ -1239,7 +1239,7 @@ public class TranferenciaArmazemVisao extends javax.swing.JFrame implements Runn
 //        }
         if (efectuada) {
             esvaziar_tabela();
-            JOptionPane.showMessageDialog(null, "Transferencia efectuada com sucesso.");
+            util.ui.Mensagem.showMessageDialog(null, "Transferencia efectuada com sucesso.");
             HashMap hashMap = new HashMap();
             System.out.println("ID_TRANSFERENCIA(1): " + lastTransferencia);
             System.out.println("ID_TRANSFERENCIA(2): " + transferencia.getPkTransferenciaArmazem());
@@ -1280,7 +1280,7 @@ public class TranferenciaArmazemVisao extends javax.swing.JFrame implements Runn
 //        {
 //            //  ex.printStackTrace();
 //            Logger.getLogger( TranferenciaArmazemVisao.class.getName() ).log( Level.SEVERE, null, ex );
-//            JOptionPane.showMessageDialog( null, "Este produto não existe no armazém " + cmbArmazemOrigem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+//            util.ui.Mensagem.showMessageDialog( null, "Este produto não existe no armazém " + cmbArmazemOrigem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
 //        }
 //
 //    }
@@ -1299,7 +1299,7 @@ public class TranferenciaArmazemVisao extends javax.swing.JFrame implements Runn
 
         if (qtd > qtdExistenteOrigem) {
 
-            JOptionPane.showMessageDialog(null, "A qtd a transferir nao poder ser maior do que existente", "Aviso", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "A qtd a transferir nao poder ser maior do que existente", "Aviso", JOptionPane.WARNING_MESSAGE);
             return false;
         }
 
@@ -1325,7 +1325,7 @@ public class TranferenciaArmazemVisao extends javax.swing.JFrame implements Runn
 
         if (qtd > qtdExistenteOrigem) {
 
-            JOptionPane.showMessageDialog(null, "A qtd a transferir nao poder ser maior do que existente", "Aviso", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "A qtd a transferir nao poder ser maior do que existente", "Aviso", JOptionPane.WARNING_MESSAGE);
             return false;
         }
 
@@ -1336,7 +1336,7 @@ public class TranferenciaArmazemVisao extends javax.swing.JFrame implements Runn
             if (TransferenciaLoteArmazem.temLotes(cn, produto.getCodigo(), origem)) {
                 double disponivel = TransferenciaLoteArmazem.disponivel(cn, produto.getCodigo(), origem);
                 if (qtd > disponivel) {
-                    JOptionPane.showMessageDialog(null,
+                    util.ui.Mensagem.showMessageDialog(null,
                             "Só existem " + disponivel + " unidade(s) em lotes activos e dentro da validade "
                             + "no armazém de origem.\nNão é possível transferir " + qtd + ".",
                             "Lotes / stock", JOptionPane.WARNING_MESSAGE);
@@ -1345,7 +1345,7 @@ public class TranferenciaArmazemVisao extends javax.swing.JFrame implements Runn
             }
         } catch (SQLException ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Erro ao verificar os lotes: " + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Erro ao verificar os lotes: " + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
             return false;
         }
 
@@ -1502,7 +1502,7 @@ public class TranferenciaArmazemVisao extends javax.swing.JFrame implements Runn
 
         if (efectuada) {
             esvaziar_tabela();
-            JOptionPane.showMessageDialog(null, "Transferencia efectuada com sucesso."
+            util.ui.Mensagem.showMessageDialog(null, "Transferencia efectuada com sucesso."
                     + (avisoLotes.length() > 0 ? "\n\nATENÇÃO (lotes):" + avisoLotes : ""));
             HashMap hashMap = new HashMap();
             System.out.println("ID_TRANSFERENCIA(1): " + lastTransferencia);
@@ -1517,7 +1517,7 @@ public class TranferenciaArmazemVisao extends javax.swing.JFrame implements Runn
             DocumentoDao.rollBackTransaction(conexaoTransacao);
             conexaoTransacao.close();
             // LOTE: o utilizador passa a saber porque falhou
-            JOptionPane.showMessageDialog(null,
+            util.ui.Mensagem.showMessageDialog(null,
                     "A transferência não foi efectuada.\n" + (erroTransferencia == null ? "" : erroTransferencia),
                     "Falha", JOptionPane.ERROR_MESSAGE);
         }

@@ -499,7 +499,7 @@ public class UsuarioVisao extends javax.swing.JFrame
             if (!usuariosController.existeUsuario(txtNome.getText(), txtTelefone.getText(), BDConexao.getConexao())) {
                 operacao(1, "SALVOS", "SALVAR");
             } else {
-                JOptionPane.showMessageDialog(
+                util.ui.Mensagem.showMessageDialog(
                         null,
                         "Atenção\nEste Usuário já foi cadastrado no Sistema!",
                         "AVISO",
@@ -530,11 +530,11 @@ public class UsuarioVisao extends javax.swing.JFrame
 
         if ( new UsuariosController( conexao ).actualizar( usuarioLocal ) )
         {
-            JOptionPane.showMessageDialog( null, "Status Actualizado com Sucesso!..." );
+            util.ui.Mensagem.showMessageDialog( null, "Status Actualizado com Sucesso!..." );
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Falha ao actualizar o Status!...", "ERRO", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao actualizar o Status!...", "ERRO", JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -566,7 +566,7 @@ public class UsuarioVisao extends javax.swing.JFrame
 
     private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
 
-        int resposta = JOptionPane.showConfirmDialog( null, "TENS A CERTEZA QUE PRETENDES ELIMINAR ESTE O USUARIO: " + getNome() );
+        int resposta = util.ui.Mensagem.showConfirmDialog( null, "TENS A CERTEZA QUE PRETENDES ELIMINAR ESTE O USUARIO: " + getNome() );
 
         if ( resposta == JOptionPane.YES_OPTION )
         {
@@ -752,7 +752,7 @@ public class UsuarioVisao extends javax.swing.JFrame
             txtNome.setBackground( backGround );
             txtNome.setForeground( foreGround );
             txtNome.setCaretColor( caretColor );
-            JOptionPane.showMessageDialog( null, "Pf. Preêncha o campo Nome: " );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. Preêncha o campo Nome: " );
             return true;
         }
         else if ( getTelefone().equals( "" ) )
@@ -761,7 +761,7 @@ public class UsuarioVisao extends javax.swing.JFrame
             txtTelefone.setBackground( backGround );
             txtTelefone.setForeground( foreGround );
             txtTelefone.setCaretColor( caretColor );
-            JOptionPane.showMessageDialog( null, "Pf. Preêncha o Campo Sobre Telefone: " );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. Preêncha o Campo Sobre Telefone: " );
             return true;
         }
         else if ( getEmail().equals( "" ) )
@@ -770,7 +770,7 @@ public class UsuarioVisao extends javax.swing.JFrame
             txtEmail.setBackground( backGround );
             txtEmail.setForeground( foreGround );
             txtEmail.setCaretColor( caretColor );
-            JOptionPane.showMessageDialog( null, "Pf. Preêncha o Campo Sobre Email: " );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. Preêncha o Campo Sobre Email: " );
             return true;
 
         }
@@ -780,7 +780,7 @@ public class UsuarioVisao extends javax.swing.JFrame
             txtUserName.setBackground( backGround );
             txtUserName.setForeground( foreGround );
             txtUserName.setCaretColor( caretColor );
-            JOptionPane.showMessageDialog( null, "Pf. Preêncha o Campo Sobre UserName: " );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. Preêncha o Campo Sobre UserName: " );
             return true;
 
         }
@@ -815,13 +815,13 @@ public class UsuarioVisao extends javax.swing.JFrame
                     System.err.println( "tbUsuario: " + tbUsuario );
                     if ( tbUsuario != null )
                     {
-                        JOptionPane.showMessageDialog( null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!..." );
+                        util.ui.Mensagem.showMessageDialog( null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!..." );
                         limpar();
                     }
                     else
                     {
                         System.err.println( "#1 operacao != 3 tbUsuario: " + tbUsuario );
-                        JOptionPane.showMessageDialog( null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE );
+                        util.ui.Mensagem.showMessageDialog( null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE );
                     }
 
                 }
@@ -830,13 +830,13 @@ public class UsuarioVisao extends javax.swing.JFrame
             {
                 if ( usuariosController.operacao( operacao, usuarioModelo ) )
                 {
-                    JOptionPane.showMessageDialog( null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!..." );
+                    util.ui.Mensagem.showMessageDialog( null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!..." );
                     limpar();
                 }
                 else
                 {
                     System.err.println( "#1 else tbUsuario: " + tbUsuario );
-                    JOptionPane.showMessageDialog( null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE );
                 }
             }
 
@@ -1009,19 +1009,19 @@ public class UsuarioVisao extends javax.swing.JFrame
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Nao Existem Usuarios Para essa Listagen!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Nao Existem Usuarios Para essa Listagen!..." );
             }
         }
         catch ( JRException jex )
         {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR OS USUARIOS!..." );
+            util.ui.Mensagem.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR OS USUARIOS!..." );
         }
         catch ( Exception ex )
         {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog( null, "ERRO AO TENTAR OS USUARIOS!..." );
+            util.ui.Mensagem.showMessageDialog( null, "ERRO AO TENTAR OS USUARIOS!..." );
         }
     }
 

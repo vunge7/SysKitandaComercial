@@ -65,15 +65,15 @@ public class ListarTodasVendasCredito {
 
                 jasperViewer.setVisible(true);
             } else {
-                JOptionPane.showMessageDialog(null, "Nao Existe nenhum credito paara essa Listagen!...");
+                util.ui.Mensagem.showMessageDialog(null, "Nao Existe nenhum credito paara essa Listagen!...");
             }
         } catch (JRException jex) {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR CREDITOS!...");
+            util.ui.Mensagem.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR CREDITOS!...");
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "ERRO AO TENTAR OS CREDITOS!...");
+            util.ui.Mensagem.showMessageDialog(null, "ERRO AO TENTAR OS CREDITOS!...");
         }
     }
     

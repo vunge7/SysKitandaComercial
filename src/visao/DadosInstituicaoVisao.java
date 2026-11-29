@@ -1012,7 +1012,7 @@ public class DadosInstituicaoVisao extends javax.swing.JDialog
     {
         if ( txtNome.getText().trim().isEmpty() )
         {
-            JOptionPane.showMessageDialog( this, "Indique o nome da empresa.", "Dados da Empresa", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( this, "Indique o nome da empresa.", "Dados da Empresa", JOptionPane.WARNING_MESSAGE );
             txtNome.requestFocusInWindow();
             return;
         }
@@ -1033,7 +1033,7 @@ public class DadosInstituicaoVisao extends javax.swing.JDialog
         String valorBD = aceites.isEmpty() ? negocio : Tema.valorAceite( aceites, negocio );
         if ( valorBD == null )
         {
-            JOptionPane.showMessageDialog( this, "A base de dados ainda não aceita o negócio \"" + negocio + "\".\n"
+            util.ui.Mensagem.showMessageDialog( this, "A base de dados ainda não aceita o negócio \"" + negocio + "\".\n"
                     + "Peça ao administrador da base de dados para actualizar a coluna tb_dados_instituicao.negocio.",
                     "Dados da Empresa", JOptionPane.WARNING_MESSAGE );
             return;
@@ -1090,7 +1090,7 @@ public class DadosInstituicaoVisao extends javax.swing.JDialog
             // cores e desenhos do negócio já nas janelas que se abrirem a seguir
             Tema.aplicar( valorBD );
             negocioInicial = valorBD;
-            JOptionPane.showMessageDialog( this, mudouNegocio
+            util.ui.Mensagem.showMessageDialog( this, mudouNegocio
                     ? "Dados actualizados com sucesso.\n\nO negócio passou a \"" + valorBD + "\": as novas cores e ícones "
                     + "aplicam-se às janelas que abrir a partir de agora;\no menu principal do negócio aparece na próxima entrada no sistema."
                     : "Dados actualizados com sucesso." , "Dados da Empresa", JOptionPane.INFORMATION_MESSAGE );
@@ -1098,7 +1098,7 @@ public class DadosInstituicaoVisao extends javax.swing.JDialog
         catch ( Exception e )
         {
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Falha ao tentar actualizar os dados", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao tentar actualizar os dados", "AVISO", JOptionPane.WARNING_MESSAGE );
 
         }
 

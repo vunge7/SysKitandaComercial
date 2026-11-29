@@ -278,7 +278,7 @@ public class FrontOfficeVisao extends javax.swing.JFrame
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Caro usuario seleccione o armazem." );
+            util.ui.Mensagem.showMessageDialog( null, "Caro usuario seleccione o armazem." );
         }
     }//GEN-LAST:event_btnVendasPontuaisActionPerformed
 
@@ -291,7 +291,7 @@ public class FrontOfficeVisao extends javax.swing.JFrame
         }
         else
         {
-            JOptionPane.showMessageDialog(null, "Caro usuario seleccione o armazem." );
+            util.ui.Mensagem.showMessageDialog(null, "Caro usuario seleccione o armazem." );
         }
 
     }//GEN-LAST:event_btnGestaoMesasActionPerformed
@@ -307,7 +307,7 @@ public class FrontOfficeVisao extends javax.swing.JFrame
         }
         else
         {
-            JOptionPane.showMessageDialog(null, "Caro usuario seleccione o armazem." );
+            util.ui.Mensagem.showMessageDialog(null, "Caro usuario seleccione o armazem." );
         }
     }//GEN-LAST:event_btnVendasExpressoActionPerformed
 
@@ -443,7 +443,7 @@ public class FrontOfficeVisao extends javax.swing.JFrame
 //String rodar_camando = "cmd /c mysqldump --single-transaction=TRUE -uroot -pDoV90x?# --dump-date --triggers --add-drop-database  --routines --skip-quote-names --compact --skip-opt --skip-set-charset --hex-blob --add-locks --disable-keys --lock-tables  --databases kitanda_db > \"..\\BD_BACKUP\\_database_backup_" + data + ".sql\"";
         Process rodarComandoWindows = rodarComandoWindows( rodar_camando, true );
 
-//        JOptionPane.showMessageDialog ( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
+//        util.ui.Mensagem.showMessageDialog( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
         System.err.println( "Backup realizado com sucesso! " );
 
     }

@@ -1086,7 +1086,7 @@ public class FormaPagamentoGoldVisao extends javax.swing.JDialog
         {
 
             txtCartao.setText( "" );
-            JOptionPane.showMessageDialog( null, "Valor excedido para o cartão.", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Valor excedido para o cartão.", "Aviso", JOptionPane.WARNING_MESSAGE );
         }
 
         System.out.println( "valor em falta: " + valorEmFalta );
@@ -1119,7 +1119,7 @@ public class FormaPagamentoGoldVisao extends javax.swing.JDialog
         else
         {
             txtTransferencia.setText( "" );
-            JOptionPane.showMessageDialog( null, "Valor excedido para a transferência.", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Valor excedido para a transferência.", "Aviso", JOptionPane.WARNING_MESSAGE );
         }
 
         setTroco();
@@ -1145,7 +1145,7 @@ public class FormaPagamentoGoldVisao extends javax.swing.JDialog
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Valor entregue inferior ao total geral.", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Valor entregue inferior ao total geral.", "Aviso", JOptionPane.WARNING_MESSAGE );
         }
 
     }

@@ -537,11 +537,11 @@ public class RootVisao extends javax.swing.JFrame {
     {//GEN-HEADEREND:event_btnEsvaziaBDActionPerformed
         // TODO add your handling code here:
         fazerBackupAgora();
-        if (JOptionPane.showConfirmDialog(null, "Caro administrador, este processo é puramente irreversível, deseja continuar?") == JOptionPane.YES_OPTION) {
+        if (util.ui.Mensagem.showConfirmDialog(null, "Caro administrador, este processo é puramente irreversível, deseja continuar?") == JOptionPane.YES_OPTION) {
             if (MetodosUtil.esvaziaBaseDados(conexao)) {
-                JOptionPane.showMessageDialog(null, "Banco de dados esvaziado com sucesso!...");
+                util.ui.Mensagem.showMessageDialog(null, "Banco de dados esvaziado com sucesso!...");
             } else {
-                JOptionPane.showMessageDialog(null, "Falha ao esvaziar o banco de dados", "Falha", JOptionPane.ERROR_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Falha ao esvaziar o banco de dados", "Falha", JOptionPane.ERROR_MESSAGE);
             }
         }
 
@@ -741,7 +741,7 @@ public class RootVisao extends javax.swing.JFrame {
             MetodosUtil.actualizar_cont_venda(0, conexao);
 
         } else {
-            JOptionPane.showMessageDialog(null, "Falha: Ja existe uma abertura para a contagem para este dia", "FALHA", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Falha: Ja existe uma abertura para a contagem para este dia", "FALHA", JOptionPane.ERROR_MESSAGE);
         }
 
         alterar_status_botao();
@@ -752,18 +752,18 @@ public class RootVisao extends javax.swing.JFrame {
         System.err.println(" CONT: " + MetodosUtil.getContVenda(conexao));
         if (MetodosUtil.getContVenda(conexao) == 0) {
 
-            int opcao = JOptionPane.showConfirmDialog(null, "Caro Usuario: " + usuarioDao.findTbUsuario(pk_user).getNome() + " "
+            int opcao = util.ui.Mensagem.showConfirmDialog(null, "Caro Usuario: " + usuarioDao.findTbUsuario(pk_user).getNome() + " "
                     + usuarioDao.findTbUsuario(pk_user).getSobreNome() + "\n" + "Tens a plena certeza que pretendes abrir a contagem das vendas ?");
             if (opcao == JOptionPane.YES_OPTION) {
                 MetodosUtil.actualizar_cont_venda(0, conexao);
                 button.setEnabled(false);
-                JOptionPane.showMessageDialog(null, "Abertura efectuada com sucesso.", DVML.DVML_COMECIAL_LDA, JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Abertura efectuada com sucesso.", DVML.DVML_COMECIAL_LDA, JOptionPane.WARNING_MESSAGE);
             } else if (opcao == JOptionPane.NO_OPTION) {
-                JOptionPane.showMessageDialog(null, "Abertura cancelada", DVML.DVML_COMECIAL_LDA, JOptionPane.INFORMATION_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Abertura cancelada", DVML.DVML_COMECIAL_LDA, JOptionPane.INFORMATION_MESSAGE);
             }
 
         } else {
-            JOptionPane.showMessageDialog(null, "Falha: Ja existe uma abertura para a contagem para este dia", "FALHA", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Falha: Ja existe uma abertura para a contagem para este dia", "FALHA", JOptionPane.ERROR_MESSAGE);
         }
 
     }
@@ -773,15 +773,15 @@ public class RootVisao extends javax.swing.JFrame {
         System.err.println(" CONT: " + MetodosUtil.getContVenda(conexao));
         //if( MetodosUtil.getContVenda(conexao) == 0 ){
 
-//                    int opcao = JOptionPane.showConfirmDialog(null, "Caro Usuario: "  +usuarioDao.findTbUsuario(pk_user).getNome() + " " 
+//                    int opcao = util.ui.Mensagem.showConfirmDialog(null, "Caro Usuario: "  +usuarioDao.findTbUsuario(pk_user).getNome() + " " 
 //                            +usuarioDao.findTbUsuario(pk_user).getSobreNome() +"\n" +"Tens a plena certeza que pretendes fechar a contagem das vendas ?");
 //                    if(  opcao == JOptionPane.YES_OPTION ){
         MetodosUtil.actualizar_cont_venda(-1, conexao);
 //                    }else if(opcao == JOptionPane.NO_OPTION){
-//                            JOptionPane.showMessageDialog(null, "Fecho cancelado", DVML.DVML_COMECIAL_LDA, JOptionPane.INFORMATION_MESSAGE);
+//                            util.ui.Mensagem.showMessageDialog(null, "Fecho cancelado", DVML.DVML_COMECIAL_LDA, JOptionPane.INFORMATION_MESSAGE);
 //                    }
 
-        // }else JOptionPane.showMessageDialog(null, "Falha: Ja existe o feicho", "FALHA", JOptionPane.ERROR_MESSAGE);
+        // }else util.ui.Mensagem.showMessageDialog(null, "Falha: Ja existe o feicho", "FALHA", JOptionPane.ERROR_MESSAGE);
         alterar_status_botao();
     }
 
@@ -790,16 +790,16 @@ public class RootVisao extends javax.swing.JFrame {
         System.err.println(" CONT: " + MetodosUtil.getContVenda(conexao));
         //if( MetodosUtil.getContVenda(conexao) == 0 ){
 
-        int opcao = JOptionPane.showConfirmDialog(null, "Caro Usuario: " + usuarioDao.findTbUsuario(pk_user).getNome() + " "
+        int opcao = util.ui.Mensagem.showConfirmDialog(null, "Caro Usuario: " + usuarioDao.findTbUsuario(pk_user).getNome() + " "
                 + usuarioDao.findTbUsuario(pk_user).getSobreNome() + "\n" + "Tens a plena certeza que pretendes fechar a contagem das vendas ?");
         if (opcao == JOptionPane.YES_OPTION) {
             MetodosUtil.actualizar_cont_venda(-1, conexao);
             button.setEnabled(false);
         } else if (opcao == JOptionPane.NO_OPTION) {
-            JOptionPane.showMessageDialog(null, "Fecho cancelado", DVML.DVML_COMECIAL_LDA, JOptionPane.INFORMATION_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Fecho cancelado", DVML.DVML_COMECIAL_LDA, JOptionPane.INFORMATION_MESSAGE);
         }
 
-        // }else JOptionPane.showMessageDialog(null, "Falha: Ja existe o feicho", "FALHA", JOptionPane.ERROR_MESSAGE);
+        // }else util.ui.Mensagem.showMessageDialog(null, "Falha: Ja existe o feicho", "FALHA", JOptionPane.ERROR_MESSAGE);
     }
 
     public static void alterar_status_botao() {
@@ -886,7 +886,7 @@ public class RootVisao extends javax.swing.JFrame {
 //String rodar_camando = "cmd /c mysqldump --single-transaction=TRUE -uroot -pDoV90x?# --dump-date --triggers --add-drop-database  --routines --skip-quote-names --compact --skip-opt --skip-set-charset --hex-blob --add-locks --disable-keys --lock-tables  --databases kitanda_db > \"..\\BD_BACKUP\\_database_backup_" + data + ".sql\"";
         Process rodarComandoWindows = rodarComandoWindows(rodar_camando, true);
 
-//        JOptionPane.showMessageDialog ( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
+//        util.ui.Mensagem.showMessageDialog( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
         System.err.println("Backup realizado com sucesso! ");
 
     }

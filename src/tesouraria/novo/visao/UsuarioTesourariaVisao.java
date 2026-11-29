@@ -488,7 +488,7 @@ public class UsuarioTesourariaVisao extends javax.swing.JFrame implements Runnab
 
     private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
 
-        int resposta = JOptionPane.showConfirmDialog( null, "TENS A CERTEZA QUE PRETENDES ELIMINAR ESTE O USUARIO: " + getNome() );
+        int resposta = util.ui.Mensagem.showConfirmDialog( null, "TENS A CERTEZA QUE PRETENDES ELIMINAR ESTE O USUARIO: " + getNome() );
 
         if ( resposta == JOptionPane.YES_OPTION )
         {
@@ -707,7 +707,7 @@ public class UsuarioTesourariaVisao extends javax.swing.JFrame implements Runnab
             txtNome.setBackground( backGround );
             txtNome.setForeground( foreGround );
             txtNome.setCaretColor( caretColor );
-            JOptionPane.showMessageDialog( null, "Pf. Preêncha o campo Nome: " );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. Preêncha o campo Nome: " );
             return true;
         }
         else if ( getTelefone().equals( "" ) )
@@ -716,7 +716,7 @@ public class UsuarioTesourariaVisao extends javax.swing.JFrame implements Runnab
             txtTelefone.setBackground( backGround );
             txtTelefone.setForeground( foreGround );
             txtTelefone.setCaretColor( caretColor );
-            JOptionPane.showMessageDialog( null, "Pf. Preêncha o Campo Sobre Telefone: " );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. Preêncha o Campo Sobre Telefone: " );
             return true;
         }
         else if ( getEmail().equals( "" ) )
@@ -725,7 +725,7 @@ public class UsuarioTesourariaVisao extends javax.swing.JFrame implements Runnab
             txtEmail.setBackground( backGround );
             txtEmail.setForeground( foreGround );
             txtEmail.setCaretColor( caretColor );
-            JOptionPane.showMessageDialog( null, "Pf. Preêncha o Campo Sobre Email: " );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. Preêncha o Campo Sobre Email: " );
             return true;
 
         }
@@ -735,7 +735,7 @@ public class UsuarioTesourariaVisao extends javax.swing.JFrame implements Runnab
             txtUserName.setBackground( backGround );
             txtUserName.setForeground( foreGround );
             txtUserName.setCaretColor( caretColor );
-            JOptionPane.showMessageDialog( null, "Pf. Preêncha o Campo Sobre UserName: " );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. Preêncha o Campo Sobre UserName: " );
             return true;
 
         }
@@ -770,13 +770,13 @@ public class UsuarioTesourariaVisao extends javax.swing.JFrame implements Runnab
                     System.err.println( "tbUsuario: " + tbUsuario );
                     if ( tbUsuario != null )
                     {
-                        JOptionPane.showMessageDialog( null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!..." );
+                        util.ui.Mensagem.showMessageDialog( null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!..." );
                         limpar();
                     }
                     else
                     {
                         System.err.println( "#1 operacao != 3 tbUsuario: " + tbUsuario );
-                        JOptionPane.showMessageDialog( null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE );
+                        util.ui.Mensagem.showMessageDialog( null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE );
                     }
 
                 }
@@ -785,13 +785,13 @@ public class UsuarioTesourariaVisao extends javax.swing.JFrame implements Runnab
             {
                 if ( usuarioController.operacao( operacao, usuarioModelo ) )
                 {
-                    JOptionPane.showMessageDialog( null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!..." );
+                    util.ui.Mensagem.showMessageDialog( null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!..." );
                     limpar();
                 }
                 else
                 {
                     System.err.println( "#1 else tbUsuario: " + tbUsuario );
-                    JOptionPane.showMessageDialog( null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE );
                 }
             }
 
@@ -905,19 +905,19 @@ public class UsuarioTesourariaVisao extends javax.swing.JFrame implements Runnab
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Nao Existem Usuarios Para essa Listagen!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Nao Existem Usuarios Para essa Listagen!..." );
             }
         }
         catch ( JRException jex )
         {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR OS USUARIOS!..." );
+            util.ui.Mensagem.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR OS USUARIOS!..." );
         }
         catch ( Exception ex )
         {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog( null, "ERRO AO TENTAR OS USUARIOS!..." );
+            util.ui.Mensagem.showMessageDialog( null, "ERRO AO TENTAR OS USUARIOS!..." );
         }
     }
 

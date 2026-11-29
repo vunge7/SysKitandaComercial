@@ -349,13 +349,13 @@ public class BDConexao {
     // ===========================================================
     public static void showMessage(String mensagem) {
         SwingUtilities.invokeLater(()
-                -> JOptionPane.showMessageDialog(null, mensagem)
+                -> util.ui.Mensagem.showMessageDialog(null, mensagem)
         );
     }
 
 //    public static void showMessage( String mensagen )
 //    {
-//        JOptionPane.showMessageDialog( null, mensagen );
+//        util.ui.Mensagem.showMessageDialog( null, mensagen );
 //
 //    }
     // metodo criado para a conexao a utilizar na geracao dos relatorios
@@ -630,7 +630,7 @@ public class BDConexao {
             while (rs.next()) {
                 vector.add(rs.getString(campo).trim());
             }
-            //JOptionPane.showMessageDialog(null, "Passou Aqui Tabela = " + tabela + "\nCampo = " + campo);
+            //util.ui.Mensagem.showMessageDialog(null, "Passou Aqui Tabela = " + tabela + "\nCampo = " + campo);
         } catch (SQLException ex) {
             return vector;
         }
@@ -1223,7 +1223,7 @@ public class BDConexao {
             while (rs.next()) {
                 vector.add(rs.getString(coluna).trim());
             }
-            //JOptionPane.showMessageDialog(null, "Passou Aqui Tabela = " + tabela + "\nCampo = " + campo);
+            //util.ui.Mensagem.showMessageDialog(null, "Passou Aqui Tabela = " + tabela + "\nCampo = " + campo);
         } catch (SQLException ex) {
             return vector;
         }
@@ -1263,7 +1263,7 @@ public class BDConexao {
 
                 vector.add(extratoProdutoModelo);
             }
-            //JOptionPane.showMessageDialog(null, "Passou Aqui Tabela = " + tabela + "\nCampo = " + campo);
+            //util.ui.Mensagem.showMessageDialog(null, "Passou Aqui Tabela = " + tabela + "\nCampo = " + campo);
         } catch (SQLException ex) {
             return vector;
         }
@@ -1302,7 +1302,7 @@ public class BDConexao {
 
                 vector.add(entradaModelo);
             }
-            //JOptionPane.showMessageDialog(null, "Passou Aqui Tabela = " + tabela + "\nCampo = " + campo);
+            //util.ui.Mensagem.showMessageDialog(null, "Passou Aqui Tabela = " + tabela + "\nCampo = " + campo);
         } catch (SQLException ex) {
             ex.printStackTrace();
             return vector;
@@ -1439,7 +1439,7 @@ public class BDConexao {
             while (rs.next()) {
                 vector.add(rs.getString(campo).trim());
             }
-            //JOptionPane.showMessageDialog(null, "Passou Aqui Tabela = " + tabela + "\nCampo = " + campo);
+            //util.ui.Mensagem.showMessageDialog(null, "Passou Aqui Tabela = " + tabela + "\nCampo = " + campo);
         } catch (SQLException ex) {
             return vector;
         }

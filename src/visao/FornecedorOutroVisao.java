@@ -896,7 +896,7 @@ public class FornecedorOutroVisao extends javax.swing.JFrame
             txtNome.setBackground( backGround );
             txtNome.setForeground( foreGround );
             txtNome.setCaretColor( caretColor );
-            JOptionPane.showMessageDialog( null, "Pf. Preêncha o campo Nome: " );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. Preêncha o campo Nome: " );
             return true;
         }
         else if ( getMorada().equals( "" ) )
@@ -905,7 +905,7 @@ public class FornecedorOutroVisao extends javax.swing.JFrame
             txtMorada.setBackground( backGround );
             txtMorada.setForeground( foreGround );
             txtMorada.setCaretColor( caretColor );
-            JOptionPane.showMessageDialog( null, "Pf. Preêncha o campo Morada: " );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. Preêncha o campo Morada: " );
             return true;
 
         }
@@ -915,7 +915,7 @@ public class FornecedorOutroVisao extends javax.swing.JFrame
             txtTelefone.setBackground( backGround );
             txtTelefone.setForeground( foreGround );
             txtTelefone.setCaretColor( caretColor );
-            JOptionPane.showMessageDialog( null, "Pf. Preêncha o campo Telefone: " );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. Preêncha o campo Telefone: " );
             return true;
 
         }
@@ -988,20 +988,20 @@ public class FornecedorOutroVisao extends javax.swing.JFrame
 //                    fornecedorDao.create( fornecedor );
                     limpar();
                     adicionar();
-                    JOptionPane.showMessageDialog( null, "Fornecedor salvo com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Fornecedor salvo com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
                     VendaUsuarioVisao.cmbCliente.setModel( new DefaultComboBoxModel( fornecedoresController.getVector() ) );
                     VendaUsuarioVisao.cmbCliente.setSelectedItem( fornecedor.getNome() );
                     dispose();
                 }
                 catch ( Exception e )
                 {
-//                      JOptionPane.showMessageDialog(null, "Erro ao salvar o fornecedor", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+//                      util.ui.Mensagem.showMessageDialog(null, "Erro ao salvar o fornecedor", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
                 }
 
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Este fornecedor já existe.", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Este fornecedor já existe.", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
             }
 
         }
@@ -1014,14 +1014,14 @@ public class FornecedorOutroVisao extends javax.swing.JFrame
         if ( cmbRegime.getSelectedIndex() < 0 )
         {
             cmbRegime.requestFocus();
-            JOptionPane.showMessageDialog( null, "Pf. selecione o regime" );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. selecione o regime" );
             return false;
         }
 
         if ( txtNome.equals( "" ) )
         {
             txtNome.requestFocus();
-            JOptionPane.showMessageDialog( null, "Pf. digite a categoria", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. digite a categoria", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
             return false;
         }
 
@@ -1125,11 +1125,11 @@ public class FornecedorOutroVisao extends javax.swing.JFrame
                 fornecedoresController.actualizar(fornecedor );
                 limpar();
                 adicionar();
-                JOptionPane.showMessageDialog( null, "Dados alterados com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Dados alterados com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
             }
             catch ( Exception e )
             {
-                JOptionPane.showMessageDialog( null, "Erro ao alteraer os dados", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Erro ao alteraer os dados", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
             }
 
         }
@@ -1139,7 +1139,7 @@ public class FornecedorOutroVisao extends javax.swing.JFrame
     private void procedimento_eliminar()
     {
 
-        int opcao = JOptionPane.showConfirmDialog( null, "Tens a plena certeza que pretendes eliminar essa categria?" );
+        int opcao = util.ui.Mensagem.showConfirmDialog( null, "Tens a plena certeza que pretendes eliminar essa categria?" );
         if ( opcao == JOptionPane.YES_OPTION )
         {
 
@@ -1148,14 +1148,14 @@ public class FornecedorOutroVisao extends javax.swing.JFrame
                 fornecedoresController.eliminar(this.codigo );
                 adicionar();
                 limpar();
-                JOptionPane.showMessageDialog( null, "Fornecedor eliminado com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Fornecedor eliminado com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
 
             }
             catch ( Exception e )
             {
 
                 e.printStackTrace();
-                JOptionPane.showMessageDialog( null, "Erro ao eliminar este Fornecedor.\nPossivelmente já esta realcionado com algumas vendas.", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Erro ao eliminar este Fornecedor.\nPossivelmente já esta realcionado com algumas vendas.", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
             }
 
         }

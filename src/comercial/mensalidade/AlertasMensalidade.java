@@ -171,7 +171,7 @@ public final class AlertasMensalidade {
                     List<Aviso> avisos = get();
                     if (avisos.isEmpty()) {
                         if (manual) {
-                            JOptionPane.showMessageDialog(dono, "Nenhum devedor e nenhuma mensalidade a renovar nos próximos "
+                            util.ui.Mensagem.showMessageDialog(dono, "Nenhum devedor e nenhuma mensalidade a renovar nos próximos "
                                     + config.diasAlerta + " dias.");
                         }
                         return;

@@ -989,13 +989,13 @@ public class DespachoVisao extends javax.swing.JFrame
             prepararDetalhe( last_venda );
             if ( dc.salvar( detalhesDocumento ) )
             {
-                JOptionPane.showMessageDialog( null, "Despacho feito com sucesso!" );
+                util.ui.Mensagem.showMessageDialog( null, "Despacho feito com sucesso!" );
 
                 report( last_venda );
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Falha ao registrar." );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar." );
             }
         }
 
@@ -1190,7 +1190,7 @@ public class DespachoVisao extends javax.swing.JFrame
         {
             System.err.println( "STATUS: falha ao actualizar a factura" );
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
             DocumentosController.rollback( conexaoTransaction );
             conexaoTransaction.close();
         }

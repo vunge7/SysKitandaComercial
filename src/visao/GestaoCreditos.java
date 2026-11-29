@@ -654,14 +654,14 @@ public class GestaoCreditos extends javax.swing.JFrame
             mostrar_total_geral_cliente();
             busca_factura_por_cliente();
 
-            JOptionPane.showMessageDialog( null, "Pagamento efectuado com sucesso!..." );
+            util.ui.Mensagem.showMessageDialog( null, "Pagamento efectuado com sucesso!..." );
 //            VER
             ListaVenda listaVenda = new ListaVenda( venda.getCodigo(), abreviacao, false, ckImpreesao.isSelected(), "Original");
         }
         catch ( Exception e )
         {
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Erro ao executar a Venda ", "ERRO", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Erro ao executar a Venda ", "ERRO", JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -865,7 +865,7 @@ public class GestaoCreditos extends javax.swing.JFrame
         if ( this.codFact.equals( "" ) )
         {
 
-            int opcao = JOptionPane.showConfirmDialog( null, "Tens a certeza que pretendes pagar essa factura ?" );
+            int opcao = util.ui.Mensagem.showConfirmDialog( null, "Tens a certeza que pretendes pagar essa factura ?" );
             if ( opcao == JOptionPane.YES_OPTION )
             {
                 procedimento_actualizar_factura();
@@ -874,7 +874,7 @@ public class GestaoCreditos extends javax.swing.JFrame
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Não existe factura seleccionada para pagar.", "INFO", JOptionPane.INFORMATION_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Não existe factura seleccionada para pagar.", "INFO", JOptionPane.INFORMATION_MESSAGE );
         }
     }
 

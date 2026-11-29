@@ -323,22 +323,22 @@ public class GrupoVisao extends javax.swing.JFrame
                     grupoDao.create( grupo );
                     actualizar();
                     limpar();
-                    JOptionPane.showMessageDialog( null, "Dados salvo com sucesso!..." );
+                    util.ui.Mensagem.showMessageDialog( null, "Dados salvo com sucesso!..." );
                 }
                 catch ( Exception e )
                 {
-                    JOptionPane.showMessageDialog( null, "Erro ao cadastrar o grupo ", "ERRO", JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Erro ao cadastrar o grupo ", "ERRO", JOptionPane.ERROR_MESSAGE );
                 }
 
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Este grupo ja existe", "AVISO", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Este grupo ja existe", "AVISO", JOptionPane.WARNING_MESSAGE );
             }
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Pf digita o grupo ", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Pf digita o grupo ", "AVISO", JOptionPane.WARNING_MESSAGE );
         }
     }
 
@@ -365,17 +365,17 @@ public class GrupoVisao extends javax.swing.JFrame
                 grupoDao.edit( grupo );
                 actualizar();
                 limpar();
-                JOptionPane.showMessageDialog( null, "Dados alterados com sucesso!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Dados alterados com sucesso!..." );
 
             }
             catch ( Exception e )
             {
-                JOptionPane.showMessageDialog( null, "Erro ao alterar o grupo ", "ERRO", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Erro ao alterar o grupo ", "ERRO", JOptionPane.ERROR_MESSAGE );
             }
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Pf. seleccione o grupo para alterar" );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. seleccione o grupo para alterar" );
         }
 
     }

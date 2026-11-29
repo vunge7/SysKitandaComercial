@@ -103,15 +103,15 @@ public class UsuarioRhVisao extends javax.swing.JFrame {
                        try {
 
                             usuarioDao.create(usuario);
-                            JOptionPane.showMessageDialog(null, "DADOS SALVOS COM SUCESSO!...");
+                            util.ui.Mensagem.showMessageDialog(null, "DADOS SALVOS COM SUCESSO!...");
 
                        } catch (Exception e) {
-                          JOptionPane.showMessageDialog(null, "ERRO AO SALVAR OS DADOS", "DM_SOFT", JOptionPane.ERROR_MESSAGE);
+                          util.ui.Mensagem.showMessageDialog(null, "ERRO AO SALVAR OS DADOS", "DM_SOFT", JOptionPane.ERROR_MESSAGE);
                        }
 
-               }else JOptionPane.showMessageDialog(null, "ERRO  j existe um usuario com este nome e sobrenome.", "DM_SOFT", JOptionPane.ERROR_MESSAGE);
+               }else util.ui.Mensagem.showMessageDialog(null, "ERRO  j existe um usuario com este nome e sobrenome.", "DM_SOFT", JOptionPane.ERROR_MESSAGE);
 
-           }else JOptionPane.showMessageDialog(null, "ERRO  comfirma  a senha!...", "DM_SOFT", JOptionPane.ERROR_MESSAGE);
+           }else util.ui.Mensagem.showMessageDialog(null, "ERRO  comfirma  a senha!...", "DM_SOFT", JOptionPane.ERROR_MESSAGE);
 
 
     }
@@ -133,13 +133,13 @@ public class UsuarioRhVisao extends javax.swing.JFrame {
                   usuario.setIdStatus(   statusDao.findTbStatus( getIdStatus()  )     );
                   usuario.setIdTipoUsuario(tipoUsuarioDao.findTbTipoUsuario(getIdTipoUser() ) );
                   usuarioDao.edit(usuario);
-                  JOptionPane.showMessageDialog(null, "DADOS ALTERADOS COM SUCESSO!...");
+                  util.ui.Mensagem.showMessageDialog(null, "DADOS ALTERADOS COM SUCESSO!...");
 
                  } catch (Exception e) {
-                    JOptionPane.showMessageDialog(null, "ERRO AO ALTERAR OS DADOS", "DM_SOFT", JOptionPane.ERROR_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "ERRO AO ALTERAR OS DADOS", "DM_SOFT", JOptionPane.ERROR_MESSAGE);
                  }
 
-        }else JOptionPane.showMessageDialog(null, "ERRO  comfirma  a senha!...", "DM_SOFT", JOptionPane.ERROR_MESSAGE);
+        }else util.ui.Mensagem.showMessageDialog(null, "ERRO  comfirma  a senha!...", "DM_SOFT", JOptionPane.ERROR_MESSAGE);
           
 
     }

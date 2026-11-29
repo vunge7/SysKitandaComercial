@@ -309,13 +309,13 @@ public class DepartamentoVisao extends javax.swing.JFrame {
                                     departamentoDao.create(departamento);
                                     actualizar();
                                     limpar();
-                                    JOptionPane.showMessageDialog(null, "Dados salvo com sucesso!...");   
+                                    util.ui.Mensagem.showMessageDialog(null, "Dados salvo com sucesso!...");   
                         } catch (Exception e) {
-                            JOptionPane.showMessageDialog(null, "Erro ao cadastrar o departamento ", "ERRO", JOptionPane.ERROR_MESSAGE);
+                            util.ui.Mensagem.showMessageDialog(null, "Erro ao cadastrar o departamento ", "ERRO", JOptionPane.ERROR_MESSAGE);
                         }
 
-                }else  JOptionPane.showMessageDialog(null, "Este departamento ja existe ", "AVISO", JOptionPane.WARNING_MESSAGE);
-        }else JOptionPane.showMessageDialog(null, "Pf digita o departamento ", "AVISO", JOptionPane.WARNING_MESSAGE);
+                }else  util.ui.Mensagem.showMessageDialog(null, "Este departamento ja existe ", "AVISO", JOptionPane.WARNING_MESSAGE);
+        }else util.ui.Mensagem.showMessageDialog(null, "Pf digita o departamento ", "AVISO", JOptionPane.WARNING_MESSAGE);
     }
     
     private boolean vazios_campos(){
@@ -336,12 +336,12 @@ public class DepartamentoVisao extends javax.swing.JFrame {
                             departamentoDao.edit(departamento);
                             actualizar();
                             limpar();
-                            JOptionPane.showMessageDialog(null, "Dados alterados com sucesso!...");  
+                            util.ui.Mensagem.showMessageDialog(null, "Dados alterados com sucesso!...");  
                             
                 } catch (Exception e) {
-                    JOptionPane.showMessageDialog(null, "Erro ao alterar a departamento ", "ERRO", JOptionPane.ERROR_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Erro ao alterar a departamento ", "ERRO", JOptionPane.ERROR_MESSAGE);
                 }
-       }else JOptionPane.showMessageDialog(null, "Pf. seleccione a departamento para alterar");
+       }else util.ui.Mensagem.showMessageDialog(null, "Pf. seleccione a departamento para alterar");
     
     }
     

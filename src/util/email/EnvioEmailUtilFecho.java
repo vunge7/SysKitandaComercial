@@ -89,19 +89,19 @@ public class EnvioEmailUtilFecho
                  */
                 Transport.send( message );
 
-//                JOptionPane.showMessageDialog( null, "Email enviado com sucesso." );
+//                util.ui.Mensagem.showMessageDialog( null, "Email enviado com sucesso." );
                 System.out.println( "Email enviado com sucesso." );
             }
             catch ( MessagingException e )
             {
-                JOptionPane.showMessageDialog( null, "Falha ao enviar o email.", "Falha", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao enviar o email.", "Falha", JOptionPane.ERROR_MESSAGE );
                 e.printStackTrace();
                 System.err.println( "Erro: " + e.getLocalizedMessage() );
             }
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Falha ao enviar o email.\nVerifique a conexão com a internet.", "Falha", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao enviar o email.\nVerifique a conexão com a internet.", "Falha", JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -140,18 +140,18 @@ public class EnvioEmailUtilFecho
                  */
                 Transport.send( message );
 
-                JOptionPane.showMessageDialog( null, "Fecho realizado com sucesso!\nEmail enviado com sucesso." );
+                util.ui.Mensagem.showMessageDialog( null, "Fecho realizado com sucesso!\nEmail enviado com sucesso." );
                 System.out.println( "Feito!!!" );
             }
             catch ( MessagingException e )
             {
-                JOptionPane.showMessageDialog( null, "Falha ao enviar o email.", "Falha", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao enviar o email.", "Falha", JOptionPane.ERROR_MESSAGE );
                 System.err.println( "Erro: " + e.getLocalizedMessage() );
             }
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Falha ao enviar o email.", "Falha", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao enviar o email.", "Falha", JOptionPane.ERROR_MESSAGE );
         }
 
     }

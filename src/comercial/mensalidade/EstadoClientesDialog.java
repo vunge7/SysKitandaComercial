@@ -486,7 +486,7 @@ public class EstadoClientesDialog extends JDialog {
     private void pagarNaVenda(Cliente c) {
         Window venda = Mensalidades.janelaVendaAberta();
         if (venda == null) {
-            JOptionPane.showMessageDialog(this, "Abra a janela de vendas para cobrar a mensalidade.");
+            util.ui.Mensagem.showMessageDialog(this, "Abra a janela de vendas para cobrar a mensalidade.");
             return;
         }
         Mensalidades.seleccionarClienteNaVenda(c.nome);

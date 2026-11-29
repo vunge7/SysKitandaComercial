@@ -546,7 +546,7 @@ public class MesesPagoClienteVisao extends javax.swing.JDialog
 
         if ( totalLinhas == 0 )
         {
-            JOptionPane.showMessageDialog( null,
+            util.ui.Mensagem.showMessageDialog( null,
                     "Impossível remover, tabela vazia",
                     "ERRO",
                     JOptionPane.ERROR_MESSAGE );

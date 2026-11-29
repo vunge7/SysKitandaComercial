@@ -126,7 +126,7 @@ public class PainelLavandaria extends JPanel {
     private void entregarSeleccionada() {
         int v = tabela.getSelectedRow();
         if (v < 0) {
-            javax.swing.JOptionPane.showMessageDialog(this, "Seleccione uma recolha na lista.");
+            util.ui.Mensagem.showMessageDialog(this, "Seleccione uma recolha na lista.");
             return;
         }
         abrirEntrega.accept(String.valueOf(modelo.getValueAt(tabela.convertRowIndexToModel(v), 0)));

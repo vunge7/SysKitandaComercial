@@ -376,7 +376,7 @@ public class LocalVisao extends javax.swing.JDialog
             txtLocal.setBackground( backGround );
             txtLocal.setForeground( foreGround );
             txtLocal.setCaretColor( caretColor );
-            JOptionPane.showMessageDialog( null, "Pf. Preêncha o campo Nome: " );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. Preêncha o campo Nome: " );
             return true;
         }
 
@@ -392,21 +392,21 @@ public class LocalVisao extends javax.swing.JDialog
 //                 
 //                           if(tipoProdutoController.operacao(operacao, tipoProdutoModelo))
 //                           {
-//                                JOptionPane.showMessageDialog(null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!...");
+//                                util.ui.Mensagem.showMessageDialog(null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!...");
 //                                limpar();
 //                                adicionar();
 //                           }
-//                           else JOptionPane.showMessageDialog(null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE);
+//                           else util.ui.Mensagem.showMessageDialog(null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE);
 //                     
 //                 
 //           }else{
 //                 if(tipoProdutoController.operacao(operacao, tipoProdutoModelo))
 //                           {
-//                                JOptionPane.showMessageDialog(null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!...");
+//                                util.ui.Mensagem.showMessageDialog(null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!...");
 //                                limpar();
 //                                adicionar();
 //                           }
-//                           else JOptionPane.showMessageDialog(null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE);
+//                           else util.ui.Mensagem.showMessageDialog(null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE);
 //           }
 //
 //    }
@@ -468,17 +468,17 @@ public class LocalVisao extends javax.swing.JDialog
                     tipoProdutoDao.create( tipoProduto );
                     limpar();
                     adicionar();
-                    JOptionPane.showMessageDialog( null, "Local salvo com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Local salvo com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
                 }
                 catch ( Exception e )
                 {
-                    JOptionPane.showMessageDialog( null, "Erro ao salvar o local", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Erro ao salvar o local", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
                 }
 
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Já existe um local com esta designação", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Já existe um local com esta designação", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
             }
 
         }
@@ -498,11 +498,11 @@ public class LocalVisao extends javax.swing.JDialog
                 tipoProdutoDao.edit( tipoProduto );
                 limpar();
                 adicionar();
-                JOptionPane.showMessageDialog( null, "Local alterada com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Local alterada com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
             }
             catch ( Exception e )
             {
-                JOptionPane.showMessageDialog( null, "Erro ao alterar o local", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Erro ao alterar o local", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
             }
 
         }
@@ -511,7 +511,7 @@ public class LocalVisao extends javax.swing.JDialog
 
     private void procedimento_eliminar()
     {
-        int opcao = JOptionPane.showConfirmDialog( null, "Tens a plena certeza que pretendes eliminar esse local?" );
+        int opcao = util.ui.Mensagem.showConfirmDialog( null, "Tens a plena certeza que pretendes eliminar esse local?" );
 
         if ( opcao == JOptionPane.YES_OPTION )
         {
@@ -522,20 +522,20 @@ public class LocalVisao extends javax.swing.JDialog
                 tipoProdutoDao.destroy( this.codigo );
                 adicionar();
                 limpar();
-                JOptionPane.showMessageDialog( null, "Local eliminada com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Local eliminada com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
 
             }
             catch ( Exception e )
             {
 
                 e.printStackTrace();
-                JOptionPane.showMessageDialog( null, "Erro ao eliminar esse local.\nPossivelmente já está realcionado com alguns produtos", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Erro ao eliminar esse local.\nPossivelmente já está realcionado com alguns produtos", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
             }
 
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Local não eliminada", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Local não eliminada", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
         }
 
     }
@@ -547,7 +547,7 @@ public class LocalVisao extends javax.swing.JDialog
         {
 
             txtLocal.requestFocus();
-            JOptionPane.showMessageDialog( null, "Pf. digite o local", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. digite o local", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
             return false;
 
         }

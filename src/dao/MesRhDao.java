@@ -138,7 +138,7 @@ public class MesRhDao extends TbMesRhJpaController
         }
         catch ( Exception e )
         {
-            JOptionPane.showMessageDialog( null, "Erro ao carregar meses: " + e.getMessage() );
+            util.ui.Mensagem.showMessageDialog( null, "Erro ao carregar meses: " + e.getMessage() );
             e.printStackTrace();
         }
     }

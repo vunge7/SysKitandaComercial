@@ -68,7 +68,7 @@ public class EspelhoBDVisao extends JFrame {
                 abrir(conexao);
             } catch (Throwable ex) {
                 ex.printStackTrace();
-                JOptionPane.showMessageDialog(null, "Não foi possível abrir o Espelho da Base de Dados:\n" + ex,
+                util.ui.Mensagem.showMessageDialog(null, "Não foi possível abrir o Espelho da Base de Dados:\n" + ex,
                         "Espelho da Base de Dados", JOptionPane.ERROR_MESSAGE);
             }
         });
@@ -155,7 +155,7 @@ public class EspelhoBDVisao extends JFrame {
 
     private void fechar() {
         if (ocupado) {
-            JOptionPane.showMessageDialog(this, "Aguarde que a operação termine.", getTitle(), JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(this, "Aguarde que a operação termine.", getTitle(), JOptionPane.WARNING_MESSAGE);
             return;
         }
         dispose();
@@ -192,7 +192,7 @@ public class EspelhoBDVisao extends JFrame {
         String origem = txtOrigem.getText().trim();
         String destino = txtDestino.getText().trim();
         if (destino.isEmpty() || destino.equalsIgnoreCase(origem) || !destino.matches("[A-Za-z0-9_]+")) {
-            JOptionPane.showMessageDialog(this, "Indique um nome válido para a base espelho (letras, números e _), diferente de "
+            util.ui.Mensagem.showMessageDialog(this, "Indique um nome válido para a base espelho (letras, números e _), diferente de "
                     + origem + ".", getTitle(), JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -201,7 +201,7 @@ public class EspelhoBDVisao extends JFrame {
                 + "A base <b>" + destino + "</b> vai ficar igual a " + origem + ": o que só existir lá será substituído"
                 + (ckBackup.isSelected() ? " (será feita uma cópia de segurança antes)." : " <b>sem cópia de segurança</b>.")
                 + "<br><br>Deseja actualizar o espelho agora?</html>";
-        if (JOptionPane.showConfirmDialog(this, mensagem, getTitle(), JOptionPane.YES_NO_OPTION,
+        if (util.ui.Mensagem.showConfirmDialog(this, mensagem, getTitle(), JOptionPane.YES_NO_OPTION,
                 JOptionPane.WARNING_MESSAGE) != JOptionPane.YES_OPTION) {
             return;
         }
@@ -267,7 +267,7 @@ public class EspelhoBDVisao extends JFrame {
                     causa.printStackTrace();
                     lbEstado.setText("Erro");
                     registar("ERRO: " + causa.getMessage());
-                    JOptionPane.showMessageDialog(EspelhoBDVisao.this, "A operação falhou:\n" + causa.getMessage()
+                    util.ui.Mensagem.showMessageDialog(EspelhoBDVisao.this, "A operação falhou:\n" + causa.getMessage()
                             + "\n\nPode repetir a actualização depois de corrigir o problema.", getTitle(), JOptionPane.ERROR_MESSAGE);
                 }
             }

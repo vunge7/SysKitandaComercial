@@ -608,7 +608,7 @@ public class FormaPagamentoVisao extends javax.swing.JFrame {
                 }
 
             } else {
-                JOptionPane.showMessageDialog(null, "Valor entregue inferior ao total geral.", "Aviso", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Valor entregue inferior ao total geral.", "Aviso", JOptionPane.WARNING_MESSAGE);
             }
 
         }
@@ -688,7 +688,7 @@ public class FormaPagamentoVisao extends javax.swing.JFrame {
                 double total_factura = CfMethods.parseMoedaFormatada(lb_total_geral.getText());
                 if (troco < 0) {
                     if (valor > total_factura) {
-                        JOptionPane.showMessageDialog(null, "O Valor nao pode ser superior ao total da factura.", "Aviso", JOptionPane.WARNING_MESSAGE);
+                        util.ui.Mensagem.showMessageDialog(null, "O Valor nao pode ser superior ao total da factura.", "Aviso", JOptionPane.WARNING_MESSAGE);
                         modelo.setValueAt(0, i, 3);
                         return true;
                     }
@@ -716,7 +716,7 @@ public class FormaPagamentoVisao extends javax.swing.JFrame {
                 double total_factura = CfMethods.parseMoedaFormatada(lb_total_geral.getText());
                 if (troco < 0) {
                     if (valor > total_factura) {
-                        JOptionPane.showMessageDialog(null, "O Valor nao pode ser superior ao total da factura.", "Aviso", JOptionPane.WARNING_MESSAGE);
+                        util.ui.Mensagem.showMessageDialog(null, "O Valor nao pode ser superior ao total da factura.", "Aviso", JOptionPane.WARNING_MESSAGE);
                         modelo.setValueAt(0, i, 3);
                         return true;
                     }

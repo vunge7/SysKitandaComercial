@@ -66,7 +66,7 @@ public final class MenuFechos {
             accao.run();
         } catch (RuntimeException | LinkageError e) {
             e.printStackTrace();
-            javax.swing.JOptionPane.showMessageDialog(null, "Não foi possível abrir \"" + texto + "\":\n" + e.getMessage(),
+            util.ui.Mensagem.showMessageDialog(null, "Não foi possível abrir \"" + texto + "\":\n" + e.getMessage(),
                     texto, javax.swing.JOptionPane.ERROR_MESSAGE);
         }
     }

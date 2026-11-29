@@ -214,7 +214,7 @@ public class RelatorioExtratoVisao extends javax.swing.JFrame
         if ( cmbBanco.getSelectedIndex() == 0 )
         {
 
-            JOptionPane.showMessageDialog( rootPane, "Atenção\nSelecione o Banco!" );
+            util.ui.Mensagem.showMessageDialog( rootPane, "Atenção\nSelecione o Banco!" );
             return false;
         }
 

@@ -153,7 +153,7 @@ public class DevedoresVisao extends JDialog {
 
     public static void abrir(Window dono, BDConexao conexao) {
         if (!Mensalidades.activo()) {
-            JOptionPane.showMessageDialog(dono, "O controlo de mensalidades só existe nos negócios Ginásio, Centro Infantil e Prestação de Serviço.");
+            util.ui.Mensagem.showMessageDialog(dono, "O controlo de mensalidades só existe nos negócios Ginásio, Centro Infantil e Prestação de Serviço.");
             return;
         }
         new DevedoresVisao(dono, conexao).setVisible(true);
@@ -471,7 +471,7 @@ public class DevedoresVisao extends JDialog {
                             + " · " + java.time.LocalTime.now().withNano(0).withSecond(0) + "  ·  F5 actualiza, Ctrl+F pesquisa");
                 } catch (Exception e) {
                     lbEstado.setText("Erro ao carregar: " + e.getMessage());
-                    JOptionPane.showMessageDialog(DevedoresVisao.this, "Erro ao carregar as mensalidades:\n" + e.getMessage());
+                    util.ui.Mensagem.showMessageDialog(DevedoresVisao.this, "Erro ao carregar as mensalidades:\n" + e.getMessage());
                 }
             }
         }.execute();
@@ -800,7 +800,7 @@ public class DevedoresVisao extends JDialog {
     private void verCliente() {
         int r = tabela.getSelectedRow();
         if (r < 0) {
-            JOptionPane.showMessageDialog(this, "Seleccione um cliente na lista.");
+            util.ui.Mensagem.showMessageDialog(this, "Seleccione um cliente na lista.");
             return;
         }
         Linha v = visiveis.get(tabela.convertRowIndexToModel(r));
@@ -837,7 +837,7 @@ public class DevedoresVisao extends JDialog {
 
     private void mapaGeral() {
         if (visiveis.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "A lista está vazia com estes filtros.");
+            util.ui.Mensagem.showMessageDialog(this, "A lista está vazia com estes filtros.");
             return;
         }
         List<MapaDevedores.LinhaGeral> linhas = new ArrayList<>();
@@ -870,10 +870,10 @@ public class DevedoresVisao extends JDialog {
             clientesMapa.add(visiveis.get(tabela.convertRowIndexToModel(sel)).clienteId);
         } else {
             if (visiveis.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "A lista está vazia com estes filtros.");
+                util.ui.Mensagem.showMessageDialog(this, "A lista está vazia com estes filtros.");
                 return;
             }
-            if (JOptionPane.showConfirmDialog(this, "Nenhum cliente seleccionado.\nFazer o mapa de todos os "
+            if (util.ui.Mensagem.showConfirmDialog(this, "Nenhum cliente seleccionado.\nFazer o mapa de todos os "
                     + visiveis.size() + " da lista (um por página)?", "Mapa por cliente",
                     JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
                 return;
@@ -921,9 +921,9 @@ public class DevedoresVisao extends JDialog {
                 }
                 w.println();
             }
-            JOptionPane.showMessageDialog(this, "Lista gravada em:\n" + f.getAbsolutePath());
+            util.ui.Mensagem.showMessageDialog(this, "Lista gravada em:\n" + f.getAbsolutePath());
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Não foi possível gravar: " + e.getMessage());
+            util.ui.Mensagem.showMessageDialog(this, "Não foi possível gravar: " + e.getMessage());
         }
     }
 
@@ -933,7 +933,7 @@ public class DevedoresVisao extends JDialog {
                     new MessageFormat("Controlo de devedores — " + referencia().format(DATA)),
                     new MessageFormat("Página {0}  ·  " + lbContagem.getText().replace("'", "''")));
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Não foi possível imprimir: " + e.getMessage());
+            util.ui.Mensagem.showMessageDialog(this, "Não foi possível imprimir: " + e.getMessage());
         }
     }
 
@@ -963,7 +963,7 @@ public class DevedoresVisao extends JDialog {
                         ComponentesWeb.campo("Fica no ecrã (segundos)", spDuracao)),
                 chkSom, chkAlarme, chkDevedores, chkActivo);
         p.setPreferredSize(new Dimension(620, 230));
-        if (JOptionPane.showConfirmDialog(this, p, "Alertas de renovação das mensalidades",
+        if (util.ui.Mensagem.showConfirmDialog(this, p, "Alertas de renovação das mensalidades",
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
             return;
         }
@@ -980,7 +980,7 @@ public class DevedoresVisao extends JDialog {
             actualizarRotuloAVencer();
             carregar();
         } else {
-            JOptionPane.showMessageDialog(this, "Não foi possível gravar a configuração.");
+            util.ui.Mensagem.showMessageDialog(this, "Não foi possível gravar a configuração.");
         }
     }
 

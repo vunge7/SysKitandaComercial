@@ -67,7 +67,7 @@ public class DefinicoesUtil
         }
 
         MetodosUtil.escreverNoDocumento( out.toString(), file );
-        JOptionPane.showMessageDialog( null, "Sincronização concluída!", "Info", JOptionPane.INFORMATION_MESSAGE );
+        util.ui.Mensagem.showMessageDialog( null, "Sincronização concluída!", "Info", JOptionPane.INFORMATION_MESSAGE );
 
         return out.toString();
     }

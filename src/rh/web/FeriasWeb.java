@@ -352,7 +352,7 @@ public class FeriasWeb extends JFrame {
             }
         }
         int saldo = direitos.getOrDefault(func.id, 22) - marcados(func.id, emEdicao) - dias;
-        if (saldo < 0 && JOptionPane.showConfirmDialog(this, "Com esta marcação " + func.nome + " fica com " + (-saldo)
+        if (saldo < 0 && util.ui.Mensagem.showConfirmDialog(this, "Com esta marcação " + func.nome + " fica com " + (-saldo)
                 + (saldo == -1 ? " dia" : " dias") + " a mais do que o direito do ano.\nGravar mesmo assim?", "Férias",
                 JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE) != JOptionPane.YES_OPTION) {
             return;
@@ -449,7 +449,7 @@ public class FeriasWeb extends JFrame {
         JPanel p = FormularioWeb.pilha(8, ComponentesWeb.campo("Dias úteis de férias em " + ano(), sp),
                 FormularioWeb.dica("Ex.: dias que transitaram do ano anterior ou acordo especial."));
         p.setPreferredSize(new Dimension(360, 100));
-        if (JOptionPane.showConfirmDialog(this, p, "Direito a férias · " + f.nome, JOptionPane.OK_CANCEL_OPTION,
+        if (util.ui.Mensagem.showConfirmDialog(this, p, "Direito a férias · " + f.nome, JOptionPane.OK_CANCEL_OPTION,
                 JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
             return;
         }

@@ -956,14 +956,14 @@ public class VistoriaVisao extends javax.swing.JFrame
             prepararDetalhe( last_venda );
             if ( dc.salvar( detalhesDocumento ) )
             {
-                JOptionPane.showMessageDialog( null, "Vistoria feita com sucesso!" );
+                util.ui.Mensagem.showMessageDialog( null, "Vistoria feita com sucesso!" );
 
                 report( last_venda );
                 mostrar_proximo_codigo_documento();
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Falha ao registrar." );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar." );
             }
         }
 
@@ -1158,7 +1158,7 @@ public class VistoriaVisao extends javax.swing.JFrame
         {
             System.err.println( "STATUS: falha ao actualizar a factura" );
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
             DocumentosController.rollback(conexaoTransaction );
             conexaoTransaction.close();
         }

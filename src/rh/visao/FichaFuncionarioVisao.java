@@ -3732,11 +3732,11 @@ public class FichaFuncionarioVisao extends javax.swing.JFrame
 //            String nome_anexo = txtNomeAnexo.getText();
 //            File outputfile = new File( CAMINHO_IMAGEM + nome_anexo + "-" + getIdFuncionario() + "." + FORMATO_IMAGEM_ANEXO );
 //            ImageIO.write( imagem, FORMATO_IMAGEM_ANEXO, outputfile );
-//            JOptionPane.showMessageDialog( null, "Imagem  enviada com sucesso!..." );
+//            util.ui.Mensagem.showMessageDialog( null, "Imagem  enviada com sucesso!..." );
 //        }
 //        catch ( IOException e )
 //        {
-//            JOptionPane.showMessageDialog( null, "Falha ao enviar a imagem no servidor", "Falha", JOptionPane.ERROR_MESSAGE );
+//            util.ui.Mensagem.showMessageDialog( null, "Falha ao enviar a imagem no servidor", "Falha", JOptionPane.ERROR_MESSAGE );
 //        }
 //
 //    }
@@ -3778,17 +3778,17 @@ public class FichaFuncionarioVisao extends javax.swing.JFrame
                     enviarImagemToServer();
                     listar_anexo_funcionario();
                     lb_anexo_doc.setIcon( null );
-                    JOptionPane.showMessageDialog( null, "Anexo adicionado com sucesso!" );
+                    util.ui.Mensagem.showMessageDialog( null, "Anexo adicionado com sucesso!" );
                 }
                 catch ( HeadlessException e )
                 {
-                    JOptionPane.showMessageDialog( null, "Falha ao adicionar o anexo", "FALHA", JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Falha ao adicionar o anexo", "FALHA", JOptionPane.ERROR_MESSAGE );
                 }
             }
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Insira o nome do anexo", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Insira o nome do anexo", "AVISO", JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -3833,7 +3833,7 @@ public class FichaFuncionarioVisao extends javax.swing.JFrame
     {
         if ( jList2.getSelectedIndex() > -1 )
         {
-            int opcao = JOptionPane.showConfirmDialog( null, "Caro usuário deseja realmente eliminar o anexo deste Funcionario?" );
+            int opcao = util.ui.Mensagem.showConfirmDialog( null, "Caro usuário deseja realmente eliminar o anexo deste Funcionario?" );
 
             if ( opcao == JOptionPane.YES_OPTION )
             {
@@ -3846,12 +3846,12 @@ public class FichaFuncionarioVisao extends javax.swing.JFrame
                     Anexos anexo = anexosDao.getAnexoByIdFuncionarioAndNome( getIdFuncionario(), nomeFicheiro );
                     anexosDao.destroy( anexo.getPkAnexos() );
                     listar_anexo_funcionario();
-                    JOptionPane.showMessageDialog( null, "Anexo removido com sucesso" );
+                    util.ui.Mensagem.showMessageDialog( null, "Anexo removido com sucesso" );
                 }
                 catch ( HeadlessException e )
                 {
                     e.printStackTrace();
-                    JOptionPane.showMessageDialog( null, "Falha ao remover o anexo", "FALHA", JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Falha ao remover o anexo", "FALHA", JOptionPane.ERROR_MESSAGE );
                 }
                 catch ( NonexistentEntityException ex )
                 {
@@ -3863,7 +3863,7 @@ public class FichaFuncionarioVisao extends javax.swing.JFrame
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Caro usuário seleccione o anexo", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Caro usuário seleccione o anexo", "AVISO", JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -3995,7 +3995,7 @@ public class FichaFuncionarioVisao extends javax.swing.JFrame
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Arquivo nao suportado", "Aviso", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Arquivo nao suportado", "Aviso", JOptionPane.WARNING_MESSAGE );
             }
 
         }
@@ -4021,11 +4021,11 @@ public class FichaFuncionarioVisao extends javax.swing.JFrame
             String nome_anexo = txtNomeAnexo.getText();
             File outPutFile = new File( DVML.AGENDA_FUNCIONARIO_ANEXO_PATH + nome_anexo + "-" + funcionario.getIdFuncionario() + "." + EXTENSAO );
             ImageIO.write( imagem, EXTENSAO, outPutFile );
-            JOptionPane.showMessageDialog( null, "Anexo adicionado com sucesso" );
+            util.ui.Mensagem.showMessageDialog( null, "Anexo adicionado com sucesso" );
         }
         catch ( IOException e )
         {
-            JOptionPane.showMessageDialog( null, "Falha ao adicinar o anexo" );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao adicinar o anexo" );
         }
 
     }

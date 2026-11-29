@@ -433,7 +433,7 @@ public class ModalConsultasMesas extends javax.swing.JFrame {
             }
 
         } else {
-            JOptionPane.showMessageDialog(null, "Caro usuário, não existe dados na tabela.", "Aviso", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Caro usuário, não existe dados na tabela.", "Aviso", JOptionPane.WARNING_MESSAGE);
         }
 
     }

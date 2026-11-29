@@ -69,7 +69,7 @@ public class AutoLoginUtil
             {
                 SwingUtilities.invokeLater( () ->
                 {
-                    JOptionPane.showMessageDialog( null, "Sessão expirada! Voltando para o login." );
+                    util.ui.Mensagem.showMessageDialog( null, "Sessão expirada! Voltando para o login." );
                     new LoginVisao(BDConexao.getInstancia()).setVisible(true);
 
 //                    new LoginVisao( new BDConexao() ).setVisible( true ); // Substitua pelo seu login

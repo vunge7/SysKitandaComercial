@@ -322,7 +322,7 @@ public class ReemprimirNotaVisao extends javax.swing.JFrame
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "O Documento não existente na base de dados. \nObs:Verifique a referência. " );
+            util.ui.Mensagem.showMessageDialog( null, "O Documento não existente na base de dados. \nObs:Verifique a referência. " );
         }
 
     }

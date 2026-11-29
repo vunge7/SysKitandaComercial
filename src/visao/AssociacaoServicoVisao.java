@@ -345,11 +345,11 @@ public class AssociacaoServicoVisao extends javax.swing.JFrame
 
         if ( jTable1.getSelectedRow() < 0 )
         {
-            JOptionPane.showMessageDialog( null, "Selecione a linha." );
+            util.ui.Mensagem.showMessageDialog( null, "Selecione a linha." );
             return;
         }
 
-        int opcao = JOptionPane.showConfirmDialog( null, "Tem a certeza que pretendes remover este serviço ?" );
+        int opcao = util.ui.Mensagem.showConfirmDialog( null, "Tem a certeza que pretendes remover este serviço ?" );
         if ( opcao == JOptionPane.YES_OPTION )
         {
             DefaultTableModel modelo = ( DefaultTableModel ) jTable1.getModel();
@@ -365,7 +365,7 @@ public class AssociacaoServicoVisao extends javax.swing.JFrame
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Falha na desagregação do serviço", "Falha", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha na desagregação do serviço", "Falha", JOptionPane.ERROR_MESSAGE );
             }
 
         }
@@ -441,7 +441,7 @@ public class AssociacaoServicoVisao extends javax.swing.JFrame
 
             if ( codigo == codPai )
             {
-                JOptionPane.showMessageDialog( null, "Impossível agregar", "Aviso", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Impossível agregar", "Aviso", JOptionPane.WARNING_MESSAGE );
                 return;
             }
 
@@ -458,12 +458,12 @@ public class AssociacaoServicoVisao extends javax.swing.JFrame
 
             if ( !produtosController.actualizarCodPai( codigo, codPai ) )
             {
-                JOptionPane.showMessageDialog( null, "Falha na agregação do serviço", "Falha", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha na agregação do serviço", "Falha", JOptionPane.ERROR_MESSAGE );
             }
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Este serviço já está agregado.", "Falha", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Este serviço já está agregado.", "Falha", JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -480,7 +480,7 @@ public class AssociacaoServicoVisao extends javax.swing.JFrame
                 if ( !produtosController.actualizarCodPai( cod, codPai ) )
                 {
                     sucesso = false;
-                    JOptionPane.showMessageDialog( null, "Falha na agregação do serviço", "Falha", JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Falha na agregação do serviço", "Falha", JOptionPane.ERROR_MESSAGE );
 
                     break;
                 }
@@ -488,12 +488,12 @@ public class AssociacaoServicoVisao extends javax.swing.JFrame
 
             if ( sucesso )
             {
-                JOptionPane.showMessageDialog( null, "Agregação efectuado com sucesso!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Agregação efectuado com sucesso!..." );
             }
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Adiciona o produto na tabela." );
+            util.ui.Mensagem.showMessageDialog( null, "Adiciona o produto na tabela." );
         }
 
     }

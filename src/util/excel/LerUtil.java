@@ -272,7 +272,7 @@ public class LerUtil
                     }
                     catch ( Exception e )
                     {
-                        JOptionPane.showMessageDialog( null, "Falha ao importar o cliente" );
+                        util.ui.Mensagem.showMessageDialog( null, "Falha ao importar o cliente" );
                         break;
                     }
 //                importarCategoria( item );
@@ -287,7 +287,7 @@ public class LerUtil
                     catch ( Exception e )
                     {
                         e.printStackTrace();
-                        JOptionPane.showMessageDialog( null, "Falha ao importar o cliente" );
+                        util.ui.Mensagem.showMessageDialog( null, "Falha ao importar o cliente" );
                         break;
                     }
                 }

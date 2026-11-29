@@ -728,7 +728,7 @@ public class LoginVisao extends javax.swing.JFrame {
             if (MetodosUtil.acesso_sistema()) {
                 entrar_sistema();
             } else {
-                JOptionPane.showMessageDialog(null, "Impossível aceder ao sistema.\nDeves abrir um novo ano económico.\nContacte o seu fornecedor.", "AVISO", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Impossível aceder ao sistema.\nDeves abrir um novo ano económico.\nContacte o seu fornecedor.", "AVISO", JOptionPane.WARNING_MESSAGE);
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -1229,7 +1229,7 @@ public class LoginVisao extends javax.swing.JFrame {
                         break;
 
                     default:
-                        JOptionPane.showMessageDialog(null, "Erro Senha errado ou  User Name");
+                        util.ui.Mensagem.showMessageDialog(null, "Erro Senha errado ou  User Name");
                         break;
                 }
             }
@@ -1276,7 +1276,7 @@ public class LoginVisao extends javax.swing.JFrame {
         // 🔒 Verifica instância única ANTES de abrir interface
 //        if ( SingleInstanceLock.isAlreadyRunning() )
 //        {
-//            JOptionPane.showMessageDialog( null, "Atenção\nO sistema já está aberto!" );
+//            util.ui.Mensagem.showMessageDialog( null, "Atenção\nO sistema já está aberto!" );
 //            System.exit( 0 );
 //        }
         if (SingleInstanceManager.isInstanceRunning()) {
@@ -1329,7 +1329,7 @@ public class LoginVisao extends javax.swing.JFrame {
                     UIManager.put("TableHeader.foreground", Color.BLACK);
 
                 } catch (Exception e) {
-                    JOptionPane.showMessageDialog(null, "Erro no Look and Feel: " + e.getMessage(),
+                    util.ui.Mensagem.showMessageDialog(null, "Erro no Look and Feel: " + e.getMessage(),
                             "Erro", JOptionPane.ERROR_MESSAGE);
                 }
 
@@ -1390,7 +1390,7 @@ public class LoginVisao extends javax.swing.JFrame {
                         login = new LoginVisao(BDConexao.getInstancia());
                         login.setVisible(true);
                     } else {
-                        JOptionPane.showMessageDialog(null,
+                        util.ui.Mensagem.showMessageDialog(null,
                                 "A sua licença expirou.\nPor favor contacte a DVML-COMERCIAL, Lda\nContactos: 923409284 / 940537124",
                                 "AVISO", JOptionPane.WARNING_MESSAGE);
                     }
@@ -1875,7 +1875,7 @@ public class LoginVisao extends javax.swing.JFrame {
         }
 
         if (modExpirar.getRowCount() == 0) {
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     this,
                     "Não há produtos a expirar para imprimir com os filtros actuais.",
                     "Imprimir produtos a expirar",
@@ -1952,7 +1952,7 @@ public class LoginVisao extends javax.swing.JFrame {
         } catch (Exception ex) {
             ex.printStackTrace();
 
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     this,
                     "Erro ao gerar o relatório:\n" + ex.getMessage(),
                     "Erro de impressão",
@@ -2035,7 +2035,7 @@ public class LoginVisao extends javax.swing.JFrame {
     }
 
     private void alterarSenha() {
-        JOptionPane.showMessageDialog(null, "A senha que está a usar Atualmente não é segura, deve mudar a senha!");
+        util.ui.Mensagem.showMessageDialog(null, "A senha que está a usar Atualmente não é segura, deve mudar a senha!");
         dispose();
         new UsuarioAlterarSenhaVissao(usuarioDao.getUsuariowithEncriptedPass(txtUserName.getText(), new String(pswSenha.getPassword())));
     }
@@ -2046,7 +2046,7 @@ public class LoginVisao extends javax.swing.JFrame {
 
         if (data_maxima_ultimo_doc != null) {
             if (MetodosUtil.menor_data_1_data_2(data_actual, data_maxima_ultimo_doc)) {
-                JOptionPane.showMessageDialog(null, "Caro usário verifique a data do sistema", "AVISO", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Caro usário verifique a data do sistema", "AVISO", JOptionPane.WARNING_MESSAGE);
             }
 
         }
@@ -2084,7 +2084,7 @@ public class LoginVisao extends javax.swing.JFrame {
             public void run() {
                 SwingUtilities.invokeLater(()
                         -> {
-                    //JOptionPane.showMessageDialog( null, "Sessão expirada! Voltando para o login." );
+                    //util.ui.Mensagem.showMessageDialog( null, "Sessão expirada! Voltando para o login." );
                     conexao.close();
                     logo_out();
                 });

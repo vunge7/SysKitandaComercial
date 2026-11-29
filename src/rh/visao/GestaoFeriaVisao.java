@@ -856,11 +856,11 @@ public class GestaoFeriaVisao extends javax.swing.JFrame
             {
                 salvar_pedido_ferias();
                 busca_pedido_ferias();
-                JOptionPane.showMessageDialog( null, "Pedido Efectuado Com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Pedido Efectuado Com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
             }
             catch ( Exception e )
             {
-                JOptionPane.showMessageDialog( null, "Falha ao Registrar o Pedido de Férias", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao Registrar o Pedido de Férias", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
             }
 
         }
@@ -869,7 +869,7 @@ public class GestaoFeriaVisao extends javax.swing.JFrame
 
     private void procedimento_elimniar()
     {
-        if ( JOptionPane.YES_OPTION == JOptionPane.showConfirmDialog( null, "Tens a Plena Certeza que Pretendes Eliminar o Registro ?  " ) )
+        if ( JOptionPane.YES_OPTION == util.ui.Mensagem.showConfirmDialog( null, "Tens a Plena Certeza que Pretendes Eliminar o Registro ?  " ) )
         {
             try
             {
@@ -877,11 +877,11 @@ public class GestaoFeriaVisao extends javax.swing.JFrame
                 this.cod_pedido_feria = Integer.parseInt( jTable1.getModel().getValueAt( linha_selecionada, 0 ).toString() );
                 eliminar_pedido_feria();
                 busca_pedido_ferias();
-                JOptionPane.showMessageDialog( null, "Registro Eliminado com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Registro Eliminado com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
             }
             catch ( Exception e )
             {
-                JOptionPane.showMessageDialog( null, "Falha ao Eliminar o Registro", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao Eliminar o Registro", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
             }
 
         }
@@ -953,7 +953,7 @@ public class GestaoFeriaVisao extends javax.swing.JFrame
         else
         {
             limpar_dados_formulario();
-            JOptionPane.showMessageDialog( null, "Não existe funcionário associado a este número de conta.", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Não existe funcionário associado a este número de conta.", "Aviso", JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -1088,18 +1088,18 @@ public class GestaoFeriaVisao extends javax.swing.JFrame
 
         if ( dcDataComeco.getCalendar() == null )
         {
-            JOptionPane.showMessageDialog( null, "Caro usuário seleccione a data de começo.", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Caro usuário seleccione a data de começo.", "Aviso", JOptionPane.WARNING_MESSAGE );
             return false;
         }
         else if ( dcDataTermino.getCalendar() == null )
         {
-            JOptionPane.showMessageDialog( null, "Caro usuário seleccione a data de termino.", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Caro usuário seleccione a data de termino.", "Aviso", JOptionPane.WARNING_MESSAGE );
             return false;
         }
 
         else if ( getDiasUteisFerias() != getDiasModalidade() )
         {
-            JOptionPane.showMessageDialog( null, "Caro usuário, o periódo não pode ser inferiror ou maior do que" + getDiasModalidade() + " dias úteis de trabalho", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Caro usuário, o periódo não pode ser inferiror ou maior do que" + getDiasModalidade() + " dias úteis de trabalho", "Aviso", JOptionPane.WARNING_MESSAGE );
             return false;
         }
         return true;
@@ -1115,7 +1115,7 @@ public class GestaoFeriaVisao extends javax.swing.JFrame
             if ( MetodosUtil.menor_data_1_data_2_ignore_time( data_1, data_actual ) )
             {
                 dcDataTermino.setDate( null );
-                JOptionPane.showMessageDialog( null, "Caro usário a data de termino não pooder menor do que a data actual do sistema", "Aviso", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Caro usário a data de termino não pooder menor do que a data actual do sistema", "Aviso", JOptionPane.WARNING_MESSAGE );
             }
             else
             {
@@ -1127,7 +1127,7 @@ public class GestaoFeriaVisao extends javax.swing.JFrame
                     // if ( MetodosUtil.menor_data_1_data_2( data_1, data_2 ) )
                     {
                         dcDataTermino.setDate( null );
-                        JOptionPane.showMessageDialog( null, "Caro usário a data de término não poder ser menor ou igual do que a data de começo.", "Aviso", JOptionPane.WARNING_MESSAGE );
+                        util.ui.Mensagem.showMessageDialog( null, "Caro usário a data de término não poder ser menor ou igual do que a data de começo.", "Aviso", JOptionPane.WARNING_MESSAGE );
                     }
 
                     limiteMaximoDataComeco();

@@ -49,7 +49,7 @@ public final class ExporToPdfForSandEmailReport
         }
         catch ( SQLException e )
         {
-            JOptionPane.showMessageDialog( null, "Falha a visualizar o report.\nEroor: " + e.getLocalizedMessage() );
+            util.ui.Mensagem.showMessageDialog( null, "Falha a visualizar o report.\nEroor: " + e.getLocalizedMessage() );
         }
     }
 
@@ -88,11 +88,11 @@ public final class ExporToPdfForSandEmailReport
         }
         catch ( JRException jex )
         {
-            JOptionPane.showMessageDialog( null, "Falha ao converter o report em pdf.\nErro: " + jex.getLocalizedMessage(), "Erro", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao converter o report em pdf.\nErro: " + jex.getLocalizedMessage(), "Erro", JOptionPane.ERROR_MESSAGE );
         }
         catch ( Exception ex )
         {
-            JOptionPane.showMessageDialog( null, "Falha ao converter o report em pdf.\nErro: " + ex.getLocalizedMessage(), "Erro", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao converter o report em pdf.\nErro: " + ex.getLocalizedMessage(), "Erro", JOptionPane.ERROR_MESSAGE );
         }
     }
 

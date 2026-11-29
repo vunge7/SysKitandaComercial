@@ -44,11 +44,11 @@ public class BackupService {
             String caminhoBackupProjeto = pastaHoraProjeto.getAbsolutePath() + "\\backup.sql";
             BackupCryptoUtil.criarBackup(caminhoBackupProjeto, usuarioDB, senhaDB, banco, SENHA_PADRAO);
 
-            JOptionPane.showMessageDialog(null, "✅ Backup realizado com sucesso!");
+            util.ui.Mensagem.showMessageDialog(null, "✅ Backup realizado com sucesso!");
 
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "❌ Erro ao criar backup:\n" + e.getMessage());
+            util.ui.Mensagem.showMessageDialog(null, "❌ Erro ao criar backup:\n" + e.getMessage());
         }
     }
 
@@ -73,7 +73,7 @@ public class BackupService {
             if (escolha == 0) { // Pendrive
                 File pendrive = BackupPaths.getPendriveBK();
                 if (pendrive == null) {
-                    JOptionPane.showMessageDialog(null, "Nenhuma pendrive encontrada com pasta BK!");
+                    util.ui.Mensagem.showMessageDialog(null, "Nenhuma pendrive encontrada com pasta BK!");
                     return;
                 }
                 arquivoEnc = BackupCryptoUtil.getUltimoBackup(pendrive);
@@ -82,18 +82,18 @@ public class BackupService {
             }
 
             if (arquivoEnc == null || !arquivoEnc.exists()) {
-                JOptionPane.showMessageDialog(null, "Arquivo de backup não encontrado!");
+                util.ui.Mensagem.showMessageDialog(null, "Arquivo de backup não encontrado!");
                 return;
             }
 
             File restaurado = new File(arquivoEnc.getParentFile(), "backup_restaurado.sql");
             BackupCryptoUtil.desencriptarArquivo(arquivoEnc, restaurado);
 
-            JOptionPane.showMessageDialog(null, "✅ Backup restaurado em:\n" + restaurado.getAbsolutePath());
+            util.ui.Mensagem.showMessageDialog(null, "✅ Backup restaurado em:\n" + restaurado.getAbsolutePath());
 
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "❌ Erro ao restaurar backup:\n" + e.getMessage());
+            util.ui.Mensagem.showMessageDialog(null, "❌ Erro ao restaurar backup:\n" + e.getMessage());
         }
     }
 

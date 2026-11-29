@@ -41,7 +41,7 @@ public class CfMethodsSwing
 
     public static void showMessageDialog ( String titulo, String msg )
     {
-        JOptionPane.showMessageDialog ( null, msg, titulo, JOptionPane.INFORMATION_MESSAGE );
+        util.ui.Mensagem.showMessageDialog( null, msg, titulo, JOptionPane.INFORMATION_MESSAGE );
     }
 
     public static void showMessageDialog ( Titulo titulo, Mensagem msg )

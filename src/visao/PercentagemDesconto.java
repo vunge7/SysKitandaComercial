@@ -670,7 +670,7 @@ public class PercentagemDesconto extends javax.swing.JFrame
         catch ( Exception e )
         {
             limpar();
-            JOptionPane.showMessageDialog( null, "Não existe nenhum produto relacionado a este código", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Não existe nenhum produto relacionado a este código", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -689,7 +689,7 @@ public class PercentagemDesconto extends javax.swing.JFrame
         catch ( Exception e )
         {
             limpar();
-            JOptionPane.showMessageDialog( null, "Não existe nenhum produto relacionado a este código", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Não existe nenhum produto relacionado a este código", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -699,23 +699,23 @@ public class PercentagemDesconto extends javax.swing.JFrame
 
         if ( jl_cliente.isSelectionEmpty() )
         {
-            JOptionPane.showMessageDialog( null, "Por favor seleccione o cliente", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Por favor seleccione o cliente", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
             return false;
         }
         else if ( txtCodigoProduto.getText().equals( "" ) )
         {
-            JOptionPane.showMessageDialog( null, "Por favor, faça a busca do produto", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Por favor, faça a busca do produto", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
             txtCodigoProduto.requestFocus();
             return false;
         }
         else if ( jsp_quantidade.getValue().toString().equals( "0" ) || jsp_quantidade.getValue().toString().equals( "" ) )
         {
-            JOptionPane.showMessageDialog( null, "Por favor, define a quantidade que pretende fazer o desconto", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Por favor, define a quantidade que pretende fazer o desconto", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
             return false;
         }
 //        else if ( txtDesconto.getText().equals( "" ) )
 //        {
-//            JOptionPane.showMessageDialog( null, "Por favor, define a percentagem de desconto do produto", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+//            util.ui.Mensagem.showMessageDialog( null, "Por favor, define a percentagem de desconto do produto", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
 //            txtDesconto.requestFocus();
 //            return false;
 //        }
@@ -741,17 +741,17 @@ public class PercentagemDesconto extends javax.swing.JFrame
                 {
                     descontoDao.create( desconto );
                     mostrar_dados();
-                    JOptionPane.showMessageDialog( null, "Desconto adicionado com sucesso", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Desconto adicionado com sucesso", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
                 }
                 catch ( Exception e )
                 {
-                    JOptionPane.showMessageDialog( null, "Erro ao adcionar o desconto", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Erro ao adcionar o desconto", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
                 }
 
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Já existe um desconto deste produto para esse cliente\nConvém actualizar se puder", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Já existe um desconto deste produto para esse cliente\nConvém actualizar se puder", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
             }
 
         }
@@ -813,7 +813,7 @@ public class PercentagemDesconto extends javax.swing.JFrame
         if ( is_select() )
         {
 
-            int opcao = JOptionPane.showConfirmDialog( null, "Tens a certeza que pretendes eliminar esse desconto ?" );
+            int opcao = util.ui.Mensagem.showConfirmDialog( null, "Tens a certeza que pretendes eliminar esse desconto ?" );
 
             if ( opcao == JOptionPane.YES_OPTION )
             {
@@ -822,23 +822,23 @@ public class PercentagemDesconto extends javax.swing.JFrame
                 {
                     descontoDao.destroy( getIdDesconto() );
                     mostrar_dados();
-                    JOptionPane.showMessageDialog( null, "Operação efectuada com sucesso!..", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Operação efectuada com sucesso!..", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
                 }
                 catch ( Exception e )
                 {
-                    JOptionPane.showMessageDialog( null, "Erro ao eliminar o desconto", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Erro ao eliminar o desconto", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
                 }
 
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Erro ao eliminar o desconto", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Erro ao eliminar o desconto", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
             }
 
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Não existe dados na tabela" );
+            util.ui.Mensagem.showMessageDialog( null, "Não existe dados na tabela" );
         }
 
     }
@@ -853,7 +853,7 @@ public class PercentagemDesconto extends javax.swing.JFrame
         }
         catch ( Exception e )
         {
-            JOptionPane.showMessageDialog( null, "Possivelmento não seleccionaste nenhuma linha ou não existe nenhum desconto na tabela" );
+            util.ui.Mensagem.showMessageDialog( null, "Possivelmento não seleccionaste nenhuma linha ou não existe nenhum desconto na tabela" );
             return 0;
         }
 
@@ -901,18 +901,18 @@ public class PercentagemDesconto extends javax.swing.JFrame
                 {
                     descontoDao.edit( desconto );
                     mostrar_dados();
-                    JOptionPane.showMessageDialog( null, "Dados alterados com sucesso", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Dados alterados com sucesso", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
                 }
                 catch ( Exception e )
                 {
-                    JOptionPane.showMessageDialog( null, "Erro ao alterar os dados", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Erro ao alterar os dados", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
                 }
             }
 
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Tabela vazia ou não seleccionaste nenhuma linha", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Tabela vazia ou não seleccionaste nenhuma linha", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -946,7 +946,7 @@ public class PercentagemDesconto extends javax.swing.JFrame
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "O campo esta vazio.", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "O campo esta vazio.", "AVISO", JOptionPane.WARNING_MESSAGE );
         }
     }
     private void procedimento_busca_codigo_produto()
@@ -959,7 +959,7 @@ public class PercentagemDesconto extends javax.swing.JFrame
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "O campo esta vazio.", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "O campo esta vazio.", "AVISO", JOptionPane.WARNING_MESSAGE );
         }
     }
 

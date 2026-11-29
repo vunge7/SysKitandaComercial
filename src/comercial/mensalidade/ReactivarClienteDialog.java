@@ -84,7 +84,7 @@ public class ReactivarClienteDialog extends JDialog {
         ReactivarClienteDialog d = new ReactivarClienteDialog(dono, conexao, clienteId);
         if (d.contratos.isEmpty()) {
             d.dispose();
-            JOptionPane.showMessageDialog(dono, "Este cliente não tem contratos de mensalidade para retomar.\n"
+            util.ui.Mensagem.showMessageDialog(dono, "Este cliente não tem contratos de mensalidade para retomar.\n"
                     + "Configure-os na ficha do cliente (separador Mensalidades).");
             EstadoCliente.alterar(clienteId, EstadoCliente.Estado.ACTIVO, "Reactivado (sem contratos)", BigDecimal.ZERO);
             return;
@@ -113,7 +113,7 @@ public class ReactivarClienteDialog extends JDialog {
                 }
             }
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(null, "Erro ao ler os contratos: " + e.getMessage());
+            util.ui.Mensagem.showMessageDialog(null, "Erro ao ler os contratos: " + e.getMessage());
         }
         registo = EstadoCliente.de(clienteId);
         if (!contratos.isEmpty()) {
@@ -333,7 +333,7 @@ public class ReactivarClienteDialog extends JDialog {
         for (int i = 0; i < contratos.size(); i++) {
             Devedores.Linha l = contratos.get(i);
             if (!retomar(i)) {
-                if (JOptionPane.showConfirmDialog(this, "\"" + l.servico + "\" não está marcado: o contrato deste serviço sai.\nContinuar?",
+                if (util.ui.Mensagem.showConfirmDialog(this, "\"" + l.servico + "\" não está marcado: o contrato deste serviço sai.\nContinuar?",
                         "Serviço não retomado", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
                     return;
                 }
@@ -411,10 +411,10 @@ public class ReactivarClienteDialog extends JDialog {
             }
             dispose();
             venda.toFront();
-            JOptionPane.showMessageDialog(venda, nome + " foi reactivado.\nA taxa e as mensalidades estão no carrinho: conclua a venda.");
+            util.ui.Mensagem.showMessageDialog(venda, nome + " foi reactivado.\nA taxa e as mensalidades estão no carrinho: conclua a venda.");
         } else {
             dispose();
-            JOptionPane.showMessageDialog(getOwner(), nome + " foi reactivado (recomeça em " + inicio.texto() + ")."
+            util.ui.Mensagem.showMessageDialog(getOwner(), nome + " foi reactivado (recomeça em " + inicio.texto() + ")."
                     + (haCobrar ? "\n\nNão há venda aberta: cobre na venda com F9 (estado dos clientes) ou F8."
                             + (valorTaxa.signum() > 0 ? "\nNão se esqueça da taxa de reactivação (" + t.getDesignacao() + ")." : "")
                             : ""));

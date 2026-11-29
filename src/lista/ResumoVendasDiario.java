@@ -46,19 +46,19 @@ public class ResumoVendasDiario {
                 JasperViewer jasperViewer = new JasperViewer(jasperPrint, false);
                 jasperViewer.setVisible(true);
             } else {
-                JOptionPane.showMessageDialog(null,
+                util.ui.Mensagem.showMessageDialog(null,
                         "Não existe registo para esse intervalo de datas!...",
                         "ERROR", JOptionPane.ERROR_MESSAGE);
             }
 
         } catch (JRException jex) {
             jex.printStackTrace();
-            JOptionPane.showMessageDialog(null,
+            util.ui.Mensagem.showMessageDialog(null,
                     "Falha ao mostrar o relatório",
                     "DVML-COMERCIAL, LDA", JOptionPane.ERROR_MESSAGE);
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(null,
+            util.ui.Mensagem.showMessageDialog(null,
                     "Erro ao tentar mostrar o relatório",
                     "DVML-COMERCIAL, LDA", JOptionPane.ERROR_MESSAGE);
         } finally {

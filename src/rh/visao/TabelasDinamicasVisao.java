@@ -179,7 +179,7 @@ public class TabelasDinamicasVisao extends javax.swing.JFrame
         if ( evt.getClickCount() == 1 )
         {
             construir_tabela();
-            //JOptionPane.showMessageDialog( null, "Câmbio.");
+            //util.ui.Mensagem.showMessageDialog( null, "Câmbio.");
         }
     }//GEN-LAST:event_jTree1MouseClicked
 

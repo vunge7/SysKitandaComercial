@@ -638,7 +638,7 @@ public class EntradaProdutoVisao extends javax.swing.JFrame
         catch ( Exception ex )
         {
             //Logger.getLogger(VendaUsuarioVisao.class.getName()).log(Level.SEVERE, null, ex);
-            JOptionPane.showMessageDialog( null, "Possivelmente não selecionaste \n nenhuma linha ou não existe dados na tabela", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Possivelmente não selecionaste \n nenhuma linha ou não existe dados na tabela", "AVISO", JOptionPane.WARNING_MESSAGE );
         }
 
 
@@ -891,7 +891,7 @@ public class EntradaProdutoVisao extends javax.swing.JFrame
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "O Produto selecionado  nao se encontra no  " + cmbArmazem.getSelectedItem().toString() + " convém cadastrar", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "O Produto selecionado  nao se encontra no  " + cmbArmazem.getSelectedItem().toString() + " convém cadastrar", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -957,7 +957,7 @@ public class EntradaProdutoVisao extends javax.swing.JFrame
                         //stockDao.repor_qtd(qtd, stockDao.get_stock_by_id_produto_and_id_armazem(codigo, id_armazem_local));
                         actualizar_quantidade( codigo, qtd, id_armazem_local );
 
-                    }//else JOptionPane.showMessageDialog(null, "Possivelmente este produto não esta cadastrado neste armazém", "AVISO", JOptionPane.WARNING_MESSAGE);
+                    }//else util.ui.Mensagem.showMessageDialog(null, "Possivelmente este produto não esta cadastrado neste armazém", "AVISO", JOptionPane.WARNING_MESSAGE);
 
                 }
                 catch ( Exception ex )
@@ -970,14 +970,14 @@ public class EntradaProdutoVisao extends javax.swing.JFrame
         else
         {
             certeza = false;
-            JOptionPane.showMessageDialog( null, "Impossivel dar entrada porque a tabela esta vazia!\nConvém dar entrada de produtos", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Impossivel dar entrada porque a tabela esta vazia!\nConvém dar entrada de produtos", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
         }
 
         if ( certeza )
         {
             remover_all_item_carrinho();
             procedimento_actualizar_quantidade();
-            JOptionPane.showMessageDialog( null, "Entrada efectuada com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Entrada efectuada com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
         }
 
     }
@@ -1138,7 +1138,7 @@ public class EntradaProdutoVisao extends javax.swing.JFrame
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "O Produto selecionado ainda nao se encontra no stock \n convém dar a entrada!...", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "O Produto selecionado ainda nao se encontra no stock \n convém dar a entrada!...", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -1219,7 +1219,7 @@ public class EntradaProdutoVisao extends javax.swing.JFrame
         {
             ex.printStackTrace();
             Logger.getLogger(EntradaProdutoVisao.class.getName() ).log( Level.SEVERE, null, ex );
-            JOptionPane.showMessageDialog( null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -1248,7 +1248,7 @@ public class EntradaProdutoVisao extends javax.swing.JFrame
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Não existe produto relacionado a esta referência" );
+                util.ui.Mensagem.showMessageDialog( null, "Não existe produto relacionado a esta referência" );
             }
 
         }
@@ -1360,7 +1360,7 @@ public class EntradaProdutoVisao extends javax.swing.JFrame
                 if ( sucessoItens )
                 {
                     DocumentosController.commit( conexaoTransaction );
-                    JOptionPane.showMessageDialog( null, "Entrada efectuada com sucesso!.." );
+                    util.ui.Mensagem.showMessageDialog( null, "Entrada efectuada com sucesso!.." );
                     new ListaEntradaProdutos( last_entrada, conexaoTransaction );
                     return true;
                 }
@@ -1382,7 +1382,7 @@ public class EntradaProdutoVisao extends javax.swing.JFrame
         catch ( Exception e )
         {
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Falha ao Processar a Entrada", "FALHA", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao Processar a Entrada", "FALHA", JOptionPane.ERROR_MESSAGE );
             DocumentosController.rollback( conexaoTransaction );
             return false;
         }
@@ -1398,7 +1398,7 @@ public class EntradaProdutoVisao extends javax.swing.JFrame
 
         if ( MetodosUtil.tabela_vazia( table ) )
         {
-            JOptionPane.showMessageDialog( null, "Adiciona itens na tabela caro usuário", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Adiciona itens na tabela caro usuário", "AVISO", JOptionPane.WARNING_MESSAGE );
             return false;
         }
 
@@ -1447,7 +1447,7 @@ public class EntradaProdutoVisao extends javax.swing.JFrame
             catch ( Exception e )
             {
                 e.printStackTrace();
-                JOptionPane.showMessageDialog( null, "Falha ao registrar a entrada", "Falha", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar a entrada", "Falha", JOptionPane.ERROR_MESSAGE );
                 return false; // rollback será feito no método pai
             }
         }

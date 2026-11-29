@@ -52,7 +52,7 @@ public class ConfiguracaoMesComecoController
         }
         catch ( SQLException e )
         {
-            JOptionPane.showMessageDialog( null, "Erro ao salvar: " + e.getMessage() );
+            util.ui.Mensagem.showMessageDialog( null, "Erro ao salvar: " + e.getMessage() );
             return false;
         }
     }
@@ -75,7 +75,7 @@ public class ConfiguracaoMesComecoController
         }
         catch ( SQLException e )
         {
-            JOptionPane.showMessageDialog( null, "Erro ao atualizar: " + e.getMessage() );
+            util.ui.Mensagem.showMessageDialog( null, "Erro ao atualizar: " + e.getMessage() );
             return false;
         }
     }
@@ -91,7 +91,7 @@ public class ConfiguracaoMesComecoController
         }
         catch ( SQLException e )
         {
-            JOptionPane.showMessageDialog( null, "Erro ao excluir: " + e.getMessage() );
+            util.ui.Mensagem.showMessageDialog( null, "Erro ao excluir: " + e.getMessage() );
             return false;
         }
     }
@@ -113,7 +113,7 @@ public class ConfiguracaoMesComecoController
         }
         catch ( SQLException e )
         {
-            JOptionPane.showMessageDialog( null, "Erro ao buscar: " + e.getMessage() );
+            util.ui.Mensagem.showMessageDialog( null, "Erro ao buscar: " + e.getMessage() );
         }
         return null;
     }
@@ -136,7 +136,7 @@ public class ConfiguracaoMesComecoController
         }
         catch ( SQLException e )
         {
-            JOptionPane.showMessageDialog( null, "Erro ao buscar: " + e.getMessage() );
+            util.ui.Mensagem.showMessageDialog( null, "Erro ao buscar: " + e.getMessage() );
         }
         return null;
     }
@@ -155,7 +155,7 @@ public class ConfiguracaoMesComecoController
         }
         catch ( SQLException e )
         {
-            JOptionPane.showMessageDialog( null, "Erro ao listar: " + e.getMessage() );
+            util.ui.Mensagem.showMessageDialog( null, "Erro ao listar: " + e.getMessage() );
         }
         return lista;
     }
@@ -178,7 +178,7 @@ public class ConfiguracaoMesComecoController
         }
         catch ( SQLException e )
         {
-            JOptionPane.showMessageDialog( null, "Erro ao listar: " + e.getMessage() );
+            util.ui.Mensagem.showMessageDialog( null, "Erro ao listar: " + e.getMessage() );
         }
         return lista;
     }
@@ -201,7 +201,7 @@ public class ConfiguracaoMesComecoController
         }
         catch ( SQLException e )
         {
-            JOptionPane.showMessageDialog( null, "Erro ao verificar configuração: " + e.getMessage() );
+            util.ui.Mensagem.showMessageDialog( null, "Erro ao verificar configuração: " + e.getMessage() );
         }
         return false;
     }
