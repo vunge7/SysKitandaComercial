@@ -1,0 +1,4 @@
+Cadastro de Cliente
+# Uma linha por vídeo: Pergunta | ficheiro.kvid
+Conhecer o formulário: para que serve cada campo e botão | 00_conhecer.kvid
+Como cadastrar um cliente? | 01_cadastrar_cliente.kvid
