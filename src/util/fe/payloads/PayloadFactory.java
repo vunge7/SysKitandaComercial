@@ -367,6 +367,10 @@ public class PayloadFactory {
         tax.put("taxCode", t.getTaxCode());
         tax.put("taxPercentage", t.getTaxPercentage());
         tax.put("taxContribution", t.getTaxContribution());
+        // linha isenta (ISE): a AGT exige o código de isenção
+        if (t.getTaxExemptionCode() != null && !t.getTaxExemptionCode().trim().isEmpty()) {
+            tax.put("taxExemptionCode", t.getTaxExemptionCode().trim());
+        }
         return tax;
     }
 
