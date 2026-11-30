@@ -1844,7 +1844,7 @@ public class ClienteVisao extends javax.swing.JDialog {
                 FormularioWeb.dica(painelContratos != null
                         ? "Escolha o cliente à esquerda; os contratos de mensalidade ficam no separador \"Mensalidades\"."
                         : "Escolha o cliente à esquerda para ver ou alterar a ficha."),
-                btnNovo, btnSalvar, btnAlterar, btnEliminar, btnCancelar);
+                util.ui.TecladoVirtual.botao(txtNomeCliente), btnNovo, btnSalvar, btnAlterar, btnEliminar, btnCancelar);
 
         FormularioWeb.montar(this, cabecalho, colunas, accoes, "Clientes");
         getRootPane().registerKeyboardAction(e -> dispose(),

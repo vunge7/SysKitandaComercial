@@ -1542,7 +1542,7 @@ public class ClienteInternoVisao extends javax.swing.JDialog
                 FormularioWeb.dica( painelContratos != null
                         ? "Depois de gravar, configure logo as mensalidades no separador \"Mensalidades\"."
                         : "Ao gravar, o cliente passa para a venda." ),
-                btnNovo, btnSalvar, btnAlterar, btnEliminar, btnCancelar );
+                util.ui.TecladoVirtual.botao(txtNomeCliente), btnNovo, btnSalvar, btnAlterar, btnEliminar, btnCancelar );
 
         FormularioWeb.montar( this, cabecalho, conteudo, accoes, "Cliente" );
         getRootPane().registerKeyboardAction( e -> dispose(),

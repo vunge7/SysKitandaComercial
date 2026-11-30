@@ -62,6 +62,7 @@ public class UsuarioVisao extends javax.swing.JFrame
 
         initComponents();
         confLabel();
+        adicionarTecladoNoEcra();
         setLocationRelativeTo( null );
 
         usuarioModelo = new UsuarioModelo();
@@ -77,6 +78,20 @@ public class UsuarioVisao extends javax.swing.JFrame
         btnAlterar.setVisible( false );
         btnEliminar.setVisible( false );
 
+    }
+
+    /** Ecrã táctil: faixa em baixo com o botão do teclado no ecrã (o layout gerado fica intacto). */
+    private void adicionarTecladoNoEcra()
+    {
+        java.awt.Container original = getContentPane();
+        javax.swing.JPanel faixa = new javax.swing.JPanel( new java.awt.FlowLayout( java.awt.FlowLayout.LEFT, 12, 6 ) );
+        faixa.setBackground( java.awt.Color.WHITE );
+        faixa.add( util.ui.TecladoVirtual.botao( txtNome ) );
+        javax.swing.JPanel raiz = new javax.swing.JPanel( new java.awt.BorderLayout() );
+        raiz.add( original, java.awt.BorderLayout.CENTER );
+        raiz.add( faixa, java.awt.BorderLayout.SOUTH );
+        setContentPane( raiz );
+        setSize( getWidth(), getHeight() + faixa.getPreferredSize().height );
     }
 
     public int getIdTipoUsuario() throws SQLException

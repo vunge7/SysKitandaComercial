@@ -681,9 +681,15 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
             }
         };
         lbDesconto.addPropertyChangeListener("text", e -> destacarDesconto.run());
+        // ecrã táctil: teclado no ecrã ao lado da pesquisa (escreve em qualquer campo da recolha)
+        javax.swing.JButton btTeclado = util.ui.TecladoVirtual.botao(txtIniciaisCliente);
+        javax.swing.JPanel pesquisaCliente = util.ui.FormularioWeb.comBotao(txtIniciaisCliente, btTeclado,
+                "Abrir ou fechar o teclado no ecrã (computadores tácteis)");
+        btTeclado.setText(null);
+        btTeclado.setIcon(new util.ui.TecladoVirtual.Icone());
         javax.swing.JPanel cliente = util.ui.FormularioWeb.pilha(6,
                 util.ui.FormularioWeb.grelha(110, 2,
-                        util.ui.ComponentesWeb.campo("Pesquisar (nome)", txtIniciaisCliente),
+                        util.ui.ComponentesWeb.campo("Pesquisar (nome)", pesquisaCliente),
                         util.ui.ComponentesWeb.campo("Telefone", txtTelefoneCliente)),
                 util.ui.ComponentesWeb.campo("Cliente", util.ui.FormularioWeb.comBotao(cmbCliente, btCliente, "Cliente novo")));
         util.ui.ComponentesWeb.Cartao cartaoCliente = new util.ui.ComponentesWeb.Cartao("Cliente", util.ui.ComponentesWeb.AZUL_VIVO,
@@ -7181,15 +7187,9 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
     }
 
     private static void corpoImprimirTicket(int codigo) {
-        String file = "ticket_recolha_unico.jasper";
-
+        // uma etiqueta (um trabalho de impressão) por peça: a térmica corta entre elas
         String impressora = dadosInstituicaoController.findByCodigo(1).getImpressoraCozinha();
-        HashMap hashMap = new HashMap();
-        hashMap.put("CodVenda", codigo);
-        hashMap.put("TotalPecas", 0);
-
-        AnyReport anyReport = new AnyReport(hashMap, file, impressora);
-//        AnyReport anyReport = new AnyReport( hashMap, file );
+        comercial.lavandaria.TicketsPecas.imprimir(codigo, impressora);
     }
 
     private static void procedimentoImprimirTicket(int codigo, BDConexao conexao) {

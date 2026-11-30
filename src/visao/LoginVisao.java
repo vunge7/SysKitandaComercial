@@ -444,6 +444,18 @@ public class LoginVisao extends javax.swing.JFrame {
         BTnSair.setText("Sair do sistema");
         BTnSair.setPreferredSize(new java.awt.Dimension(120, 40));
 
+        // ecrã táctil sem teclado físico: teclado no ecrã (escreve no campo activo)
+        final javax.swing.JButton btTeclado = new javax.swing.JButton();
+        util.ui.ComponentesWeb.botao(btTeclado, util.ui.ComponentesWeb.Variante.SECUNDARIO, null,
+                "Abrir ou fechar o teclado no ecrã (computadores tácteis)");
+        btTeclado.setIcon(new util.ui.TecladoVirtual.Icone());
+        btTeclado.setText("Teclado no ecrã");
+        btTeclado.setIconTextGap(10);
+        btTeclado.setPreferredSize(new java.awt.Dimension(120, 44));
+        btTeclado.setFocusable(false);
+        btTeclado.addActionListener(e -> util.ui.TecladoVirtual.alternar(this,
+                txtUserName.getText().trim().isEmpty() ? txtUserName : pswSenha));
+
         // em janelas estreitas o painel da empresa some: a marca continua aqui
         JPanel marcaCartao = util.ui.ComponentesWeb.transparente(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 0, 0));
         marcaCartao.add(new util.ui.MenuWeb.MarcaSoftware("KITANDA", versaoSoftwareWeb(), 20f,
@@ -464,6 +476,7 @@ public class LoginVisao extends javax.swing.JFrame {
                 util.ui.ComponentesWeb.campo(jLabel3, campoSenha),
                 lbMensagem,
                 jButton1,
+                btTeclado,
                 BTnSair,
                 marcaCartao);
         conteudo.setBorder(BorderFactory.createEmptyBorder(16, 20, 12, 20));
