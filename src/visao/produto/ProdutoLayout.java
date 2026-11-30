@@ -321,6 +321,7 @@ final class ProdutoLayout {
         esquerda.add(j.jButton2);
         esquerda.add(j.btnLimpar);
         esquerda.add(j.btnActivarDesactivar);
+        esquerda.add(util.ui.TecladoVirtual.botao(j.txtDesignacao));
         esquerda.add(Box.createHorizontalStrut(6));
         esquerda.add(nota("* campo obrigatório"));
 

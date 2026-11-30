@@ -275,7 +275,7 @@ public class ClienteVisao extends javax.swing.JDialog {
                         "Dados, contactos, pesquisa e serviços de mensalidade", null ),
                 jTabbedPane1,
                 util.ui.FormularioWeb.barraAccoes( util.ui.FormularioWeb.dica( "Os campos com * são obrigatórios" ),
-                        btnNovo, btnSalvar, btnAlterar, btnEliminar, btnCancelar ),
+                        util.ui.TecladoVirtual.botao( txtNomeCliente ), btnNovo, btnSalvar, btnAlterar, btnEliminar, btnCancelar ),
                 "Kitanda  ·  " + tituloFichaWeb() );
         util.ui.FormularioWeb.ajustar( this, 1140, 760, 820, 560 );
     }

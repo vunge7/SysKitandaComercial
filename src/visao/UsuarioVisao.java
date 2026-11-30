@@ -155,7 +155,7 @@ public class UsuarioVisao extends javax.swing.JFrame
                 FormularioWeb.cabecalho( "Cadastro de Utilizadores", "Dados pessoais, conta de acesso e permissões", null ),
                 conteudo,
                 FormularioWeb.barraAccoes( FormularioWeb.dica( "Os campos com * são obrigatórios" ),
-                        btnSalvar, btnAlterar, btnEliminar, btnCancelar ),
+                        util.ui.TecladoVirtual.botao( txtNome ), btnSalvar, btnAlterar, btnEliminar, btnCancelar ),
                 "Kitanda  ·  Cadastro de Utilizadores" );
         FormularioWeb.ajustar( this, 980, 680, 720, 520 );
     }

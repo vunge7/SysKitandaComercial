@@ -105,7 +105,7 @@ public class BDConexao
             String porta = (info.size() > 1 ? info.get( 1 ).trim() : "3306");
 
 
-            String url = "jdbc:mysql://" + ip + ":" + porta + "/kitanda_db_fe_real_exp"
+            String url = "jdbc:mysql://" + ip + ":" + porta + "/kitanda_db_fe_real_expr"
 
                     + "?zeroDateTimeBehavior=convertToNull"
                     + "&useSSL=false"

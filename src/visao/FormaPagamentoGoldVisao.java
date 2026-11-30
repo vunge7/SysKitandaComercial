@@ -304,7 +304,7 @@ public class FormaPagamentoGoldVisao extends javax.swing.JDialog
                 util.ui.FormularioWeb.cabecalho( "Cobrar", "Indique quanto o cliente entrega; pode dividir por várias formas", lbUtilizador() ),
                 conteudo,
                 util.ui.FormularioWeb.barraAccoes( util.ui.FormularioWeb.dica( "F1 Dinheiro  ·  F2 Cartão  ·  F3 Transferência  ·  Esc Cancelar" ),
-                        jButton6, jButton3 ),
+                        util.ui.TecladoVirtual.botao( txtDinheiro ), jButton6, jButton3 ),
                 "Lavandaria  ·  Pagamento" );
         escrever( txtDinheiro, CfMethods.parseMoedaFormatada( lb_total_geral.getText() ) );
         setTroco();
