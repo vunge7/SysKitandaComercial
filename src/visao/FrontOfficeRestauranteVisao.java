@@ -145,11 +145,20 @@ public class FrontOfficeRestauranteVisao extends javax.swing.JFrame
                 "Venda rápida ao balcão", 270, 170 );
         javax.swing.JPanel cartoes = util.ui.FormularioWeb.grelha( 270, 3, jButton2, jButton5 );
 
+        // ---- caixa do utilizador: abrir antes de vender, fechar no fim do turno
+        comercial.caixa.BarraCaixa barraCaixa = new comercial.caixa.BarraCaixa( id_usuario, "Front Office", false, false );
+        barraCaixa.seguirJanela( this );
+        javax.swing.JPanel linhaCaixa = util.ui.ComponentesWeb.transparente( new java.awt.FlowLayout( java.awt.FlowLayout.LEFT, 0, 0 ) );
+        linhaCaixa.add( barraCaixa );
+
         javax.swing.JPanel conteudo = util.ui.FormularioWeb.pilha( 10,
                 util.ui.MenuWeb.rotuloGrupo( "1 · Armazém", util.ui.MenuWeb.DOURADO.darker() ),
                 linhaArmazem,
                 javax.swing.Box.createVerticalStrut( 6 ),
-                util.ui.MenuWeb.rotuloGrupo( "2 · Operação", util.ui.MenuWeb.DOURADO.darker() ),
+                util.ui.MenuWeb.rotuloGrupo( "2 · Caixa", util.ui.MenuWeb.DOURADO.darker() ),
+                linhaCaixa,
+                javax.swing.Box.createVerticalStrut( 6 ),
+                util.ui.MenuWeb.rotuloGrupo( "3 · Operação", util.ui.MenuWeb.DOURADO.darker() ),
                 cartoes );
         pagina.conteudo( conteudo );
         pagina.sair( jButton4, "Voltar ao menu principal ou ao início de sessão" );
