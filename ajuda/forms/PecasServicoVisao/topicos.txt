@@ -1,0 +1,3 @@
+Peças do serviço
+# Uma linha por vídeo: Pergunta | ficheiro.kvid
+Mostra-me como indicar as peças de um serviço (ex.: Fato = Casaco, Calça, Colete) | 08_pecas_servico.kvid
