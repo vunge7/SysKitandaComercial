@@ -50,7 +50,44 @@ public class AjudaFormulario extends JDialog {
 
     /** Pasta dos vídeos de um formulário: &lt;pasta do Kitanda&gt;/ajuda/&lt;pasta&gt; */
     public static File pasta(String pastaFormulario) {
-        return new File(new File(System.getProperty("user.dir"), "ajuda"), pastaFormulario);
+        return new File(raiz(), pastaFormulario);
+    }
+
+    private static volatile File raiz;
+
+    /**
+     * A pasta "ajuda": na pasta de onde o programa corre (como "relatorios"),
+     * senão ao lado do .jar (dist/ajuda) ou na pasta acima dele. O atalho do
+     * cliente nem sempre "inicia em" a pasta do programa.
+     */
+    public static File raiz() {
+        File r = raiz;
+        if (r != null) {
+            return r;
+        }
+        java.util.List<File> candidatas = new java.util.ArrayList<>();
+        candidatas.add(new File(System.getProperty("user.dir"), "ajuda"));
+        try {
+            File jar = new File(AjudaFormulario.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+            File dir = jar.isFile() ? jar.getParentFile() : jar;
+            if (dir != null) {
+                candidatas.add(new File(dir, "ajuda"));
+                if (dir.getParentFile() != null) {
+                    candidatas.add(new File(dir.getParentFile(), "ajuda"));
+                }
+            }
+        } catch (Exception e) {
+            // sem localização do jar: fica a pasta de trabalho
+        }
+        r = candidatas.get(0);
+        for (File c : candidatas) {
+            if (c.isDirectory()) {
+                r = c;
+                break;
+            }
+        }
+        raiz = r;
+        return r;
     }
 
     public static void abrir(Window dono, String formulario, String pastaFormulario, Topico... topicos) {
