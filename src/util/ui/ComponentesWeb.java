@@ -1413,6 +1413,15 @@ public final class ComponentesWeb {
         }
 
         @Override
+        public void updateUI() {
+            // o Synthetica pinta as áreas de texto com fundo (cinzento/branco) mesmo
+            // transparentes: a pintura básica respeita setOpaque(false)
+            setUI(new javax.swing.plaf.basic.BasicTextAreaUI());
+            setOpaque(false);
+            setBackground(new Color(0, 0, 0, 0));
+        }
+
+        @Override
         public Dimension getPreferredSize() {
             Dimension d = super.getPreferredSize();
             return new Dimension(40, d.height); // a largura é a que o layout der

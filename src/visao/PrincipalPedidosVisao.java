@@ -293,7 +293,15 @@ public class PrincipalPedidosVisao extends javax.swing.JFrame implements Runnabl
         colunas.add( cartaoPlano );
 
         javax.swing.JPanel conteudo = util.ui.ComponentesWeb.transparente( new java.awt.BorderLayout( 0, 8 ) );
-        conteudo.add( kpis, java.awt.BorderLayout.NORTH );
+        // caixa do empregado (abertura / fecho) logo acima do plano da sala
+        comercial.caixa.BarraCaixa barraCaixa = new comercial.caixa.BarraCaixa( idUser, "Mesas", true, false );
+        barraCaixa.seguirJanela( this );
+        javax.swing.JPanel linhaCaixa = util.ui.ComponentesWeb.transparente( new java.awt.BorderLayout() );
+        linhaCaixa.add( barraCaixa, java.awt.BorderLayout.EAST );
+        javax.swing.JPanel topoConteudo = util.ui.ComponentesWeb.transparente( new java.awt.BorderLayout( 0, 8 ) );
+        topoConteudo.add( kpis, java.awt.BorderLayout.CENTER );
+        topoConteudo.add( linhaCaixa, java.awt.BorderLayout.SOUTH );
+        conteudo.add( topoConteudo, java.awt.BorderLayout.NORTH );
         conteudo.add( colunas, java.awt.BorderLayout.CENTER );
 
         javax.swing.JPanel accoes = util.ui.ComponentesWeb.transparente( null ); // tudo está no cabeçalho e no teclado
