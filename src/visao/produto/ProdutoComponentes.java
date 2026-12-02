@@ -181,7 +181,7 @@ final class ProdutoComponentes {
             j.buttonGroup5.add(r);
         }
         j.rbNaoEnviarCozinha.setSelected(true);
-        j.btnAssociar = new BotaoModerno("Associação", "/imagens32x32/actualizar_32x32.png", Tema.PRIMARIA, true);
+        j.btnAssociar = new BotaoModerno("Peças do serviço", "/imagens32x32/actualizar_32x32.png", Tema.PRIMARIA, true);
     }
 
     private void criarImpostos() {

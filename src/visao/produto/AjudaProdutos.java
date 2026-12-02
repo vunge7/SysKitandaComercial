@@ -26,7 +26,8 @@ final class AjudaProdutos {
                         new Topico("Como adicionar imagem de roupa para a lavandaria", "04_imagem_roupa.kvid"),
                         new Topico("Mostra-me como alterar a descrição de um serviço", "05_alterar_descricao.kvid"),
                         new Topico("Mostra-me como devo aplicar o IVA", "06_aplicar_iva.kvid"),
-                        new Topico("Mostra-me como desactivar um serviço que já não se faz", "07_desactivar.kvid"));
+                        new Topico("Mostra-me como desactivar um serviço que já não se faz", "07_desactivar.kvid"),
+                        new Topico("Mostra-me como indicar as peças de um serviço (ex.: Fato = Casaco, Calça, Colete)", "08_pecas_servico.kvid"));
                 break;
             case RESTAURANTE:
                 AjudaFormulario.abrir(dono, TITULO + "  ·  Restaurante", "produtos/restaurante",

@@ -78,6 +78,7 @@ public class EntregaLavandariaVisao extends javax.swing.JFrame
     public EntregaLavandariaVisao( int idUser, BDConexao conexao )
     {
         initComponents();
+        comercial.lavandaria.PecasServico.garantir(); // os talões usam tb_produto_pecas ("Inclui:")
         setLocationRelativeTo( null );
         this.conexao = conexao;
         this.idUser = idUser;
