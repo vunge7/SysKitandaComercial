@@ -54,6 +54,38 @@ public final class EnvioFechoCaixa {
                 "QR de controlo do fecho" + (r.numeroFecho == null ? "" : " Nº " + r.numeroFecho));
     }
 
+    /**
+     * Fechos já gerados (anexos/fechos), do mais recente para o mais antigo:
+     * para escolher um e enviá-lo à mão (WhatsApp → Enviar agora).
+     */
+    public static List<File> fechosGuardados(int maximo) {
+        File[] fs = PASTA.listFiles((d, n) -> n.startsWith("Fecho_") && n.toLowerCase(Locale.ROOT).endsWith(".pdf"));
+        List<File> l = new ArrayList<>();
+        if (fs != null) {
+            java.util.Arrays.sort(fs, (x, y) -> Long.compare(y.lastModified(), x.lastModified()));
+            for (int i = 0; i < Math.min(maximo, fs.length); i++) {
+                l.add(fs[i]);
+            }
+        }
+        return l;
+    }
+
+    /** "Fecho geral de 01/12/2026" ou "Fecho de caixa Nº 12 · maria · 01/12/2026 18:30", a partir do nome do ficheiro. */
+    public static String tituloFicheiro(File f) {
+        String n = f.getName().replaceFirst("(?i)\\.pdf$", "");
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("Fecho_Geral_(\\d{4})-(\\d{2})-(\\d{2})").matcher(n);
+        if (m.matches()) {
+            return "Fecho geral de " + m.group(3) + "/" + m.group(2) + "/" + m.group(1);
+        }
+        m = java.util.regex.Pattern.compile("Fecho_Caixa_(\\w+?)_(.+)_(\\d{4})-(\\d{2})-(\\d{2})_(\\d{2})(\\d{2})").matcher(n);
+        if (m.matches()) {
+            String num = m.group(1).startsWith("caixa") ? "caixa " + m.group(1).substring(5) : "Nº " + m.group(1);
+            return "Fecho de caixa " + num + " · " + m.group(2).replace('_', ' ') + " · "
+                    + m.group(5) + "/" + m.group(4) + "/" + m.group(3) + " " + m.group(6) + ":" + m.group(7);
+        }
+        return n.replace('_', ' ');
+    }
+
     /** Guarda o talão em anexos/fechos/Fecho_Caixa_N_utilizador_data.pdf. */
     public static File guardarPdf(JasperPrint jp, FechoCaixa.Resumo r, String utilizador) throws Exception {
         PASTA.mkdirs();
