@@ -1068,6 +1068,12 @@ public class EntradaProdutoVisao extends javax.swing.JFrame
 
         try
         {
+            // artigo desactivado: não entra em stock (avisa e limpa)
+            if ( util.ProdutoEstado.bloquear( null, produtoGlobal ) )
+            {
+                produtoGlobal = null;
+                return;
+            }
 
             id_armzem = getIdArmazem();
             System.err.println( "ACCAO CODIGO PRODUTO ID ARMAZEM : " + id_armzem );
@@ -1118,6 +1124,10 @@ public class EntradaProdutoVisao extends javax.swing.JFrame
             String codigo_manual = txtCodigoManual.getText();
 //            TbStock stock_local = stockDao.getStockByCodManual( codigo_manual, getIdArmazem() );
             produtoGlobal = produtosController.findByCodManual( codigo_manual );
+            if ( produtoGlobal == null && util.ProdutoEstado.avisarSeDesactivado( null, codigo_manual ) )
+            {
+                return;
+            }
             accao_codigo_produto();
         }
         catch ( Exception ex )

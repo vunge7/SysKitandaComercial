@@ -14,6 +14,8 @@
 	<parameter name="DIAS_ALERTA" class="java.lang.Integer"/>
 	<!-- 1 = incluir linhas com stock zero -->
 	<parameter name="INCLUIR_ZERO" class="java.lang.Integer"/>
+	<!-- desactivados que ainda têm stock (ficam fora da listagem; aviso no fim) -->
+	<parameter name="DESACTIVADOS" class="java.lang.String"/>
 
 	<queryString>
 		<![CDATA[
@@ -36,6 +38,7 @@ SELECT x.* FROM (
     INNER JOIN tb_armazem a ON a.codigo = l.fk_armazem
     WHERE ($P{ARMAZEM_ID} = 0 OR l.fk_armazem = $P{ARMAZEM_ID})
       AND ($P{PRODUTO_ID} = 0 OR l.fk_produto = $P{PRODUTO_ID})
+      AND p.status <> 'Desactivo'
 
     UNION ALL
 
@@ -60,6 +63,7 @@ SELECT x.* FROM (
            ON ls.fk_produto = s.cod_produto_codigo AND ls.fk_armazem = s.cod_armazem
     WHERE ($P{ARMAZEM_ID} = 0 OR s.cod_armazem = $P{ARMAZEM_ID})
       AND ($P{PRODUTO_ID} = 0 OR s.cod_produto_codigo = $P{PRODUTO_ID})
+      AND p3.status <> 'Desactivo'
       AND (ls.n IS NULL OR ABS((s.quantidade_existente - COALESCE(ls.soma, 0))) > 0.0001)
 
 ) x
@@ -211,7 +215,8 @@ ORDER BY x.armazem, x.armazem_id, x.produto, x.produto_id, (x.validade_ord IS NU
 			<textField isBlankWhenNull="true"><reportElement x="0" y="8" width="491" height="18"></reportElement><textElement textAlignment="Right" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement><textFieldExpression><![CDATA["TOTAL GERAL  (" + $V{PROD_TOTAL} + " produto(s))"]]></textFieldExpression></textField>
 			<textField pattern="#,##0.###;-#,##0.###" isBlankWhenNull="true"><reportElement x="495" y="8" width="62" height="18"></reportElement><textElement textAlignment="Right" verticalAlignment="Middle"><font size="9" isBold="true"/></textElement><textFieldExpression><![CDATA[$V{QTD_TOTAL}]]></textFieldExpression></textField>
 			<textField isBlankWhenNull="true"><reportElement x="0" y="32" width="802" height="14" forecolor="#555555"></reportElement><textElement textAlignment="Left" verticalAlignment="Middle"><font size="7"/></textElement><textFieldExpression><![CDATA["Legenda: Vencido = validade ultrapassada  |  A vencer = caduca nos pr\u00f3ximos " + $P{DIAS_ALERTA} + " dias  |  Sem lote = stock sem lote registado  |  Divergente = lotes superiores ao stock do sistema"]]></textFieldExpression></textField>
-			<staticText><reportElement x="0" y="60" width="802" height="18"/><textElement textAlignment="Left" verticalAlignment="Middle"><font size="9"/></textElement><text><![CDATA[Contado por: ______________________________     Verificado por: ______________________________     Data: ____ / ____ / ________]]></text></staticText>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true"><reportElement x="0" y="47" width="802" height="12" forecolor="#B45309"><printWhenExpression><![CDATA[$P{DESACTIVADOS} != null && !$P{DESACTIVADOS}.trim().isEmpty()]]></printWhenExpression></reportElement><textElement textAlignment="Left" verticalAlignment="Middle"><font size="8" isBold="true"/></textElement><textFieldExpression><![CDATA["Produtos desactivados com stock (fora desta listagem): " + $P{DESACTIVADOS}]]></textFieldExpression></textField>
+			<staticText><reportElement positionType="Float" x="0" y="62" width="802" height="18"/><textElement textAlignment="Left" verticalAlignment="Middle"><font size="9"/></textElement><text><![CDATA[Contado por: ______________________________     Verificado por: ______________________________     Data: ____ / ____ / ________]]></text></staticText>
 		</band>
 	</summary>
 </jasperReport>

@@ -1987,6 +1987,10 @@ public class SaidaProdutoVisao extends javax.swing.JFrame {
 
             int codigo = Integer.parseInt(txtCodigoProduto.getText());
             TbProduto produto = produtoDao.findTbProduto(codigo);
+            if (util.ProdutoEstado.bloquear(this, produto)) {   // desactivado: não sai de stock
+                txtCodigoProduto.setText("");
+                return;
+            }
 
             //Devo setar a combo dos produtos (Isto porque quando a se faz a busca na cmbCategoria remove todos os produtos exceptos os de categoria actual)
             cmbProduto.setModel(new DefaultComboBoxModel(produtoDao.getAllDesingnacaoProduto()));
@@ -2083,6 +2087,10 @@ public class SaidaProdutoVisao extends javax.swing.JFrame {
         String codigo_barra = txtCodigoBarra.getText().trim();
 
         TbProduto produto = produtoDao.getProdutoByCodigoBarra(codigo_barra);
+        if (util.ProdutoEstado.bloquear(this, produto)) {   // desactivado: não sai de stock
+            txtCodigoBarra.setText("");
+            return;
+        }
         cmbProduto.setModel(new DefaultComboBoxModel(produtoDao.getAllDesingnacaoProduto()));
         cmbProduto.setSelectedItem(produto.getDesignacao());
         adicionar_preco_quantidade_anitgo();
@@ -2098,6 +2106,10 @@ public class SaidaProdutoVisao extends javax.swing.JFrame {
         String codigo_barra = txtCodigoManual.getText().trim();
 
         TbProduto produto = produtoDao.getProdutoByCodigoManual(codigo_barra);
+        if (util.ProdutoEstado.bloquear(this, produto)) {   // desactivado: não sai de stock
+            txtCodigoManual.setText("");
+            return;
+        }
         cmbProduto.setModel(new DefaultComboBoxModel(produtoDao.getAllDesingnacaoProduto()));
         cmbProduto.setSelectedItem(produto.getDesignacao());
         adicionar_preco_quantidade_anitgo();
