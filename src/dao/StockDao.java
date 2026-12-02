@@ -26,7 +26,7 @@ public class StockDao extends TbStockJpaController
     public static List<TbStock> findByProdutoWhitDesignacaoLike( int pkArmazem, String designacao )
     {
 //        Query query = em.createQuery("SELECT DISTINCT s.codProdutoCodigo FROM TbStock  s WHERE s.codArmazem.codigo = :codigo_armazem")  
-        Query query = UtilDao.getEntityManager1().createQuery( "SELECT s FROM TbStock  s WHERE s.codArmazem.codigo = :PK_ARMAZEM AND s.codProdutoCodigo.designacao LIKE :DESIGNACAO ORDER BY s.codProdutoCodigo.designacao ASC" );
+        Query query = UtilDao.getEntityManager1().createQuery( "SELECT s FROM TbStock  s WHERE s.codArmazem.codigo = :PK_ARMAZEM AND s.codProdutoCodigo.designacao LIKE :DESIGNACAO AND s.codProdutoCodigo.status <> 'Desactivo' ORDER BY s.codProdutoCodigo.designacao ASC" );
         query.setParameter( "PK_ARMAZEM", pkArmazem );
         query.setParameter( "DESIGNACAO", "%" + designacao + "%" );
 
@@ -129,7 +129,7 @@ public class StockDao extends TbStockJpaController
         System.out.println( "COD ARMAZEM " + codigo );
 
         EntityManager em = getEntityManager();
-        Query query = em.createQuery( "SELECT s FROM TbStock  s WHERE s.codProdutoCodigo.codBarra = :codigo_barra AND s.codArmazem.codigo = :codigo" )
+        Query query = em.createQuery( "SELECT s FROM TbStock  s WHERE s.codProdutoCodigo.codBarra = :codigo_barra AND s.codArmazem.codigo = :codigo AND s.codProdutoCodigo.status <> 'Desactivo'" )
                 .setParameter( "codigo_barra", String.valueOf( codigo_barra ) )
                 .setParameter( "codigo", codigo );
 
@@ -148,7 +148,7 @@ public class StockDao extends TbStockJpaController
         System.out.println( "COD BARRA " + codigo_barra );
 
         EntityManager em = getEntityManager();
-        Query query = em.createQuery( "SELECT s FROM TbStock  s WHERE s.codProdutoCodigo.codBarra = :codigo_barra" )
+        Query query = em.createQuery( "SELECT s FROM TbStock  s WHERE s.codProdutoCodigo.codBarra = :codigo_barra AND s.codProdutoCodigo.status <> 'Desactivo'" )
                 .setParameter( "codigo_barra", codigo_barra );
 
         List<TbStock> result = query.getResultList();
@@ -184,7 +184,7 @@ public class StockDao extends TbStockJpaController
     {
 
         EntityManager em = getEntityManager();
-        Query query = em.createQuery( "SELECT s FROM TbStock  s WHERE s.codProdutoCodigo.codigoManual = :codigo_manual AND s.codArmazem.codigo = :idAmazem" )
+        Query query = em.createQuery( "SELECT s FROM TbStock  s WHERE s.codProdutoCodigo.codigoManual = :codigo_manual AND s.codArmazem.codigo = :idAmazem AND s.codProdutoCodigo.status <> 'Desactivo'" )
                 .setParameter( "codigo_manual", codigo_manual )
                 .setParameter( "idAmazem", idAmazem );
 
@@ -330,7 +330,7 @@ public class StockDao extends TbStockJpaController
     {
 
         EntityManager em = getEntityManager();
-        Query query = em.createQuery( "SELECT p FROM TbStock  p WHERE p.codProdutoCodigo.codTipoProduto.designacao = :categoria  AND p.codProdutoCodigo.stocavel = 'true'  ORDER BY p.codProdutoCodigo.designacao" )
+        Query query = em.createQuery( "SELECT p FROM TbStock  p WHERE p.codProdutoCodigo.codTipoProduto.designacao = :categoria  AND p.codProdutoCodigo.stocavel = 'true' AND p.codProdutoCodigo.status <> 'Desactivo'  ORDER BY p.codProdutoCodigo.designacao" )
                 .setParameter( "categoria", categoria );
 
         Vector<TbStock> result = ( Vector ) query.getResultList();
@@ -383,7 +383,7 @@ public class StockDao extends TbStockJpaController
     {
 
         EntityManager em = getEntityManager();
-        Query query = em.createQuery( "SELECT DISTINCT s.codProdutoCodigo FROM TbStock  s WHERE s.codArmazem.codigo = :codigo_armazem" )
+        Query query = em.createQuery( "SELECT DISTINCT s.codProdutoCodigo FROM TbStock  s WHERE s.codArmazem.codigo = :codigo_armazem AND s.codProdutoCodigo.status <> 'Desactivo'" )
                 .setParameter( "codigo_armazem", codigo_armazem );
 
         List<TbProduto> result = query.getResultList();
@@ -437,7 +437,7 @@ public class StockDao extends TbStockJpaController
 
         EntityManager em = getEntityManager();
 //        Query query = em.createQuery("SELECT DISTINCT s.codProdutoCodigo FROM TbStock  s WHERE s.codArmazem.codigo = :codigo_armazem")  
-        Query query = em.createQuery( "SELECT s FROM TbStock  s WHERE s.quantCritica >= s.quantidadeExistente AND s.codProdutoCodigo.stocavel <> 'false' ORDER BY s.codProdutoCodigo.designacao ASC" );
+        Query query = em.createQuery( "SELECT s FROM TbStock  s WHERE s.quantCritica >= s.quantidadeExistente AND s.codProdutoCodigo.stocavel <> 'false' AND s.codProdutoCodigo.status <> 'Desactivo' ORDER BY s.codProdutoCodigo.designacao ASC" );
 
         List<TbStock> result = query.getResultList();
         em.close();
@@ -490,7 +490,7 @@ public class StockDao extends TbStockJpaController
     {
 
         EntityManager em = getEntityManager();
-        Query query = em.createQuery( "SELECT p FROM TbStock p WHERE p.codProdutoCodigo.designacao LIKE :designacao ORDER BY p.codProdutoCodigo.designacao ASC" )
+        Query query = em.createQuery( "SELECT p FROM TbStock p WHERE p.codProdutoCodigo.designacao LIKE :designacao AND p.codProdutoCodigo.status <> 'Desactivo' ORDER BY p.codProdutoCodigo.designacao ASC" )
                 .setParameter( "designacao", "%" + designacao + "%" );
 
         List<TbStock> result = query.getResultList();
@@ -543,7 +543,7 @@ public class StockDao extends TbStockJpaController
 
         EntityManager em = getEntityManager();
 //        Query query = em.createQuery( "SELECT s FROM TbStock s, TbProduto p WHERE  s.codProdutoCodigo.codTipoProduto.codigo = :codigo_tipo_produto AND s.codArmazem.codigo = :idArmazem || p.codTipoProduto.codigo = :codigo_tipo_produto " )
-        Query query = em.createQuery( "SELECT s FROM TbStock s WHERE  s.codProdutoCodigo.codTipoProduto.codigo = :codigo_tipo_produto AND s.codArmazem.codigo = :idArmazem" )
+        Query query = em.createQuery( "SELECT s FROM TbStock s WHERE  s.codProdutoCodigo.codTipoProduto.codigo = :codigo_tipo_produto AND s.codArmazem.codigo = :idArmazem AND s.codProdutoCodigo.status <> 'Desactivo'" )
                 .setParameter( "idArmazem", idArmazem )
                 .setParameter( "codigo_tipo_produto", codigo_tipo_produto );
 
@@ -565,7 +565,7 @@ public class StockDao extends TbStockJpaController
 
         EntityManager em = getEntityManager();
 //        Query query = em.createQuery( "SELECT s FROM TbStock s, TbProduto p WHERE  s.codProdutoCodigo.codTipoProduto.codigo = :codigo_tipo_produto AND s.codArmazem.codigo = :idArmazem || p.codTipoProduto.codigo = :codigo_tipo_produto " )
-        Query query = em.createQuery( "SELECT s.codProdutoCodigo FROM TbStock s WHERE  s.codProdutoCodigo.codTipoProduto.codigo = :codigo_tipo_produto AND s.codArmazem.codigo = :idArmazem" )
+        Query query = em.createQuery( "SELECT s.codProdutoCodigo FROM TbStock s WHERE  s.codProdutoCodigo.codTipoProduto.codigo = :codigo_tipo_produto AND s.codArmazem.codigo = :idArmazem AND s.codProdutoCodigo.status <> 'Desactivo'" )
                 .setParameter( "idArmazem", idArmazem )
                 .setParameter( "codigo_tipo_produto", codigo_tipo_produto );
 

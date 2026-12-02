@@ -372,7 +372,7 @@ public class CaixaFechoGoldVisao extends javax.swing.JFrame
 //        TbUsuario usuario = ( TbUsuario ) usuariosController.findById( this.idUser );
 //        DefaultTableModel modelo = ( DefaultTableModel ) tabela_fecho_caixa.getModel();
 //
-//        int opcao = JOptionPane.showConfirmDialog( null, "Caro usuário deseja fechar realmente o caixa?" );
+//        int opcao = util.ui.Mensagem.showConfirmDialog( null, "Caro usuário deseja fechar realmente o caixa?" );
 //        if ( JOptionPane.YES_OPTION == opcao )
 //        {
 //            boolean sucesso = true;
@@ -450,7 +450,7 @@ public class CaixaFechoGoldVisao extends javax.swing.JFrame
 //                if ( sucesso )
 //                {
 //                    modelo.setRowCount( 0 );
-//                    JOptionPane.showMessageDialog( null, "Fecho realizado com sucesso" );
+//                    util.ui.Mensagem.showMessageDialog( null, "Fecho realizado com sucesso" );
 //                    DocumentosController.commitTransaction( conexaoTransaction );
 //                    dispose();
 //                    try
@@ -462,12 +462,12 @@ public class CaixaFechoGoldVisao extends javax.swing.JFrame
 //                        NLExporToPdfForSandEmailReport exporToPdfForSandEmailReport = new NLExporToPdfForSandEmailReport( conexaoTransaction );
 //                        conexaoTransaction.close();
 //                        
-////                        JOptionPane.showMessageDialog( null, "Fecho realizado com sucesso!...");
+////                        util.ui.Mensagem.showMessageDialog( null, "Fecho realizado com sucesso!...");
 //                    }
 //                    catch ( Exception e )
 //                    {
 //
-//                        JOptionPane.showMessageDialog( null, "Falha ao processar os relatórios.\nFalha: " + e.getLocalizedMessage(),
+//                        util.ui.Mensagem.showMessageDialog( null, "Falha ao processar os relatórios.\nFalha: " + e.getLocalizedMessage(),
 //                                "Falha", JOptionPane.ERROR_MESSAGE );
 //                        DocumentosController.rollback( conexaoTransaction );
 //                        conexaoTransaction.close();
@@ -484,7 +484,7 @@ public class CaixaFechoGoldVisao extends javax.swing.JFrame
 //    TbUsuario usuario = (TbUsuario) usuariosController.findById(this.idUser);
 //    DefaultTableModel modelo = (DefaultTableModel) tabela_fecho_caixa.getModel();
 //
-//    int opcao = JOptionPane.showConfirmDialog(null, "Caro usuário deseja fechar realmente o caixa?");
+//    int opcao = util.ui.Mensagem.showConfirmDialog(null, "Caro usuário deseja fechar realmente o caixa?");
 //    if (opcao == JOptionPane.YES_OPTION) {
 //        boolean sucesso = true;
 //
@@ -571,7 +571,7 @@ public class CaixaFechoGoldVisao extends javax.swing.JFrame
 //
 //            if (sucesso) {
 //                modelo.setRowCount(0);
-//                JOptionPane.showMessageDialog(null, "Fecho realizado com sucesso");
+//                util.ui.Mensagem.showMessageDialog(null, "Fecho realizado com sucesso");
 //                DocumentosController.commitTransaction(conexaoTransaction);
 //                dispose();
 //
@@ -580,7 +580,7 @@ public class CaixaFechoGoldVisao extends javax.swing.JFrame
 //                    NLExporToPdfForSandEmailReport exporToPdf = new NLExporToPdfForSandEmailReport(conexaoTransaction);
 //                    conexaoTransaction.close();
 //                } catch (Exception e) {
-//                    JOptionPane.showMessageDialog(null, "Falha ao processar os relatórios.\nFalha: " + e.getLocalizedMessage(),
+//                    util.ui.Mensagem.showMessageDialog(null, "Falha ao processar os relatórios.\nFalha: " + e.getLocalizedMessage(),
 //                            "Falha", JOptionPane.ERROR_MESSAGE);
 //                    DocumentosController.rollback(conexaoTransaction);
 //                    conexaoTransaction.close();
@@ -601,7 +601,7 @@ public class CaixaFechoGoldVisao extends javax.swing.JFrame
         TbUsuario usuario = ( TbUsuario ) usuariosController.findById( this.idUser );
         DefaultTableModel modelo = ( DefaultTableModel ) tabela_fecho_caixa.getModel();
 
-        int opcao = JOptionPane.showConfirmDialog( null, "Caro usuário deseja fechar realmente o caixa?" );
+        int opcao = util.ui.Mensagem.showConfirmDialog( null, "Caro usuário deseja fechar realmente o caixa?" );
         if ( opcao == JOptionPane.YES_OPTION )
         {
             boolean sucesso = true;
@@ -695,7 +695,7 @@ public class CaixaFechoGoldVisao extends javax.swing.JFrame
                 if ( sucesso )
                 {
                     DocumentosController.commit( conexaoTransaction );
-                    JOptionPane.showMessageDialog( null, "Fecho realizado com sucesso" );
+                    util.ui.Mensagem.showMessageDialog( null, "Fecho realizado com sucesso" );
                     modelo.setRowCount( 0 );
                     dispose();
                     try
@@ -708,7 +708,7 @@ public class CaixaFechoGoldVisao extends javax.swing.JFrame
                     }
                     catch ( Exception e )
                     {
-                        JOptionPane.showMessageDialog( null, "Falha ao gerar relatórios: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE );
+                        util.ui.Mensagem.showMessageDialog( null, "Falha ao gerar relatórios: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE );
                         DocumentosController.rollback( conexaoTransaction );
                         conexaoTransaction.close();
                     }
@@ -717,7 +717,7 @@ public class CaixaFechoGoldVisao extends javax.swing.JFrame
                 {
                     DocumentosController.rollback( conexaoTransaction );
                     conexaoTransaction.close();
-                    JOptionPane.showMessageDialog( null, "Erro ao realizar o fecho do caixa." );
+                    util.ui.Mensagem.showMessageDialog( null, "Erro ao realizar o fecho do caixa." );
                 }
             }
         }

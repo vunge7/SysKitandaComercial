@@ -43,7 +43,7 @@ import util.BDConexao;
 import util.DVML;
 import util.JPAEntityMannagerFactoryUtil;
 import util.MetodosUtil;
-import static visao.RecolhaPedidosVisao.abreviacao;
+//import static visao.RecolhaPedidosVisao.abreviacao;
 
 /**
  *
@@ -95,7 +95,151 @@ public class EntregaLavandariaVisao extends javax.swing.JFrame
         setWindowsListener();
         
         jPanel4.setVisible( false);
+        // aspecto Kitanda e responsivo; se falhar, o ecrã abre com o desenho antigo
+        util.ui.LayoutSeguro.aplicar( this, "Entrega de Peças", this::montarLayoutWeb );
+    }
 
+    /** Abre já com a recolha procurada (ex.: duplo clique no painel da lavandaria). */
+    public void procurarRecolha( String codFact )
+    {
+        txtCodRef.setText( codFact );
+        txtCodRef.postActionEvent();
+    }
+
+    // =====================================================================
+    // LAYOUT WEB (Kitanda): os componentes e eventos do initComponents em
+    // cartões responsivos — peças da recolha à esquerda, cliente à direita
+    // (em ecrãs estreitos o cliente passa para baixo).
+    // A busca é pelo nº da recolha (o modo "telefone" nunca chegou a existir).
+    // =====================================================================
+    private void montarLayoutWeb()
+    {
+        util.ui.FormularioWeb.campoTexto( txtCodRef );
+        txtCodRef.setToolTipText( "Nº do documento da recolha (ex.: FR 2026/15859) e Enter" );
+        javax.swing.JButton procurar = new javax.swing.JButton( "Procurar" );
+        util.ui.ComponentesWeb.botao( procurar, util.ui.ComponentesWeb.Variante.PRIMARIO, null, "Mostrar as peças desta recolha" );
+        procurar.addActionListener( e -> txtCodRef.postActionEvent() );
+
+        comercial.caixa.UiCaixa.tabela( jTable1, new int[]
+        {
+            70, 44, 240, 44, 110, 110, 96
+        }, util.ui.ComponentesWeb.AZUL );
+        jTable1.setSelectionMode( javax.swing.ListSelectionModel.MULTIPLE_INTERVAL_SELECTION );
+        jTable1.getColumnModel().getColumn( 0 ).setHeaderValue( "Nº" );
+        jTable1.getColumnModel().getColumn( 1 ).setHeaderValue( "Pos." );
+        // valores em dinheiro (vinham como 3000.000000) e quantidade sem casas a mais
+        javax.swing.table.DefaultTableCellRenderer dinheiro = new javax.swing.table.DefaultTableCellRenderer()
+        {
+            @Override
+            protected void setValue( Object v )
+            {
+                setText( v instanceof Number ? kitanda.util.CfMethods.formatarComoMoeda( ( ( Number ) v ).doubleValue() ) : v == null ? "" : v.toString() );
+            }
+        };
+        dinheiro.setHorizontalAlignment( javax.swing.SwingConstants.RIGHT );
+        javax.swing.table.DefaultTableCellRenderer quantidade = new javax.swing.table.DefaultTableCellRenderer()
+        {
+            @Override
+            protected void setValue( Object v )
+            {
+                setText( v instanceof Number ? new java.text.DecimalFormat( "#,##0.##" ).format( ( ( Number ) v ).doubleValue() )
+                        : v == null ? "" : v.toString() );
+            }
+        };
+        quantidade.setHorizontalAlignment( javax.swing.SwingConstants.CENTER );
+        jTable1.getColumnModel().getColumn( 3 ).setCellRenderer( quantidade );
+        jTable1.getColumnModel().getColumn( 4 ).setCellRenderer( dinheiro );
+        jTable1.getColumnModel().getColumn( 5 ).setCellRenderer( dinheiro );
+        // em janelas estreitas encolhe a "Peça", não o nº da linha nem a data
+        jTable1.getColumnModel().getColumn( 0 ).setMinWidth( 58 );
+        jTable1.getColumnModel().getColumn( 1 ).setMaxWidth( 48 );
+        jTable1.getColumnModel().getColumn( 3 ).setMaxWidth( 56 );
+        jTable1.getColumnModel().getColumn( 4 ).setMinWidth( 92 );
+        jTable1.getColumnModel().getColumn( 5 ).setMinWidth( 92 );
+        jTable1.getColumnModel().getColumn( 6 ).setMinWidth( 88 );
+        jScrollPane1.setBorder( javax.swing.BorderFactory.createLineBorder( util.ui.ComponentesWeb.LINHA ) );
+        jScrollPane1.getViewport().setBackground( java.awt.Color.WHITE );
+        jScrollPane1.setPreferredSize( new java.awt.Dimension( 420, 300 ) );
+        jScrollPane2.setBorder( javax.swing.BorderFactory.createLineBorder( util.ui.ComponentesWeb.LINHA ) );
+        jScrollPane2.setPreferredSize( new java.awt.Dimension( 420, 90 ) );
+        txtObsEntrega.setFont( util.ui.EstiloUI.FONTE.deriveFont( 13f ) );
+
+        javax.swing.JPanel pecas = util.ui.ComponentesWeb.transparente( new java.awt.BorderLayout( 0, 10 ) );
+        javax.swing.JPanel busca = util.ui.ComponentesWeb.transparente( new java.awt.BorderLayout( 8, 0 ) );
+        busca.add( txtCodRef, java.awt.BorderLayout.CENTER );
+        busca.add( procurar, java.awt.BorderLayout.EAST );
+        pecas.add( util.ui.ComponentesWeb.campo( "Nº da recolha", busca ), java.awt.BorderLayout.NORTH );
+        pecas.add( jScrollPane1, java.awt.BorderLayout.CENTER );
+        pecas.add( util.ui.ComponentesWeb.campo( "Observação da entrega (opcional)", jScrollPane2 ), java.awt.BorderLayout.SOUTH );
+        javax.swing.JPanel cartaoPecas = util.ui.FormularioWeb.cartao( "Peças da recolha", util.ui.ComponentesWeb.VERDE, pecas );
+
+        for ( javax.swing.JLabel l : new javax.swing.JLabel[]
+        {
+            lbNomeCliente, lbTelefone, lbMorada
+        } )
+        {
+            l.setFont( util.ui.EstiloUI.FONTE_NEGRITO.deriveFont( 15f ) );
+            l.setForeground( util.ui.ComponentesWeb.TEXTO );
+        }
+        util.ui.ComponentesWeb.TextoQuebrado dicaCliente = new util.ui.ComponentesWeb.TextoQuebrado();
+        dicaCliente.setFont( util.ui.EstiloUI.FONTE.deriveFont( 12f ) );
+        dicaCliente.setForeground( util.ui.ComponentesWeb.TEXTO_SUAVE );
+        dicaCliente.setText( "Seleccione uma ou mais peças (Ctrl+clique) para entregar só essas." );
+        javax.swing.JPanel cliente = util.ui.FormularioWeb.pilha( 8, lbNomeCliente, lbTelefone, lbMorada, dicaCliente );
+        javax.swing.JPanel cartaoCliente = util.ui.FormularioWeb.cartao( "Cliente", util.ui.ComponentesWeb.AZUL_VIVO, cliente );
+
+        // ---- recolhas por entregar: um clique abre a recolha (o botão "Entregas" da recolha abre este ecrã vazio)
+        final comercial.lavandaria.ListaPorEntregar porEntregar = new comercial.lavandaria.ListaPorEntregar( this::procurarRecolha );
+        util.ui.ComponentesWeb.Cartao cartaoLista = new util.ui.ComponentesWeb.Cartao( "Por entregar", util.ui.ComponentesWeb.ROXO,
+                new java.awt.BorderLayout() );
+        cartaoLista.getCorpo().add( porEntregar, java.awt.BorderLayout.CENTER );
+        porEntregar.actualizar();
+        // depois de entregar, a lista acompanha
+        for ( javax.swing.JButton b : new javax.swing.JButton[]
+        {
+            jButton1, jButton2
+        } )
+        {
+            b.addActionListener( e -> javax.swing.SwingUtilities.invokeLater( porEntregar::actualizar ) );
+        }
+        javax.swing.JPanel direita = util.ui.ComponentesWeb.transparente( new java.awt.BorderLayout( 0, 10 ) );
+        // lado a lado a coluna pode ficar baixa: a lista encolhe e desliza por dentro (a página não)
+        direita.setMinimumSize( new java.awt.Dimension( 300, 220 ) );
+        direita.add( cartaoCliente, java.awt.BorderLayout.NORTH );
+        direita.add( cartaoLista, java.awt.BorderLayout.CENTER );
+
+        javax.swing.JPanel colunas = util.ui.ComponentesWeb.transparente(
+                new util.ui.ComponentesWeb.ColunasResponsivas( new double[]
+                {
+                    0.66, 0.34
+                }, new int[]
+                {
+                    440, 300
+                }, 10 ) );
+        colunas.add( cartaoPecas );
+        colunas.add( direita );
+
+        lbEntregaLavandaria.setForeground( java.awt.Color.WHITE );
+        lbEntregaLavandaria.setFont( util.ui.EstiloUI.FONTE_NEGRITO.deriveFont( 15f ) );
+        lbEntregaLavandaria.setToolTipText( "Número da próxima guia de entrega" );
+        lbEntregaLavandaria.setHorizontalAlignment( javax.swing.SwingConstants.RIGHT );
+
+        jButton2.setText( "Entregar seleccionadas" );
+        jButton2.setIcon( null );
+        util.ui.ComponentesWeb.botao( jButton2, util.ui.ComponentesWeb.Variante.PRIMARIO, null, "Entregar só as peças seleccionadas na lista" );
+        jButton1.setText( "Entregar tudo" );
+        util.ui.ComponentesWeb.botao( jButton1, util.ui.ComponentesWeb.Variante.SUCESSO, null, "Entregar todas as peças desta recolha" );
+        util.ui.FormularioWeb.botaoSair( jButton3, "Fechar a entrega" );
+
+        util.ui.FormularioWeb.montar( this,
+                util.ui.FormularioWeb.cabecalho( "Entrega de Peças", "Procure a recolha pelo número do documento e entregue as peças",
+                        lbEntregaLavandaria ),
+                colunas,
+                util.ui.FormularioWeb.barraAccoes( util.ui.FormularioWeb.dica( "Enter no nº da recolha mostra as peças" ),
+                        jButton2, jButton1, jButton3 ),
+                "Lavandaria  ·  Entrega" );
+        util.ui.FormularioWeb.ajustar( this, 1280, 800, 720, 520 );
+        javax.swing.SwingUtilities.invokeLater( txtCodRef::requestFocusInWindow );
     }
 
     /**
@@ -461,7 +605,6 @@ public class EntregaLavandariaVisao extends javax.swing.JFrame
     {//GEN-HEADEREND:event_jButton2ActionPerformed
         // TODO add your handling code here:
         todasPecas = false;
-        setIds();
         procedimentoEntergarPorPeca();
     }//GEN-LAST:event_jButton2ActionPerformed
 
@@ -535,7 +678,7 @@ public class EntregaLavandariaVisao extends javax.swing.JFrame
         catch ( Exception e )
         {
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Não há registro para esse armazém", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Não há registro para esse armazém", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -629,7 +772,7 @@ public class EntregaLavandariaVisao extends javax.swing.JFrame
             System.out.println( "SIZE: " + listarTodosByCodFact.size() );
             if ( Objects.isNull( listarTodosByCodFact ) || listarTodosByCodFact.size() == 0 )
             {
-                JOptionPane.showMessageDialog( null, "Não existe recolha com esta referência ou já foi entregue as peças." );
+                util.ui.Mensagem.showMessageDialog( null, "Não existe recolha com esta referência ou já foi entregue as peças." );
                 return;
             }
 
@@ -658,13 +801,18 @@ public class EntregaLavandariaVisao extends javax.swing.JFrame
                         double qtd = item.getQuantidade();
                         int posicao = item.getPosicao();
                         BigDecimal precoUnitario = preco.getPrecoVenda();
-                        BigDecimal total = preco.getPrecoVenda();
+                        BigDecimal total = preco.getPrecoVenda().multiply( BigDecimal.valueOf( qtd ) );
                         String dataEntrega = MetodosUtil.getDataBanco( item.getDataEntrega() );
-                        peca += "-" + obs;
+                        if ( obs != null && !obs.trim().isEmpty() && !"null".equalsIgnoreCase( obs.trim() ) )
+                        {
+                            peca += " - " + obs.trim();
+                        }
 
+                        // 1.ª coluna = nº da linha (tb_item_venda.codigo): é o que a entrega marca como entregue
+                        // (antes era o código do produto, e o UPDATE ... WHERE codigo = <produto> apanhava outra linha)
                         modelo.addRow( new Object[]
                         {
-                            produto.getCodigo(),
+                            id,
                             posicao,
                             peca,
                             qtd,
@@ -703,27 +851,33 @@ public class EntregaLavandariaVisao extends javax.swing.JFrame
 
     private void procedimentoEntergarPorPeca()
     {
-
-        if ( jTable1.getSelectedRow() < 0 )
+        int[] linhas = jTable1.getSelectedRows();
+        if ( venda == null || linhas.length == 0 )
         {
-            JOptionPane.showMessageDialog( null, "Selecione a linha." );
+            util.ui.Mensagem.showMessageDialog( this, "Seleccione na lista as peças a entregar (Ctrl+clique para várias)." );
             return;
         }
 
-        int opcao = JOptionPane.showConfirmDialog( null, "Tem a certeza que pretendes entregar a peça ao cliente?" );
+        int opcao = util.ui.Mensagem.showConfirmDialog( this, linhas.length == 1 ? "Entregar esta peça ao cliente?"
+                : "Entregar estas " + linhas.length + " peças ao cliente?", "Entrega", JOptionPane.YES_NO_OPTION );
         if ( opcao == JOptionPane.YES_OPTION )
         {
-            DefaultTableModel modelo = ( DefaultTableModel ) jTable1.getModel();
-
-            int linhaSeleccionada = jTable1.getSelectedRow();
-            int cod = Integer.parseInt( jTable1.getValueAt( linhaSeleccionada, 0 ).toString() );
-
-            if ( itemVendasController.actualizarEntrega( cod ) )
+            listaID.clear();
+            for ( int linha : linhas )
             {
-                modelo.removeRow( linhaSeleccionada );
-
-                salvar_venda();
+                listaID.add( Integer.valueOf( jTable1.getValueAt( linha, 0 ).toString() ) );
             }
+            if ( salvar_venda() )
+            {
+                // só sai da lista o que foi entregue (de baixo para cima, para os índices não mudarem)
+                DefaultTableModel modelo = ( DefaultTableModel ) jTable1.getModel();
+                java.util.Arrays.sort( linhas );
+                for ( int i = linhas.length - 1; i >= 0; i-- )
+                {
+                    modelo.removeRow( jTable1.convertRowIndexToModel( linhas[ i ] ) );
+                }
+            }
+            listaID.clear();
         }
 
     }
@@ -731,16 +885,22 @@ public class EntregaLavandariaVisao extends javax.swing.JFrame
     private void procedimentoEntergarTodas()
     {
 
-        int opcao = JOptionPane.showConfirmDialog( null, "Tem a certeza que pretendes entregar a peça ao cliente?" );
+        if ( venda == null || jTable1.getRowCount() == 0 )
+        {
+            util.ui.Mensagem.showMessageDialog( this, "Procure primeiro a recolha (nº do documento ou na lista \"Por entregar\")." );
+            return;
+        }
+        int opcao = util.ui.Mensagem.showConfirmDialog( this, "Entregar todas as peças desta recolha ao cliente?", "Entrega",
+                JOptionPane.YES_NO_OPTION );
         if ( opcao == JOptionPane.YES_OPTION )
         {
-            DefaultTableModel modelo = ( DefaultTableModel ) jTable1.getModel();
             salvar_venda();
         }
 
     }
 
-    public void salvar_venda()
+    /** Grava a nota de entrega (EL) e marca as peças como entregues; false se falhou. */
+    public boolean salvar_venda()
     {
 
         TbVenda nota_levantamento = new TbVenda();
@@ -751,8 +911,9 @@ public class EntregaLavandariaVisao extends javax.swing.JFrame
         nota_levantamento.setHora( new Date() );
 
         nota_levantamento.setRefDataFact( venda.getDataVenda() );
-        nota_levantamento.setFkDocumento( documento );
+        // primeiro o número (é o getCodDocActualizador que carrega o documento), depois o documento
         nota_levantamento.setCodFact( getCodDocActualizador() );
+        nota_levantamento.setFkDocumento( documento );
 
         nota_levantamento.setNomeCliente( venda.getNomeCliente() );
         nota_levantamento.setClienteNif( venda.getClienteNif() );
@@ -783,7 +944,7 @@ public class EntregaLavandariaVisao extends javax.swing.JFrame
         nota_levantamento.setIdArmazemFK( venda.getIdArmazemFK() );
         nota_levantamento.setCodigoUsuario( venda.getCodigoUsuario() );
         nota_levantamento.setCodigoCliente( venda.getCodigoCliente() );
-        nota_levantamento.setFkAnoEconomico( venda.getFkAnoEconomico() );
+        nota_levantamento.setFkAnoEconomico( new AnoEconomico(getIdAnoEconomico()) );
         nota_levantamento.setReferencia( venda.getReferencia() );
         nota_levantamento.setNomeConsumidorFinal( venda.getNomeConsumidorFinal() );
 
@@ -823,17 +984,19 @@ public class EntregaLavandariaVisao extends javax.swing.JFrame
             salvarItemVenda( last_venda, itemVendasController.listarTodosByCodFact( codFact, false ) );
             // txtClienteNome.requestFocus();
             actualizar_abreviacao();
-            JOptionPane.showMessageDialog( null, "Documento criado com sucesso!" );
+            util.ui.Mensagem.showMessageDialog( null, "Documento criado com sucesso!" );
 
             imprimiRecibo( last_venda );
 
             System.out.println( "STATUS:itens adicionado na factura com sucesso." );
+            return true;
         }
         catch ( Exception e )
         {
             System.err.println( "STATUS: falha ao actualizar a factura" );
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
+            return false;
         }
 
     }
@@ -965,7 +1128,7 @@ public class EntregaLavandariaVisao extends javax.swing.JFrame
         }
         else
         {
-            setIds();
+            // listaID = nºs das linhas escolhidas (procedimentoEntergarPorPeca)
             if ( Objects.nonNull( listaID ) )
             {
 
@@ -975,7 +1138,7 @@ public class EntregaLavandariaVisao extends javax.swing.JFrame
                     System.err.println( "CHEGUEI 001" );
                     System.err.println( "id produto : " + tbItemVenda.getCodigoProduto().getCodigo() );
 
-                    if ( existe( tbItemVenda.getCodigoProduto().getCodigo() ) )
+                    if ( existe( tbItemVenda.getCodigo() ) )
                     {
                         System.err.println( "CHEGUEI 002 - EXISTE" );
                         TbItemVenda linha_local = new TbItemVenda();

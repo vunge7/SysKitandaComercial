@@ -1,0 +1,4 @@
+Vendas por Intervalo de Datas
+# Uma linha por vídeo: Pergunta | ficheiro.kvid
+Conhecer o formulário: para que serve cada campo e botão | 00_conhecer.kvid
+Como tirar o relatório de vendas entre duas datas? | 01_tirar_relatorio.kvid

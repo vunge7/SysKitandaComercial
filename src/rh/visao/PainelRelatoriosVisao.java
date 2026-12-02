@@ -758,7 +758,7 @@ public class PainelRelatoriosVisao extends javax.swing.JFrame {
 //                    UIManager.setLookAndFeel(new SyntheticaBlackStarLookAndFeel());
 ////                    UIManager.setLookAndFeel(new SyntheticaBlackEyeLookAndFeel() );
 //                } catch (Exception e) {
-//                    JOptionPane.showMessageDialog(null, "Error en Look an Feel" + e.getMessage(), null, JOptionPane.ERROR_MESSAGE);
+//                    util.ui.Mensagem.showMessageDialog(null, "Error en Look an Feel" + e.getMessage(), null, JOptionPane.ERROR_MESSAGE);
 //                }
                 new PainelRelatoriosVisao(15, BDConexao.getInstancia()).setVisible(true);
             }

@@ -63,15 +63,15 @@ public class ListagemTodosServicos {
 
                 jasperViewer.setVisible(true);
             } else {
-                JOptionPane.showMessageDialog(null, "Nao Existem produtos Cadastrados!...");
+                util.ui.Mensagem.showMessageDialog(null, "Nao Existem produtos Cadastrados!...");
             }
         } catch (JRException jex) {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR OS PRODUTOS!...");
+            util.ui.Mensagem.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR OS PRODUTOS!...");
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "ERRO AO TENTAR OS PRODUTOS!...");
+            util.ui.Mensagem.showMessageDialog(null, "ERRO AO TENTAR OS PRODUTOS!...");
         }
     }
  

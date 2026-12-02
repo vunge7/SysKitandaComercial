@@ -254,7 +254,7 @@ public class ReemprimirEntradaTesourariaVisao extends javax.swing.JFrame {
                 catch(Exception ex)
                 {
 //                    procedimento_limpar();
-                    JOptionPane.showMessageDialog(null, "Não existe entrada de caixa relacionada com este numero", "AVISO", JOptionPane.WARNING_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Não existe entrada de caixa relacionada com este numero", "AVISO", JOptionPane.WARNING_MESSAGE);
                 }
                
                

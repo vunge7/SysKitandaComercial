@@ -5,6 +5,8 @@
 package lista;
 
 
+import comercial.controller.DadosInstituicaoController;
+import java.awt.image.BufferedImage;
 import java.sql.Connection;
 import dao.VendaDao;
 import entity.TbVenda;
@@ -27,6 +29,7 @@ import static util.DVML.NAME_SOFTWARE;
 import util.JPAEntityMannagerFactoryUtil;
 import util.MetodosUtil;
 import util.email.EnvioEmailUtil;
+import util.fe.QrCodeUtil;
 import static visao.NotaLevantamentoVisao.btnProcessar;
 
 /**
@@ -112,6 +115,20 @@ public class ListaVenda2
         hashMap.put( "STATUS_DOCUMENTO", this.status_documento );
         hashMap.put( "MOTIVO_ISENCAO", this.motivo_isencao );
         hashMap.put( "NIF_CLIENTE_CONSOMIDOR_FINAL", setConsumidorFinal( vendaDao.findTbVenda( codigo ) ) );
+
+        //  QR com logo (igual ao ListaVenda1, para a 2ª via sair com o QR da AGT)
+        try
+        {
+            DadosInstituicaoController dadosInstituicaoController = new DadosInstituicaoController( BDConexao.getInstancia() );
+            String nif = dadosInstituicaoController.findByCodigo( 1 ).getNif();
+            BufferedImage qrImage = QrCodeUtil.gerarQrComLogo( nif, vendaDao.findTbVenda( codigo ).getCodFact() );
+            hashMap.put( "QR_IMAGE", qrImage );
+        }
+        catch ( Exception e )
+        {
+            e.printStackTrace();
+        }
+
         return hashMap;
 
     }
@@ -191,19 +208,19 @@ public class ListaVenda2
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Nao Existem Operações!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Nao Existem Operações!..." );
             }
         }
         catch ( JRException jex )
         {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR A FACTURA!..." );
+            util.ui.Mensagem.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR A FACTURA!..." );
         }
         catch ( Exception ex )
         {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog( null, "ERRO AO EFECTUAR A FACTURA!..." );
+            util.ui.Mensagem.showMessageDialog( null, "ERRO AO EFECTUAR A FACTURA!..." );
         }
     }
 

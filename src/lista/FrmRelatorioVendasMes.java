@@ -47,6 +47,8 @@ public class FrmRelatorioVendasMes extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setVisible(true);
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Vendas do Mês", "Comparar as vendas mês a mês" );
     }
 
     private void carregarMeses() {
@@ -68,14 +70,14 @@ public class FrmRelatorioVendasMes extends JFrame {
 
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Erro ao carregar meses da base de dados!");
+            util.ui.Mensagem.showMessageDialog(this, "Erro ao carregar meses da base de dados!");
         }
     }
 
     private void gerarRelatorio() {
         String mes = (String) comboMeses.getSelectedItem();
         if (mes == null || mes.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Selecione um mês válido!");
+            util.ui.Mensagem.showMessageDialog(this, "Selecione um mês válido!");
             return;
         }
 
@@ -93,7 +95,7 @@ public class FrmRelatorioVendasMes extends JFrame {
                 new RelatorioVendasMes(mes);
             } else {
                 // Não existe registro
-                JOptionPane.showMessageDialog(this,
+                util.ui.Mensagem.showMessageDialog(this,
                         "O mês selecionado (" + mes + ") não possui registros!");
             }
 
@@ -101,7 +103,7 @@ public class FrmRelatorioVendasMes extends JFrame {
 
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Erro ao verificar registros do mês!");
+            util.ui.Mensagem.showMessageDialog(this, "Erro ao verificar registros do mês!");
         }
     }
 

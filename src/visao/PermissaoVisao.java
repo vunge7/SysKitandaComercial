@@ -62,6 +62,9 @@ public class PermissaoVisao extends javax.swing.JFrame
         jcbActivarDesconto.setVisible( false );
         list_armazem.setModel( list_model );
         adicionar_armazem_list_model();
+        // aspecto dos formulários do SysKitandaHotel, sobre o initComponents
+        carregarPermissoesDinamicas();
+        util.ui.LayoutSeguro.aplicar( this, "Permissões", this::montarLayoutWeb );
     }
 
     /**
@@ -71,8 +74,7 @@ public class PermissaoVisao extends javax.swing.JFrame
      */
     @SuppressWarnings( "unchecked" )
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
 
         jPanel8 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
@@ -131,9 +133,9 @@ public class PermissaoVisao extends javax.swing.JFrame
         jcbCompraPorFazer = new javax.swing.JCheckBox();
         jcbRelatorioFornecedor = new javax.swing.JCheckBox();
         jcbDadosEmpresa = new javax.swing.JCheckBox();
+        jcbReemprimirCompra = new javax.swing.JCheckBox();
         jPanel1 = new javax.swing.JPanel();
         jcbVenda = new javax.swing.JCheckBox();
-        jcbConverterProforma = new javax.swing.JCheckBox();
         jcbProcessarRecibos = new javax.swing.JCheckBox();
         jcbNotasCreditoDebito = new javax.swing.JCheckBox();
         jcbQuebras = new javax.swing.JCheckBox();
@@ -148,7 +150,6 @@ public class PermissaoVisao extends javax.swing.JFrame
         jcbListagensUsuarios = new javax.swing.JCheckBox();
         jcbFrontOffice = new javax.swing.JCheckBox();
         jcbNotaLevantamento = new javax.swing.JCheckBox();
-        jcbReemprimirCompra = new javax.swing.JCheckBox();
         jcbActivarDesconto = new javax.swing.JCheckBox();
         jcbCancelamentoEntradas = new javax.swing.JCheckBox();
         jcbUnidades = new javax.swing.JCheckBox();
@@ -191,10 +192,8 @@ public class PermissaoVisao extends javax.swing.JFrame
         jLabel1.setForeground(new java.awt.Color(255, 255, 255));
         jLabel1.setText("Usuario");
 
-        cmbUsuario.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        cmbUsuario.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 cmbUsuarioActionPerformed(evt);
             }
         });
@@ -205,27 +204,21 @@ public class PermissaoVisao extends javax.swing.JFrame
 
         rdSelecionarTodos.setForeground(new java.awt.Color(255, 255, 255));
         rdSelecionarTodos.setText("Selecionar Todos");
-        rdSelecionarTodos.addMouseListener(new java.awt.event.MouseAdapter()
-        {
-            public void mouseClicked(java.awt.event.MouseEvent evt)
-            {
+        rdSelecionarTodos.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
                 rdSelecionarTodosMouseClicked(evt);
             }
         });
-        rdSelecionarTodos.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        rdSelecionarTodos.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 rdSelecionarTodosActionPerformed(evt);
             }
         });
 
         jButton1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagens/actualizar_1_32x32.png"))); // NOI18N
         jButton1.setText("Actualizar");
-        jButton1.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jButton1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jButton1ActionPerformed(evt);
             }
         });
@@ -233,10 +226,8 @@ public class PermissaoVisao extends javax.swing.JFrame
         jButton2.setBackground(new java.awt.Color(255, 0, 0));
         jButton2.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagens/LOGOUT - VERMELHO/Logout 32x32.png"))); // NOI18N
         jButton2.setText("Sair");
-        jButton2.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jButton2.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jButton2ActionPerformed(evt);
             }
         });
@@ -292,10 +283,8 @@ public class PermissaoVisao extends javax.swing.JFrame
         jcbPercentagemDesconto.setText("Percentagem de Desconto");
 
         jcbCadastroDeArmazem.setText("Cadastro de Armazem");
-        jcbCadastroDeArmazem.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jcbCadastroDeArmazem.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jcbCadastroDeArmazemActionPerformed(evt);
             }
         });
@@ -309,10 +298,8 @@ public class PermissaoVisao extends javax.swing.JFrame
         jcbAnulamentosSaidasProdutos.setText("Anulamentos Saidas Produtos");
 
         jcbTransferenciaArmazens.setText("Transferencia de Armazem");
-        jcbTransferenciaArmazens.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jcbTransferenciaArmazens.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jcbTransferenciaArmazensActionPerformed(evt);
             }
         });
@@ -349,9 +336,8 @@ public class PermissaoVisao extends javax.swing.JFrame
                                 .addComponent(jcbPermissao, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 226, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addComponent(jcbAnulamentosSaidasProdutos, javax.swing.GroupLayout.Alignment.LEADING)
                                 .addComponent(jcbPrecosPorPercentagem, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 186, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                                    .addComponent(jcbTransferenciaArmazens, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 202, Short.MAX_VALUE)
-                                    .addComponent(jcbPercentagemDesconto, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                                .addComponent(jcbTransferenciaArmazens, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(jcbPercentagemDesconto, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                 .addComponent(jcbAlteracaoGuiaTransporte, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                             .addGroup(jPanel4Layout.createSequentialGroup()
                                 .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
@@ -417,10 +403,8 @@ public class PermissaoVisao extends javax.swing.JFrame
         jPanel2.setBorder(javax.swing.BorderFactory.createTitledBorder("LISTAGENS"));
 
         jcbIventario.setText("Inventario");
-        jcbIventario.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jcbIventario.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jcbIventarioActionPerformed(evt);
             }
         });
@@ -428,10 +412,8 @@ public class PermissaoVisao extends javax.swing.JFrame
         jcbRelatorioVendasIntervaloDatas.setText("Relatorio de Vendas por Intervalo de Datas");
 
         jcbListarVendasPorUsuario.setText("Relatorio de Vendas Por Usuario e Data");
-        jcbListarVendasPorUsuario.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jcbListarVendasPorUsuario.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jcbListarVendasPorUsuarioActionPerformed(evt);
             }
         });
@@ -441,10 +423,8 @@ public class PermissaoVisao extends javax.swing.JFrame
         jcbListagensTodosProdutos.setText("Relatorio de Todos Produtos");
 
         jcbListagensDeTodosProdutosComDesconto.setText("Listagens de Todos os Produtos com Desconto");
-        jcbListagensDeTodosProdutosComDesconto.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jcbListagensDeTodosProdutosComDesconto.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jcbListagensDeTodosProdutosComDescontoActionPerformed(evt);
             }
         });
@@ -452,64 +432,50 @@ public class PermissaoVisao extends javax.swing.JFrame
         jcbRelatorioVendasTempoReal.setText("Relatorio Diario de Todas Vendas em Tempo Real");
 
         jcbVendasDetalhadasClientes.setText("Vendas Detalhadas por Clientes");
-        jcbVendasDetalhadasClientes.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jcbVendasDetalhadasClientes.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jcbVendasDetalhadasClientesActionPerformed(evt);
             }
         });
 
         jcbVendasDetalhadasUsuarios.setText("Vendas Detalhadas por Usuarios");
-        jcbVendasDetalhadasUsuarios.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jcbVendasDetalhadasUsuarios.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jcbVendasDetalhadasUsuariosActionPerformed(evt);
             }
         });
 
         jcbRelatorioVendaFormaPagamento.setText("Relatorio de Vendas por Formas de Pagamentos");
-        jcbRelatorioVendaFormaPagamento.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jcbRelatorioVendaFormaPagamento.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jcbRelatorioVendaFormaPagamentoActionPerformed(evt);
             }
         });
 
         jcbRelatorioTodosServicos.setText("Relatorio de Todos Servicos");
-        jcbRelatorioTodosServicos.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jcbRelatorioTodosServicos.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jcbRelatorioTodosServicosActionPerformed(evt);
             }
         });
 
         jcbRelatorioNotasCredito.setText("Relatorio de Notas de Creditos");
-        jcbRelatorioNotasCredito.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jcbRelatorioNotasCredito.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jcbRelatorioNotasCreditoActionPerformed(evt);
             }
         });
 
         jcbRelatorioAcertoStock.setText("Relatorio de Acerto de Stock");
-        jcbRelatorioAcertoStock.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jcbRelatorioAcertoStock.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jcbRelatorioAcertoStockActionPerformed(evt);
             }
         });
 
         jcbRelatorioComprasFornecedores.setText("Relatorio de Compras por Fornecedores");
-        jcbRelatorioComprasFornecedores.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jcbRelatorioComprasFornecedores.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jcbRelatorioComprasFornecedoresActionPerformed(evt);
             }
         });
@@ -517,73 +483,57 @@ public class PermissaoVisao extends javax.swing.JFrame
         jcbReemprimirFactura.setText("Reimprimir Factura");
 
         jcbRelatorioQTDComprados.setText("Relatorio de Quantidades de Produtos Comprados");
-        jcbRelatorioQTDComprados.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jcbRelatorioQTDComprados.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jcbRelatorioQTDCompradosActionPerformed(evt);
             }
         });
 
         jcbRelatorioVendasPorClienteData.setText("Relatorio de Vendas por Cliente e Data");
-        jcbRelatorioVendasPorClienteData.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jcbRelatorioVendasPorClienteData.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jcbRelatorioVendasPorClienteDataActionPerformed(evt);
             }
         });
 
         jcbReemprimirNota.setText("Reimprimir Nota Credito");
-        jcbReemprimirNota.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jcbReemprimirNota.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jcbReemprimirNotaActionPerformed(evt);
             }
         });
 
         jMenuItemRelatorioQtdDetalhado.setText("Relatorio Detalhado de Quantidades Vendidos");
-        jMenuItemRelatorioQtdDetalhado.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jMenuItemRelatorioQtdDetalhado.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jMenuItemRelatorioQtdDetalhadoActionPerformed(evt);
             }
         });
 
         jcbRelatorioTransferencia.setText("Relatorio Transferencias Armazem");
-        jcbRelatorioTransferencia.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jcbRelatorioTransferencia.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jcbRelatorioTransferenciaActionPerformed(evt);
             }
         });
 
         jcbRelatorioMensal.setText("Relatorio Mensal");
-        jcbRelatorioMensal.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jcbRelatorioMensal.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jcbRelatorioMensalActionPerformed(evt);
             }
         });
 
         jcbHistoricoBonusEmpresa.setText("Historico de Bonus da Empresa");
-        jcbHistoricoBonusEmpresa.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jcbHistoricoBonusEmpresa.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jcbHistoricoBonusEmpresaActionPerformed(evt);
             }
         });
 
         jcbListarClientes.setText("Lista de Clientes");
-        jcbListarClientes.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jcbListarClientes.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jcbListarClientesActionPerformed(evt);
             }
         });
@@ -591,24 +541,22 @@ public class PermissaoVisao extends javax.swing.JFrame
         jcbImprimirPrecos.setText("Imprimir Precos");
 
         jcbCompraPorFazer.setText("Compra Por Fazer");
-        jcbCompraPorFazer.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jcbCompraPorFazer.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jcbCompraPorFazerActionPerformed(evt);
             }
         });
 
         jcbRelatorioFornecedor.setText("Relatorio por Fornecedor");
-        jcbRelatorioFornecedor.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jcbRelatorioFornecedor.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jcbRelatorioFornecedorActionPerformed(evt);
             }
         });
 
         jcbDadosEmpresa.setText("Dados da Empresa");
+
+        jcbReemprimirCompra.setText("Reimprimir Compra");
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
         jPanel2.setLayout(jPanel2Layout);
@@ -662,15 +610,18 @@ public class PermissaoVisao extends javax.swing.JFrame
                                 .addGap(0, 0, Short.MAX_VALUE)))
                         .addContainerGap())
                     .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addComponent(jcbReemprimirNota, javax.swing.GroupLayout.PREFERRED_SIZE, 182, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(jcbRelatorioMensal, javax.swing.GroupLayout.PREFERRED_SIZE, 153, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(22, 22, 22))
-                    .addGroup(jPanel2Layout.createSequentialGroup()
                         .addComponent(jcbReemprimirFactura, javax.swing.GroupLayout.PREFERRED_SIZE, 142, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(jcbHistoricoBonusEmpresa, javax.swing.GroupLayout.PREFERRED_SIZE, 211, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
+                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(jcbReemprimirCompra, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel2Layout.createSequentialGroup()
+                                .addComponent(jcbReemprimirNota, javax.swing.GroupLayout.PREFERRED_SIZE, 182, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(jcbRelatorioMensal, javax.swing.GroupLayout.PREFERRED_SIZE, 153, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addGap(22, 22, 22))))
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -728,14 +679,14 @@ public class PermissaoVisao extends javax.swing.JFrame
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jcbReemprimirNota)
                     .addComponent(jcbRelatorioMensal))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jcbReemprimirCompra)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder("FICHEIROS"));
 
         jcbVenda.setText("Venda");
-
-        jcbConverterProforma.setText("Converter Proformas em Facturas");
 
         jcbProcessarRecibos.setText("Processar Recibos de Factura");
 
@@ -754,28 +705,22 @@ public class PermissaoVisao extends javax.swing.JFrame
         jcbMapaExistencia.setText("Mapa de Existencia");
 
         jcbGavetasPrateleiras.setText("Gavetas/Prateleiras");
-        jcbGavetasPrateleiras.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jcbGavetasPrateleiras.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jcbGavetasPrateleirasActionPerformed(evt);
             }
         });
 
         jcbRelatorioEntradas.setText("Relatorio de Entradas");
-        jcbRelatorioEntradas.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jcbRelatorioEntradas.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jcbRelatorioEntradasActionPerformed(evt);
             }
         });
 
         jcbEntradas.setText("Entrada de Produtos");
-        jcbEntradas.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jcbEntradas.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jcbEntradasActionPerformed(evt);
             }
         });
@@ -785,8 +730,6 @@ public class PermissaoVisao extends javax.swing.JFrame
         jcbFrontOffice.setText("Front Office");
 
         jcbNotaLevantamento.setText("Nota de Levantamento");
-
-        jcbReemprimirCompra.setText("Reimprimir Compra");
 
         jcbActivarDesconto.setText("Activar Desconto");
         jcbActivarDesconto.setEnabled(false);
@@ -805,34 +748,27 @@ public class PermissaoVisao extends javax.swing.JFrame
                 .addContainerGap()
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jcbSaidasProdutos, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jcbNotaLevantamento, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(jcbGestaoMesas, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(jcbReimprimirSaidasProdutos, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(jcbRelatoriosSaidasProdutosDatas, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(jcbMapaExistencia, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(jcbGavetasPrateleiras, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jcbNotaLevantamento, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jcbReemprimirCompra, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                .addComponent(jcbVenda)
-                                .addComponent(jcbConverterProforma)
-                                .addComponent(jcbProcessarRecibos)
-                                .addComponent(jcbNotasCreditoDebito, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                            .addComponent(jcbRelatorioEntradas)
+                            .addComponent(jcbVenda)
+                            .addComponent(jcbProcessarRecibos)
+                            .addComponent(jcbNotasCreditoDebito, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
                                 .addComponent(jcbActivarDesconto, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addComponent(jcbFrontOffice, javax.swing.GroupLayout.PREFERRED_SIZE, 191, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addComponent(jcbEntradas, javax.swing.GroupLayout.PREFERRED_SIZE, 157, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(jcbCancelamentoEntradas, javax.swing.GroupLayout.PREFERRED_SIZE, 203, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addComponent(jcbQuebras, javax.swing.GroupLayout.PREFERRED_SIZE, 107, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jcbUnidades, javax.swing.GroupLayout.PREFERRED_SIZE, 103, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addComponent(jcbListagensUsuarios, javax.swing.GroupLayout.PREFERRED_SIZE, 115, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jcbAcertoStock, javax.swing.GroupLayout.PREFERRED_SIZE, 106, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                            .addComponent(jcbQuebras, javax.swing.GroupLayout.PREFERRED_SIZE, 107, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jcbAcertoStock, javax.swing.GroupLayout.PREFERRED_SIZE, 106, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jcbRelatorioEntradas)
+                            .addComponent(jcbEntradas, javax.swing.GroupLayout.PREFERRED_SIZE, 157, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jcbListagensUsuarios, javax.swing.GroupLayout.PREFERRED_SIZE, 115, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jcbUnidades, javax.swing.GroupLayout.PREFERRED_SIZE, 103, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(0, 0, Short.MAX_VALUE)))
                 .addContainerGap())
         );
@@ -847,7 +783,7 @@ public class PermissaoVisao extends javax.swing.JFrame
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jcbFrontOffice)
                 .addGap(4, 4, 4)
-                .addComponent(jcbConverterProforma)
+                .addComponent(jcbSaidasProdutos)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jcbProcessarRecibos)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -857,11 +793,11 @@ public class PermissaoVisao extends javax.swing.JFrame
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jcbCancelamentoEntradas)
                 .addGap(12, 12, 12)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jcbQuebras)
-                    .addComponent(jcbUnidades))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jcbSaidasProdutos)
+                .addComponent(jcbQuebras)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jcbAcertoStock)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jcbUnidades)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jcbGestaoMesas)
                 .addGap(8, 8, 8)
@@ -877,11 +813,8 @@ public class PermissaoVisao extends javax.swing.JFrame
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jcbEntradas)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jcbListagensUsuarios)
-                    .addComponent(jcbAcertoStock))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jcbReemprimirCompra))
+                .addComponent(jcbListagensUsuarios)
+                .addGap(32, 32, 32))
         );
 
         jPanel3.setBorder(javax.swing.BorderFactory.createTitledBorder("LOGISTICA"));
@@ -891,10 +824,8 @@ public class PermissaoVisao extends javax.swing.JFrame
         jcbCompras.setText("Compras");
 
         jcbNotasCreditoCompra.setText("Notas Credito Compra");
-        jcbNotasCreditoCompra.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jcbNotasCreditoCompra.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jcbNotasCreditoCompraActionPerformed(evt);
             }
         });
@@ -957,7 +888,7 @@ public class PermissaoVisao extends javax.swing.JFrame
             jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel5Layout.createSequentialGroup()
                 .addComponent(jcbSubFamilia)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 9, Short.MAX_VALUE)
                 .addComponent(jcbMarca)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jcbModelo)
@@ -1058,48 +989,41 @@ public class PermissaoVisao extends javax.swing.JFrame
                     .addGroup(jPanel7Layout.createSequentialGroup()
                         .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jPanel5, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jPanel5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(jPanel9, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                     .addComponent(jPanel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE))
                 .addContainerGap(78, Short.MAX_VALUE))
         );
 
         jTabbedPane1.addTab("P-1", jPanel7);
 
         tabela_accesso.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][]
-            {
+            new Object [][] {
 
             },
-            new String []
-            {
+            new String [] {
                 "Cod.", "Armazem", "Usuario"
             }
-        )
-        {
-            boolean[] canEdit = new boolean []
-            {
+        ) {
+            boolean[] canEdit = new boolean [] {
                 false, false, false
             };
 
-            public boolean isCellEditable(int rowIndex, int columnIndex)
-            {
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
                 return canEdit [columnIndex];
             }
         });
         jScrollPane1.setViewportView(tabela_accesso);
-        if (tabela_accesso.getColumnModel().getColumnCount() > 0)
-        {
+        if (tabela_accesso.getColumnModel().getColumnCount() > 0) {
             tabela_accesso.getColumnModel().getColumn(0).setMaxWidth(100);
             tabela_accesso.getColumnModel().getColumn(2).setResizable(false);
         }
 
         list_armazem.setFont(new java.awt.Font("Lucida Grande", 0, 13)); // NOI18N
-        list_armazem.setModel(new javax.swing.AbstractListModel<String>()
-        {
+        list_armazem.setModel(new javax.swing.AbstractListModel<String>() {
             String[] strings = { "Item 1", "Item 2", "Item 3", "Item 4", "Item 5" };
             public int getSize() { return strings.length; }
             public String getElementAt(int i) { return strings[i]; }
@@ -1108,20 +1032,16 @@ public class PermissaoVisao extends javax.swing.JFrame
 
         jButton3.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagens/2215_32x32.png"))); // NOI18N
         jButton3.setText(">>");
-        jButton3.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jButton3.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jButton3ActionPerformed(evt);
             }
         });
 
         jButton4.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagens/2934_32x32.png"))); // NOI18N
         jButton4.setText("Remover");
-        jButton4.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jButton4.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jButton4ActionPerformed(evt);
             }
         });
@@ -1431,6 +1351,158 @@ public class PermissaoVisao extends javax.swing.JFrame
             }
         } );
     }
+
+    // =====================================================================
+    // LAYOUT WEB (padrão dos formulários do SysKitandaHotel: cabeçalho azul,
+    // cartões coloridos e barra de acções). As caixas de permissão continuam
+    // nos seus painéis e com o mesmo texto (é com ele que as permissões são
+    // gravadas): só o aspecto e a disposição mudam.
+    // =====================================================================
+    private void montarLayoutWeb()
+    {
+        // ---- cabeçalho: utilizador e "seleccionar todos"
+        jLabel1.setText( "Utilizador" );
+        util.ui.FormularioWeb.combo( cmbUsuario );
+        cmbUsuario.setPreferredSize( new java.awt.Dimension( 240, 30 ) );
+        util.ui.ComponentesWeb.pilula( rdSelecionarTodos, true );
+        rdSelecionarTodos.setBorder( javax.swing.BorderFactory.createEmptyBorder( 6, 12, 6, 14 ) );
+        javax.swing.JPanel direita = util.ui.ComponentesWeb.transparente(
+                new util.ui.EstiloUI.WrapLayout( java.awt.FlowLayout.RIGHT, 10, 4 ) );
+        direita.add( util.ui.FormularioWeb.campoCabecalho( jLabel1, cmbUsuario ) );
+        javax.swing.JPanel rodapeSelecionar = util.ui.ComponentesWeb.transparente( new java.awt.BorderLayout() );
+        rodapeSelecionar.setBorder( javax.swing.BorderFactory.createEmptyBorder( 17, 0, 0, 0 ) );
+        rodapeSelecionar.add( rdSelecionarTodos, java.awt.BorderLayout.SOUTH );
+        direita.add( rodapeSelecionar );
+
+        // ---- separador 1: um cartão por grupo de permissões
+        Object[][] grupos =
+        {
+            { jPanel1, "Ficheiros", util.ui.ComponentesWeb.AZUL_VIVO },
+            { jPanel2, "Listagens e Relatórios", util.ui.ComponentesWeb.LARANJA },
+            { jPanel4, "Sistema", util.ui.ComponentesWeb.ROXO },
+            { jPanel3, "Logística", util.ui.ComponentesWeb.VERDE },
+            { jPanel5, "Tabelas", util.ui.ComponentesWeb.CIANO },
+            { jPanel9, "Configurações", util.ui.ComponentesWeb.AZUL_MEDIO }
+        };
+        java.util.List<java.awt.Component> cartoes = new java.util.ArrayList<>();
+        for ( Object[] g : grupos )
+        {
+            javax.swing.JPanel painel = ( javax.swing.JPanel ) g[ 0 ];
+            java.util.List<javax.swing.JCheckBox> caixas = new java.util.ArrayList<>();
+            for ( java.awt.Component comp : painel.getComponents() )
+            {
+                if ( comp instanceof javax.swing.JCheckBox )
+                {
+                    caixas.add( ( javax.swing.JCheckBox ) comp );
+                }
+            }
+            caixas.sort( ( x, y ) -> x.getText().compareToIgnoreCase( y.getText() ) );
+            cartoes.add( cartaoPermissoes( ( String ) g[ 1 ], ( java.awt.Color ) g[ 2 ], caixas, null ) );
+        }
+        // formulários novos: um cartão por menu, gerado a partir do catálogo
+        for ( java.util.Map.Entry<String, java.util.List<javax.swing.JCheckBox>> g : gruposDinamicos.entrySet() )
+        {
+            cartoes.add( cartaoPermissoes( "Novos · " + g.getKey(), util.ui.ComponentesWeb.LARANJA, g.getValue(), "automático" ) );
+        }
+        if ( gruposDinamicos.isEmpty() )
+        {
+            cartoes.add( util.ui.FormularioWeb.cartao( "Formulários novos", util.ui.ComponentesWeb.CINZA,
+                    util.ui.FormularioWeb.dica( "<html>Os formulários que forem acrescentados ao menu aparecem aqui "
+                            + "sozinhos, prontos a autorizar.</html>" ) ) );
+        }
+        // filtro: mostra só as permissões cujo nome contém o texto
+        final javax.swing.JTextField txtFiltro = new javax.swing.JTextField();
+        util.ui.FormularioWeb.campoTexto( txtFiltro );
+        txtFiltro.setToolTipText( "Escreva parte do nome da permissão" );
+        txtFiltro.getDocument().addDocumentListener( new javax.swing.event.DocumentListener()
+        {
+            @Override
+            public void insertUpdate( javax.swing.event.DocumentEvent e )
+            {
+                filtrarPermissoes( txtFiltro.getText() );
+            }
+
+            @Override
+            public void removeUpdate( javax.swing.event.DocumentEvent e )
+            {
+                filtrarPermissoes( txtFiltro.getText() );
+            }
+
+            @Override
+            public void changedUpdate( javax.swing.event.DocumentEvent e )
+            {
+                filtrarPermissoes( txtFiltro.getText() );
+            }
+        } );
+        javax.swing.JPanel linhaFiltro = util.ui.ComponentesWeb.transparente( new java.awt.BorderLayout( 10, 0 ) );
+        linhaFiltro.add( util.ui.ComponentesWeb.campo( "Filtrar permissões", txtFiltro ), java.awt.BorderLayout.CENTER );
+        linhaFiltro.add( util.ui.FormularioWeb.dica( "  Os cartões reorganizam-se com a largura da janela" ), java.awt.BorderLayout.EAST );
+
+        java.util.List<java.awt.Component> pilha = new java.util.ArrayList<>();
+        pilha.add( linhaFiltro );
+        pilha.addAll( cartoes );
+        javax.swing.JPanel grelhaPermissoes = util.ui.FormularioWeb.pilha( 10, pilha.toArray( new java.awt.Component[ 0 ] ) );
+        jPanel7.removeAll();
+        jPanel7.setBorder( javax.swing.BorderFactory.createEmptyBorder( 8, 8, 8, 8 ) );
+        jPanel7.setOpaque( false );
+        jPanel7.setLayout( new java.awt.BorderLayout() );
+        jPanel7.add( grelhaPermissoes, java.awt.BorderLayout.NORTH );
+
+        // ---- separador 2: acesso aos armazéns
+        util.ui.EstiloUI.estilizarTabela( tabela_accesso, true );
+        tabela_accesso.setRowHeight( 28 );
+        for ( javax.swing.JScrollPane sp : new javax.swing.JScrollPane[]
+        {
+            jScrollPane1, jScrollPane2
+        } )
+        {
+            sp.setBorder( new javax.swing.border.LineBorder( util.ui.ComponentesWeb.LINHA, 1, true ) );
+            sp.getViewport().setBackground( java.awt.Color.WHITE );
+            sp.setPreferredSize( new java.awt.Dimension( 300, 280 ) );
+        }
+        list_armazem.setFont( util.ui.EstiloUI.FONTE.deriveFont( 13.5f ) );
+        list_armazem.setFixedCellHeight( 28 );
+        list_armazem.setSelectionBackground( util.ui.EstiloUI.SELECCAO );
+        list_armazem.setSelectionForeground( java.awt.Color.WHITE );
+        jButton3.setText( ">>" ); // o texto não muda
+        util.ui.ComponentesWeb.botao( jButton3, util.ui.ComponentesWeb.Variante.SUCESSO, null,
+                "Dar ao utilizador acesso ao armazém seleccionado" );
+        jButton4.setText( "Remover" );
+        util.ui.ComponentesWeb.botao( jButton4, util.ui.ComponentesWeb.Variante.AVISO, null,
+                "Retirar ao utilizador o acesso seleccionado" );
+        util.ui.ComponentesWeb.Cartao disponiveis = util.ui.FormularioWeb.cartao( "Armazéns", util.ui.ComponentesWeb.VERDE,
+                jScrollPane2 );
+        disponiveis.adicionarAccao( jButton3 );
+        util.ui.ComponentesWeb.Cartao acessos = util.ui.FormularioWeb.cartao( "Acessos do utilizador",
+                util.ui.ComponentesWeb.AZUL_VIVO, jScrollPane1 );
+        acessos.adicionarAccao( jButton4 );
+        jLabel3.setText( "Escolha um armazém e carregue em >> para o dar ao utilizador" );
+        jPanel6.removeAll();
+        jPanel6.setBorder( javax.swing.BorderFactory.createEmptyBorder( 8, 8, 8, 8 ) );
+        jPanel6.setOpaque( false );
+        jPanel6.setLayout( new java.awt.BorderLayout( 0, 8 ) );
+        jPanel6.add( util.ui.FormularioWeb.dica( jLabel3.getText() ), java.awt.BorderLayout.NORTH );
+        jPanel6.add( util.ui.FormularioWeb.grelha( 320, 2, disponiveis, acessos ), java.awt.BorderLayout.CENTER );
+
+        jTabbedPane1.setTitleAt( jTabbedPane1.indexOfComponent( jPanel7 ), "Permissões dos módulos" );
+        jTabbedPane1.setTitleAt( jTabbedPane1.indexOfComponent( jPanel6 ), "Acesso aos armazéns" );
+        jTabbedPane1.setFont( util.ui.EstiloUI.FONTE_NEGRITO.deriveFont( 13f ) );
+        jTabbedPane1.setForeground( util.ui.ComponentesWeb.AZUL );
+
+        // ---- acções
+        util.ui.FormularioWeb.botaoAlterar( jButton1, "Gravar as permissões do utilizador escolhido" );
+        jButton2.setText( "Sair" );
+        util.ui.FormularioWeb.botaoSair( jButton2, "Fechar esta janela" );
+
+        util.ui.FormularioWeb.montar( this,
+                util.ui.FormularioWeb.cabecalho( "Permissões dos Utilizadores",
+                        "Privilégios dos utilizadores de Gestão Comercial", direita ),
+                jTabbedPane1,
+                util.ui.FormularioWeb.barraAccoes( util.ui.FormularioWeb.dica( "Escolha o utilizador, marque as permissões e carregue em Actualizar" ),
+                        jButton1, jButton2 ),
+                "Kitanda  ·  Permissões" );
+        util.ui.FormularioWeb.ajustar( this, 1180, 780, 820, 560 );
+    }
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JComboBox cmbUsuario;
     private javax.swing.JButton jButton1;
@@ -1472,7 +1544,6 @@ public class PermissaoVisao extends javax.swing.JFrame
     private javax.swing.JCheckBox jcbConsultas;
     private javax.swing.JCheckBox jcbConsultas1;
     private javax.swing.JCheckBox jcbConverterGuiaTransporteDocumento;
-    private javax.swing.JCheckBox jcbConverterProforma;
     private javax.swing.JCheckBox jcbDadosEmpresa;
     private javax.swing.JCheckBox jcbEncomendas;
     private javax.swing.JCheckBox jcbEntradas;
@@ -1541,6 +1612,147 @@ public class PermissaoVisao extends javax.swing.JFrame
     private javax.swing.JTable tabela_accesso;
     // End of variables declaration//GEN-END:variables
 
+    /** Cartões de permissões (para o filtro esconder os vazios). */
+    private final java.util.List<Object[]> cartoesPermissoes = new java.util.ArrayList<>();
+
+    /** Cartão de largura total com as caixas numa grelha que se reorganiza (1 a 4 colunas). */
+    private javax.swing.JComponent cartaoPermissoes( String titulo, java.awt.Color cor,
+            java.util.List<javax.swing.JCheckBox> caixas, String etiqueta )
+    {
+        javax.swing.JPanel grelha = util.ui.ComponentesWeb.transparente( new util.ui.ComponentesWeb.GrelhaResponsiva( 250, 4, 4 ) );
+        for ( javax.swing.JCheckBox ck : caixas )
+        {
+            java.awt.Container pai = ck.getParent();
+            if ( pai != null )
+            {
+                pai.remove( ck );
+            }
+            ck.setOpaque( false );
+            ck.setFont( util.ui.EstiloUI.FONTE.deriveFont( 13f ) );
+            ck.setForeground( util.ui.ComponentesWeb.TEXTO );
+            ck.setFocusPainted( false );
+            ck.setToolTipText( ck.getText() );
+            grelha.add( ck );
+        }
+        util.ui.ComponentesWeb.Cartao cartao = util.ui.FormularioWeb.cartao( titulo + "  ·  " + caixas.size(), cor, grelha );
+        if ( etiqueta != null )
+        {
+            cartao.adicionarAccao( new util.ui.ComponentesWeb.Etiqueta( etiqueta, cor ) );
+        }
+        javax.swing.JButton todas = new javax.swing.JButton( "Todas" );
+        javax.swing.JButton nenhuma = new javax.swing.JButton( "Nenhuma" );
+        for ( javax.swing.JButton b : new javax.swing.JButton[]
+        {
+            todas, nenhuma
+        } )
+        {
+            util.ui.ComponentesWeb.botao( b, util.ui.ComponentesWeb.Variante.SECUNDARIO, null, null );
+            b.putClientProperty( "web.pilula", Boolean.TRUE );
+            b.setBorder( javax.swing.BorderFactory.createEmptyBorder( 3, 10, 3, 10 ) );
+            b.setFont( util.ui.EstiloUI.FONTE_NEGRITO.deriveFont( 11.5f ) );
+        }
+        todas.setToolTipText( "Marcar todas as permissões visíveis deste grupo" );
+        nenhuma.setToolTipText( "Desmarcar todas as permissões visíveis deste grupo" );
+        todas.addActionListener( e -> marcarVisiveis( caixas, true ) );
+        nenhuma.addActionListener( e -> marcarVisiveis( caixas, false ) );
+        cartao.adicionarAccao( todas );
+        cartao.adicionarAccao( nenhuma );
+        cartoesPermissoes.add( new Object[]
+        {
+            cartao, caixas
+        } );
+        return cartao;
+    }
+
+    private static void marcarVisiveis( java.util.List<javax.swing.JCheckBox> caixas, boolean marcar )
+    {
+        for ( javax.swing.JCheckBox ck : caixas )
+        {
+            if ( ck.isVisible() && ck.isEnabled() )
+            {
+                ck.setSelected( marcar );
+            }
+        }
+    }
+
+    /** Mostra só as caixas cujo nome contém o texto; os cartões sem nenhuma escondem-se. */
+    @SuppressWarnings( "unchecked" )
+    private void filtrarPermissoes( String texto )
+    {
+        String t = texto == null ? "" : java.text.Normalizer.normalize( texto.trim().toLowerCase(), java.text.Normalizer.Form.NFD )
+                .replaceAll( "\\p{M}", "" );
+        for ( Object[] par : cartoesPermissoes )
+        {
+            int visiveis = 0;
+            for ( javax.swing.JCheckBox ck : ( java.util.List<javax.swing.JCheckBox> ) par[ 1 ] )
+            {
+                if ( ck == jcbActivarDesconto )
+                {
+                    continue; // escondida pelo código
+                }
+                String nome = java.text.Normalizer.normalize( ck.getText().toLowerCase(), java.text.Normalizer.Form.NFD )
+                        .replaceAll( "\\p{M}", "" );
+                boolean ok = t.isEmpty() || nome.contains( t );
+                ck.setVisible( ok );
+                if ( ok )
+                {
+                    visiveis++;
+                }
+            }
+            ( ( java.awt.Component ) par[ 0 ] ).setVisible( visiveis > 0 );
+        }
+        jPanel7.revalidate();
+        jPanel7.repaint();
+    }
+
+    // =====================================================================
+    // PERMISSÕES DINÂMICAS (formulários novos, sem desenhar caixas à mão)
+    // =====================================================================
+    private final java.util.List<javax.swing.JCheckBox> caixasDinamicas = new java.util.ArrayList<>();
+    private final java.util.Map<String, java.util.List<javax.swing.JCheckBox>> gruposDinamicos = new java.util.LinkedHashMap<>();
+
+    /**
+     * Lê o catálogo (util.permissoes.RegistoPermissoes) e cria uma caixa por
+     * formulário novo. As que já têm caixa própria neste ecrã ficam de fora.
+     */
+    private void carregarPermissoesDinamicas()
+    {
+        try
+        {
+            java.util.Set<String> existentes = new java.util.HashSet<>();
+            existentes.add( "Venda" );
+            for ( javax.swing.JPanel painel : new javax.swing.JPanel[]
+            {
+                jPanel1, jPanel2, jPanel3, jPanel4, jPanel5, jPanel9
+            } )
+            {
+                for ( java.awt.Component c : painel.getComponents() )
+                {
+                    if ( c instanceof javax.swing.JCheckBox )
+                    {
+                        existentes.add( ( ( javax.swing.JCheckBox ) c ).getText().trim() );
+                    }
+                }
+            }
+            for ( util.permissoes.RegistoPermissoes.Entrada e
+                    : util.permissoes.RegistoPermissoes.listar( DVML.MODULO_GESTAO_COMERCIAL ) )
+            {
+                if ( existentes.contains( e.descricao.trim() ) )
+                {
+                    continue;
+                }
+                javax.swing.JCheckBox ck = new javax.swing.JCheckBox( e.descricao );
+                ck.setToolTipText( "Formulário novo (menu " + e.grupo + "), registado automaticamente" );
+                caixasDinamicas.add( ck );
+                gruposDinamicos.computeIfAbsent( e.grupo, k -> new java.util.ArrayList<>() ).add( ck );
+            }
+        }
+        catch ( RuntimeException e )
+        {
+            e.printStackTrace();
+        }
+    }
+
     public int getIdUsuario()
     {
         return usuarioDao.getUsuarioByNome1( cmbUsuario.getSelectedItem().toString() );
@@ -1580,7 +1792,7 @@ public class PermissaoVisao extends javax.swing.JFrame
                 {
                     e.printStackTrace();
                     salvou = false;
-                    JOptionPane.showMessageDialog( null, "Falha ao dar algumas permissões ao utilizador!...", "ERROR", JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Falha ao dar algumas permissões ao utilizador!...", "ERROR", JOptionPane.ERROR_MESSAGE );
                     break;
                 }
 
@@ -1588,13 +1800,13 @@ public class PermissaoVisao extends javax.swing.JFrame
 
             if ( salvou )
             {
-                JOptionPane.showMessageDialog( null, "Operação efectuada com sucesso!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Operação efectuada com sucesso!..." );
             }
 
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Falha ao dar permissão no usuário", "ERRO", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao dar permissão no usuário", "ERRO", JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -1608,10 +1820,6 @@ public class PermissaoVisao extends javax.swing.JFrame
         if ( jcbVenda.isSelected() )
         {
             vector.add( "Venda" );
-        }
-        if ( jcbConverterProforma.isSelected() )
-        {
-            vector.add( jcbConverterProforma.getText() );
         }
         
         if ( jcbProcessarRecibos.isSelected() )
@@ -2022,15 +2230,27 @@ public class PermissaoVisao extends javax.swing.JFrame
             vector.add( jcbActualizacaoPrecos.getText() );
         }
 
+        // formulários novos (catálogo automático)
+        for ( javax.swing.JCheckBox ck : caixasDinamicas )
+        {
+            if ( ck.isSelected() && !vector.contains( ck.getText() ) )
+            {
+                vector.add( ck.getText() );
+            }
+        }
         return vector;
     }
 
     public void status_item( boolean status )
     {
+        for ( javax.swing.JCheckBox ck : caixasDinamicas )
+        {
+            ck.setSelected( status );
+        }
+
 
         //FICHEIRO
         jcbVenda.setSelected( status );
-        jcbConverterProforma.setSelected( status );
         jcbProcessarRecibos.setSelected( status );
         jcbNotasCreditoDebito.setSelected( status );
         jcbGerarSaftVendas.setSelected( status );
@@ -2144,6 +2364,23 @@ public class PermissaoVisao extends javax.swing.JFrame
         //limpa
         status_item( false );
 
+        // formulários novos (catálogo automático)
+        if ( vector != null )
+        {
+            java.util.Set<String> tem = new java.util.HashSet<>();
+            for ( TbItemPermissao item : vector )
+            {
+                if ( item != null && item.getIdPermissao() != null )
+                {
+                    tem.add( item.getIdPermissao().getDescricao() );
+                }
+            }
+            for ( javax.swing.JCheckBox ck : caixasDinamicas )
+            {
+                ck.setSelected( tem.contains( ck.getText() ) );
+            }
+        }
+
         for ( int i = 0; i < vector.size(); i++ )
         {
 
@@ -2154,10 +2391,6 @@ public class PermissaoVisao extends javax.swing.JFrame
             if ( permissao.equals( "Venda" ) )
             {
                 jcbVenda.setSelected( true );
-            }
-            else if ( permissao.equals( jcbConverterProforma.getText() ) )
-            {
-                jcbConverterProforma.setSelected( true );
             }
             else if ( permissao.equals( jcbProcessarRecibos.getText() ) )
             {
@@ -2596,7 +2829,7 @@ public class PermissaoVisao extends javax.swing.JFrame
             if ( sucesso )
             {
                 adicionar_accesso_armazem();
-                JOptionPane.showMessageDialog( null, "Accesso atribuido com sucesso." );
+                util.ui.Mensagem.showMessageDialog( null, "Accesso atribuido com sucesso." );
             }
 
         }
@@ -2620,7 +2853,7 @@ public class PermissaoVisao extends javax.swing.JFrame
     private void remover_accesso()
     {
 
-        int opcao = JOptionPane.showConfirmDialog( null, "Deseja remanete remover o accesso neste armazem para este usuario?" );
+        int opcao = util.ui.Mensagem.showConfirmDialog( null, "Deseja remanete remover o accesso neste armazem para este usuario?" );
         boolean sucesso = true;
         if ( opcao == JOptionPane.YES_OPTION )
         {
@@ -2650,13 +2883,13 @@ public class PermissaoVisao extends javax.swing.JFrame
                 if ( sucesso )
                 {
                     adicionar_accesso_armazem();
-                    JOptionPane.showMessageDialog( null, "Accesso removido com sucesso." );
+                    util.ui.Mensagem.showMessageDialog( null, "Accesso removido com sucesso." );
                 }
 
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Seleccione o armazem para retirar o accesso." );
+                util.ui.Mensagem.showMessageDialog( null, "Seleccione o armazem para retirar o accesso." );
             }
 
         }

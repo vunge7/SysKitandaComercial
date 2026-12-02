@@ -80,7 +80,7 @@ public class BackupCryptoUtil {
     public static void desencriptarArquivo(File inputFile, File outputFile) throws Exception {
         String senha = JOptionPane.showInputDialog(null, "Digite a senha para restaurar o backup:");
         if (senha == null || senha.isEmpty()) {
-            JOptionPane.showMessageDialog(null, "Senha não informada. Operação cancelada!");
+            util.ui.Mensagem.showMessageDialog(null, "Senha não informada. Operação cancelada!");
             return;
         }
 

@@ -5,7 +5,6 @@
 package lista;
 
 
-import java.sql.Connection;
 import dao.ArmazemDao;
 import dao.ClienteDao;
 import dao.ItemVendaDao;
@@ -15,7 +14,6 @@ import dao.UsuarioDao;
 import dao.VendaDao;
 import enties.util.RelatorioClienteBonusVipUtil;
 import entity.TbProduto;
-import entity.TbVenda;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -24,7 +22,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import javax.persistence.EntityManagerFactory;
 import javax.swing.DefaultComboBoxModel;
-import javax.swing.JOptionPane;
+    import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import util.BDConexao;
 import util.DVML;
@@ -40,7 +38,6 @@ public class RelatorioBonusDeClientesVipsVisao extends javax.swing.JFrame {
     /**
      * Creates new form ListaUsuarioVisao
      */
-    
     private EntityManagerFactory emf = JPAEntityMannagerFactoryUtil.em;
     private VendaDao vendaDao = new VendaDao(emf);
     private UsuarioDao usuarioDao = new UsuarioDao(emf);    
@@ -69,6 +66,8 @@ public class RelatorioBonusDeClientesVipsVisao extends javax.swing.JFrame {
 //        DVML.activar_cmb_armazem(cmbArmazem);
         
        
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Clientes VIP (mensal)", "Ver o bónus dos clientes VIP no mês" );
     }
 
     
@@ -357,7 +356,7 @@ public class RelatorioBonusDeClientesVipsVisao extends javax.swing.JFrame {
             },
             new String []
             {
-                "Cód.Produto", "Produto ", "Qtd", "Preço Fábrica", "Bônus"
+                "Cód.Produto", "Produto ", "Qtd", "Preço de Venda", "Bônus"
             }
         )
         {
@@ -621,15 +620,15 @@ public class RelatorioBonusDeClientesVipsVisao extends javax.swing.JFrame {
                            lb_total.setText(   String.valueOf(  getTotal() )    );
                      
                  }else {
-                      JOptionPane.showMessageDialog(null, "Não existe vendas registradas para o cliente seleccionado neste período", "AVISO", JOptionPane.WARNING_MESSAGE);
+                      util.ui.Mensagem.showMessageDialog(null, "Não existe vendas registradas para o cliente seleccionado neste período", "AVISO", JOptionPane.WARNING_MESSAGE);
                 }
                     
-             }else JOptionPane.showMessageDialog(null, "Caro usário define a percentagem de ganho","AVISO", JOptionPane.WARNING_MESSAGE);
+             }else util.ui.Mensagem.showMessageDialog(null, "Caro usário define a percentagem de ganho","AVISO", JOptionPane.WARNING_MESSAGE);
 
         } catch (Exception e) {
             e.printStackTrace();
              lb_total.setText("");
-             JOptionPane.showMessageDialog(null, "Não há registro para esse armazém", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+             util.ui.Mensagem.showMessageDialog(null, "Não há registro para esse armazém", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
         }
      
     }

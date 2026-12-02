@@ -170,7 +170,7 @@ public class FaltaInjusticadaUtil
 
                 if ( evt.getClickCount() == 1 )
                 {
-                    Integer opcao = JOptionPane.showConfirmDialog( null,
+                    Integer opcao = util.ui.Mensagem.showConfirmDialog( null,
                             "Caro usuário tem a certeza que pretendes remover a falta?", "Aviso", JOptionPane.YES_OPTION );
                     if ( opcao == JOptionPane.YES_OPTION )
                     {

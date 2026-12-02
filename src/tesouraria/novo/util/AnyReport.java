@@ -141,20 +141,20 @@ public class AnyReport
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Falha ao visualizar o documento.\nNão existe linha no corpo do documento.", "Falha", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao visualizar o documento.\nNão existe linha no corpo do documento.", "Falha", JOptionPane.ERROR_MESSAGE );
             }
         }
         catch ( JRException jex )
         {
             jex.printStackTrace();
             System.err.println( "Erro: " + jex.getLocalizedMessage() );
-            JOptionPane.showMessageDialog( null, "Falha ao visualizar o documento", "Falha", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao visualizar o documento", "Falha", JOptionPane.ERROR_MESSAGE );
         }
         catch ( Exception ex )
         {
             ex.printStackTrace();
             System.err.println( "Erro: " + ex.getLocalizedMessage() );
-            JOptionPane.showMessageDialog( null, "Falha ao visualizar o documento", "Falha", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao visualizar o documento", "Falha", JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -179,20 +179,20 @@ public class AnyReport
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Falha ao visualizar o documento.\nNão existe linha no corpo do documento.", "Falha", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao visualizar o documento.\nNão existe linha no corpo do documento.", "Falha", JOptionPane.ERROR_MESSAGE );
             }
         }
         catch ( JRException jex )
         {
             jex.printStackTrace();
             System.err.println( "Erro: " + jex.getLocalizedMessage() );
-            JOptionPane.showMessageDialog( null, "Falha ao visualizar o documento", "Falha", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao visualizar o documento", "Falha", JOptionPane.ERROR_MESSAGE );
         }
         catch ( Exception ex )
         {
             ex.printStackTrace();
             System.err.println( "Erro: " + ex.getLocalizedMessage() );
-            JOptionPane.showMessageDialog( null, "Falha ao visualizar o documento", "Falha", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao visualizar o documento", "Falha", JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -218,20 +218,20 @@ public class AnyReport
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Falha ao visualizar o documento.\nNão existe linha no corpo do documento.", "Falha", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao visualizar o documento.\nNão existe linha no corpo do documento.", "Falha", JOptionPane.ERROR_MESSAGE );
             }
         }
         catch ( JRException jex )
         {
             jex.printStackTrace();
             System.err.println( "Erro: " + jex.getLocalizedMessage() );
-            JOptionPane.showMessageDialog( null, "Falha ao visualizar o documento", "Falha", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao visualizar o documento", "Falha", JOptionPane.ERROR_MESSAGE );
         }
         catch ( Exception ex )
         {
             ex.printStackTrace();
             System.err.println( "Erro: " + ex.getLocalizedMessage() );
-            JOptionPane.showMessageDialog( null, "Falha ao visualizar o documento", "Falha", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao visualizar o documento", "Falha", JOptionPane.ERROR_MESSAGE );
         }
 
     }

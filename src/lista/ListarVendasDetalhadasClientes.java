@@ -54,6 +54,8 @@ public class ListarVendasDetalhadasClientes extends javax.swing.JFrame
         this.conexao = conexao;
         cmbCliente.setModel( new DefaultComboBoxModel( ( Vector ) clienteDao.buscaTodosClientesExceptoConsumidorFinal() ) );
 //        cmbCliente.setModel( new DefaultComboBoxModel( conexao.getElementos( "tb_cliente", "nome", false ) ) );
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Vendas Detalhadas por Cliente", "Ver as vendas de cada cliente, artigo a artigo" );
     }
 
     //SELECT distinct  SUM(total_venda) as soma FROM tb_venda WHERE codigo_cliente = 4;
@@ -191,18 +193,18 @@ public class ListarVendasDetalhadasClientes extends javax.swing.JFrame
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Atenção: Não existem vendas deste cliente para esta data!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Atenção: Não existem vendas deste cliente para esta data!..." );
             }
         }
         catch ( JRException jex )
         {
             jex.printStackTrace();
-            JOptionPane.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR O CLIENTE!..." );
+            util.ui.Mensagem.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR O CLIENTE!..." );
         }
         catch ( Exception ex )
         {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog( null, "ERRO AO TENTAR O CLIENTE!..." );
+            util.ui.Mensagem.showMessageDialog( null, "ERRO AO TENTAR O CLIENTE!..." );
         }
     }
 

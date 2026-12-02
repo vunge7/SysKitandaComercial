@@ -191,4 +191,15 @@ public class ItemPedidosController
         return 0;
     }
 
+
+    public void deleteByIdPedido( int idPedido ) throws SQLException
+    {
+        String sql = "DELETE FROM tb_item_pedidos WHERE fk_pedidos=?";
+        try ( PreparedStatement ps = conexao.prepareStatement( sql ) )
+        {
+            ps.setInt( 1, idPedido );
+            ps.executeUpdate();
+        }
+    }
+
 }

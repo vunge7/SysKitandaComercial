@@ -1510,10 +1510,10 @@ public class MesasTranferenciasVisao extends javax.swing.JFrame {
             turnoDao.create(this.turno);
 //            controlo_turno();
             procedimento_abrir_mesas();
-            JOptionPane.showMessageDialog(null, "Abertura efectuada com sucesso!...");
+            util.ui.Mensagem.showMessageDialog(null, "Abertura efectuada com sucesso!...");
         } catch (Exception e) {
 
-            JOptionPane.showMessageDialog(null, "Falha na abertura do 1º turno!...", "ERRO", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Falha na abertura do 1º turno!...", "ERRO", JOptionPane.ERROR_MESSAGE);
         }
 
     }
@@ -1533,13 +1533,13 @@ public class MesasTranferenciasVisao extends javax.swing.JFrame {
                 turnoDao.create(this.turno);
 //                controlo_turno();
                 procedimento_abrir_mesas();
-                JOptionPane.showMessageDialog(null, "Abertura efectuada com sucesso!...");
+                util.ui.Mensagem.showMessageDialog(null, "Abertura efectuada com sucesso!...");
             } catch (Exception e) {
-                JOptionPane.showMessageDialog(null, "Falha na abertura do 2º turno!...", "ERRO", JOptionPane.ERROR_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Falha na abertura do 2º turno!...", "ERRO", JOptionPane.ERROR_MESSAGE);
             }
 
         } else {
-            JOptionPane.showMessageDialog(null, "Impossivel abrir o 2º turno sem fechar o 1º turno!...", "ERRO", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Impossivel abrir o 2º turno sem fechar o 1º turno!...", "ERRO", JOptionPane.ERROR_MESSAGE);
         }
 
     }
@@ -1822,14 +1822,14 @@ public class MesasTranferenciasVisao extends javax.swing.JFrame {
             System.err.println("NOVO PEDIDO ID : " + idPedido);
             criar_item_pedido_transferencia(idPedido);
             PedidoDao.eliminarPedido(pedidoDao.findTbPedido(idPedidoOrigemMesa), conexao);
-            JOptionPane.showMessageDialog(null, "Transferencia efectuada com sucesso.");
+            util.ui.Mensagem.showMessageDialog(null, "Transferencia efectuada com sucesso.");
             dispose();
 
 //            new PrincipalPedidosVisao(idUser, lugar, id_armazem, BDConexao.getInstancia()).setVisible(true);
         } else {
             criar_item_pedido_transferencia(idPedidoDestino);
             PedidoDao.eliminarPedido(pedidoDao.findTbPedido(idPedidoOrigemMesa), conexao);
-            JOptionPane.showMessageDialog(null, "Transferencia efectuada com sucesso.");
+            util.ui.Mensagem.showMessageDialog(null, "Transferencia efectuada com sucesso.");
 
         }
 

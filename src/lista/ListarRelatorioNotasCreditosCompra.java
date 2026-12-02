@@ -56,6 +56,8 @@ public class ListarRelatorioNotasCreditosCompra extends javax.swing.JFrame {
         cmbFornecedor.setModel(new DefaultComboBoxModel(fornecedorDao.buscaTodos()));
         habilitar_campo();
 
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Notas de Crédito de Compras", "Listar as notas de crédito das compras" );
     }
 
     @SuppressWarnings("unchecked")
@@ -514,7 +516,7 @@ public class ListarRelatorioNotasCreditosCompra extends javax.swing.JFrame {
         {
             e.printStackTrace();
             lb_total.setText("");
-            JOptionPane.showMessageDialog(null, "Não há registro de compras", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Não há registro de compras", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
         }
 
     }

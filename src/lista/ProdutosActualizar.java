@@ -62,15 +62,15 @@ public class ProdutosActualizar {
                 jasperViewer.setVisible(true);
                 
             } else {
-                JOptionPane.showMessageDialog(null, "Nao há produtos para a compra!...", "AVISO", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Nao há produtos para a compra!...", "AVISO", JOptionPane.WARNING_MESSAGE);
             }
         } catch (JRException jex) {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR OS PRODUTOS A COMPRAR!...");
+            util.ui.Mensagem.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR OS PRODUTOS A COMPRAR!...");
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "ERRO AO TENTAR OS PRODUTOS A COMPRAR!...");
+            util.ui.Mensagem.showMessageDialog(null, "ERRO AO TENTAR OS PRODUTOS A COMPRAR!...");
         }
         
         
@@ -98,15 +98,15 @@ public class ProdutosActualizar {
                 jasperViewer.setVisible(true);
                 
             } else {
-                JOptionPane.showMessageDialog(null, "Nao há produtos para a compra!...", "AVISO", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Nao há produtos para a compra!...", "AVISO", JOptionPane.WARNING_MESSAGE);
             }
         } catch (JRException jex) {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR OS PRODUTOS A COMPRAR!...");
+            util.ui.Mensagem.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR OS PRODUTOS A COMPRAR!...");
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "ERRO AO TENTAR OS PRODUTOS A COMPRAR!...");
+            util.ui.Mensagem.showMessageDialog(null, "ERRO AO TENTAR OS PRODUTOS A COMPRAR!...");
         }
         
         

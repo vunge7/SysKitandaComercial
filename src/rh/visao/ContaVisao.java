@@ -565,15 +565,15 @@ public class ContaVisao extends javax.swing.JFrame {
                                 try {
                                     salvar_conta();
                                     busca_conta_funcionarioes();
-                                    JOptionPane.showMessageDialog(null, "Conta Salva com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+                                    util.ui.Mensagem.showMessageDialog(null, "Conta Salva com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
                                 } catch (Exception e) {
                                     e.printStackTrace();
-                                    JOptionPane.showMessageDialog(null, "Falha ao Registrar a Conta do Funcionário", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                                    util.ui.Mensagem.showMessageDialog(null, "Falha ao Registrar a Conta do Funcionário", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
                                 }
 
                         }else {
 
-                                   JOptionPane.showMessageDialog( null, 
+                                   util.ui.Mensagem.showMessageDialog( null, 
                                                                   "O(A) Funcionário(a) " 
                                                                   +funcionarioDao.findTbFuncionario(getIdProfessor()).getNome() 
                                                                   +" Já Possui uma Conta Neste Banco",
@@ -583,7 +583,7 @@ public class ContaVisao extends javax.swing.JFrame {
             
                 }else {
             
-                             JOptionPane.showMessageDialog( null, 
+                             util.ui.Mensagem.showMessageDialog( null, 
                                                       "Pf. Digite o iban do(a) Funcionário(a)!" 
                                                       +funcionarioDao.findTbFuncionario(getIdProfessor()).getNome(),
                                                       DVML_COMERCIAL,
@@ -592,7 +592,7 @@ public class ContaVisao extends javax.swing.JFrame {
                     
           }else {
             
-                JOptionPane.showMessageDialog( null, 
+                util.ui.Mensagem.showMessageDialog( null, 
                                                       "Pf. Digite o numero da conta do(a) Funcionário(a)!" 
                                                       +funcionarioDao.findTbFuncionario(getIdProfessor()).getNome(),
                                                       DVML_COMERCIAL,
@@ -619,12 +619,12 @@ public class ContaVisao extends javax.swing.JFrame {
                             try {
                                 alterar_conta();
                                 busca_conta_funcionarioes();
-                                JOptionPane.showMessageDialog(null, "Conta Alterada com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+                                util.ui.Mensagem.showMessageDialog(null, "Conta Alterada com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
                             } catch (Exception e) {
-                                JOptionPane.showMessageDialog(null, "Falha ao Alterar a Conta do Funcionário", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                                util.ui.Mensagem.showMessageDialog(null, "Falha ao Alterar a Conta do Funcionário", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
                             }
 
-                    }else  JOptionPane.showMessageDialog(null, "Impossivel Alterar o Registro!\n Já Existe na Tabela Uma Conta deste(a) Funcionário(a) "
+                    }else  util.ui.Mensagem.showMessageDialog(null, "Impossivel Alterar o Registro!\n Já Existe na Tabela Uma Conta deste(a) Funcionário(a) "
                             +funcionarioDao.findTbFuncionario( getIdProfessor()).getNome() +"  no Banco  " 
                             +bancoDao.findTbBanco( getIdBanco() ).getDescrisao() +"\nObrigado!...", DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
 
@@ -634,14 +634,14 @@ public class ContaVisao extends javax.swing.JFrame {
 
     private void procedimento_elimniar()
     {                  
-            if( JOptionPane.YES_OPTION == JOptionPane.showConfirmDialog(null, "Tens a Plena certeza que pretendes eliminar essa Conta ?  ") ) 
+            if( JOptionPane.YES_OPTION == util.ui.Mensagem.showConfirmDialog(null, "Tens a Plena certeza que pretendes eliminar essa Conta ?  ") ) 
             {                        
                 try {
                     eliminar_conta();
                     busca_conta_funcionarioes();
-                    JOptionPane.showMessageDialog(null, "Conta Eliminada com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Conta Eliminada com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
                 } catch (Exception e) {
-                    JOptionPane.showMessageDialog(null, "Falha ao Eliminar a Conta do Funcionário", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Falha ao Eliminar a Conta do Funcionário", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
                 }
 
                     

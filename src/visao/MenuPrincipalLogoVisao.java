@@ -5,6 +5,7 @@
 package visao;
 
 
+import comercial.controller.VendasController;
 import java.sql.Connection;
 import dao.DadosInstituicaoDao;
 import dao.ItemPermissaoDao;
@@ -55,6 +56,7 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
 
         this.conexao = conexao;
         initComponents();
+        jMenuItem5.setVisible( false ); // SAF-T de inventário: só no modo SAFT
         btnProdutosEspirados.setVisible( false );
         setLocationRelativeTo( null );
         jmFamilia.setVisible( false );
@@ -336,10 +338,10 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
 //            {
 //                jmPrecosPorPercentagem.setEnabled( true );
 //            }
-            else if ( permissao.equals( jmConverterProforma.getText() ) )
-            {
-                jmConverterProforma.setEnabled( true );
-            }
+//            else if ( permissao.equals( jmConverterProforma.getText() ) )
+//            {
+//                jmConverterProforma.setEnabled( true );
+//            }
             else if ( permissao.equals( jmProcessarRecibo.getText() ) )
             {
                 jmProcessarRecibo.setEnabled( true );
@@ -518,7 +520,7 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
 //        jmRelatorioPreForma.setEnabled ( status );
         jmVendaDetalhadasUsuarios.setEnabled( status );
 //        jmPromocao.setEnabled ( status );
-        jmConverterProforma.setEnabled( status );
+//        jmConverterProforma.setEnabled( status );
         jmProcessarRecibo.setEnabled( status );
         jmNotas.setEnabled( status );
         jmGerarSaftCompras.setEnabled( status );
@@ -577,8 +579,7 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
      */
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
+    private void initComponents() {
 
         jLabel2 = new javax.swing.JLabel();
         btnProdutosEspirados = new javax.swing.JButton();
@@ -588,7 +589,6 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
         jMenu1 = new javax.swing.JMenu();
         jmVenda = new javax.swing.JMenuItem();
         jmFrontOffice = new javax.swing.JMenuItem();
-        jmConverterProforma = new javax.swing.JMenuItem();
         jmProcessarRecibo = new javax.swing.JMenuItem();
         jmNotas = new javax.swing.JMenu();
         jMenuItem7 = new javax.swing.JMenuItem();
@@ -633,6 +633,7 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
         jMenuRelatorioTransferencia = new javax.swing.JMenuItem();
         jMenuItemRelatorioQuebras = new javax.swing.JMenuItem();
         jMenuItemRelatorioMensal = new javax.swing.JMenuItem();
+        jMenuItem10 = new javax.swing.JMenuItem();
         jMenu3 = new javax.swing.JMenu();
         jmTurno = new javax.swing.JMenuItem();
         jmCadastroUsuario = new javax.swing.JMenuItem();
@@ -671,6 +672,7 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
         jmListarUsuario = new javax.swing.JMenuItem();
         jmGerarSaftVendas = new javax.swing.JMenuItem();
         jmGerarSaftCompras = new javax.swing.JMenuItem();
+        jMenuItem5 = new javax.swing.JMenuItem();
         jMenu7 = new javax.swing.JMenu();
         jmFamilia = new javax.swing.JMenuItem();
         jmSubFamilia = new javax.swing.JMenuItem();
@@ -693,10 +695,8 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
         btnProdutosEspirados.setForeground(new java.awt.Color(255, 0, 0));
         btnProdutosEspirados.setText("...");
         btnProdutosEspirados.setToolTipText("Produtos Expirados");
-        btnProdutosEspirados.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        btnProdutosEspirados.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnProdutosEspiradosActionPerformed(evt);
             }
         });
@@ -718,42 +718,25 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
 
         jmVenda.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_V, java.awt.event.InputEvent.CTRL_DOWN_MASK));
         jmVenda.setText("Venda");
-        jmVenda.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmVenda.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmVendaActionPerformed(evt);
             }
         });
         jMenu1.add(jmVenda);
 
         jmFrontOffice.setText("Front Office");
-        jmFrontOffice.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmFrontOffice.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmFrontOfficeActionPerformed(evt);
             }
         });
         jMenu1.add(jmFrontOffice);
 
-        jmConverterProforma.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_P, java.awt.event.InputEvent.SHIFT_DOWN_MASK));
-        jmConverterProforma.setText("Converter Proformas em Facturas");
-        jmConverterProforma.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                jmConverterProformaActionPerformed(evt);
-            }
-        });
-        jMenu1.add(jmConverterProforma);
-
         jmProcessarRecibo.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_P, java.awt.event.InputEvent.SHIFT_DOWN_MASK));
         jmProcessarRecibo.setText("Processar Recibos de Factura");
-        jmProcessarRecibo.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmProcessarRecibo.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmProcessarReciboActionPerformed(evt);
             }
         });
@@ -762,20 +745,16 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
         jmNotas.setText("Notas de Credito e Debito");
 
         jMenuItem7.setText("Emitir nota de credito para anulação de facturas");
-        jMenuItem7.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jMenuItem7.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jMenuItem7ActionPerformed(evt);
             }
         });
         jmNotas.add(jMenuItem7);
 
         jMenuItemRectificacao.setText("Emitir nota de credito para rectificação de facturas");
-        jMenuItemRectificacao.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jMenuItemRectificacao.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jMenuItemRectificacaoActionPerformed(evt);
             }
         });
@@ -785,10 +764,8 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
 
         jmNotaLevantamento.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_L, java.awt.event.InputEvent.SHIFT_DOWN_MASK));
         jmNotaLevantamento.setText("Nota de Levantamento");
-        jmNotaLevantamento.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmNotaLevantamento.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmNotaLevantamentoActionPerformed(evt);
             }
         });
@@ -796,60 +773,48 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
 
         jMenuItem12.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_G, java.awt.event.InputEvent.SHIFT_DOWN_MASK));
         jMenuItem12.setText("Guia Transporte");
-        jMenuItem12.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jMenuItem12.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jMenuItem12ActionPerformed(evt);
             }
         });
         jMenu1.add(jMenuItem12);
 
         jMenuItemGestaoCreditos.setText("Gestao de Creditos");
-        jMenuItemGestaoCreditos.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jMenuItemGestaoCreditos.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jMenuItemGestaoCreditosActionPerformed(evt);
             }
         });
         jMenu1.add(jMenuItemGestaoCreditos);
 
         jmSaidasProdutos.setText("Saidas Produtos");
-        jmSaidasProdutos.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmSaidasProdutos.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmSaidasProdutosActionPerformed(evt);
             }
         });
         jMenu1.add(jmSaidasProdutos);
 
         jmEstornos.setText("Quebras");
-        jmEstornos.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmEstornos.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmEstornosActionPerformed(evt);
             }
         });
         jMenu1.add(jmEstornos);
 
         jMenuItemAlteracaoGuia.setText("Alteração da Guia Transporte");
-        jMenuItemAlteracaoGuia.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jMenuItemAlteracaoGuia.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jMenuItemAlteracaoGuiaActionPerformed(evt);
             }
         });
         jMenu1.add(jMenuItemAlteracaoGuia);
 
         jMenuItemConverterGuia.setText("Converter Guia Transporte Em Documento");
-        jMenuItemConverterGuia.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jMenuItemConverterGuia.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jMenuItemConverterGuiaActionPerformed(evt);
             }
         });
@@ -857,10 +822,8 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
         jMenu1.add(jSeparator9);
 
         jMenuItem3.setText("Log Out");
-        jMenuItem3.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jMenuItem3.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jMenuItem3ActionPerformed(evt);
             }
         });
@@ -869,10 +832,8 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
         jMenuItem1.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_F4, java.awt.event.InputEvent.ALT_DOWN_MASK));
         jMenuItem1.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagens/LOGOUT - VERMELHO/Logout 16x16.png"))); // NOI18N
         jMenuItem1.setText("Sair");
-        jMenuItem1.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jMenuItem1.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jMenuItem1ActionPerformed(evt);
             }
         });
@@ -886,10 +847,8 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
 
         jmListarProdutosStock.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_S, java.awt.event.InputEvent.SHIFT_DOWN_MASK));
         jmListarProdutosStock.setText("Inventario");
-        jmListarProdutosStock.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmListarProdutosStock.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmListarProdutosStockActionPerformed(evt);
             }
         });
@@ -897,10 +856,8 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
 
         jmTodasVendas.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_V, java.awt.event.InputEvent.SHIFT_DOWN_MASK));
         jmTodasVendas.setText("Relatorio de Vendas por Intervalo de Datas");
-        jmTodasVendas.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmTodasVendas.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmTodasVendasActionPerformed(evt);
             }
         });
@@ -908,10 +865,8 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
 
         jmRelatorioVendasPorUsuarioData.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_F, java.awt.event.InputEvent.SHIFT_DOWN_MASK));
         jmRelatorioVendasPorUsuarioData.setText("Relatorio de Vendas Por Usuario e Data");
-        jmRelatorioVendasPorUsuarioData.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmRelatorioVendasPorUsuarioData.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmRelatorioVendasPorUsuarioDataActionPerformed(evt);
             }
         });
@@ -919,180 +874,144 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
 
         jmRelatorioVendasPorClienteData.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_F, java.awt.event.InputEvent.SHIFT_DOWN_MASK));
         jmRelatorioVendasPorClienteData.setText("Relatorio de Vendas por Cliente e Data");
-        jmRelatorioVendasPorClienteData.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmRelatorioVendasPorClienteData.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmRelatorioVendasPorClienteDataActionPerformed(evt);
             }
         });
         jmenuRelatorios.add(jmRelatorioVendasPorClienteData);
 
         jmRelatorioDiario.setText("Relatorio de Quatidades de Produtos Vendidos");
-        jmRelatorioDiario.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmRelatorioDiario.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmRelatorioDiarioActionPerformed(evt);
             }
         });
         jmenuRelatorios.add(jmRelatorioDiario);
 
         jMenuItemRelatorioQtdDetalhado.setText("Relatorio Detalhado de Quantidades Vendidos");
-        jMenuItemRelatorioQtdDetalhado.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jMenuItemRelatorioQtdDetalhado.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jMenuItemRelatorioQtdDetalhadoActionPerformed(evt);
             }
         });
         jmenuRelatorios.add(jMenuItemRelatorioQtdDetalhado);
 
         jmRelatorioFormaPagamento.setText("Relatorio de Vendas por Formas de Pagamentos");
-        jmRelatorioFormaPagamento.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmRelatorioFormaPagamento.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmRelatorioFormaPagamentoActionPerformed(evt);
             }
         });
         jmenuRelatorios.add(jmRelatorioFormaPagamento);
 
         jmVendaDetalhadasClientes.setText("Vendas Detalhadas por Clientes");
-        jmVendaDetalhadasClientes.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmVendaDetalhadasClientes.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmVendaDetalhadasClientesActionPerformed(evt);
             }
         });
         jmenuRelatorios.add(jmVendaDetalhadasClientes);
 
         jmVendaDetalhadasUsuarios.setText("Vendas Detalhadas por Usuarios");
-        jmVendaDetalhadasUsuarios.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmVendaDetalhadasUsuarios.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmVendaDetalhadasUsuariosActionPerformed(evt);
             }
         });
         jmenuRelatorios.add(jmVendaDetalhadasUsuarios);
 
         jmRelatorioDiarioTodasVendasTempoReal.setText("Relatorio Diario de Todas Vendas em Tempo Real");
-        jmRelatorioDiarioTodasVendasTempoReal.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmRelatorioDiarioTodasVendasTempoReal.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmRelatorioDiarioTodasVendasTempoRealActionPerformed(evt);
             }
         });
         jmenuRelatorios.add(jmRelatorioDiarioTodasVendasTempoReal);
 
         jmListagensTodosProdutos.setText("Relatorio de Todos Produtos");
-        jmListagensTodosProdutos.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmListagensTodosProdutos.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmListagensTodosProdutosActionPerformed(evt);
             }
         });
         jmenuRelatorios.add(jmListagensTodosProdutos);
 
         jmRelatorioTodosServicos.setText("Relatorio de Todos Servicos");
-        jmRelatorioTodosServicos.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmRelatorioTodosServicos.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmRelatorioTodosServicosActionPerformed(evt);
             }
         });
         jmenuRelatorios.add(jmRelatorioTodosServicos);
 
         jmListagensTodosProdutoComDesconto.setText("Listagens de Todos os Produtos com Desconto");
-        jmListagensTodosProdutoComDesconto.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmListagensTodosProdutoComDesconto.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmListagensTodosProdutoComDescontoActionPerformed(evt);
             }
         });
         jmenuRelatorios.add(jmListagensTodosProdutoComDesconto);
 
         jmProdutosActualizar.setText("Compra Por Fazer");
-        jmProdutosActualizar.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmProdutosActualizar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmProdutosActualizarActionPerformed(evt);
             }
         });
         jmenuRelatorios.add(jmProdutosActualizar);
 
         jmRelatorioPorFonecedor.setText("Relatório por Fornecedor");
-        jmRelatorioPorFonecedor.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmRelatorioPorFonecedor.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmRelatorioPorFonecedorActionPerformed(evt);
             }
         });
         jmenuRelatorios.add(jmRelatorioPorFonecedor);
 
         jmReeprmirFacura.setText("Reimprimir Factura");
-        jmReeprmirFacura.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmReeprmirFacura.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmReeprmirFacuraActionPerformed(evt);
             }
         });
         jmenuRelatorios.add(jmReeprmirFacura);
 
         jmReeprmirNota.setText("Reimprimir Nota Credito");
-        jmReeprmirNota.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmReeprmirNota.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmReeprmirNotaActionPerformed(evt);
             }
         });
         jmenuRelatorios.add(jmReeprmirNota);
 
         jmReimprimirSaidasProdutos.setText("Reimprimir Saidas de Produtos");
-        jmReimprimirSaidasProdutos.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmReimprimirSaidasProdutos.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmReimprimirSaidasProdutosActionPerformed(evt);
             }
         });
         jmenuRelatorios.add(jmReimprimirSaidasProdutos);
 
         jmRelatoriosSaidasProdutosPorDatas.setText("Relatorios Saidas de Produtos por Datas");
-        jmRelatoriosSaidasProdutosPorDatas.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmRelatoriosSaidasProdutosPorDatas.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmRelatoriosSaidasProdutosPorDatasActionPerformed(evt);
             }
         });
         jmenuRelatorios.add(jmRelatoriosSaidasProdutosPorDatas);
 
         jmRelatorioNotasCredito.setText("Relatorio de Notas de Creditos");
-        jmRelatorioNotasCredito.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmRelatorioNotasCredito.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmRelatorioNotasCreditoActionPerformed(evt);
             }
         });
         jmenuRelatorios.add(jmRelatorioNotasCredito);
 
         jmMapaExistencia.setText("Mapa de Existencia");
-        jmMapaExistencia.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmMapaExistencia.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmMapaExistenciaActionPerformed(evt);
             }
         });
@@ -1100,10 +1019,8 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
 
         jmRelatorioAcertoStock.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_F, java.awt.event.InputEvent.SHIFT_DOWN_MASK));
         jmRelatorioAcertoStock.setText("Relatorio de Acerto de Stock");
-        jmRelatorioAcertoStock.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmRelatorioAcertoStock.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmRelatorioAcertoStockActionPerformed(evt);
             }
         });
@@ -1111,10 +1028,8 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
 
         jmHistoricoBonusEmpresa.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_F, java.awt.event.InputEvent.SHIFT_DOWN_MASK));
         jmHistoricoBonusEmpresa.setText("Historico de Bonus da Empresa");
-        jmHistoricoBonusEmpresa.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmHistoricoBonusEmpresa.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmHistoricoBonusEmpresaActionPerformed(evt);
             }
         });
@@ -1122,64 +1037,60 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
 
         jmRelatorioComprasPorFornecedor.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_F, java.awt.event.InputEvent.SHIFT_DOWN_MASK));
         jmRelatorioComprasPorFornecedor.setText("Relatorio de Compras por Fornecedores");
-        jmRelatorioComprasPorFornecedor.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmRelatorioComprasPorFornecedor.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmRelatorioComprasPorFornecedorActionPerformed(evt);
             }
         });
         jmenuRelatorios.add(jmRelatorioComprasPorFornecedor);
 
         jmListaClientes.setText("Lista de Clientes");
-        jmListaClientes.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmListaClientes.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmListaClientesActionPerformed(evt);
             }
         });
         jmenuRelatorios.add(jmListaClientes);
 
         jmRelatorioQTDComprados.setText("Relatorio de Quantidades de Produtos Comprados");
-        jmRelatorioQTDComprados.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmRelatorioQTDComprados.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmRelatorioQTDCompradosActionPerformed(evt);
             }
         });
         jmenuRelatorios.add(jmRelatorioQTDComprados);
 
         jMenuRelatorioTransferencia.setText("Relatorio Transferencias Armazem");
-        jMenuRelatorioTransferencia.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jMenuRelatorioTransferencia.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jMenuRelatorioTransferenciaActionPerformed(evt);
             }
         });
         jmenuRelatorios.add(jMenuRelatorioTransferencia);
 
         jMenuItemRelatorioQuebras.setText("Relatorio Quebras");
-        jMenuItemRelatorioQuebras.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jMenuItemRelatorioQuebras.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jMenuItemRelatorioQuebrasActionPerformed(evt);
             }
         });
         jmenuRelatorios.add(jMenuItemRelatorioQuebras);
 
         jMenuItemRelatorioMensal.setText("Relatorio Mensal");
-        jMenuItemRelatorioMensal.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jMenuItemRelatorioMensal.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jMenuItemRelatorioMensalActionPerformed(evt);
             }
         });
         jmenuRelatorios.add(jMenuItemRelatorioMensal);
+
+        jMenuItem10.setText("Relatorio Resumido Vendas");
+        jMenuItem10.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jMenuItem10ActionPerformed(evt);
+            }
+        });
+        jmenuRelatorios.add(jMenuItem10);
 
         jMenuBar1.add(jmenuRelatorios);
 
@@ -1188,10 +1099,8 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
         jMenu3.setText("Sistema");
 
         jmTurno.setText("Gestao de Turno");
-        jmTurno.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmTurno.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmTurnoActionPerformed(evt);
             }
         });
@@ -1199,40 +1108,32 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
 
         jmCadastroUsuario.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_U, java.awt.event.InputEvent.CTRL_DOWN_MASK));
         jmCadastroUsuario.setText("Cadastrar Usuario");
-        jmCadastroUsuario.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmCadastroUsuario.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmCadastroUsuarioActionPerformed(evt);
             }
         });
         jMenu3.add(jmCadastroUsuario);
 
         jmCadastroArmazem.setText("Cadastro de Armazem");
-        jmCadastroArmazem.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmCadastroArmazem.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmCadastroArmazemActionPerformed(evt);
             }
         });
         jMenu3.add(jmCadastroArmazem);
 
         jmTransferenciaArmazem.setText("Transferencia de Armazem");
-        jmTransferenciaArmazem.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmTransferenciaArmazem.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmTransferenciaArmazemActionPerformed(evt);
             }
         });
         jMenu3.add(jmTransferenciaArmazem);
 
         jmCadastroCliente.setText("Cadastro de Cliente");
-        jmCadastroCliente.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmCadastroCliente.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmCadastroClienteActionPerformed(evt);
             }
         });
@@ -1240,30 +1141,24 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
 
         jmProduto.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_P, java.awt.event.InputEvent.ALT_DOWN_MASK));
         jmProduto.setText("Produto");
-        jmProduto.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmProduto.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmProdutoActionPerformed(evt);
             }
         });
         jMenu3.add(jmProduto);
 
         jPercentagemDesconto.setText("Percentagem de Desconto");
-        jPercentagemDesconto.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jPercentagemDesconto.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jPercentagemDescontoActionPerformed(evt);
             }
         });
         jMenu3.add(jPercentagemDesconto);
 
         jmImprimirPrecos.setText("Imprimir Precos");
-        jmImprimirPrecos.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmImprimirPrecos.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmImprimirPrecosActionPerformed(evt);
             }
         });
@@ -1272,60 +1167,48 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
         jmVasilhame.setText("Vasilhame");
 
         jm_cadastro_vasilhame.setText("Cadastro de Vasilhames");
-        jm_cadastro_vasilhame.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jm_cadastro_vasilhame.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jm_cadastro_vasilhameActionPerformed(evt);
             }
         });
         jmVasilhame.add(jm_cadastro_vasilhame);
 
         jm_entrada_vasilhame.setText("Entrada de Vasilhames");
-        jm_entrada_vasilhame.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jm_entrada_vasilhame.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jm_entrada_vasilhameActionPerformed(evt);
             }
         });
         jmVasilhame.add(jm_entrada_vasilhame);
 
         jm_saida_vasilhame.setText("Saida de Vasilhames");
-        jm_saida_vasilhame.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jm_saida_vasilhame.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jm_saida_vasilhameActionPerformed(evt);
             }
         });
         jmVasilhame.add(jm_saida_vasilhame);
 
         jMenuItem2.setText("Relatório de Entradas");
-        jMenuItem2.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jMenuItem2.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jMenuItem2ActionPerformed(evt);
             }
         });
         jmVasilhame.add(jMenuItem2);
 
         jmListagemVasilhames.setText("Listar Vasilhames");
-        jmListagemVasilhames.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmListagemVasilhames.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmListagemVasilhamesActionPerformed(evt);
             }
         });
         jmVasilhame.add(jmListagemVasilhames);
 
         jMenuItem4.setText("Relatório de Saidas");
-        jMenuItem4.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jMenuItem4.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jMenuItem4ActionPerformed(evt);
             }
         });
@@ -1334,10 +1217,8 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
         jMenu3.add(jmVasilhame);
 
         jmAnulamentoSaidasProdutos.setText("Anulamentos Saidas Produtos");
-        jmAnulamentoSaidasProdutos.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmAnulamentoSaidasProdutos.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmAnulamentoSaidasProdutosActionPerformed(evt);
             }
         });
@@ -1349,50 +1230,40 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
         jMenu5.setText("Logistica");
 
         jmSolicitacaoCompras.setText("Solicitacao Compras");
-        jmSolicitacaoCompras.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmSolicitacaoCompras.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmSolicitacaoComprasActionPerformed(evt);
             }
         });
         jMenu5.add(jmSolicitacaoCompras);
 
         jmAutorizacaoCompras.setText("Autorizacao Compras");
-        jmAutorizacaoCompras.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmAutorizacaoCompras.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmAutorizacaoComprasActionPerformed(evt);
             }
         });
         jMenu5.add(jmAutorizacaoCompras);
 
         jmEncomendas.setText("Encomendas");
-        jmEncomendas.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmEncomendas.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmEncomendasActionPerformed(evt);
             }
         });
         jMenu5.add(jmEncomendas);
 
         jmCompras.setText("Compras");
-        jmCompras.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmCompras.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmComprasActionPerformed(evt);
             }
         });
         jMenu5.add(jmCompras);
 
         jmReeprmirCompra.setText("Reimprimir Compra");
-        jmReeprmirCompra.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmReeprmirCompra.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmReeprmirCompraActionPerformed(evt);
             }
         });
@@ -1401,20 +1272,16 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
         jmNotasCreditoCompra.setText("Notas Credito Compra");
 
         jMenuItem13.setText("Emitir nota de credito para anulação de compras");
-        jMenuItem13.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jMenuItem13.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jMenuItem13ActionPerformed(evt);
             }
         });
         jmNotasCreditoCompra.add(jMenuItem13);
 
         jMenuItem6.setText("Relatorio de Notas de Credito de Compras");
-        jMenuItem6.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jMenuItem6.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jMenuItem6ActionPerformed(evt);
             }
         });
@@ -1428,20 +1295,16 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
         jMenu6.setText("Configurações");
 
         jDadosEmpresa.setText("Dados da Empresa");
-        jDadosEmpresa.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jDadosEmpresa.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jDadosEmpresaActionPerformed(evt);
             }
         });
         jMenu6.add(jDadosEmpresa);
 
         jmUnidades.setText("Unidades");
-        jmUnidades.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmUnidades.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmUnidadesActionPerformed(evt);
             }
         });
@@ -1449,60 +1312,48 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
 
         jmGavetasPrateleiras.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_U, java.awt.event.InputEvent.CTRL_DOWN_MASK));
         jmGavetasPrateleiras.setText("Gavetas/Prateleiras");
-        jmGavetasPrateleiras.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmGavetasPrateleiras.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmGavetasPrateleirasActionPerformed(evt);
             }
         });
         jMenu6.add(jmGavetasPrateleiras);
 
         jmAcertoStock.setText("Acerto Stock");
-        jmAcertoStock.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmAcertoStock.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmAcertoStockActionPerformed(evt);
             }
         });
         jMenu6.add(jmAcertoStock);
 
         jmReactivarProdutos.setText("Reactivar Produtos");
-        jmReactivarProdutos.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmReactivarProdutos.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmReactivarProdutosActionPerformed(evt);
             }
         });
         jMenu6.add(jmReactivarProdutos);
 
         jmPermissao.setText("Permissões");
-        jmPermissao.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmPermissao.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmPermissaoActionPerformed(evt);
             }
         });
         jMenu6.add(jmPermissao);
 
         jMenuItem8.setText("Alteração da Senha");
-        jMenuItem8.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jMenuItem8.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jMenuItem8ActionPerformed(evt);
             }
         });
         jMenu6.add(jMenuItem8);
 
         jMenuConfiguracoesSistema.setText("Configuração Sistema");
-        jMenuConfiguracoesSistema.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jMenuConfiguracoesSistema.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jMenuConfiguracoesSistemaActionPerformed(evt);
             }
         });
@@ -1510,34 +1361,36 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
 
         jmListarUsuario.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_U, java.awt.event.InputEvent.SHIFT_DOWN_MASK));
         jmListarUsuario.setText("Listar Usuarios");
-        jmListarUsuario.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmListarUsuario.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmListarUsuarioActionPerformed(evt);
             }
         });
         jMenu6.add(jmListarUsuario);
 
         jmGerarSaftVendas.setText("Gerar SAFT de Vendas");
-        jmGerarSaftVendas.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmGerarSaftVendas.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmGerarSaftVendasActionPerformed(evt);
             }
         });
         jMenu6.add(jmGerarSaftVendas);
 
         jmGerarSaftCompras.setText("Gerar SAFT de Compras");
-        jmGerarSaftCompras.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmGerarSaftCompras.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmGerarSaftComprasActionPerformed(evt);
             }
         });
         jMenu6.add(jmGerarSaftCompras);
+
+        jMenuItem5.setText("Gerar SAFT de Inventário");
+        jMenuItem5.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jMenuItem5ActionPerformed(evt);
+            }
+        });
+        jMenu6.add(jMenuItem5);
 
         jMenuBar1.add(jMenu6);
 
@@ -1545,50 +1398,40 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
         jMenu7.setText("Tabelas");
 
         jmFamilia.setText("Familia");
-        jmFamilia.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmFamilia.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmFamiliaActionPerformed(evt);
             }
         });
         jMenu7.add(jmFamilia);
 
         jmSubFamilia.setText("SubFamilia");
-        jmSubFamilia.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmSubFamilia.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmSubFamiliaActionPerformed(evt);
             }
         });
         jMenu7.add(jmSubFamilia);
 
         jmMarca.setText("Marca");
-        jmMarca.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmMarca.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmMarcaActionPerformed(evt);
             }
         });
         jMenu7.add(jmMarca);
 
         jmModelo.setText("Modelo");
-        jmModelo.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmModelo.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmModeloActionPerformed(evt);
             }
         });
         jMenu7.add(jmModelo);
 
         jmGrupo.setText("Grupo");
-        jmGrupo.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jmGrupo.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jmGrupoActionPerformed(evt);
             }
         });
@@ -1600,10 +1443,8 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
         jMenu4.setText("Ajuda");
 
         jMenuItem9.setText("Sobre o Autor");
-        jMenuItem9.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
+        jMenuItem9.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jMenuItem9ActionPerformed(evt);
             }
         });
@@ -1676,21 +1517,6 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
             e.printStackTrace();
         }
     }//GEN-LAST:event_jmAcertoStockActionPerformed
-
-    private void jmConverterProformaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jmConverterProformaActionPerformed
-
-        try
-        {
-            // TODO add your handling code here:
-            new ConverterProformaFacturaVisao(this.cod_utilizador, BDConexao.getInstancia()).setVisible(true);
-        }
-        catch ( SQLException ex )
-        {
-            Logger.getLogger( MenuPrincipalLogoVisao.class.getName() ).log( Level.SEVERE, null, ex );
-        }
-
-
-    }//GEN-LAST:event_jmConverterProformaActionPerformed
 
     private void jmGerarSaftVendasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jmGerarSaftVendasActionPerformed
         // TODO add your handling code here:
@@ -1887,7 +1713,7 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
         {
             // TODO add your handling code here:
 
-            new ProdutosVisao(this, rootPaneCheckingEnabled, cod_utilizador, this.conexao ).setVisible( true );
+            new visao.produto.ProdutosModernoVisao( this, rootPaneCheckingEnabled, cod_utilizador, this.conexao ).setVisible( true );
         }
         catch ( Exception ex )
         {
@@ -2298,6 +2124,24 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
         new RelatorioTransferenciaArmazem( cod_utilizador, BDConexao.getInstancia()).setVisible(true);
     }//GEN-LAST:event_jMenuRelatorioTransferenciaActionPerformed
 
+    private void jMenuItem5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem5ActionPerformed
+        // SAF-T de inventário: só no modo SAFT
+    }//GEN-LAST:event_jMenuItem5ActionPerformed
+
+    private void jMenuItem10ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem10ActionPerformed
+        // TODO add your handling code here:
+                try {
+
+            // FE: sem atualizarTotalVenda (reescrevia totais de facturas emitidas)
+            // FE: sem atualizarTotalVenda (reescrevia totais de facturas emitidas)
+
+            // TODO add your handling code here:
+            new ListarRelatorioVendasDiarias(cod_utilizador, BDConexao.getInstancia()).setVisible(true);
+        } catch (SQLException ex) {
+            Logger.getLogger(MenuPrincipalVisao.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }//GEN-LAST:event_jMenuItem10ActionPerformed
+
     /**
      * @param args the command line arguments
      */
@@ -2391,11 +2235,13 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
     private javax.swing.JMenuBar jMenuBar1;
     private javax.swing.JMenuItem jMenuConfiguracoesSistema;
     private javax.swing.JMenuItem jMenuItem1;
+    private javax.swing.JMenuItem jMenuItem10;
     private javax.swing.JMenuItem jMenuItem12;
     private javax.swing.JMenuItem jMenuItem13;
     private javax.swing.JMenuItem jMenuItem2;
     private javax.swing.JMenuItem jMenuItem3;
     private javax.swing.JMenuItem jMenuItem4;
+    private javax.swing.JMenuItem jMenuItem5;
     private javax.swing.JMenuItem jMenuItem6;
     private javax.swing.JMenuItem jMenuItem7;
     private javax.swing.JMenuItem jMenuItem8;
@@ -2417,7 +2263,6 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
     private javax.swing.JMenuItem jmCadastroCliente;
     private javax.swing.JMenuItem jmCadastroUsuario;
     private javax.swing.JMenuItem jmCompras;
-    private javax.swing.JMenuItem jmConverterProforma;
     private javax.swing.JMenuItem jmEncomendas;
     private javax.swing.JMenuItem jmEstornos;
     private javax.swing.JMenuItem jmFamilia;
@@ -2567,7 +2412,7 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
 //String rodar_camando = "cmd /c mysqldump --single-transaction=TRUE -uroot -pDoV90x?# --dump-date --triggers --add-drop-database  --routines --skip-quote-names --compact --skip-opt --skip-set-charset --hex-blob --add-locks --disable-keys --lock-tables  --databases kitanda_db > \"..\\BD_BACKUP\\_database_backup_" + data + ".sql\"";
         Process rodarComandoWindows = rodarComandoWindows( rodar_camando, true );
 
-//        JOptionPane.showMessageDialog ( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
+//        util.ui.Mensagem.showMessageDialog( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
         System.err.println( "Backup realizado com sucesso! " );
 
     }

@@ -649,7 +649,7 @@ public class VendaPOSVisao extends javax.swing.JFrame
         catch ( Exception ex )
         {
             //Logger.getLogger(VendaUsuarioVisao.class.getName()).log(Level.SEVERE, null, ex);
-            JOptionPane.showMessageDialog( null, "Possivelmente não selecionaste \n nenhuma linha ou não existe dados na tabela", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Possivelmente não selecionaste \n nenhuma linha ou não existe dados na tabela", "AVISO", JOptionPane.WARNING_MESSAGE );
         }
 
     }//GEN-LAST:event_btn_removerActionPerformed
@@ -759,7 +759,7 @@ public class VendaPOSVisao extends javax.swing.JFrame
         {
             ex.printStackTrace();
             Logger.getLogger( VendaPOSVisao.class.getName() ).log( Level.SEVERE, null, ex );
-            JOptionPane.showMessageDialog( null, "Este produto não existe no armazém " + 2, DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Este produto não existe no armazém " + 2, DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -782,7 +782,7 @@ public class VendaPOSVisao extends javax.swing.JFrame
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Nao existe produto/servico relacionado a esta referencia" );
+                util.ui.Mensagem.showMessageDialog( null, "Nao existe produto/servico relacionado a esta referencia" );
             }
 
         }
@@ -981,7 +981,7 @@ public class VendaPOSVisao extends javax.swing.JFrame
         catch ( Exception e )
         {
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Não existe cliente com código" );
+            util.ui.Mensagem.showMessageDialog( null, "Não existe cliente com código" );
             cmbCliente.setSelectedItem( "Consumidor Final" );
         }
         txtCodClientePesquisa.setText( "" );
@@ -1136,7 +1136,7 @@ public class VendaPOSVisao extends javax.swing.JFrame
                     {
                         if ( estado_critico( cod_interno ) && isStocavel( stock_local_1.getCodProdutoCodigo().getStocavel() ) )
                         {
-                            JOptionPane.showMessageDialog( null, "O Produto precisa ser actualizado no stock." );
+                            util.ui.Mensagem.showMessageDialog( null, "O Produto precisa ser actualizado no stock." );
                         }
 
                         taxa = getTaxaImposto( cod_interno );
@@ -1162,13 +1162,13 @@ public class VendaPOSVisao extends javax.swing.JFrame
                     }
                     else
                     {
-                        JOptionPane.showMessageDialog( null, "O Produto nao pode ser vendido para esta quantidade" );
+                        util.ui.Mensagem.showMessageDialog( null, "O Produto nao pode ser vendido para esta quantidade" );
                     }
 
                 }
                 else
                 {
-                    JOptionPane.showMessageDialog( null, "Este produto nao esta registrado neste armazem." );
+                    util.ui.Mensagem.showMessageDialog( null, "Este produto nao esta registrado neste armazem." );
                 }
 
             }
@@ -1192,7 +1192,7 @@ public class VendaPOSVisao extends javax.swing.JFrame
                 }
                 else
                 {
-                    JOptionPane.showMessageDialog( null, "O Produto nao pode ser vendido para esta quantidade" );
+                    util.ui.Mensagem.showMessageDialog( null, "O Produto nao pode ser vendido para esta quantidade" );
                 }
 
             }
@@ -1236,7 +1236,7 @@ public class VendaPOSVisao extends javax.swing.JFrame
                     {
                         if ( estado_critico( cod_interno ) && isStocavel( stock_local_1.getCodProdutoCodigo().getStocavel() ) )
                         {
-                            JOptionPane.showMessageDialog( null, "O Produto precisa ser actualizado no stock." );
+                            util.ui.Mensagem.showMessageDialog( null, "O Produto precisa ser actualizado no stock." );
                         }
 
                         taxa = getTaxaImposto( cod_interno );
@@ -1262,13 +1262,13 @@ public class VendaPOSVisao extends javax.swing.JFrame
                     }
                     else
                     {
-                        JOptionPane.showMessageDialog( null, "O Produto nao pode ser vendido para esta quantidade" );
+                        util.ui.Mensagem.showMessageDialog( null, "O Produto nao pode ser vendido para esta quantidade" );
                     }
 
                 }
                 else
                 {
-                    JOptionPane.showMessageDialog( null, "Este produto nao esta registrado neste armazem." );
+                    util.ui.Mensagem.showMessageDialog( null, "Este produto nao esta registrado neste armazem." );
                 }
 
             }
@@ -1289,7 +1289,7 @@ public class VendaPOSVisao extends javax.swing.JFrame
                 }
                 else
                 {
-                    JOptionPane.showMessageDialog( null, "O Produto nao pode ser vendido para esta quantidade" );
+                    util.ui.Mensagem.showMessageDialog( null, "O Produto nao pode ser vendido para esta quantidade" );
                 }
 
             }
@@ -1591,7 +1591,7 @@ public class VendaPOSVisao extends javax.swing.JFrame
         {
             System.err.println( "STATUS: falha ao actualizar a factura" );
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -1895,7 +1895,7 @@ public class VendaPOSVisao extends javax.swing.JFrame
             {
                 e.printStackTrace();
                 efectuada = false;
-                JOptionPane.showMessageDialog( null, "Falha ao registrar o produto: " + itemVenda.getCodigoProduto().getCodigo() + " na Factura" );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar o produto: " + itemVenda.getCodigoProduto().getCodigo() + " na Factura" );
                 break;
             }
         }
@@ -1903,7 +1903,7 @@ public class VendaPOSVisao extends javax.swing.JFrame
         if ( efectuada )
         {
             registrar_forma_pagamento( last_cod );
-            JOptionPane.showMessageDialog( null, "Factura efectuada com sucesso!.." );
+            util.ui.Mensagem.showMessageDialog( null, "Factura efectuada com sucesso!.." );
 
             List<TbProduto> lista_produto_isentos = new ArrayList<>();
             lista_produto_isentos = getProdutosIsentos();
@@ -2309,7 +2309,7 @@ public class VendaPOSVisao extends javax.swing.JFrame
 //String rodar_camando = "cmd /c mysqldump --single-transaction=TRUE -uroot -pDoV90x?# --dump-date --triggers --add-drop-database  --routines --skip-quote-names --compact --skip-opt --skip-set-charset --hex-blob --add-locks --disable-keys --lock-tables  --databases kitanda_db > \"..\\BD_BACKUP\\_database_backup_" + data + ".sql\"";
         Process rodarComandoWindows = rodarComandoWindows( rodar_camando, true );
 
-//        JOptionPane.showMessageDialog ( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
+//        util.ui.Mensagem.showMessageDialog( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
         System.err.println( "Backup realizado com sucesso! " );
 
     }
@@ -2343,7 +2343,7 @@ public class VendaPOSVisao extends javax.swing.JFrame
                     }
                     else
                     {
-                        JOptionPane.showMessageDialog( null, "Caro usuário, adicione itens na tabela" );
+                        util.ui.Mensagem.showMessageDialog( null, "Caro usuário, adicione itens na tabela" );
                     }
 
 //                    new FormaPagamentoVisao( this, rootPaneCheckingEnabled, emf, DVML.VENDA_POS, BDConexao.getInstancia() ).setVisible( true );
@@ -2351,13 +2351,13 @@ public class VendaPOSVisao extends javax.swing.JFrame
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "O documento não pode ser processado porque possui uma data inferior ao úlimo documento efectuado", "AVISO", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "O documento não pode ser processado porque possui uma data inferior ao úlimo documento efectuado", "AVISO", JOptionPane.WARNING_MESSAGE );
             }
 
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "A data do documento a ser emitido deve estar no intervalo do ano economico", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "A data do documento a ser emitido deve estar no intervalo do ano economico", "Aviso", JOptionPane.WARNING_MESSAGE );
         }
     }
 

@@ -374,19 +374,19 @@ public class ListaVenda
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Nao Existem Vendas!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Nao Existem Vendas!..." );
             }
         }
         catch ( JRException jex )
         {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR A FACTURA!..." );
+            util.ui.Mensagem.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR A FACTURA!..." );
         }
         catch ( Exception ex )
         {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog( null, "ERRO AO EFECTUAR A FACTURA!..." );
+            util.ui.Mensagem.showMessageDialog( null, "ERRO AO EFECTUAR A FACTURA!..." );
         }
     }
 
@@ -497,19 +497,19 @@ public class ListaVenda
 //            }
             else
             {
-                JOptionPane.showMessageDialog( null, "Nao Existem Vendas!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Nao Existem Vendas!..." );
             }
         }
         catch ( JRException jex )
         {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR A FACTURA!..." );
+            util.ui.Mensagem.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR A FACTURA!..." );
         }
         catch ( Exception ex )
         {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog( null, "ERRO AO EFECTUAR A FACTURA!..." );
+            util.ui.Mensagem.showMessageDialog( null, "ERRO AO EFECTUAR A FACTURA!..." );
         }
     }
 

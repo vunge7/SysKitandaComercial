@@ -54,6 +54,8 @@ public class RelatorioVendaEmTempoRealVisao extends javax.swing.JFrame implement
         t  = new Thread(this);
         t.start();
        
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Vendas em Tempo Real", "Acompanhar as vendas do dia à medida que acontecem" );
     }
 
     
@@ -448,7 +450,7 @@ public class RelatorioVendaEmTempoRealVisao extends javax.swing.JFrame implement
         } catch (Exception e) {
             e.printStackTrace();
              //lb_total.setText("");
-             //JOptionPane.showMessageDialog(null, "Não há registro para esse armazém", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+             //util.ui.Mensagem.showMessageDialog(null, "Não há registro para esse armazém", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
         }
     
     }

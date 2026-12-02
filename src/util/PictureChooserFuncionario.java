@@ -58,7 +58,7 @@ public class PictureChooserFuncionario
         }
         catch ( IOException ex )
         {
-            JOptionPane.showMessageDialog( null, "Arquivo vazio" );
+            util.ui.Mensagem.showMessageDialog( null, "Arquivo vazio" );
 
             System.out.println( "Retornando Null.............." );
             return null;
@@ -105,7 +105,7 @@ public class PictureChooserFuncionario
 
         if ( lblImgMostrar == null || lblImgMostrar.equals( "" ) )
         {
-            JOptionPane.showMessageDialog( null, "Teste Label" );
+            util.ui.Mensagem.showMessageDialog( null, "Teste Label" );
 
         }
 
@@ -114,7 +114,7 @@ public class PictureChooserFuncionario
         if ( res == JFileChooser.APPROVE_OPTION )
         {
             arquivo = fileChooser.getSelectedFile();
-            JOptionPane.showMessageDialog( null, "Voce escolheu o arquivo: " + arquivo.getAbsolutePath() );
+            util.ui.Mensagem.showMessageDialog( null, "Voce escolheu o arquivo: " + arquivo.getAbsolutePath() );
             txtImg.setText( "" + fileChooser.getSelectedFile().getAbsolutePath() );
 
             caminhoImagem = "" + fileChooser.getSelectedFile().getAbsolutePath();
@@ -127,10 +127,10 @@ public class PictureChooserFuncionario
 
             lblImgMostrar.setIcon( imageIcon );
 
-            //JOptionPane.showMessageDialog(null, "Voce escolheu o arquivo: " + fileChooser.getSelectedFile().getAbsolutePath() );
+            //util.ui.Mensagem.showMessageDialog(null, "Voce escolheu o arquivo: " + fileChooser.getSelectedFile().getAbsolutePath() );
         }
         //else
-        //JOptionPane.showMessageDialog(null, "Voce nao selecionou nenhum arquivo."); 
+        //util.ui.Mensagem.showMessageDialog(null, "Voce nao selecionou nenhum arquivo."); 
     }
 
     public Image getImage()

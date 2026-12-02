@@ -40,6 +40,8 @@ public class RelatorioTransferenciaArmazem extends javax.swing.JFrame
         dc_inicio.setDate( new Date() );
         dc_fim.setDate( new Date() );
         this.conexao = conexao;
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Transferências de Armazém", "Ver as transferências entre armazéns" );
     }
 
     /**

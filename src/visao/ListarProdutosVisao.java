@@ -59,6 +59,8 @@ public class ListarProdutosVisao extends javax.swing.JFrame
         cmbArmazem.setModel( new DefaultComboBoxModel( accessoArmazemDao.getAllArmazemByIdUSuario( idUser ) ) );
         cmbFornecedor.setModel( new DefaultComboBoxModel( fornecedorDao.buscaTodos() ) );
 
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Relatório de Todos os Produtos", "Listar e imprimir todos os produtos e preços" );
     }
 
     @SuppressWarnings( "unchecked" )

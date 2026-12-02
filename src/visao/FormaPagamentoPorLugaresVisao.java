@@ -66,6 +66,9 @@ public class FormaPagamentoPorLugaresVisao extends javax.swing.JFrame
         this.lugar = lugar;
         this.totalFactura = totalFactura;
         inicializar_componentes();
+        // aspecto da Forma de Pagamento do SysKitandaHotel, sobre o initComponents
+        util.ui.LayoutSeguro.aplicar( this, "Forma de pagamento", () -> util.ui.FormaPagamentoWeb.montar( this, null,
+                lb_total_geral, lb_troco, tabela_forma_pagamento, jScrollPane2, jButton3, jButton6 ) );
     }
 
     /**
@@ -542,7 +545,7 @@ public class FormaPagamentoPorLugaresVisao extends javax.swing.JFrame
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Valor entregue inferior ao total geral.", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Valor entregue inferior ao total geral.", "Aviso", JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -591,7 +594,7 @@ public class FormaPagamentoPorLugaresVisao extends javax.swing.JFrame
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Valor entregue inferior ao total geral.", "Aviso", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Valor entregue inferior ao total geral.", "Aviso", JOptionPane.WARNING_MESSAGE );
             }
 
         }
@@ -629,7 +632,7 @@ public class FormaPagamentoPorLugaresVisao extends javax.swing.JFrame
                 {
                     if ( valor > total_factura )
                     {
-                        JOptionPane.showMessageDialog( null, "O Valor nao pode ser superior ao total da factura.", "Aviso", JOptionPane.WARNING_MESSAGE );
+                        util.ui.Mensagem.showMessageDialog( null, "O Valor nao pode ser superior ao total da factura.", "Aviso", JOptionPane.WARNING_MESSAGE );
                         modelo.setValueAt( 0, i, 3 );
                         return true;
                     }

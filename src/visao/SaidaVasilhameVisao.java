@@ -537,7 +537,7 @@ public class SaidaVasilhameVisao extends javax.swing.JFrame {
             
         } catch (Exception ex) {
            //Logger.getLogger(VendaUsuarioVisao.class.getName()).log(Level.SEVERE, null, ex);
-            JOptionPane.showMessageDialog(null, "Possivelmente não selecionaste \n nenhuma linha ou não existe dados na tabela","AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog(null, "Possivelmente não selecionaste \n nenhuma linha ou não existe dados na tabela","AVISO", JOptionPane.WARNING_MESSAGE );
         }
         
 
@@ -687,7 +687,7 @@ public class SaidaVasilhameVisao extends javax.swing.JFrame {
                            
                             //limpar();
                        }
-                       else JOptionPane.showMessageDialog(null, "ERRO AO " + descricaoErro + "A ENTRADA!...", "ERRO", JOptionPane.ERROR_MESSAGE);
+                       else util.ui.Mensagem.showMessageDialog(null, "ERRO AO " + descricaoErro + "A ENTRADA!...", "ERRO", JOptionPane.ERROR_MESSAGE);
          }
           
     }
@@ -732,7 +732,7 @@ public class SaidaVasilhameVisao extends javax.swing.JFrame {
                 }
                 catch(Exception ex)
                 {
-                    JOptionPane.showMessageDialog(null, "Impossivel dar saida , porque este vasilhame não esta cadastrado neste armzem.", "AVISO", JOptionPane.WARNING_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Impossivel dar saida , porque este vasilhame não esta cadastrado neste armzem.", "AVISO", JOptionPane.WARNING_MESSAGE);
                            
                 }
                
@@ -831,7 +831,7 @@ public class SaidaVasilhameVisao extends javax.swing.JFrame {
                         });
 
                     } else {
-                        JOptionPane.showMessageDialog(null, "A quantidade a sair não pode ser maior do que a quantidade existente!", "AVISO", JOptionPane.WARNING_MESSAGE);
+                        util.ui.Mensagem.showMessageDialog(null, "A quantidade a sair não pode ser maior do que a quantidade existente!", "AVISO", JOptionPane.WARNING_MESSAGE);
                     }
 
                 } else {
@@ -839,12 +839,12 @@ public class SaidaVasilhameVisao extends javax.swing.JFrame {
                     if (vasilhameDao.findTbVasilhame(codigo_vasilhame).getQtdExistente() >= Integer.parseInt(txtQuantidadeSair.getText())) {
                         actuazlizar_quantidade(txtQuantidadeSair.getText());
                     } else {
-                        JOptionPane.showMessageDialog(null, "A quantidade a sair não pode ser maior do que a quantidade existente!", "AVISO", JOptionPane.WARNING_MESSAGE);
+                        util.ui.Mensagem.showMessageDialog(null, "A quantidade a sair não pode ser maior do que a quantidade existente!", "AVISO", JOptionPane.WARNING_MESSAGE);
                     }
                 }
 
             } else {
-                JOptionPane.showMessageDialog(null, "Impossivel dar saida , porque este vasilhame não esta cadastrado neste armzem.", "AVISO", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Impossivel dar saida , porque este vasilhame não esta cadastrado neste armzem.", "AVISO", JOptionPane.WARNING_MESSAGE);
             }
 
         } catch (Exception e) {
@@ -914,7 +914,7 @@ public class SaidaVasilhameVisao extends javax.swing.JFrame {
             saidaVasilhameDao.create(saidaVasilhame);
             return true;
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(null, "Erro  ao registrar a saida de vasilhame", "ERRO", JOptionPane.ERROR);
+            util.ui.Mensagem.showMessageDialog(null, "Erro  ao registrar a saida de vasilhame", "ERRO", JOptionPane.ERROR);
             return false;
         }
     
@@ -954,7 +954,7 @@ public class SaidaVasilhameVisao extends javax.swing.JFrame {
 //
 //                     } else {
 //                         
-//                         JOptionPane.showMessageDialog(null, "Pf! adiciona os campos na tabela", "AVISO", JOptionPane.WARNING_MESSAGE);
+//                         util.ui.Mensagem.showMessageDialog(null, "Pf! adiciona os campos na tabela", "AVISO", JOptionPane.WARNING_MESSAGE);
 //                         operacao_efectuada = false;
 //                         break;
 //                         
@@ -967,9 +967,9 @@ public class SaidaVasilhameVisao extends javax.swing.JFrame {
         
         if( operacao_efectuada )
         {
-            JOptionPane.showMessageDialog(null,  "SAIDA DE VASILHAMES EFECTUADA COM SUCESSO!...");
+            util.ui.Mensagem.showMessageDialog(null,  "SAIDA DE VASILHAMES EFECTUADA COM SUCESSO!...");
         }else  { 
-            JOptionPane.showMessageDialog(null, "Erro ao registrar a saida de vasilhame", "ERRO", JOptionPane.ERROR);
+            util.ui.Mensagem.showMessageDialog(null, "Erro ao registrar a saida de vasilhame", "ERRO", JOptionPane.ERROR);
         }    
         remover_all_item_carrinho();        
     }
@@ -1011,7 +1011,7 @@ public class SaidaVasilhameVisao extends javax.swing.JFrame {
         try {
             vasilhameDao.edit(vasilhame);
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(null, "Erro ao actualizar a quantidade de saida deste vasilhame", "ERRO", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Erro ao actualizar a quantidade de saida deste vasilhame", "ERRO", JOptionPane.ERROR_MESSAGE);
         }
 
     }

@@ -134,9 +134,65 @@ public class RootVisao extends javax.swing.JFrame {
         });
 
         setWindowsListener();
+        // aspecto do menu principal do SysKitandaHotel, sobre o initComponents
+        util.ui.LayoutSeguro.aplicar( this, "ERP Kitanda", this::montarLayoutWeb );
+        comercial.caixa.MenuFechos.iniciarAgendadores();
 //        btn_abertura_dia_root.setVisible( false);
 //        btn_feicho_dia_root.setVisible( false);
 
+    }
+
+
+    // =====================================================================
+    // LAYOUT WEB (igual ao menu principal do SysKitandaHotel): barra lateral
+    // azul com as operações por grupos, saudação e cartões dos módulos. Os
+    // botões são os do initComponents, com os seus eventos e permissões
+    // (incluindo os de abertura/fecho de caixa usados por outros ecrãs).
+    // =====================================================================
+    private void montarLayoutWeb() {
+        String nome = "", perfil = null;
+        try {
+            entity.TbUsuario u = usuarioDao.findTbUsuario(idUser);
+            nome = u.getNome();
+            perfil = u.getIdTipoUsuario() == null ? null : u.getIdTipoUsuario().getDescricao();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        util.ui.PaginaMenuWeb pagina = new util.ui.PaginaMenuWeb("ERP Kitanda",
+                "Seleccione um módulo para começar (F4 abre o menu do negócio).", new javax.swing.JLabel(nome), perfil);
+
+        pagina.grupo("Módulos");
+        pagina.item(btComercial, "Gestão Comercial");
+        pagina.item(btTesouraria, "Gestão Tesouraria");
+        pagina.item(btRh, "Gestão Recursos Humanos");
+
+        pagina.grupo("Caixa");
+        pagina.item(btn_abertura_dia_root, "Abertura de Caixa");
+        pagina.item(btn_feicho_dia_root, "Fecho de Caixa");
+
+        // fechos de caixa e envio de relatórios por e-mail / WhatsApp (como no modo SAFT)
+        comercial.caixa.MenuFechos.adicionarAPagina(pagina, this, idUser);
+
+        pagina.grupo("Sistema");
+        pagina.item(bdBackupJButton, "Backup");
+        pagina.item(jButton1, "Backup / Restauro (BK)");
+        pagina.item(btConfiguracaoSistema, "Configuração de Módulos");
+        pagina.item(btnGerarExtratoAutomatico, "Gerar Extrato Automático");
+        pagina.item(btnGerarScriptActualizacao, "Gerar Script de Actualização");
+        pagina.item(btn_actualiza_hash, "Actualizar Hash");
+        pagina.item(bt_desencriptar, "Desencriptar");
+        pagina.item(btnEsvaziaBD, "Esvaziar BD");
+
+        pagina.cartao(btnComercial, util.ui.MenuWeb.Simbolo.CARTEIRA, "Gestão Comercial",
+                "Vendas, compras, stock e facturação");
+        pagina.cartao(btnTesouraria, util.ui.MenuWeb.Simbolo.GRAFICO, "Tesouraria",
+                "Caixa, pagamentos e recebimentos");
+        pagina.cartao(btnRH, util.ui.MenuWeb.Simbolo.PRANCHETA, "Recursos Humanos",
+                "Funcionários, processamento e salários");
+
+        pagina.sair(jButton4, "Terminar a sessão e voltar ao início de sessão");
+        pagina.montar(this, "SysKitanda Comercial  ·  ERP Kitanda", 3);
+        util.ui.PaginaMenuWeb.dicasCaixa(btn_abertura_dia_root, btn_feicho_dia_root);
     }
 
     public void busca_permissao() {
@@ -266,7 +322,7 @@ public class RootVisao extends javax.swing.JFrame {
 
         jLabel1.setFont(new java.awt.Font("Lucida Grande", 0, 36)); // NOI18N
         jLabel1.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel1.setText("Seja bem vindo ao Erp Kitanda 1.1");
+        jLabel1.setText("Seja bem vindo ao Erp Kitanda " + util.DVML.VERSION_SOFTWARE);
 
         jPanel1.setBackground(new java.awt.Color(112, 171, 199));
         jPanel1.setForeground(new java.awt.Color(0, 102, 153));
@@ -532,7 +588,8 @@ public class RootVisao extends javax.swing.JFrame {
         // TODO add your handling code here:
 //        OperacaoSistemaUtil.procedimento_abrir_dia( this.idUser );
 //        procedimento_abrir_contagem( this.idUser );
-        new CaixaAberturaVisao(idUser, conexao, false).setVisible(true);
+        // abertura nova (a mesma da lavandaria e do fecho): fundo de caixa, uma caixa por utilizador
+        comercial.caixa.AberturaCaixaWeb.abrir(this, idUser, false);
 
 
     }//GEN-LAST:event_btn_abertura_dia_rootActionPerformed
@@ -543,11 +600,9 @@ public class RootVisao extends javax.swing.JFrame {
 //        new CaixaVisao( this.idUser, BDConexao.getInstancia()).setVisible(true);
 //        btn_reabertura_dia.setEnabled(true);
 
-        if (dadosInstituicao.getTipoFechoCaixa().equals("Normal")) {
-            new CaixaFechoVisao(idUser, conexao, false).setVisible(true);
-        } else {
-            new CaixaFechoGoldVisao(idUser, conexao, false).setVisible(true);
-        }
+        // fecho novo: valor contado por forma de pagamento, talão com QR, facturas inválidas
+        // na AGT (estado I) fora das contas; os fechos antigos tiravam o troco duas vezes
+        comercial.caixa.FechoCaixaWeb.mostrar(this, idUser, "Administração", false);
 
 //        fazerBackupAgora();
     }//GEN-LAST:event_btn_feicho_dia_rootActionPerformed
@@ -556,11 +611,11 @@ public class RootVisao extends javax.swing.JFrame {
     {//GEN-HEADEREND:event_btnEsvaziaBDActionPerformed
         // TODO add your handling code here:
         fazerBackupAgora();
-        if (JOptionPane.showConfirmDialog(null, "Caro administrador, este processo é puramente irreversível, deseja continuar?") == JOptionPane.YES_OPTION) {
+        if (util.ui.Mensagem.showConfirmDialog(null, "Caro administrador, este processo é puramente irreversível, deseja continuar?") == JOptionPane.YES_OPTION) {
             if (MetodosUtil.esvaziaBaseDados(conexao)) {
-                JOptionPane.showMessageDialog(null, "Banco de dados esvaziado com sucesso!...");
+                util.ui.Mensagem.showMessageDialog(null, "Banco de dados esvaziado com sucesso!...");
             } else {
-                JOptionPane.showMessageDialog(null, "Falha ao esvaziar o banco de dados", "Falha", JOptionPane.ERROR_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Falha ao esvaziar o banco de dados", "Falha", JOptionPane.ERROR_MESSAGE);
             }
         }
 
@@ -766,7 +821,7 @@ public class RootVisao extends javax.swing.JFrame {
             MetodosUtil.actualizar_cont_venda(0, conexao);
 
         } else {
-            JOptionPane.showMessageDialog(null, "Falha: Ja existe uma abertura para a contagem para este dia", "FALHA", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Falha: Ja existe uma abertura para a contagem para este dia", "FALHA", JOptionPane.ERROR_MESSAGE);
         }
 
         alterar_status_botao();
@@ -777,18 +832,18 @@ public class RootVisao extends javax.swing.JFrame {
         System.err.println(" CONT: " + MetodosUtil.getContVenda(conexao));
         if (MetodosUtil.getContVenda(conexao) == 0) {
 
-            int opcao = JOptionPane.showConfirmDialog(null, "Caro Usuario: " + usuarioDao.findTbUsuario(pk_user).getNome() + " "
+            int opcao = util.ui.Mensagem.showConfirmDialog(null, "Caro Usuario: " + usuarioDao.findTbUsuario(pk_user).getNome() + " "
                     + usuarioDao.findTbUsuario(pk_user).getSobreNome() + "\n" + "Tens a plena certeza que pretendes abrir a contagem das vendas ?");
             if (opcao == JOptionPane.YES_OPTION) {
                 MetodosUtil.actualizar_cont_venda(0, conexao);
                 button.setEnabled(false);
-                JOptionPane.showMessageDialog(null, "Abertura efectuada com sucesso.", DVML.DVML_COMECIAL_LDA, JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Abertura efectuada com sucesso.", DVML.DVML_COMECIAL_LDA, JOptionPane.WARNING_MESSAGE);
             } else if (opcao == JOptionPane.NO_OPTION) {
-                JOptionPane.showMessageDialog(null, "Abertura cancelada", DVML.DVML_COMECIAL_LDA, JOptionPane.INFORMATION_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Abertura cancelada", DVML.DVML_COMECIAL_LDA, JOptionPane.INFORMATION_MESSAGE);
             }
 
         } else {
-            JOptionPane.showMessageDialog(null, "Falha: Ja existe uma abertura para a contagem para este dia", "FALHA", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Falha: Ja existe uma abertura para a contagem para este dia", "FALHA", JOptionPane.ERROR_MESSAGE);
         }
 
     }
@@ -798,15 +853,15 @@ public class RootVisao extends javax.swing.JFrame {
         System.err.println(" CONT: " + MetodosUtil.getContVenda(conexao));
         //if( MetodosUtil.getContVenda(conexao) == 0 ){
 
-//                    int opcao = JOptionPane.showConfirmDialog(null, "Caro Usuario: "  +usuarioDao.findTbUsuario(pk_user).getNome() + " " 
+//                    int opcao = util.ui.Mensagem.showConfirmDialog(null, "Caro Usuario: "  +usuarioDao.findTbUsuario(pk_user).getNome() + " " 
 //                            +usuarioDao.findTbUsuario(pk_user).getSobreNome() +"\n" +"Tens a plena certeza que pretendes fechar a contagem das vendas ?");
 //                    if(  opcao == JOptionPane.YES_OPTION ){
         MetodosUtil.actualizar_cont_venda(-1, conexao);
 //                    }else if(opcao == JOptionPane.NO_OPTION){
-//                            JOptionPane.showMessageDialog(null, "Fecho cancelado", DVML.DVML_COMECIAL_LDA, JOptionPane.INFORMATION_MESSAGE);
+//                            util.ui.Mensagem.showMessageDialog(null, "Fecho cancelado", DVML.DVML_COMECIAL_LDA, JOptionPane.INFORMATION_MESSAGE);
 //                    }
 
-        // }else JOptionPane.showMessageDialog(null, "Falha: Ja existe o feicho", "FALHA", JOptionPane.ERROR_MESSAGE);
+        // }else util.ui.Mensagem.showMessageDialog(null, "Falha: Ja existe o feicho", "FALHA", JOptionPane.ERROR_MESSAGE);
         alterar_status_botao();
     }
 
@@ -815,16 +870,16 @@ public class RootVisao extends javax.swing.JFrame {
         System.err.println(" CONT: " + MetodosUtil.getContVenda(conexao));
         //if( MetodosUtil.getContVenda(conexao) == 0 ){
 
-        int opcao = JOptionPane.showConfirmDialog(null, "Caro Usuario: " + usuarioDao.findTbUsuario(pk_user).getNome() + " "
+        int opcao = util.ui.Mensagem.showConfirmDialog(null, "Caro Usuario: " + usuarioDao.findTbUsuario(pk_user).getNome() + " "
                 + usuarioDao.findTbUsuario(pk_user).getSobreNome() + "\n" + "Tens a plena certeza que pretendes fechar a contagem das vendas ?");
         if (opcao == JOptionPane.YES_OPTION) {
             MetodosUtil.actualizar_cont_venda(-1, conexao);
             button.setEnabled(false);
         } else if (opcao == JOptionPane.NO_OPTION) {
-            JOptionPane.showMessageDialog(null, "Fecho cancelado", DVML.DVML_COMECIAL_LDA, JOptionPane.INFORMATION_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Fecho cancelado", DVML.DVML_COMECIAL_LDA, JOptionPane.INFORMATION_MESSAGE);
         }
 
-        // }else JOptionPane.showMessageDialog(null, "Falha: Ja existe o feicho", "FALHA", JOptionPane.ERROR_MESSAGE);
+        // }else util.ui.Mensagem.showMessageDialog(null, "Falha: Ja existe o feicho", "FALHA", JOptionPane.ERROR_MESSAGE);
     }
 
     public static void alterar_status_botao() {
@@ -912,23 +967,14 @@ public class RootVisao extends javax.swing.JFrame {
 //String rodar_camando = "cmd /c mysqldump --single-transaction=TRUE -uroot -pDoV90x?# --dump-date --triggers --add-drop-database  --routines --skip-quote-names --compact --skip-opt --skip-set-charset --hex-blob --add-locks --disable-keys --lock-tables  --databases kitanda_db > \"..\\BD_BACKUP\\_database_backup_" + data + ".sql\"";
         Process rodarComandoWindows = rodarComandoWindows(rodar_camando, true);
 
-//        JOptionPane.showMessageDialog ( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
+//        util.ui.Mensagem.showMessageDialog( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
         System.err.println("Backup realizado com sucesso! ");
 
     }
 
     public void getFechoCaixaByNegocio(String negocio) {
-        switch (negocio) {
-            case "Transportes":
-            case "Comercial":
-            case "Farmacia":
-            case "Layout":
-            case "Restaurante":
-                new CaixaFechoVisao(idUser, conexao, false).setVisible(true);
-                break;
-            default:
-                new CaixaFechoGoldVisao(idUser, conexao, false).setVisible(true);
-        }
+        // fecho novo para todos os negócios (os ecrãs antigos tiravam o troco duas vezes)
+        comercial.caixa.FechoCaixaWeb.mostrar(this, idUser, "Administração", false);
 
     }
 

@@ -102,7 +102,7 @@ public class MetodosUtilitarios {
         String final_hash = "";
         try {
             String invoiceDate = new SimpleDateFormat(CfConstantes.YYYY_MM_DD).format(venda.getDataVenda());
-            String systemEntryDate = new SimpleDateFormat(CfConstantes.YYYY_MM_DD_T_HH_MM_SS).format(venda.getDataVenda());
+            String systemEntryDate = new SimpleDateFormat(CfConstantes.YYYY_MM_DD_T_HH_MM_SS).format(venda.getDataEntradaSistema());
             String invoiceNo = venda.getCodFact();
             System.err.println("InvoiceNO: " + invoiceNo);
 
@@ -324,12 +324,12 @@ public class MetodosUtilitarios {
                 }
 
                 bw.write(texto);
-                JOptionPane.showMessageDialog(null, "Ficheiro SAF-T criado com sucesso!...");
+                util.ui.Mensagem.showMessageDialog(null, "Ficheiro SAF-T criado com sucesso!...");
             } catch (FileNotFoundException ex) {
                 Logger.getLogger(MetodosUtilitarios.class.getName()).log(Level.SEVERE, null, ex);
             }
         } catch (IOException ex) {
-            JOptionPane.showMessageDialog(null, "Erro ao criar o ficheiro", "ERRO", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Erro ao criar o ficheiro", "ERRO", JOptionPane.ERROR_MESSAGE);
             Logger.getLogger(MetodosUtilitarios.class.getName()).log(Level.SEVERE, null, ex);
         }
     }
@@ -346,7 +346,7 @@ public class MetodosUtilitarios {
                 Logger.getLogger(MetodosUtilitarios.class.getName()).log(Level.SEVERE, null, ex);
             }
         } catch (IOException ex) {
-            JOptionPane.showMessageDialog(null, "Erro ao criar o ficheiro", "ERRO", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Erro ao criar o ficheiro", "ERRO", JOptionPane.ERROR_MESSAGE);
             Logger.getLogger(MetodosUtilitarios.class.getName()).log(Level.SEVERE, null, ex);
         }
     }

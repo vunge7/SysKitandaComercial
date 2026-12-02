@@ -7,6 +7,7 @@ package visao;
 import comercial.controller.*;
 //import hotel.controller.ExtratoContaClienteController;
 import dao.ItemPermissaoDao;
+import dao.VendaDao;
 import entity.AnoEconomico;
 import entity.Cambio;
 import entity.Contas;
@@ -46,6 +47,7 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.text.Normalizer;
@@ -60,12 +62,17 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import javax.persistence.EntityManagerFactory;
 import javax.swing.*;
 import javax.swing.event.CellEditorListener;
 import javax.swing.event.ChangeEvent;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableCellEditor;
 import javax.swing.table.TableColumn;
+import javax.swing.text.AbstractDocument;
+import javax.swing.text.AttributeSet;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.DocumentFilter;
 import kitanda.util.CfMethods;
 import kitanda.util.CfMethodsSwing;
 import lista.ListaVenda1;
@@ -81,7 +88,9 @@ import static util.DVML.DOC_FACTURA_CONSULTA_MESA;
 import static util.DVML.DOC_FACTURA_RECIBO_FR;
 import static util.DVML.DOC_FACTURA_FT;
 import util.FinanceUtils;
+import util.JPAEntityMannagerFactoryUtil;
 import util.MetodosUtil;
+import util.fe.FEConfig;
 import util.fe.FacturaElectronicaUtil;
 import util.fe.JwsGenerator;
 import util.fe.TableColumIdUtil;
@@ -95,6 +104,8 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
     /**
      * CONTROLLER COMERCIAL
      */
+    private EntityManagerFactory emf = JPAEntityMannagerFactoryUtil.em;
+    private static VendaDao vendaDao;
     private static VendasController vendasController;
     private static ItemVendasController itemVendasController;
     private static FamiliasController familiaController;
@@ -150,15 +161,23 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
     private static double total_iliquido = 0, total_desconto_linha = 0;
     private static boolean aviso_continuar_documento = false;
     private static String prox_doc;
+    // tb_dados_instituicao.alterar_preco: 'Bloquear' tranca a coluna Preço da tabela
+    private static boolean permitirAlterarPreco = false;
+    // tb_dados_instituicao.alterar_iva / alterar_descricao: 'Bloquear' tranca a coluna
+    private static boolean permitirAlterarIva = false;
+    private static boolean permitirAlterarDescricao = false;
+    // tb_dados_instituicao.alterar_desconto: 'Bloquear' tranca a coluna Desconto (%)
+    private static boolean permitirAlterarDesconto = false;
     public static double gorjeta = 0;
     private static TbDadosInstituicao dadosInstituicao;
     private static BDConexao conexaoTransaction;
+    private static TbVenda proforma_global;
 
     private static final int INDEX_TABLE_PRECO = 3;
     private static final int INDEX_TABLE_QTD = 4;
     private static final int INDEX_TABLE_DESCONTO = 5;
     private static final int INDEX_TABLE_TAXA_IVA = 6;
-    private static final String CLIENT_KEY = "Chaves/chave_cliente/ChavePrivada2048Cliente.pem";
+    
 
     private static List<Vector<TbPreco>> listaPrecoTemp = new ArrayList<>();
 
@@ -166,8 +185,9 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
     public FormVendaResponsivaVisaoTop(int cod_usuario, BDConexao conexao) throws SQLException {
         initComponents();
-//        procedimento_codBarra__jtable();
+        configurarTxtBuscaRefMaiusculo();
 
+//        procedimento_codBarra__jtable();
         this.setExtendedState(JFrame.MAXIMIZED_BOTH); // abre maximizado
 
         cmbMoeda.setVisible(false);
@@ -211,6 +231,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         contaController = new ContaController(FormVendaResponsivaVisaoTop.conexao);
         movimentacaoController = new MovimentacaoController(conexao.getConnection());
         dadosInstituicao = (TbDadosInstituicao) dadosInstituicaoController.findById(1);
+        setPermissoesTabela(dadosInstituicao);
         configuracaoMesComecoController = new ConfiguracaoMesComecoController(conexao.getConnectionAtiva());
         pagamentoMensalidadeController = new PagamentoMensalidadeController(conexao.getConnectionAtiva());
         mesRhController = new MesRhController(conexao.getConnectionAtiva());
@@ -221,7 +242,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         this.cod_usuario = cod_usuario;
 //        lbPreco7.setVisible( false );
 
-        txtTotal_AOA_Retencao.setVisible(false);
+//        txtTotal_AOA_Retencao.setVisible(false);
         try {
 
             init();
@@ -300,6 +321,1102 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 //        configurarTabela( 3 );
 //        configurarTabela( 4 );
 //        initStockListener();
+        txtBuscaRef.setEnabled(false);
+
+        instalarLimpezaConsumidorFinal();
+
+        // ginásio / restaurante: botão "Pedidos" (consumos abertos, pagos no fim) e a tecla F6
+        instalarPedidosGinasio();
+
+        // F9: estado das mensalidades de todos os clientes (cartões verde/laranja/vermelho)
+        caixaSilenciarMensalidades = null;
+        if (comercial.mensalidade.Mensalidades.activo()) {
+            comercial.mensalidade.BotaoMensalidades.instalarTecla(getRootPane());
+            caixaSilenciarMensalidades = comercial.mensalidade.AlertasMensalidade.criarCaixaSilenciar();
+        }
+
+        // F8: todas as mensalidades do cliente da venda numa só janela (meses vencidos já escolhidos).
+        // Só nos negócios com mensalidades (Ginásio, Centro Infantil, Prestação de Serviço).
+        if (comercial.mensalidade.Mensalidades.activo()) {
+            getRootPane().getInputMap(javax.swing.JComponent.WHEN_IN_FOCUSED_WINDOW)
+                    .put(javax.swing.KeyStroke.getKeyStroke("F8"), "mensalidadesCliente");
+            getRootPane().getActionMap().put("mensalidadesCliente", new javax.swing.AbstractAction() {
+                @Override
+                public void actionPerformed(java.awt.event.ActionEvent e) {
+                    comercial.mensalidade.MensalidadesClienteDialog.abrir(
+                            javax.swing.SwingUtilities.getWindowAncestor(getRootPane()), getIdCliente(), conexao);
+                }
+            });
+        }
+
+        util.ui.LayoutSeguro.aplicar( this, "Vendas", this::montarLayoutWeb );
+    }
+
+    /**
+     * Ao clicar/entrar no campo do nome do consumidor final, o texto
+     * "Consumidor Final" desaparece para se escrever logo o nome novo (o texto
+     * fica todo seleccionado se for outro nome). Se sair do campo sem escrever
+     * nada, volta "Consumidor Final" para a factura nunca sair sem nome.
+     */
+    private static void instalarLimpezaConsumidorFinal() {
+        txtNomeConsumidorFinal.addFocusListener(new java.awt.event.FocusAdapter() {
+            @Override
+            public void focusGained(java.awt.event.FocusEvent e) {
+                if (DVML._CLIENTE_CONSUMIDOR_FINAL.equalsIgnoreCase(txtNomeConsumidorFinal.getText().trim())) {
+                    txtNomeConsumidorFinal.setText("");
+                } else {
+                    javax.swing.SwingUtilities.invokeLater(txtNomeConsumidorFinal::selectAll);
+                }
+            }
+
+            @Override
+            public void focusLost(java.awt.event.FocusEvent e) {
+                if (txtNomeConsumidorFinal.getText().trim().isEmpty()
+                        && DVML._CLIENTE_CONSUMIDOR_FINAL.equals(cmbCliente.getSelectedItem())) {
+                    txtNomeConsumidorFinal.setText(DVML._CLIENTE_CONSUMIDOR_FINAL);
+                }
+            }
+        });
+    }
+
+    // =====================================================================
+    // LAYOUT WEB (mesmo design do ecrã de Vendas do SysKitandaHotel): painel
+    // lateral como os menus, lançamento em 2 linhas, tabela com toda a altura
+    // e coluna de cobrança à direita. Montado por código sobre o
+    // initComponents: componentes, eventos e regras são os mesmos; o .form
+    // fica com o desenho antigo.
+    // =====================================================================
+    // =====================================================================
+    // GINÁSIO: pedidos dos clientes durante o treino (2026-11-21)
+    // =====================================================================
+    /** Pedidos do ginásio que estão na tabela desta venda: id do pedido -> código do produto. */
+    private static final java.util.Map<Integer, Integer> pedidosGinasioNaVenda = new java.util.LinkedHashMap<>();
+    private static comercial.ginasio.BotaoPedidos botaoPedidosGinasio;
+    private javax.swing.Timer temporizadorPedidosGinasio;
+
+    /** Só no negócio Ginásio: botão "Pedidos" (com contador) ao lado da caixa do cliente e a tecla F6. */
+    private void instalarPedidosGinasio() {
+        // "Pedidos" (consumos abertos, pagos no fim): só Ginásio e Restaurante/Bar
+        util.ui.Tema.Negocio negocioPedidos = dadosInstituicao == null ? null
+                : util.ui.Tema.deTexto(dadosInstituicao.getNegocio());
+        if (negocioPedidos != util.ui.Tema.Negocio.GINASIO
+                && negocioPedidos != util.ui.Tema.Negocio.RESTAURANTE) {
+            return;
+        }
+        try (java.sql.Connection cn = BDConexao.novaLigacao()) {
+            comercial.ginasio.PedidosGinasio.garantirEstrutura(cn);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return;
+        }
+        pedidosGinasioNaVenda.clear();
+        botaoPedidosGinasio = new comercial.ginasio.BotaoPedidos();
+        botaoPedidosGinasio.addActionListener(e -> abrirPedidosGinasio());
+        // FE: o botão vai para o painel lateral do layout web (extrasClienteGinasio)
+
+        getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("F6"), "pedidosGinasio");
+        getRootPane().getActionMap().put("pedidosGinasio", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                abrirPedidosGinasio();
+            }
+        });
+
+        // outros postos também registam pedidos: o contador actualiza-se sozinho
+        temporizadorPedidosGinasio = new javax.swing.Timer(45000, e -> actualizarContadorPedidosGinasio());
+        temporizadorPedidosGinasio.start();
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                temporizadorPedidosGinasio.stop();
+            }
+        });
+        actualizarContadorPedidosGinasio();
+    }
+
+    /** Número de clientes com pedidos em aberto (sem os que já estão nesta venda), lido em segundo plano. */
+    private static void actualizarContadorPedidosGinasio() {
+        final comercial.ginasio.BotaoPedidos botao = botaoPedidosGinasio;
+        if (botao == null) {
+            return;
+        }
+        final java.util.Set<Integer> excluir = new java.util.HashSet<>(pedidosGinasioNaVenda.keySet());
+        new javax.swing.SwingWorker<Integer, Void>() {
+            @Override
+            protected Integer doInBackground() throws Exception {
+                return comercial.ginasio.PedidosGinasio.contarClientes(excluir);
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    botao.setContagem(get());
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        }.execute();
+    }
+
+    private void abrirPedidosGinasio() {
+        // com o Consumidor Final a janela abre sem cliente (só para ver/facturar pedidos);
+        // registar pedidos em nome do Consumidor Final é barrado dentro da própria janela
+        Object seleccionado = cmbCliente.getSelectedItem();
+        String nomeCliente = seleccionado == null ? "" : seleccionado.toString().trim();
+        int idCliente = 0;
+        if (!nomeCliente.isEmpty() && !comercial.ginasio.PedidosGinasio.ehConsumidorFinal(nomeCliente)) {
+            idCliente = getIdCliente();
+        }
+        String operador = "";
+        try {
+            operador = ((TbUsuario) usuariosController.findById(cod_usuario)).getNome();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        int armazem;
+        try {
+            armazem = getCodigoArmazem();
+        } catch (Exception e) {
+            util.ui.Mensagem.showMessageDialog(this, "Seleccione o armazém da venda.", "Pedidos", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        new comercial.ginasio.PedidosGinasioDialog(this, cod_usuario, operador, armazem, idCliente, nomeCliente,
+                new java.util.HashSet<>(pedidosGinasioNaVenda.keySet()), this::receberPedidosGinasio).setVisible(true);
+        actualizarContadorPedidosGinasio();
+        txtCodigoBarra.requestFocusInWindow();
+    }
+
+    /**
+     * "Adicionar à facturação": junta os pedidos (somados por produto) à
+     * tabela da venda, com o cliente deles. Um produto que já esteja na tabela
+     * fica com a quantidade somada. Devolve os ids dos pedidos que entraram.
+     */
+    private java.util.List<Integer> receberPedidosGinasio(int idCliente, String nomeCliente,
+            java.util.List<comercial.ginasio.PedidosGinasio.Pedido> pedidos) {
+        java.util.List<Integer> aceites = new java.util.ArrayList<>();
+        String actual = cmbCliente.getSelectedItem() == null ? "" : cmbCliente.getSelectedItem().toString().trim();
+        if (!pedidosGinasioNaVenda.isEmpty() && !comercial.ginasio.PedidosGinasio.ehConsumidorFinal(actual)
+                && !actual.equalsIgnoreCase(nomeCliente.trim())) {
+            int r = util.ui.Mensagem.showConfirmDialog(this, "A venda já tem pedidos de " + actual + ".\n"
+                    + "Juntar também os pedidos de " + nomeCliente + " na mesma factura (em nome de " + actual + ")?",
+                    "Pedidos", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+            if (r != JOptionPane.YES_OPTION) {
+                return aceites;
+            }
+        } else if (!actual.equalsIgnoreCase(nomeCliente.trim())) {
+            seleccionarClienteNaVenda(nomeCliente);
+        }
+
+        // somados por produto, pela ordem do primeiro pedido
+        java.util.Map<Integer, java.util.List<comercial.ginasio.PedidosGinasio.Pedido>> porProduto = new java.util.LinkedHashMap<>();
+        for (comercial.ginasio.PedidosGinasio.Pedido p : pedidos) {
+            porProduto.computeIfAbsent(p.idProduto, k -> new java.util.ArrayList<>()).add(p);
+        }
+        java.util.List<String> falhas = new java.util.ArrayList<>();
+        for (java.util.Map.Entry<Integer, java.util.List<comercial.ginasio.PedidosGinasio.Pedido>> e : porProduto.entrySet()) {
+            int codigo = e.getKey();
+            double q = 0;
+            for (comercial.ginasio.PedidosGinasio.Pedido p : e.getValue()) {
+                q += p.quantidade;
+            }
+            double antes = quantidadeNaTabelaVenda(codigo);
+            boolean entrou;
+            try {
+                if (antes > 0) {
+                    entrou = somarQuantidadeNaTabelaVenda(codigo, antes + q);
+                } else {
+                    txtQuatindade.setText(q == Math.rint(q) ? String.valueOf((long) q) : String.valueOf(q));
+                    accao_codigo_interno_enter_busca_exterior(codigo); // FE: a quantidade vai em txtQuatindade
+                    entrou = quantidadeNaTabelaVenda(codigo) >= q - 0.0001;
+                }
+            } catch (Exception ex) {
+                ex.printStackTrace();
+                entrou = false;
+            }
+            if (entrou) {
+                for (comercial.ginasio.PedidosGinasio.Pedido p : e.getValue()) {
+                    pedidosGinasioNaVenda.put(p.id, codigo);
+                    aceites.add(p.id);
+                }
+            } else {
+                falhas.add("• " + e.getValue().get(0).designacao);
+            }
+        }
+        txtQuatindade.setText("1");
+        if (!falhas.isEmpty()) {
+            util.ui.Mensagem.showMessageDialog(this, "Estes pedidos não entraram na venda (stock insuficiente ou produto indisponível):\n"
+                    + String.join("\n", falhas) + "\n\nContinuam em aberto nos pedidos do cliente.",
+                    "Pedidos", JOptionPane.WARNING_MESSAGE);
+        }
+        actualizarContadorPedidosGinasio();
+        return aceites;
+    }
+
+    private void seleccionarClienteNaVenda(String nome) {
+        boolean existe = false;
+        for (int i = 0; i < cmbCliente.getItemCount(); i++) {
+            if (String.valueOf(cmbCliente.getItemAt(i)).trim().equalsIgnoreCase(nome.trim())) {
+                existe = true;
+                break;
+            }
+        }
+        if (!existe) {
+            // a lista pode estar filtrada pelas iniciais (ou o cliente ser novo)
+            cmbCliente.setModel(new DefaultComboBoxModel(clientesController.getVector()));
+        }
+        cmbCliente.setSelectedItem(nome);
+    }
+
+    /** Soma das quantidades do produto nas linhas da venda (0 se não estiver). */
+    private static double quantidadeNaTabelaVenda(int codigo) {
+        DefaultTableModel modelo = (DefaultTableModel) table.getModel();
+        double q = 0;
+        for (int i = 0; i < modelo.getRowCount(); i++) {
+            if (String.valueOf(codigo).equals(String.valueOf(modelo.getValueAt(i, 0)).trim())) {
+                try {
+                    q += Double.parseDouble(String.valueOf(modelo.getValueAt(i, 4)).trim());
+                } catch (NumberFormatException e) {
+                    // linha a meio de edição
+                }
+            }
+        }
+        return q;
+    }
+
+    /** Põe a quantidade total na linha do produto (se houver stock), com os totais recalculados. */
+    private static boolean somarQuantidadeNaTabelaVenda(int codigo, double novaQuantidade) {
+        DefaultTableModel modelo = (DefaultTableModel) table.getModel();
+        int linha = -1;
+        for (int i = 0; i < modelo.getRowCount(); i++) {
+            if (String.valueOf(codigo).equals(String.valueOf(modelo.getValueAt(i, 0)).trim())) {
+                linha = i;
+                break;
+            }
+        }
+        if (linha < 0) {
+            return false;
+        }
+        if (table.isEditing() && table.getCellEditor() != null) {
+            table.getCellEditor().stopCellEditing();
+        }
+        TbProduto produto = (TbProduto) produtosController.findById(codigo);
+        TbTipoProduto tipo = (TbTipoProduto) tipoProdutoController.findById(produto.getCodTipoProduto().getCodigo());
+        boolean servico = tipo.getFkFamilia().getPkFamilia() == DVML.COD_SERVICO;
+        if (!servico && isStocavel(produto.getStocavel()) && !possivel_quantidade(codigo, novaQuantidade)) {
+            return false;
+        }
+        double desconto = 0;
+        try {
+            desconto = Double.parseDouble(String.valueOf(modelo.getValueAt(linha, 5)));
+        } catch (NumberFormatException e) {
+            // sem desconto
+        }
+        linha_actual = linha;
+        modelo.setValueAt(novaQuantidade, linha, 4);
+        actuazlizar_quantidade_tabela_formulario(String.valueOf(novaQuantidade), desconto);
+        setTotalRetencao();
+        setTotalPagar();
+        setTotalPagarGeral();
+        calculaTotalIVA();
+        valor_por_extenco();
+        return true;
+    }
+
+    /**
+     * Pedidos do ginásio na venda: a factura tem de ficar em nome de um cliente
+     * cadastrado, nunca do Consumidor Final. Avisa e devolve false se não estiver.
+     */
+    private static boolean clientePedidosGinasioValido(boolean avisar) {
+        boolean temPedidos = false;
+        for (Integer codigo : pedidosGinasioNaVenda.values()) {
+            if (quantidadeNaTabelaVenda(codigo) > 0) {
+                temPedidos = true;
+                break;
+            }
+        }
+        Object cliente = cmbCliente.getSelectedItem();
+        if (!temPedidos || !comercial.ginasio.PedidosGinasio.ehConsumidorFinal(cliente == null ? null : cliente.toString())) {
+            return true;
+        }
+        if (avisar) {
+            util.ui.Mensagem.showMessageDialog(null, "Esta venda tem pedidos do ginásio: a factura tem de ficar em nome\n"
+                    + "de um cliente cadastrado, não do Consumidor Final.\n\nEscolha o cliente dos pedidos.",
+                    "Pedidos do ginásio", JOptionPane.WARNING_MESSAGE);
+        }
+        return false;
+    }
+
+    /**
+     * Na transacção da venda: dá baixa (FACTURADO) dos pedidos do ginásio cujos
+     * produtos continuam na tabela. Se o operador tirou a linha de um produto,
+     * os pedidos dele ficam em aberto. Proformas não dão baixa.
+     */
+    private static void marcarPedidosGinasioFacturados(BDConexao transaccao, int idVenda) throws SQLException {
+        if (pedidosGinasioNaVenda.isEmpty() || getIdDocumento() == DVML.DOC_FACTURA_PROFORMA_PP) {
+            return;
+        }
+        if (!clientePedidosGinasioValido(false)) {
+            throw new SQLException("os pedidos do ginásio não podem ser facturados ao Consumidor Final");
+        }
+        java.util.List<Integer> ids = new java.util.ArrayList<>();
+        for (java.util.Map.Entry<Integer, Integer> e : pedidosGinasioNaVenda.entrySet()) {
+            if (quantidadeNaTabelaVenda(e.getValue()) > 0) {
+                ids.add(e.getKey());
+            }
+        }
+        comercial.ginasio.PedidosGinasio.marcarFacturados(transaccao.getConnectionAtiva(), ids, idVenda);
+    }
+
+    /** "Silenciar alarme" das mensalidades (só nos negócios com mensalidades). */
+    private static java.awt.Component caixaSilenciarMensalidades;
+
+    /** Painel lateral: botão "Pedidos" (F6) e "Silenciar alarme", quando existem. */
+    private static javax.swing.JComponent extrasClienteGinasio() {
+        javax.swing.JPanel p = util.ui.ComponentesWeb.transparente(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 8, 0));
+        if (botaoPedidosGinasio != null) {
+            botaoPedidosGinasio.setPreferredSize(new java.awt.Dimension(120, 34));
+            botaoPedidosGinasio.setToolTipText("Pedidos dos clientes em aberto (F6)");
+            p.add(botaoPedidosGinasio);
+        }
+        if (caixaSilenciarMensalidades != null) {
+            // texto claro: o painel lateral é escuro
+            caixaSilenciarMensalidades.setForeground(new java.awt.Color(225, 232, 240));
+            caixaSilenciarMensalidades.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(12f));
+            p.add(caixaSilenciarMensalidades);
+        }
+        p.setVisible(p.getComponentCount() > 0);
+        return p;
+    }
+
+    /** Linha com valor já decidido (ex.: multa de mensalidade), sem passar pela tabela de preços. */
+    public static void adicionarLinhaComValor(int codigoProduto, String designacao, BigDecimal preco) {
+        DefaultTableModel modelo = (DefaultTableModel) table.getModel();
+        if (table.isEditing() && table.getCellEditor() != null) {
+            table.getCellEditor().stopCellEditing();
+        }
+        String unidade = "UN";
+        try {
+            TbProduto produto = (TbProduto) produtosController.findById(codigoProduto);
+            Unidade u = (Unidade) unidadesController.findById(produto.getCodUnidade().getPkUnidade());
+            unidade = u.getAbreviacao();
+        } catch (Exception semUnidade) {
+            // fica "UN"
+        }
+        BigDecimal descontoPercent = BigDecimal.ZERO;
+        BigDecimal taxaIva = BigDecimal.valueOf(getTaxaImpostoIva(codigoProduto));
+        BigDecimal taxaRet = BigDecimal.valueOf(getTaxaImpostoRet(codigoProduto));
+        BigDecimal valorIliquido = FinanceUtils.getValorIliquido(BigDecimal.ONE, preco, descontoPercent);
+        double totalComIva = FinanceUtils.getValorComIVA(1d, taxaIva.doubleValue(), valorIliquido.doubleValue(), 0d);
+        String totalRetencao = CfMethods.formatarComoMoeda(
+                MetodosUtil.getValorComRetencao(1d, taxaRet.doubleValue(), preco.doubleValue(), 0d));
+
+        int row = -1;
+        for (int i = 0; i < modelo.getRowCount(); i++) {
+            if (linhaTabelaEstaVazia(modelo, i)) {
+                row = i;
+                break;
+            }
+        }
+        if (row == -1) {
+            modelo.addRow(new Object[]{"", "", "", "", "", "", "", "", "", "", ""});
+            row = modelo.getRowCount() - 1;
+        }
+        modelo.setValueAt(codigoProduto, row, 0);
+        modelo.setValueAt(designacao, row, 1);
+        modelo.setValueAt(unidade, row, 2);
+        modelo.setValueAt(CfMethods.formatarComoMoeda(preco), row, 3);
+        modelo.setValueAt(1.0, row, 4);
+        modelo.setValueAt(descontoPercent, row, 5);
+        modelo.setValueAt(taxaIva, row, 6);
+        modelo.setValueAt(taxaRet, row, 7);
+        modelo.setValueAt(totalRetencao, row, 8);
+        modelo.setValueAt(CfMethods.formatarComoMoeda(valorIliquido), row, 9);
+        modelo.setValueAt(CfMethods.formatarComoMoeda(BigDecimal.valueOf(totalComIva)), row, 10);
+        int last = modelo.getRowCount() - 1;
+        if (!linhaTabelaEstaVazia(modelo, last)) {
+            modelo.addRow(new Object[]{"", "", "", "", "", "", "", "", "", "", ""});
+        }
+        setTotalRetencao();
+        setTotalPagar();
+        setTotalPagarGeral();
+        calculaTotalIVA();
+        valor_por_extenco();
+    }
+
+    // =====================================================================
+    // FARMÁCIA: painel de lotes (como no modo SAFT) — só mostra; a baixa por
+    // lote é feita ao gravar, dentro da transacção da venda FE
+    // =====================================================================
+    private static PainelLotesVenda painelLotes;
+
+    private void instalarPainelLotes() {
+        cmbProduto.addActionListener(e -> mostrarLotesDoArtigo());
+        txtQuatindade.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                mostrarLotesDoArtigo();
+            }
+
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                mostrarLotesDoArtigo();
+            }
+
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+            }
+        });
+        table.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                mostrarLotesDaLinha();
+            }
+        });
+    }
+
+    /** Artigo escolhido no lançamento: a quantidade já na venda ou a do campo Qtd. */
+    private void mostrarLotesDoArtigo() {
+        if (painelLotes == null) {
+            return;
+        }
+        try {
+            if (cmbProduto.getSelectedItem() == null) {
+                painelLotes.limpar();
+                return;
+            }
+            int codigo = getCodigoProduto();
+            double qtd = 0;
+            for (int i = 0; i < table.getRowCount(); i++) {
+                Object c = table.getValueAt(i, 0);
+                if (c != null && String.valueOf(c).trim().equals(String.valueOf(codigo))) {
+                    qtd += Double.parseDouble(String.valueOf(table.getValueAt(i, 4)).replace(",", "."));
+                }
+            }
+            if (qtd <= 0) {
+                String t = txtQuatindade.getText().trim();
+                qtd = t.isEmpty() ? 0 : Double.parseDouble(t.replace(",", "."));
+            }
+            if (codigo <= 0 || qtd <= 0) {
+                painelLotes.limpar();
+                return;
+            }
+            actualizarPainelLotes(codigo, String.valueOf(cmbProduto.getSelectedItem()), qtd);
+        } catch (Exception e) {
+            painelLotes.limpar();
+        }
+    }
+
+    /** Linha seleccionada na tabela da venda. */
+    private void mostrarLotesDaLinha() {
+        if (painelLotes == null) {
+            return;
+        }
+        int linha = table.getSelectedRow();
+        if (linha < 0) {
+            return;
+        }
+        try {
+            Object c = table.getValueAt(linha, 0);
+            if (c == null || String.valueOf(c).trim().isEmpty()) {
+                return;
+            }
+            actualizarPainelLotes(Integer.parseInt(String.valueOf(c).trim()), String.valueOf(table.getValueAt(linha, 1)),
+                    Double.parseDouble(String.valueOf(table.getValueAt(linha, 4)).replace(",", ".")));
+        } catch (Exception e) {
+            painelLotes.limpar();
+        }
+    }
+
+    /** Lotes disponíveis (FEFO) e quanto sai de cada um para a quantidade dada. */
+    private static void actualizarPainelLotes(int codProduto, String descricao, double qtd) throws SQLException {
+        comercial.controller.LoteController lotes = new comercial.controller.LoteController(conexao);
+        if (!lotes.existeLotes(codProduto)) {
+            painelLotes.limpar();
+            return;
+        }
+        int armazem = getCodigoArmazem();
+        List<entity.Lote> disponiveis = lotes.listarDisponiveisFEFO(codProduto, armazem);
+        if (disponiveis.isEmpty()) {
+            painelLotes.mostrarAviso(descricao, "Este produto tem lotes registados, mas não possui lotes disponíveis, "
+                    + "activos e dentro da validade no armazém selecionado.");
+            return;
+        }
+        java.util.Map<Integer, Double> aRetirar = new java.util.HashMap<>();
+        String erro = null;
+        try {
+            for (comercial.controller.LoteController.LoteFEFO item : lotes.preverBaixaFEFO(codProduto, armazem, qtd)) {
+                aRetirar.put(item.getLote().getId(), (double) item.getQuantidadeRetirar());
+            }
+        } catch (IllegalStateException e) {
+            erro = e.getMessage();
+        }
+        List<PainelLotesVenda.Linha> linhas = new java.util.ArrayList<>();
+        for (entity.Lote l : disponiveis) {
+            linhas.add(new PainelLotesVenda.Linha(l.getNumeroLote(), l.getDataValidade(), l.getQtd(),
+                    aRetirar.getOrDefault(l.getId(), 0.0)));
+        }
+        if (erro != null) {
+            painelLotes.mostrarAviso(descricao, erro, linhas);
+        } else {
+            painelLotes.mostrar(descricao, qtd, linhas);
+        }
+    }
+
+    // =====================================================================
+    // FACTURAS PENDENTES E CONSULTAS DE MESA (modo SAFT)
+    // =====================================================================
+    /** Conversão de consultas de mesa em curso: o mesmo artigo pode vir de várias consultas. */
+    public static boolean statusConversao = false;
+    /** Consultas de mesa (cod_fact) que entram na factura em curso. */
+    public static Vector<String> consultaDoc = new Vector();
+
+    /** Mesa e lugar dos pendentes (criados na primeira vez que se pendura uma venda). */
+    private static void garantirMesaPendente(BDConexao cn) {
+        try (java.sql.Statement st = cn.getConnectionAtiva().createStatement()) {
+            st.executeUpdate("INSERT IGNORE INTO tb_mesas (pk_mesas, designacao) VALUES (" + DVML.MESA_PENDENTE
+                    + ", 'MESA " + DVML.MESA_PENDENTE + "')");
+            st.executeUpdate("INSERT IGNORE INTO tb_lugares (pk_lugares, designacao) VALUES (" + DVML.LUGAR_PENDENTE
+                    + ", 'LUGAR " + DVML.LUGAR_PENDENTE + "')");
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    /** Lança um artigo com a quantidade dada (pendentes, consultas de mesa). */
+    public static void accao_codigo_interno_enter_busca_exterior(int codigo, double qtd) {
+        txtQuatindade.setText(qtd == Math.rint(qtd) ? String.valueOf((long) qtd) : String.valueOf(qtd));
+        accao_codigo_interno_enter_busca_exterior(codigo);
+    }
+
+    private void procedimentoPenderFactura() {
+
+        BDConexao conexaoTransactionLocal = new BDConexao();
+
+        comercial.controller.PedidosController pedidosController = new comercial.controller.PedidosController(conexaoTransactionLocal.getConnectionAtiva());
+        comercial.controller.ItemPedidosController itemPedidosController = new comercial.controller.ItemPedidosController(conexaoTransactionLocal.getConnectionAtiva());
+        // locais: os controllers estáticos do ecrã continuam na ligação partilhada (esta fecha no fim)
+        MesasController mesasController = new MesasController(conexaoTransactionLocal);
+        LugaresController lugaresController = new LugaresController(conexaoTransactionLocal);
+
+        DocumentosController.start(conexaoTransactionLocal); // Inicia a transação
+
+        if (table.getModel().getRowCount() > 1) {
+            removerUltimaLinhaVazia();
+            try {
+                garantirMesaPendente(conexaoTransactionLocal);
+                TbMesas mesa = (TbMesas) mesasController.findById(DVML.MESA_PENDENTE);
+                System.out.println("Mesa ID: " + mesa);
+                TbLugares lugar = (TbLugares) lugaresController.findById(DVML.LUGAR_PENDENTE);
+                entity.TbPedido pedido = new entity.TbPedido();
+                pedido.setDataPedido(new Date());
+                pedido.setHoraPedido(new Date());
+                pedido.setStatusPedido(false);
+                pedido.setDeposito(0d);
+                pedido.setValorEmFalta(0d);
+                pedido.setFkMesas(mesa);
+
+                try {
+                    pedidosController.create(pedido);
+                    int lastPedidoByMesa = pedidosController.getLastPedidoByMesa(mesa.getDesignacao());
+
+                    for (int i = 0; i < table.getRowCount(); i++) {
+                        entity.TbItemPedidos itemPedidos = new entity.TbItemPedidos();
+
+                        int idProduto = Integer.parseInt(table.getModel().getValueAt(i, 0).toString());
+                        double qtd = Double.parseDouble(table.getModel().getValueAt(i, 4).toString());
+                        double preco = CfMethods.parseMoedaFormatada(table.getModel().getValueAt(i, 3).toString());
+                        double totalItem = CfMethods.parseMoedaFormatada(table.getModel().getValueAt(i, 10).toString());
+
+                        itemPedidos.setFkProdutos(new TbProduto(idProduto));
+                        itemPedidos.setFkLugares(lugar);
+                        itemPedidos.setFkPedidos(new entity.TbPedido(lastPedidoByMesa));
+                        itemPedidos.setStatusConvertido(false);
+                        itemPedidos.setStatusEnviado(false);
+                        itemPedidos.setStatusEfectuado(false);
+                        itemPedidos.setDataEntrega(new Date());
+                        itemPedidos.setObs("");
+                        itemPedidos.setQtd(qtd);
+                        itemPedidos.setPreco(preco);
+                        itemPedidos.setTotalItem(totalItem);
+
+                        try {
+                            itemPedidosController.create(itemPedidos);
+                            System.out.println("Item do pedido criado com sucesso!");
+
+                        } catch (SQLException e) {
+                            util.ui.Mensagem.showMessageDialog(null,
+                                    "Falha ao pendurar a factura",
+                                    "FALHA",
+                                    JOptionPane.ERROR_MESSAGE);
+
+                            DocumentosController.rollback(conexaoTransactionLocal);
+                            break;
+                        }
+                    }
+
+                    DocumentosController.commit(conexaoTransactionLocal);
+                    MetodosUtil.esvaziar_tabela(table);
+                    util.ui.Mensagem.showMessageDialog(null, "Factura pendurada.");
+                    inserir_uma_linha();
+
+                } catch (SQLException e) {
+                    util.ui.Mensagem.showMessageDialog(null,
+                            "Falha ao pendurar a factura",
+                            "FALHA",
+                            JOptionPane.ERROR_MESSAGE);
+
+                    System.out.println("Erro ao finalizar a pendencia., " + e.getMessage());
+                    DocumentosController.rollback(conexaoTransactionLocal);
+                }
+            } catch (Exception e) {
+                util.ui.Mensagem.showMessageDialog(null,
+                        "Falha ao pendurar a factura",
+                        "FALHA",
+                        JOptionPane.ERROR_MESSAGE);
+
+                e.printStackTrace();
+                DocumentosController.rollback(conexaoTransactionLocal);
+            }
+        } else {
+            System.out.println("NAO EXISTE ITENS NA TABELA.");
+            util.ui.Mensagem.showMessageDialog(null, "Adiciona itens na tabela");
+            DocumentosController.rollback(conexaoTransactionLocal);
+        }
+
+        conexaoTransactionLocal.close();
+
+    }
+
+    private void procedimentoCharFacturasPendentes() {
+
+        if (table.getRowCount() > 1) {
+            int opcao = util.ui.Mensagem.showConfirmDialog(null, "Existem itens na tabela deseja pendurar?");
+
+            if (opcao == JOptionPane.YES_OPTION) {
+                procedimentoPenderFactura();
+            }
+
+        } else {
+            MetodosUtil.esvaziar_tabela(FormVendaResponsivaVisaoTop.table);
+            inserir_uma_linha();
+        }
+
+        new FacturasPendentesVisao(null, rootPaneCheckingEnabled, conexao).setVisible(true);
+    }
+
+    private static void procedimentoActualizarStausConsulta() {
+        for (String doc : consultaDoc) {
+            vendasController.actualiarStatusConsulta(doc);
+        }
+        consultaDoc.clear();
+    }
+
+    /** Botões "Pendurar", "Pendentes" e "Consultas de mesa" (coluna de cobrança). */
+    private javax.swing.JComponent botoesPendentes() {
+        javax.swing.JButton pendurar = new javax.swing.JButton("Pendurar");
+        pendurar.addActionListener(e -> procedimentoPenderFactura());
+        javax.swing.JButton pendentes = new javax.swing.JButton("Pendentes");
+        pendentes.addActionListener(e -> procedimentoCharFacturasPendentes());
+        javax.swing.JButton consultas = new javax.swing.JButton("Consultas de mesa");
+        consultas.addActionListener(e -> {
+            statusConversao = true;
+            new ModalConsultasMesas(conexao).setVisible(true);
+        });
+        util.ui.ComponentesWeb.botao(pendurar, util.ui.ComponentesWeb.Variante.SECUNDARIO, null, "Guardar esta venda para continuar depois");
+        util.ui.ComponentesWeb.botao(pendentes, util.ui.ComponentesWeb.Variante.SECUNDARIO, null, "Retomar uma venda pendurada");
+        util.ui.ComponentesWeb.botao(consultas, util.ui.ComponentesWeb.Variante.SECUNDARIO, null,
+                "Facturar as consultas de mesa de um cliente");
+        javax.swing.JPanel linha = util.ui.ComponentesWeb.transparente(new java.awt.GridLayout(1, 2, 6, 0));
+        linha.add(pendurar);
+        linha.add(pendentes);
+        return util.ui.FormularioWeb.pilha(6, linha, consultas);
+    }
+
+    private static final java.awt.Color CLARO_LATERAL = util.ui.Tema.claro();
+
+    private void montarLayoutWeb() {
+        // ---------------------------------------------------------- estilo dos campos
+        util.ui.FormularioWeb.campoTexto(txtCodClientePesquisa, txtNifClientePesquisa, txtTelClientePesquisa,
+                txtIniciaisCliente, txtNomeConsumidorFinal, txtBuscaRef, txtPreco, txtQuantidadeStock, txtQuatindade,
+                txtCodigoProduto, txtCodigoBarra, txtCodigoManual);
+        util.ui.FormularioWeb.combo(cmbCliente, cmbTipoDocumento, cmbSeries, cmbAnoEconomico, cmbArmazem,
+                cmbSubFamilia, cmbProduto);
+        for (javax.swing.JComboBox<?> c : new javax.swing.JComboBox<?>[]{cmbCliente, cmbTipoDocumento, cmbSeries,
+            cmbAnoEconomico, cmbArmazem, cmbSubFamilia, cmbProduto}) {
+            c.setForeground(util.ui.ComponentesWeb.TEXTO);
+        }
+        util.ui.FormularioWeb.data(dc_data_documento);
+        util.ui.FormularioWeb.data(dc_data_vencimento);
+        util.ui.FormularioWeb.spinner(spnCopia);
+        spnCopia.setPreferredSize(new java.awt.Dimension(60, 30));
+        util.ui.FormularioWeb.spinner(sp_desconto_financeiro);
+        sp_desconto_financeiro.setPreferredSize(new java.awt.Dimension(80, 28));
+
+        // ---------------------------------------------------------- painel lateral
+        javax.swing.JPanel lateral = new util.ui.ComponentesWeb.PainelGradiente(new java.awt.BorderLayout(),
+                util.ui.MenuWeb.AZUL_NOITE, util.ui.MenuWeb.AZUL_MARINHO);
+        lateral.setPreferredSize(new java.awt.Dimension(290, 100));
+
+        javax.swing.JPanel marca = util.ui.ComponentesWeb.transparente(new java.awt.BorderLayout(12, 0));
+        marca.setBorder(javax.swing.BorderFactory.createEmptyBorder(16, 18, 10, 14));
+        marca.add(new util.ui.MenuWeb.Logotipo(40), java.awt.BorderLayout.WEST);
+        javax.swing.JLabel lbTitulo = new javax.swing.JLabel("Vendas");
+        lbTitulo.setFont(new java.awt.Font("Georgia", java.awt.Font.BOLD, 18));
+        lbTitulo.setForeground(java.awt.Color.WHITE);
+        javax.swing.JLabel lbSubtitulo = new javax.swing.JLabel("Facturação e ponto de venda");
+        lbSubtitulo.setFont(util.ui.EstiloUI.FONTE.deriveFont(12f));
+        lbSubtitulo.setForeground(util.ui.MenuWeb.DOURADO_CLARO);
+        javax.swing.JPanel titulos = util.ui.ComponentesWeb.transparente(new java.awt.GridLayout(2, 1));
+        titulos.add(lbTitulo);
+        titulos.add(lbSubtitulo);
+        marca.add(titulos, java.awt.BorderLayout.CENTER);
+
+        // cliente
+        jButton5.setText("");
+        javax.swing.JPanel campoCliente = campoLateral("Cliente",
+                util.ui.FormularioWeb.comBotao(cmbCliente, jButton5, "Cadastrar um cliente novo"));
+        seguirVisibilidade(cmbCliente, campoCliente);
+        javax.swing.JPanel campoNome = campoLateral("Nome do consumidor final", txtNomeConsumidorFinal);
+        seguirVisibilidade(txtNomeConsumidorFinal, campoNome);
+        txtCodClientePesquisa.setToolTipText("Código do cliente; Enter procura");
+        txtNifClientePesquisa.setToolTipText("NIF do cliente; Enter procura");
+        txtTelClientePesquisa.setToolTipText("Telefone do cliente; Enter procura");
+        txtIniciaisCliente.setToolTipText("Iniciais do nome: a lista de clientes filtra-se sozinha");
+        javax.swing.JPanel codNif = util.ui.ComponentesWeb.transparente(new java.awt.GridLayout(1, 3, 8, 0));
+        codNif.add(campoLateral("Código", txtCodClientePesquisa));
+        codNif.add(campoLateral("NIF", txtNifClientePesquisa));
+        codNif.add(campoLateral("Telefone", txtTelClientePesquisa));
+
+        // documento
+        lb_proximo_documento.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(13f));
+        lb_proximo_documento.setForeground(util.ui.MenuWeb.DOURADO_CLARO);
+        javax.swing.JPanel campoAno = campoLateral("Ano económico", cmbAnoEconomico);
+        seguirVisibilidade(cmbAnoEconomico, campoAno);
+        txtBuscaRef.setToolTipText("Referência da factura proforma a converter");
+
+        // impressão: formatos em pílulas e vias
+        javax.swing.JPanel formatos = util.ui.ComponentesWeb.transparente(
+                new util.ui.EstiloUI.WrapLayout(java.awt.FlowLayout.LEFT, 5, 4));
+        for (javax.swing.JCheckBox ck : new javax.swing.JCheckBox[]{ck_A4, ck_Duplicada, ck_simplificada,
+            ck_ComVirgula, ck_simplificada_O, ck_S_A6, ck_simplificada_O_S, ck_A7}) {
+            util.ui.ComponentesWeb.pilula(ck, true);
+            ck.setBorder(javax.swing.BorderFactory.createEmptyBorder(5, 9, 5, 11));
+            formatos.add(ck);
+        }
+        javax.swing.JPanel campoVias = campoLateral("Vias", spnCopia);
+        seguirVisibilidade(spnCopia, campoVias);
+        javax.swing.JPanel linhaVias = util.ui.ComponentesWeb.transparente(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 0, 0));
+        linhaVias.add(campoVias);
+
+        javax.swing.JPanel conteudoLateral = util.ui.FormularioWeb.pilha(8,
+                util.ui.MenuWeb.rotuloGrupo("Cliente", util.ui.MenuWeb.DOURADO),
+                codNif,
+                campoLateral("Pesquisar pelas iniciais", txtIniciaisCliente),
+                campoCliente,
+                campoNome,
+                extrasClienteGinasio(),
+                javax.swing.Box.createVerticalStrut(4),
+                util.ui.MenuWeb.rotuloGrupo("Documento", util.ui.MenuWeb.DOURADO),
+                campoLateral("Documento", cmbTipoDocumento),
+                campoLateral("Série", cmbSeries),
+                lb_proximo_documento,
+                campoAno,
+                campoLateral("Converter factura proforma (referência)", txtBuscaRef),
+                javax.swing.Box.createVerticalStrut(4),
+                util.ui.MenuWeb.rotuloGrupo("Impressão", util.ui.MenuWeb.DOURADO),
+                formatos,
+                linhaVias,
+                javax.swing.Box.createVerticalStrut(4),
+                util.ui.MenuWeb.rotuloGrupo("Armazém", util.ui.MenuWeb.DOURADO),
+                campoLateral("Armazém", cmbArmazem));
+        conteudoLateral.setBorder(javax.swing.BorderFactory.createEmptyBorder(4, 18, 12, 16));
+        javax.swing.JScrollPane rolagemLateral = util.ui.ComponentesWeb.rolagemVertical(conteudoLateral);
+        util.ui.MenuWeb.barraFina(rolagemLateral.getVerticalScrollBar());
+
+        // operador e empresa, em baixo (como o utilizador nos menus)
+        lb_nome_usuario.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(12.5f));
+        lb_nome_usuario.setForeground(java.awt.Color.WHITE);
+        for (javax.swing.JLabel l : new javax.swing.JLabel[]{jlEmpresa, jlEmpresa_sistema}) {
+            l.setFont(util.ui.EstiloUI.FONTE.deriveFont(11.5f));
+            l.setForeground(new java.awt.Color(180, 195, 215));
+            l.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        }
+        lb_nome_usuario.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        javax.swing.JPanel operador = util.ui.ComponentesWeb.transparente(new java.awt.GridLayout(3, 1));
+        operador.add(lb_nome_usuario);
+        operador.add(jlEmpresa);
+        operador.add(jlEmpresa_sistema);
+        operador.setBorder(javax.swing.BorderFactory.createCompoundBorder(
+                javax.swing.BorderFactory.createMatteBorder(1, 0, 0, 0, new java.awt.Color(255, 255, 255, 40)),
+                javax.swing.BorderFactory.createEmptyBorder(10, 18, 12, 16)));
+        lateral.add(marca, java.awt.BorderLayout.NORTH);
+        lateral.add(rolagemLateral, java.awt.BorderLayout.CENTER);
+        lateral.add(operador, java.awt.BorderLayout.SOUTH);
+
+        // ---------------------------------------------------------- lançamento: 2 linhas
+        lbQuantidadeStock.setText("Stock");
+        javax.swing.JPanel campoStock = util.ui.ComponentesWeb.campo(lbQuantidadeStock, txtQuantidadeStock);
+        seguirVisibilidade(txtQuantidadeStock, campoStock);
+        javax.swing.JPanel linha1 = linhaCampos(
+                new java.awt.Component[]{
+                    util.ui.ComponentesWeb.campo("Data", dc_data_documento),
+                    util.ui.ComponentesWeb.campo("Vencimento", dc_data_vencimento),
+                    util.ui.ComponentesWeb.campo("Subfamília", cmbSubFamilia),
+                    util.ui.ComponentesWeb.campo("Artigo", cmbProduto),
+                    util.ui.ComponentesWeb.campo("Preço", txtPreco),
+                    campoStock},
+                new double[]{0, 0, 1, 2, 0, 0},
+                new int[]{118, 118, 120, 180, 92, 72});
+
+        txtQuatindade.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        txtQuatindade.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(14f));
+        txtCodigoProduto.setToolTipText("Código do artigo; Enter lança-o");
+        txtCodigoBarra.setToolTipText("Código de barras; Enter lança o artigo");
+        txtCodigoManual.setToolTipText("Código manual; Enter lança o artigo");
+        jButton4.setText("Pesquisar");
+        util.ui.ComponentesWeb.botao(jButton4, util.ui.ComponentesWeb.Variante.SECUNDARIO, "/imagens/proucura.png",
+                "Pesquisar um artigo pelo nome (F4)");
+        btn_adicionar.setText("Adicionar");
+        util.ui.ComponentesWeb.botao(btn_adicionar, util.ui.ComponentesWeb.Variante.SUCESSO, null,
+                "Lançar o artigo escolhido com a quantidade indicada");
+        btn_remover.setText("Remover");
+        util.ui.ComponentesWeb.botao(btn_remover, util.ui.ComponentesWeb.Variante.AVISO, null,
+                "Remover da venda a linha seleccionada na tabela");
+        for (javax.swing.JButton b : new javax.swing.JButton[]{jButton4, btn_adicionar, btn_remover}) {
+            b.setBorder(javax.swing.BorderFactory.createEmptyBorder(6, 12, 6, 14));
+        }
+        javax.swing.JPanel linha2 = linhaCampos(
+                new java.awt.Component[]{
+                    util.ui.ComponentesWeb.campo("Qtd", txtQuatindade),
+                    util.ui.ComponentesWeb.campo("Código", txtCodigoProduto),
+                    util.ui.ComponentesWeb.campo("Código de barras", txtCodigoBarra),
+                    util.ui.ComponentesWeb.campo("Código manual", txtCodigoManual),
+                    rodapeBotao(jButton4), rodapeBotao(btn_adicionar), rodapeBotao(btn_remover)},
+                new double[]{0, 1, 1.4, 1, 0, 0, 0},
+                new int[]{80, 90, 120, 100, 0, 0, 0});
+        javax.swing.JPanel lancamento = util.ui.ComponentesWeb.transparente(new java.awt.BorderLayout(0, 8));
+        lancamento.add(linha1, java.awt.BorderLayout.NORTH);
+        lancamento.add(linha2, java.awt.BorderLayout.CENTER);
+        util.ui.ComponentesWeb.Cartao cartaoLancar = new util.ui.ComponentesWeb.Cartao(null, null, new java.awt.BorderLayout());
+        cartaoLancar.getCorpo().add(lancamento, java.awt.BorderLayout.CENTER);
+        cartaoLancar.getCorpo().setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 14, 12, 14));
+
+        // ---------------------------------------------------------- tabela: toda a altura
+        util.ui.EstiloUI.estilizarTabela(table, true);
+        table.setRowHeight(30);
+        int[] larguras = {70, 300, 70, 100, 80, 90, 60, 70, 100, 110, 130};
+        for (int i = 0; i < table.getColumnCount() && i < larguras.length; i++) {
+            table.getColumnModel().getColumn(i).setPreferredWidth(larguras[i]);
+        }
+        jScrollPane1.setBorder(new javax.swing.border.LineBorder(util.ui.ComponentesWeb.LINHA, 1, true));
+        jScrollPane1.getViewport().setBackground(java.awt.Color.WHITE);
+        final util.ui.ComponentesWeb.Etiqueta etiquetaLinhas = new util.ui.ComponentesWeb.Etiqueta("0 linhas", util.ui.ComponentesWeb.AZUL_VIVO);
+        final Runnable contar = () -> {
+            int n = table.getRowCount();
+            etiquetaLinhas.setText(n + (n == 1 ? " linha" : " linhas"));
+        };
+        final javax.swing.event.TableModelListener ouvinteLinhas = e -> contar.run();
+        table.getModel().addTableModelListener(ouvinteLinhas);
+        // o código troca o modelo da tabela (configurarTabela): o contador segue o modelo novo
+        table.addPropertyChangeListener("model", e -> {
+            if (e.getOldValue() instanceof javax.swing.table.TableModel) {
+                ((javax.swing.table.TableModel) e.getOldValue()).removeTableModelListener(ouvinteLinhas);
+            }
+            if (e.getNewValue() instanceof javax.swing.table.TableModel) {
+                ((javax.swing.table.TableModel) e.getNewValue()).addTableModelListener(ouvinteLinhas);
+            }
+            contar.run();
+        });
+        contar.run();
+        util.ui.ComponentesWeb.Cartao cartaoTabela = new util.ui.ComponentesWeb.Cartao("Artigos da venda",
+                util.ui.ComponentesWeb.AZUL_VIVO, new java.awt.BorderLayout());
+        cartaoTabela.adicionarAccao(etiquetaLinhas);
+        cartaoTabela.getCorpo().add(jScrollPane1, java.awt.BorderLayout.CENTER);
+
+        javax.swing.JPanel centro = util.ui.ComponentesWeb.transparente(new java.awt.BorderLayout(0, 8));
+        centro.add(cartaoLancar, java.awt.BorderLayout.NORTH);
+        centro.add(cartaoTabela, java.awt.BorderLayout.CENTER);
+        // farmácia / bens alimentares: lotes do artigo (FEFO) por baixo da tabela
+        if (dadosInstituicao != null && comercial.controller.LoteProdutoUtil.negocioUsaLotes(dadosInstituicao.getNegocio())) {
+            painelLotes = new PainelLotesVenda();
+            painelLotes.setPreferredSize(new java.awt.Dimension(100, 190));
+            centro.add(painelLotes, java.awt.BorderLayout.SOUTH);
+            instalarPainelLotes();
+        }
+
+        // ---------------------------------------------------------- coluna de cobrança
+        lbCodigoProduto5.setText("TOTAL A PAGAR");
+        lbCodigoProduto5.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(11.5f));
+        lbCodigoProduto5.setForeground(new java.awt.Color(148, 163, 184));
+        txtTotalPagarGeral.setFont(util.ui.MesasWeb.fonteVisor(28));
+        txtTotalPagarGeral.setForeground(new java.awt.Color(134, 239, 172));
+        txtTotalPagarGeral.setOpaque(false);
+        txtTotalPagarGeral.setBorder(null);
+        txtTotalPagarGeral.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        txtTotalPagarGeral.setFocusable(false);
+        final util.ui.ComponentesWeb.TextoQuebrado extenso = new util.ui.ComponentesWeb.TextoQuebrado();
+        extenso.setFont(util.ui.EstiloUI.FONTE.deriveFont(java.awt.Font.ITALIC, 11.5f));
+        extenso.setForeground(new java.awt.Color(203, 213, 225));
+        extenso.setText(lbValorPorExtenco.getText());
+        lbValorPorExtenco.addPropertyChangeListener("text", e -> extenso.setText(lbValorPorExtenco.getText()));
+        util.ui.ComponentesWeb.CaixaSuave visor = new util.ui.ComponentesWeb.CaixaSuave(new java.awt.BorderLayout(0, 4),
+                new java.awt.Color(15, 23, 42), null);
+        visor.setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 14, 12, 14));
+        visor.add(lbCodigoProduto5, java.awt.BorderLayout.NORTH);
+        visor.add(txtTotalPagarGeral, java.awt.BorderLayout.CENTER);
+        visor.add(extenso, java.awt.BorderLayout.SOUTH);
+
+        // resumo: total líquido, retenção e desconto financeiro (o código mostra/esconde o desconto)
+        for (javax.swing.JComponent c : new javax.swing.JComponent[]{txtTotalPagar, txtTotalPagarRetencao}) {
+            c.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(13.5f));
+            c.setForeground(util.ui.ComponentesWeb.TEXTO);
+        }
+        txtTotalPagar.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        txtTotalPagar.setBorder(null);
+        txtTotalPagar.setOpaque(false);
+        txtTotalPagar.setFocusable(false);
+        txtTotalPagarRetencao.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        javax.swing.JPanel linhaDesconto = linhaResumo("Desconto financeiro", sp_desconto_financeiro);
+        seguirVisibilidade(sp_desconto_financeiro, linhaDesconto);
+        javax.swing.JPanel resumo = util.ui.FormularioWeb.pilha(6,
+                linhaResumo("Total líquido", txtTotalPagar),
+                linhaResumo("Retenção", txtTotalPagarRetencao),
+                linhaDesconto);
+        util.ui.ComponentesWeb.Cartao cartaoResumo = new util.ui.ComponentesWeb.Cartao(null, null, new java.awt.BorderLayout());
+        cartaoResumo.getCorpo().add(resumo, java.awt.BorderLayout.CENTER);
+        cartaoResumo.getCorpo().setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 12, 10, 12));
+
+        btnFormaPagamento.setText("Facturar");
+        util.ui.ComponentesWeb.botao(btnFormaPagamento, util.ui.ComponentesWeb.Variante.SUCESSO, null,
+                "Escolher a forma de pagamento e emitir o documento (F5)");
+        btnFormaPagamento.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(16f));
+        btnFormaPagamento.setBorder(javax.swing.BorderFactory.createEmptyBorder(14, 16, 14, 16));
+        util.ui.ComponentesWeb.botao(btnProcessar, util.ui.ComponentesWeb.Variante.SUCESSO, null,
+                "Processar o documento");
+        btnProcessar.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(16f));
+        btnProcessar.setBorder(javax.swing.BorderFactory.createEmptyBorder(14, 16, 14, 16));
+        btnCancelar.setText("Sair");
+        util.ui.FormularioWeb.botaoSair(btnCancelar, "Fechar as vendas");
+        for (javax.swing.JButton b : new javax.swing.JButton[]{btnFormaPagamento, btnProcessar, btnCancelar}) {
+            b.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        }
+        javax.swing.JPanel botoes = util.ui.FormularioWeb.pilha(8, btnFormaPagamento, btnProcessar, botoesPendentes());
+        javax.swing.JPanel cobranca = util.ui.ComponentesWeb.transparente(new java.awt.BorderLayout(0, 10));
+        cobranca.add(util.ui.FormularioWeb.pilha(8, visor, cartaoResumo), java.awt.BorderLayout.NORTH);
+        cobranca.add(botoes, java.awt.BorderLayout.CENTER);
+        // Ajuda: perguntas com vídeos curtos (ajuda/vendas)
+        cobranca.add(util.ui.FormularioWeb.pilha(8, util.ajuda.AjudaTopicos.botao(() -> util.ajuda.AjudaTopicos.vendas(this)), btnCancelar),
+                java.awt.BorderLayout.SOUTH);
+        cobranca.setPreferredSize(new java.awt.Dimension(260, 100));
+
+        // ---------------------------------------------------------- janela
+        javax.swing.JPanel area = new javax.swing.JPanel(new java.awt.BorderLayout(10, 0));
+        area.setBackground(util.ui.ComponentesWeb.FUNDO_PAGINA);
+        area.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 10, 10, 12));
+        area.add(centro, java.awt.BorderLayout.CENTER);
+        area.add(cobranca, java.awt.BorderLayout.EAST);
+
+        java.awt.Container raiz = getContentPane();
+        raiz.removeAll();
+        raiz.setLayout(new java.awt.BorderLayout());
+        raiz.setBackground(util.ui.ComponentesWeb.FUNDO_PAGINA);
+        raiz.add(lateral, java.awt.BorderLayout.WEST);
+        raiz.add(area, java.awt.BorderLayout.CENTER);
+        raiz.add(util.ui.EstiloUI.barraEstadoComRelogio(this,
+                "Vendas · F4 pesquisar artigo · F5 forma de pagamento · Enter nos códigos lança o artigo"), java.awt.BorderLayout.SOUTH);
+        // ecrãs mais estreitos: painel lateral e coluna de cobrança um pouco mais
+        // estreitos, para o lançamento e a tabela terem mais largura
+        raiz.addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentResized(java.awt.event.ComponentEvent e) {
+                boolean estreito = raiz.getWidth() < 1500;
+                int lat = estreito ? 252 : 290, cob = estreito ? 228 : 260;
+                if (lateral.getPreferredSize().width != lat) {
+                    lateral.setPreferredSize(new java.awt.Dimension(lat, 100));
+                    cobranca.setPreferredSize(new java.awt.Dimension(cob, 100));
+                    javax.swing.SwingUtilities.invokeLater(() -> {
+                        raiz.revalidate();
+                        raiz.repaint();
+                    });
+                }
+            }
+        });
+        setIconImages(util.ui.MenuWeb.iconesAplicacao());
+        setMinimumSize(new java.awt.Dimension(1100, 640));
+        setResizable(true);
+        setExtendedState(getExtendedState() | MAXIMIZED_BOTH);
+    }
+
+    /** Campo do painel lateral: rótulo claro por cima. */
+    private static javax.swing.JPanel campoLateral(String titulo, java.awt.Component c) {
+        javax.swing.JLabel l = new javax.swing.JLabel(titulo);
+        l.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(12f));
+        l.setForeground(CLARO_LATERAL);
+        javax.swing.JPanel p = util.ui.ComponentesWeb.transparente(new java.awt.BorderLayout(0, 3));
+        p.add(l, java.awt.BorderLayout.NORTH);
+        p.add(c, java.awt.BorderLayout.CENTER);
+        return p;
+    }
+
+    /** Linha do resumo de cobrança: texto à esquerda, valor à direita. */
+    private static javax.swing.JPanel linhaResumo(String texto, java.awt.Component valor) {
+        javax.swing.JLabel l = new javax.swing.JLabel(texto);
+        l.setFont(util.ui.EstiloUI.FONTE.deriveFont(12.5f));
+        l.setForeground(util.ui.ComponentesWeb.TEXTO_SUAVE);
+        javax.swing.JPanel p = util.ui.ComponentesWeb.transparente(new java.awt.BorderLayout(8, 0));
+        p.add(l, java.awt.BorderLayout.WEST);
+        p.add(valor, java.awt.BorderLayout.EAST);
+        if (valor instanceof javax.swing.JTextField) {
+            ((javax.swing.JTextField) valor).setColumns(10);
+        }
+        return p;
+    }
+
+    /** O "embrulho" (rótulo + campo) aparece e desaparece com o campo (regras antigas de visibilidade). */
+    private static void seguirVisibilidade(java.awt.Component campo, java.awt.Component embrulho) {
+        campo.addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentShown(java.awt.event.ComponentEvent e) {
+                embrulho.setVisible(true);
+            }
+
+            @Override
+            public void componentHidden(java.awt.event.ComponentEvent e) {
+                embrulho.setVisible(false);
+            }
+        });
+        embrulho.setVisible(campo.isVisible());
+    }
+
+    /** Uma linha de campos: larguras mínimas e o espaço que sobra repartido pelos pesos. */
+    private static javax.swing.JPanel linhaCampos(java.awt.Component[] comps, double[] pesos, int[] larguras) {
+        javax.swing.JPanel p = util.ui.ComponentesWeb.transparente(new java.awt.GridBagLayout());
+        java.awt.GridBagConstraints g = new java.awt.GridBagConstraints();
+        g.gridy = 0;
+        g.fill = java.awt.GridBagConstraints.HORIZONTAL;
+        g.anchor = java.awt.GridBagConstraints.SOUTHWEST;
+        for (int i = 0; i < comps.length; i++) {
+            g.gridx = i;
+            g.weightx = pesos[i];
+            g.insets = new java.awt.Insets(0, 0, 0, i == comps.length - 1 ? 0 : 8);
+            java.awt.Dimension d = comps[i].getPreferredSize();
+            if (larguras[i] > 0) {
+                comps[i].setPreferredSize(new java.awt.Dimension(larguras[i], d.height));
+                d = comps[i].getPreferredSize();
+            }
+            // os campos fixos (peso 0: datas, preço, quantidade, botões) não encolhem;
+            // só os flexíveis (subfamília, artigo, códigos) cedem espaço, até 70 px
+            comps[i].setMinimumSize(new java.awt.Dimension(pesos[i] == 0 ? d.width : Math.min(d.width, 70), d.height));
+            p.add(comps[i], g);
+        }
+        return p;
+    }
+
+    /** Botão alinhado em baixo com os campos que têm rótulo por cima. */
+    private static javax.swing.JPanel rodapeBotao(javax.swing.JComponent c) {
+        javax.swing.JPanel p = util.ui.ComponentesWeb.transparente(new java.awt.BorderLayout());
+        p.add(c, java.awt.BorderLayout.SOUTH);
+        p.setBorder(javax.swing.BorderFactory.createEmptyBorder(17, 0, 0, 0));
+        return p;
     }
 
     private void init() {
@@ -342,9 +1459,11 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         txtQuatindade.setText("1");
         txtQuatindade.requestFocus();
         dc_data_documento.setDate(new Date());
+        actualizar_data_documento_editavel();
         mostrar_ano_economico_serie();
         lb_proximo_documento.setText("");
         txtTotalPagar.setText(CfMethods.formatarComoMoeda(0.0));
+        txtTotalPagarRetencao.setText(CfMethods.formatarComoMoeda(0.0));
 
         reset_valor_entregue();
         reset_desconto_global();
@@ -361,6 +1480,8 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         int numero_copia = dadosInstituicao.getNumeroVias();
         spnCopia.setModel(CfMethodsSwing.criarSpinnerDoubleModel(1, 3, numero_copia));
         empresa();
+        empresa_sistema();
+
         setFolhaImpressora(dadosInstituicao.getImpressora());
 
         actualizar_abreviacao();
@@ -503,7 +1624,6 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 //            vendasController.
 
             lb_proximo_documento.setText(prox_doc);
-
             System.out.println(prox_doc);
         } catch (Exception e) {
             e.printStackTrace();
@@ -529,20 +1649,22 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         dc_data_vencimento = new com.toedter.calendar.JDateChooser();
         txtIniciaisCliente = new javax.swing.JTextField();
         lbCliente = new javax.swing.JLabel();
-        lbCliente1 = new javax.swing.JLabel();
+        lbNomeCliente = new javax.swing.JLabel();
         txtNifClientePesquisa = new javax.swing.JTextField();
         txtCodClientePesquisa = new javax.swing.JTextField();
         jLabel2 = new javax.swing.JLabel();
-        lbClienteConsumidorFinal = new javax.swing.JLabel();
         txtNomeConsumidorFinal = new javax.swing.JTextField();
         cmbCliente = new javax.swing.JComboBox();
         jButton5 = new javax.swing.JButton();
         cmbTipoDocumento = new javax.swing.JComboBox();
         lb_proximo_documento = new javax.swing.JLabel();
-        lbClienteConsumidorFinal1 = new javax.swing.JLabel();
         txtTelClientePesquisa = new javax.swing.JTextField();
         cmbSeries = new javax.swing.JComboBox();
-        txtRef = new javax.swing.JTextField();
+        txtBuscaRef = new javax.swing.JTextField();
+        jLabel3 = new javax.swing.JLabel();
+        jLabel4 = new javax.swing.JLabel();
+        jlEmpresa = new javax.swing.JLabel();
+        jLabel5 = new javax.swing.JLabel();
         jLabel1 = new javax.swing.JLabel();
         painelDir = new javax.swing.JPanel();
         txtPreco = new javax.swing.JTextField();
@@ -576,18 +1698,20 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         lbCodigoProduto2 = new javax.swing.JLabel();
         btnCancelar = new javax.swing.JButton();
         lbCodigoProduto3 = new javax.swing.JLabel();
-        lbCodigoProduto4 = new javax.swing.JLabel();
         lbValorPorExtenco = new javax.swing.JLabel();
-        jlEmpresa = new javax.swing.JLabel();
         sp_desconto_financeiro = new javax.swing.JSpinner();
         lbDescontoFinanceiro = new javax.swing.JLabel();
-        txtTotal_AOA_Retencao = new javax.swing.JLabel();
+        txtTotalPagarRetencao = new javax.swing.JLabel();
         txtLocal = new javax.swing.JTextField();
         dc_data_documento = new com.toedter.calendar.JDateChooser();
         cmbMoeda = new javax.swing.JComboBox();
         lb_nome_usuario = new javax.swing.JLabel();
         cmbAnoEconomico = new javax.swing.JComboBox<>();
         spnCopia = new javax.swing.JSpinner();
+        jlEmpresa_sistema = new javax.swing.JLabel();
+        lbDescontoFinanceiro1 = new javax.swing.JLabel();
+        lbCodigoProduto5 = new javax.swing.JLabel();
+        txtTotalPagarGeral = new javax.swing.JTextField();
         painelTabela = new javax.swing.JPanel();
         jScrollPane1 = new javax.swing.JScrollPane();
         table = new javax.swing.JTable();
@@ -595,42 +1719,48 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
 
         painelEsq.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(0, 0, 0), 1, true));
+        painelEsq.setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         jLabel9.setFont(new java.awt.Font("Segoe UI", 1, 10)); // NOI18N
-        jLabel9.setText("DATA VENC.");
+        jLabel9.setText("DATA VENC.:");
+        painelEsq.add(jLabel9, new org.netbeans.lib.awtextra.AbsoluteConstraints(193, 194, 72, 23));
 
         dc_data_vencimento.setEnabled(false);
         dc_data_vencimento.setFont(new java.awt.Font("Lucida Grande", 1, 12)); // NOI18N
+        painelEsq.add(dc_data_vencimento, new org.netbeans.lib.awtextra.AbsoluteConstraints(271, 193, 121, 23));
 
         txtIniciaisCliente.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 txtIniciaisClienteActionPerformed(evt);
             }
         });
+        painelEsq.add(txtIniciaisCliente, new org.netbeans.lib.awtextra.AbsoluteConstraints(7, 83, 108, 30));
 
         lbCliente.setFont(new java.awt.Font("Lucida Grande", 1, 14)); // NOI18N
         lbCliente.setText("Iniciais Nome:");
+        painelEsq.add(lbCliente, new org.netbeans.lib.awtextra.AbsoluteConstraints(7, 58, 108, -1));
 
-        lbCliente1.setFont(new java.awt.Font("Lucida Grande", 1, 14)); // NOI18N
-        lbCliente1.setText("Nome:");
+        lbNomeCliente.setFont(new java.awt.Font("Lucida Grande", 1, 14)); // NOI18N
+        lbNomeCliente.setText("Nome:");
+        painelEsq.add(lbNomeCliente, new org.netbeans.lib.awtextra.AbsoluteConstraints(7, 123, 59, 20));
 
         txtNifClientePesquisa.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 txtNifClientePesquisaActionPerformed(evt);
             }
         });
+        painelEsq.add(txtNifClientePesquisa, new org.netbeans.lib.awtextra.AbsoluteConstraints(121, 83, 97, 30));
 
         txtCodClientePesquisa.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 txtCodClientePesquisaActionPerformed(evt);
             }
         });
+        painelEsq.add(txtCodClientePesquisa, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 83, 32, 30));
 
         jLabel2.setFont(new java.awt.Font("Lucida Grande", 1, 14)); // NOI18N
         jLabel2.setText("Cod.");
-
-        lbClienteConsumidorFinal.setFont(new java.awt.Font("Lucida Grande", 1, 14)); // NOI18N
-        lbClienteConsumidorFinal.setText("NIF:");
+        painelEsq.add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(370, 58, -1, -1));
 
         txtNomeConsumidorFinal.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -642,6 +1772,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                 txtNomeConsumidorFinalKeyPressed(evt);
             }
         });
+        painelEsq.add(txtNomeConsumidorFinal, new org.netbeans.lib.awtextra.AbsoluteConstraints(72, 119, 330, 30));
 
         cmbCliente.setBackground(new java.awt.Color(0, 255, 255));
         cmbCliente.setFont(new java.awt.Font("Lucida Grande", 1, 14)); // NOI18N
@@ -652,6 +1783,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                 cmbClienteActionPerformed(evt);
             }
         });
+        painelEsq.add(cmbCliente, new org.netbeans.lib.awtextra.AbsoluteConstraints(7, 155, 415, 32));
 
         jButton5.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagens/usuario.png"))); // NOI18N
         jButton5.addActionListener(new java.awt.event.ActionListener() {
@@ -659,6 +1791,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                 jButton5ActionPerformed(evt);
             }
         });
+        painelEsq.add(jButton5, new org.netbeans.lib.awtextra.AbsoluteConstraints(312, 83, 52, 30));
 
         cmbTipoDocumento.setBackground(new java.awt.Color(0, 255, 255));
         cmbTipoDocumento.setFont(new java.awt.Font("Tw Cen MT Condensed Extra Bold", 0, 14)); // NOI18N
@@ -667,18 +1800,18 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                 cmbTipoDocumentoActionPerformed(evt);
             }
         });
+        painelEsq.add(cmbTipoDocumento, new org.netbeans.lib.awtextra.AbsoluteConstraints(7, 193, 151, -1));
 
-        lb_proximo_documento.setFont(new java.awt.Font("Lucida Grande", 1, 13)); // NOI18N
+        lb_proximo_documento.setFont(new java.awt.Font("Lucida Grande", 1, 8)); // NOI18N
         lb_proximo_documento.setText("PRÓX. DOC. : XX PP/A1");
-
-        lbClienteConsumidorFinal1.setFont(new java.awt.Font("Lucida Grande", 1, 14)); // NOI18N
-        lbClienteConsumidorFinal1.setText("TEL:");
+        painelEsq.add(lb_proximo_documento, new org.netbeans.lib.awtextra.AbsoluteConstraints(238, 272, 106, 34));
 
         txtTelClientePesquisa.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 txtTelClientePesquisaActionPerformed(evt);
             }
         });
+        painelEsq.add(txtTelClientePesquisa, new org.netbeans.lib.awtextra.AbsoluteConstraints(224, 83, 82, 30));
 
         cmbSeries.setBackground(new java.awt.Color(0, 255, 255));
         cmbSeries.setFont(new java.awt.Font("Tw Cen MT Condensed Extra Bold", 0, 14)); // NOI18N
@@ -687,103 +1820,36 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                 cmbSeriesActionPerformed(evt);
             }
         });
+        painelEsq.add(cmbSeries, new org.netbeans.lib.awtextra.AbsoluteConstraints(7, 223, 151, -1));
 
-        jLabel1.setText("Ref:");
+        txtBuscaRef.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        txtBuscaRef.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtBuscaRefActionPerformed(evt);
+            }
+        });
+        painelEsq.add(txtBuscaRef, new org.netbeans.lib.awtextra.AbsoluteConstraints(7, 269, 225, 34));
 
-        javax.swing.GroupLayout painelEsqLayout = new javax.swing.GroupLayout(painelEsq);
-        painelEsq.setLayout(painelEsqLayout);
-        painelEsqLayout.setHorizontalGroup(
-            painelEsqLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(painelEsqLayout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(painelEsqLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(painelEsqLayout.createSequentialGroup()
-                        .addGap(6, 6, 6)
-                        .addComponent(lbClienteConsumidorFinal, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txtNifClientePesquisa, javax.swing.GroupLayout.PREFERRED_SIZE, 148, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(18, 18, 18)
-                        .addComponent(lbClienteConsumidorFinal1, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(txtTelClientePesquisa))
-                    .addGroup(painelEsqLayout.createSequentialGroup()
-                        .addGroup(painelEsqLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(painelEsqLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, painelEsqLayout.createSequentialGroup()
-                                    .addComponent(cmbTipoDocumento, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                    .addGap(48, 48, 48)
-                                    .addComponent(jLabel9)
-                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                    .addComponent(dc_data_vencimento, javax.swing.GroupLayout.PREFERRED_SIZE, 111, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                .addComponent(cmbCliente, javax.swing.GroupLayout.PREFERRED_SIZE, 345, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGroup(painelEsqLayout.createSequentialGroup()
-                                    .addComponent(txtIniciaisCliente, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                    .addComponent(txtNomeConsumidorFinal, javax.swing.GroupLayout.PREFERRED_SIZE, 154, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addGap(18, 18, 18)
-                                    .addGroup(painelEsqLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                        .addGroup(painelEsqLayout.createSequentialGroup()
-                                            .addComponent(jLabel2)
-                                            .addGap(0, 22, Short.MAX_VALUE))
-                                        .addComponent(txtCodClientePesquisa, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE))
-                                    .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                    .addComponent(jButton5, javax.swing.GroupLayout.PREFERRED_SIZE, 21, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                .addGroup(painelEsqLayout.createSequentialGroup()
-                                    .addComponent(cmbSeries, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                    .addGap(224, 224, 224)))
-                            .addGroup(painelEsqLayout.createSequentialGroup()
-                                .addComponent(lbCliente, javax.swing.GroupLayout.PREFERRED_SIZE, 112, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(18, 18, 18)
-                                .addComponent(lbCliente1, javax.swing.GroupLayout.PREFERRED_SIZE, 146, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                        .addGap(0, 20, Short.MAX_VALUE))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, painelEsqLayout.createSequentialGroup()
-                        .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txtRef, javax.swing.GroupLayout.PREFERRED_SIZE, 107, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 39, Short.MAX_VALUE)
-                        .addComponent(lb_proximo_documento, javax.swing.GroupLayout.PREFERRED_SIZE, 221, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap())
-        );
-        painelEsqLayout.setVerticalGroup(
-            painelEsqLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, painelEsqLayout.createSequentialGroup()
-                .addGroup(painelEsqLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lbCliente, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(lbCliente1, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel2))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(painelEsqLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, painelEsqLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(txtNomeConsumidorFinal)
-                        .addComponent(txtIniciaisCliente, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(painelEsqLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                        .addComponent(txtCodClientePesquisa, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addComponent(jButton5, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 22, Short.MAX_VALUE)
-                .addGroup(painelEsqLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(txtTelClientePesquisa, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGroup(painelEsqLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(lbClienteConsumidorFinal, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addComponent(txtNifClientePesquisa, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addComponent(lbClienteConsumidorFinal1, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(cmbCliente, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(painelEsqLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(dc_data_vencimento, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addGroup(painelEsqLayout.createSequentialGroup()
-                        .addGroup(painelEsqLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLabel9, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(cmbTipoDocumento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(cmbSeries, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addGap(18, 18, 18)
-                .addGroup(painelEsqLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(lb_proximo_documento, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(txtRef, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel1))
-                .addGap(18, 18, 18))
-        );
+        jLabel3.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        jLabel3.setText("Tel:");
+        painelEsq.add(jLabel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(224, 57, 36, -1));
+
+        jLabel4.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        jLabel4.setText("Nif:");
+        painelEsq.add(jLabel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(121, 57, 47, -1));
+
+        jlEmpresa.setFont(new java.awt.Font("Lucida Grande", 1, 14)); // NOI18N
+        jlEmpresa.setForeground(new java.awt.Color(0, 0, 102));
+        jlEmpresa.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+        jlEmpresa.setText("Empresa");
+        painelEsq.add(jlEmpresa, new org.netbeans.lib.awtextra.AbsoluteConstraints(7, 1, 415, 28));
+
+        jLabel5.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        jLabel5.setText("Dados do Cliente ----------------------------------------------------------------");
+        painelEsq.add(jLabel5, new org.netbeans.lib.awtextra.AbsoluteConstraints(7, 35, 415, -1));
+
+        jLabel1.setText("Conversão Factura Proforma(Referência)");
+        painelEsq.add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(7, 247, 225, -1));
 
         painelDir.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(0, 0, 0), 1, true));
 
@@ -802,6 +1868,8 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
         txtQuantidadeStock.setFont(new java.awt.Font("Tahoma", 1, 14)); // NOI18N
         txtQuantidadeStock.setForeground(new java.awt.Color(255, 255, 255));
+
+        txtReferencia.setEnabled(false);
 
         txtQuatindade.setBackground(new java.awt.Color(0, 255, 255));
         txtQuatindade.setFont(new java.awt.Font("Tahoma", 1, 18)); // NOI18N
@@ -963,7 +2031,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         });
 
         cmbProduto.setBackground(new java.awt.Color(0, 255, 255));
-        cmbProduto.setFont(new java.awt.Font("Lucida Grande", 1, 14)); // NOI18N
+        cmbProduto.setFont(new java.awt.Font("Lucida Grande", 1, 12)); // NOI18N
         cmbProduto.setForeground(new java.awt.Color(0, 0, 51));
         cmbProduto.setModel(new javax.swing.DefaultComboBoxModel(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
         cmbProduto.addActionListener(new java.awt.event.ActionListener() {
@@ -974,6 +2042,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
         cmbArmazem.setBackground(new java.awt.Color(0, 255, 255));
         cmbArmazem.setFont(new java.awt.Font("Tw Cen MT Condensed Extra Bold", 1, 10)); // NOI18N
+        cmbArmazem.setEnabled(false);
         cmbArmazem.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 cmbArmazemActionPerformed(evt);
@@ -984,7 +2053,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         lbQuantidadeStock.setText("Stock:");
 
         txtTotalPagar.setEditable(false);
-        txtTotalPagar.setFont(new java.awt.Font("Tahoma", 1, 20)); // NOI18N
+        txtTotalPagar.setFont(new java.awt.Font("Tahoma", 0, 12)); // NOI18N
         txtTotalPagar.setForeground(new java.awt.Color(255, 0, 0));
         txtTotalPagar.setCaretColor(new java.awt.Color(255, 255, 255));
         txtTotalPagar.addActionListener(new java.awt.event.ActionListener() {
@@ -1007,17 +2076,9 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         lbCodigoProduto3.setFont(new java.awt.Font("Lucida Grande", 1, 14)); // NOI18N
         lbCodigoProduto3.setText("Preço:");
 
-        lbCodigoProduto4.setFont(new java.awt.Font("Lucida Grande", 1, 14)); // NOI18N
-        lbCodigoProduto4.setText("TOTAL:");
-
         lbValorPorExtenco.setFont(new java.awt.Font("Lucida Grande", 1, 14)); // NOI18N
         lbValorPorExtenco.setForeground(new java.awt.Color(204, 0, 0));
         lbValorPorExtenco.setText("VALOR POR EXTENSO");
-
-        jlEmpresa.setFont(new java.awt.Font("Lucida Grande", 1, 16)); // NOI18N
-        jlEmpresa.setForeground(new java.awt.Color(0, 0, 102));
-        jlEmpresa.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        jlEmpresa.setText("Empresa");
 
         sp_desconto_financeiro.addChangeListener(new javax.swing.event.ChangeListener() {
             public void stateChanged(javax.swing.event.ChangeEvent evt) {
@@ -1049,8 +2110,9 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         lbDescontoFinanceiro.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
         lbDescontoFinanceiro.setText("Desc:");
 
-        txtTotal_AOA_Retencao.setForeground(new java.awt.Color(255, 51, 51));
-        txtTotal_AOA_Retencao.setText("Retencao");
+        txtTotalPagarRetencao.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        txtTotalPagarRetencao.setForeground(new java.awt.Color(255, 51, 51));
+        txtTotalPagarRetencao.setText("Retencao");
 
         dc_data_documento.setEnabled(false);
         dc_data_documento.setFont(new java.awt.Font("Lucida Grande", 1, 12)); // NOI18N
@@ -1077,57 +2139,52 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             }
         });
 
+        jlEmpresa_sistema.setFont(new java.awt.Font("Segoe UI", 1, 18)); // NOI18N
+        jlEmpresa_sistema.setForeground(new java.awt.Color(0, 0, 102));
+        jlEmpresa_sistema.setText("Sistema");
+
+        lbDescontoFinanceiro1.setFont(new java.awt.Font("Lucida Grande", 1, 14)); // NOI18N
+        lbDescontoFinanceiro1.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        lbDescontoFinanceiro1.setText("Retenção:");
+
+        lbCodigoProduto5.setFont(new java.awt.Font("Lucida Grande", 1, 14)); // NOI18N
+        lbCodigoProduto5.setText("TOTAL GERAL:");
+
+        txtTotalPagarGeral.setEditable(false);
+        txtTotalPagarGeral.setFont(new java.awt.Font("Tahoma", 1, 20)); // NOI18N
+        txtTotalPagarGeral.setForeground(new java.awt.Color(0, 51, 51));
+        txtTotalPagarGeral.setCaretColor(new java.awt.Color(255, 255, 255));
+        txtTotalPagarGeral.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtTotalPagarGeralActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout painelDirLayout = new javax.swing.GroupLayout(painelDir);
         painelDir.setLayout(painelDirLayout);
         painelDirLayout.setHorizontalGroup(
             painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(painelDirLayout.createSequentialGroup()
-                .addContainerGap()
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, painelDirLayout.createSequentialGroup()
+                .addGap(15, 15, 15)
+                .addComponent(btn_adicionar)
+                .addGap(18, 18, 18)
+                .addComponent(btn_remover)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btnFormaPagamento)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(btnProcessar, javax.swing.GroupLayout.PREFERRED_SIZE, 117, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(painelDirLayout.createSequentialGroup()
-                        .addComponent(txtReferencia, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(cmbArmazem, javax.swing.GroupLayout.PREFERRED_SIZE, 81, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(lbQuantidadeStock)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txtQuantidadeStock, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(lbDescontoFinanceiro, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(sp_desconto_financeiro, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(lbCodigoProduto4)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txtTotalPagar))
+                        .addComponent(lb_nome_usuario, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                     .addGroup(painelDirLayout.createSequentialGroup()
-                        .addGap(9, 9, 9)
-                        .addComponent(btn_adicionar)
-                        .addGap(18, 18, 18)
-                        .addComponent(btn_remover)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnFormaPagamento)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnProcessar, javax.swing.GroupLayout.PREFERRED_SIZE, 117, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(lb_nome_usuario, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addGroup(painelDirLayout.createSequentialGroup()
-                                .addComponent(jlEmpresa, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(btnCancelar, javax.swing.GroupLayout.PREFERRED_SIZE, 80, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(14, 14, 14))))))
+                        .addGap(34, 34, 34)
+                        .addComponent(jlEmpresa_sistema, javax.swing.GroupLayout.PREFERRED_SIZE, 178, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnCancelar, javax.swing.GroupLayout.PREFERRED_SIZE, 107, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(14, 14, 14))))
             .addGroup(painelDirLayout.createSequentialGroup()
                 .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(painelDirLayout.createSequentialGroup()
-                        .addComponent(cmbSubFamilia, javax.swing.GroupLayout.PREFERRED_SIZE, 118, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(cmbProduto, javax.swing.GroupLayout.PREFERRED_SIZE, 299, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txtLocal, javax.swing.GroupLayout.PREFERRED_SIZE, 11, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(dc_data_documento, javax.swing.GroupLayout.PREFERRED_SIZE, 137, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(0, 0, Short.MAX_VALUE))
                     .addGroup(painelDirLayout.createSequentialGroup()
                         .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                             .addGroup(painelDirLayout.createSequentialGroup()
@@ -1168,95 +2225,138 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                                 .addComponent(lbCodigoProduto3)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                 .addComponent(txtPreco, javax.swing.GroupLayout.PREFERRED_SIZE, 108, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 70, Short.MAX_VALUE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(cmbMoeda, javax.swing.GroupLayout.PREFERRED_SIZE, 124, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, painelDirLayout.createSequentialGroup()
+                    .addGroup(painelDirLayout.createSequentialGroup()
+                        .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(painelDirLayout.createSequentialGroup()
+                                .addComponent(cmbSubFamilia, javax.swing.GroupLayout.PREFERRED_SIZE, 340, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(cmbArmazem, javax.swing.GroupLayout.PREFERRED_SIZE, 226, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(dc_data_documento, javax.swing.GroupLayout.PREFERRED_SIZE, 137, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addComponent(cmbProduto, javax.swing.GroupLayout.PREFERRED_SIZE, 774, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(0, 0, Short.MAX_VALUE)))
+                .addContainerGap())
+            .addGroup(painelDirLayout.createSequentialGroup()
+                .addGap(0, 0, Short.MAX_VALUE)
+                .addComponent(lbValorPorExtenco, javax.swing.GroupLayout.PREFERRED_SIZE, 681, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(88, 88, 88))
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, painelDirLayout.createSequentialGroup()
+                .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(painelDirLayout.createSequentialGroup()
+                        .addComponent(txtReferencia, javax.swing.GroupLayout.PREFERRED_SIZE, 14, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtLocal, javax.swing.GroupLayout.PREFERRED_SIZE, 7, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(lbQuantidadeStock, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtQuantidadeStock, javax.swing.GroupLayout.PREFERRED_SIZE, 83, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(lbDescontoFinanceiro1)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(txtTotalPagarRetencao, javax.swing.GroupLayout.PREFERRED_SIZE, 132, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(lbDescontoFinanceiro, javax.swing.GroupLayout.PREFERRED_SIZE, 48, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED))
+                    .addGroup(painelDirLayout.createSequentialGroup()
                         .addComponent(cmbAnoEconomico, javax.swing.GroupLayout.PREFERRED_SIZE, 90, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(18, 18, 18)
                         .addComponent(spnCopia, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(lbValorPorExtenco, javax.swing.GroupLayout.PREFERRED_SIZE, 457, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(280, 280, 280)))
+                .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addGroup(painelDirLayout.createSequentialGroup()
+                        .addComponent(lbCodigoProduto5, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txtTotal_AOA_Retencao, javax.swing.GroupLayout.PREFERRED_SIZE, 82, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap())
+                        .addComponent(txtTotalPagarGeral, javax.swing.GroupLayout.PREFERRED_SIZE, 222, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, painelDirLayout.createSequentialGroup()
+                        .addComponent(sp_desconto_financeiro, javax.swing.GroupLayout.PREFERRED_SIZE, 72, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(60, 60, 60)
+                        .addComponent(txtTotalPagar, javax.swing.GroupLayout.PREFERRED_SIZE, 222, javax.swing.GroupLayout.PREFERRED_SIZE))))
         );
         painelDirLayout.setVerticalGroup(
             painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(painelDirLayout.createSequentialGroup()
                 .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(txtReferencia, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(txtTotalPagar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(cmbArmazem, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addComponent(lbQuantidadeStock, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(txtReferencia, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(txtLocal, javax.swing.GroupLayout.PREFERRED_SIZE, 22, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(lbQuantidadeStock, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                         .addComponent(txtQuantidadeStock, javax.swing.GroupLayout.PREFERRED_SIZE, 29, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addComponent(sp_desconto_financeiro, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addComponent(lbDescontoFinanceiro, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addComponent(lbCodigoProduto4, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(txtTotalPagarRetencao, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(lbDescontoFinanceiro1, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(txtTotalPagar, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(painelDirLayout.createSequentialGroup()
-                        .addGap(18, 41, Short.MAX_VALUE)
-                        .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(lbValorPorExtenco, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(txtTotal_AOA_Retencao, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                        .addComponent(lbCodigoProduto5, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(0, 0, Short.MAX_VALUE))
                     .addGroup(painelDirLayout.createSequentialGroup()
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(cmbAnoEconomico)
-                            .addComponent(spnCopia, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(painelDirLayout.createSequentialGroup()
-                        .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(cmbSubFamilia, javax.swing.GroupLayout.DEFAULT_SIZE, 31, Short.MAX_VALUE)
-                            .addComponent(txtLocal, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(cmbProduto))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                                .addComponent(txtCodigoManual, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addComponent(lbCodigoProduto2, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                                .addComponent(txtQuatindade, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addComponent(lbCodigoProduto1, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addComponent(txtCodigoBarra, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addComponent(txtCodigoProduto, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addComponent(lbCodigoProduto, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addComponent(lbQuantidade, javax.swing.GroupLayout.PREFERRED_SIZE, 25, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                    .addGroup(painelDirLayout.createSequentialGroup()
-                        .addComponent(dc_data_documento, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(4, 4, 4)
                         .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jButton4)
-                            .addComponent(cmbMoeda, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(painelDirLayout.createSequentialGroup()
-                        .addGap(3, 3, 3)
-                        .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(ck_S_A6)
-                            .addComponent(ck_ComVirgula)
-                            .addComponent(ck_A7)
-                            .addComponent(ck_simplificada_O_S)
-                            .addComponent(ck_simplificada_O)
-                            .addComponent(ck_simplificada)
-                            .addComponent(ck_Duplicada)
-                            .addComponent(ck_A4)))
-                    .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                        .addComponent(txtPreco, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addComponent(lbCodigoProduto3, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                        .addComponent(btnCancelar, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addComponent(btn_remover, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(btnFormaPagamento, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(btnProcessar, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jlEmpresa)))
-                    .addComponent(btn_adicionar, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(14, 14, 14)
-                .addComponent(lb_nome_usuario, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                            .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                .addComponent(cmbAnoEconomico)
+                                .addComponent(spnCopia, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addGroup(painelDirLayout.createSequentialGroup()
+                                .addGap(0, 0, Short.MAX_VALUE)
+                                .addComponent(txtTotalPagarGeral, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 9, Short.MAX_VALUE)
+                        .addComponent(lbValorPorExtenco, javax.swing.GroupLayout.PREFERRED_SIZE, 14, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(painelDirLayout.createSequentialGroup()
+                                .addGap(7, 7, 7)
+                                .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                        .addComponent(cmbSubFamilia, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addComponent(cmbArmazem, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                    .addComponent(dc_data_documento, javax.swing.GroupLayout.PREFERRED_SIZE, 29, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                .addGap(7, 7, 7)
+                                .addComponent(cmbProduto, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                        .addComponent(txtCodigoManual, javax.swing.GroupLayout.PREFERRED_SIZE, 23, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addComponent(lbCodigoProduto2, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                    .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                        .addComponent(txtQuatindade, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addComponent(lbCodigoProduto1, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addComponent(txtCodigoBarra, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addComponent(txtCodigoProduto, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addComponent(lbCodigoProduto, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                    .addComponent(lbQuantidade, javax.swing.GroupLayout.PREFERRED_SIZE, 25, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(cmbMoeda, javax.swing.GroupLayout.PREFERRED_SIZE, 26, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                            .addGroup(painelDirLayout.createSequentialGroup()
+                                .addGap(74, 74, 74)
+                                .addComponent(jButton4, javax.swing.GroupLayout.PREFERRED_SIZE, 29, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(painelDirLayout.createSequentialGroup()
+                                .addGap(3, 3, 3)
+                                .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                    .addComponent(ck_S_A6)
+                                    .addComponent(ck_ComVirgula)
+                                    .addComponent(ck_A7)
+                                    .addComponent(ck_simplificada_O_S)
+                                    .addComponent(ck_simplificada_O)
+                                    .addComponent(ck_simplificada)
+                                    .addComponent(ck_Duplicada)
+                                    .addComponent(ck_A4)))
+                            .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                .addComponent(txtPreco, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(lbCodigoProduto3, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                .addComponent(btnCancelar, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(btn_remover, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, painelDirLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                                    .addComponent(btnFormaPagamento, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(btnProcessar, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(jlEmpresa_sistema)))
+                            .addComponent(btn_adicionar, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(14, 14, 14)
+                        .addComponent(lb_nome_usuario, javax.swing.GroupLayout.DEFAULT_SIZE, 33, Short.MAX_VALUE))))
         );
 
         painelDirLayout.linkSize(javax.swing.SwingConstants.VERTICAL, new java.awt.Component[] {btn_adicionar, btn_remover});
@@ -1278,7 +2378,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             painelTopoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(painelTopoLayout.createSequentialGroup()
                 .addGroup(painelTopoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(painelEsq, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(painelEsq, javax.swing.GroupLayout.DEFAULT_SIZE, 313, Short.MAX_VALUE)
                     .addComponent(painelDir, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addContainerGap())
         );
@@ -1426,7 +2526,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             accao_cliente();
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Não existe cliente com código");
+            util.ui.Mensagem.showMessageDialog(null, "Não existe cliente com código");
             cmbCliente.setSelectedItem("Consumidor Final");
         }
         txtCodClientePesquisa.setText("");
@@ -1442,7 +2542,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             accao_cliente();
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Não existe cliente com este código");
+            util.ui.Mensagem.showMessageDialog(null, "Não existe cliente com este código");
             cmbCliente.setSelectedItem("Consumidor Final");
         }
         txtNifClientePesquisa.requestFocus();
@@ -1457,7 +2557,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             accao_cliente_tel();
         } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Não existe cliente com este código");
+            util.ui.Mensagem.showMessageDialog(null, "Não existe cliente com este código");
             cmbCliente.setSelectedItem("Consumidor Final");
         }
         txtTelClientePesquisa.requestFocus();
@@ -1498,10 +2598,11 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         if (validar()) {
 
             configuracaoMesComecoController = new ConfiguracaoMesComecoController(conexao.getConnectionAtiva());
-            boolean existeConfiguracaoDoCliente = configuracaoMesComecoController.existeConfiguracaoDoCliente(getIdCliente(), getCodigoProduto());
+            boolean existeConfiguracaoDoCliente = comercial.mensalidade.Mensalidades.activo()
+                    && configuracaoMesComecoController.existeConfiguracaoDoCliente(getIdCliente(), getCodigoProduto());
 
             if (existeConfiguracaoDoCliente) {
-                new MesesPagoClienteVisao(this, rootPaneCheckingEnabled,
+                new comercial.mensalidade.MesesMensalidadeDialog(this, rootPaneCheckingEnabled,
                         getIdCliente(),
                         getCodigoProduto(), conexao).setVisible(true);
             } else {
@@ -1526,7 +2627,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         } catch (Exception ex) {
             ex.printStackTrace();
             //Logger.getLogger(VendaUsuarioVisao.class.getName()).log(Level.SEVERE, null, ex);
-//            JOptionPane.showMessageDialog( null, "Possivelmente não selecionaste \n nenhuma linha ou não existe dados na tabela", "AVISO", JOptionPane.WARNING_MESSAGE );
+//            util.ui.Mensagem.showMessageDialog( null, "Possivelmente não selecionaste \n nenhuma linha ou não existe dados na tabela", "AVISO", JOptionPane.WARNING_MESSAGE );
         }
 
     }//GEN-LAST:event_btn_removerActionPerformed
@@ -1603,12 +2704,17 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
     private void cmbTipoDocumentoActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_cmbTipoDocumentoActionPerformed
     {//GEN-HEADEREND:event_cmbTipoDocumentoActionPerformed
 
+        txtBuscaRef.setEnabled(true);
+        txtBuscaRef.requestFocus();
         visualizarSeries();
         mostrar_proximo_codigo_documento();
-        actualizar_abreviacao();
+//        actualizar_abreviacao();
         desabilitar_campos();
+        actualizar_data_documento_editavel();
         atualizarCliente1();
         atualizarDataVencimentoFA();
+        setTotalPagar();
+        setTotalPagarGeral();
     }//GEN-LAST:event_cmbTipoDocumentoActionPerformed
 
     private void btnFormaPagamentoActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_btnFormaPagamentoActionPerformed
@@ -1623,14 +2729,19 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                     if (!validarPrecos_tabela(table)) {
                         return; // Se houver erro, não abre forma de pagamento
                     }
+                    if (!clientePedidosGinasioValido(true)) {
+                        return; // pedidos do ginásio nunca em nome do Consumidor Final
+                    }
 
                     new FormaPagamentoVisao(this, rootPaneCheckingEnabled, null, DVML.VENDA_PONTUAL_TOP, BDConexao.getInstancia()).setVisible(true);
                 } else {
-                    JOptionPane.showMessageDialog(null, "Caro usuário, adicione itens na tabela");
+                    util.ui.Mensagem.showMessageDialog(null, "Caro usuário, adicione itens na tabela");
                 }
             }
 
-            table.getCellEditor().cancelCellEditing();
+            if (table.isEditing()) {
+                table.getCellEditor().cancelCellEditing();
+            }
 
         } catch (Exception e) {
         }
@@ -1649,6 +2760,9 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                 if (!validarPrecos_tabela(table)) {
                     return; // Se houver erro, não abre forma de pagamento
                 }
+                if (!clientePedidosGinasioValido(true)) {
+                    return; // pedidos do ginásio nunca em nome do Consumidor Final
+                }
 
                 new FormaPagamentoVisao(
                         this,
@@ -1659,11 +2773,13 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                 ).setVisible(true);
 
             } else {
-                JOptionPane.showMessageDialog(null, "Caro usuário, adicione itens na tabela");
+                util.ui.Mensagem.showMessageDialog(null, "Caro usuário, adicione itens na tabela");
             }
         }
 
-        table.getCellEditor().cancelCellEditing();
+        if (table.isEditing()) {
+            table.getCellEditor().cancelCellEditing();
+        }
     }
 
 
@@ -1683,7 +2799,12 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
     private void btnCancelarActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_btnCancelarActionPerformed
     {//GEN-HEADEREND:event_btnCancelarActionPerformed
-        // TODO add your handling code here:
+        if (table.getRowCount() > 1) {
+            int opcao = util.ui.Mensagem.showConfirmDialog(null, "Existem itens na tabela deseja pendurar?");
+            if (opcao == JOptionPane.YES_OPTION) {
+                procedimentoPenderFactura();
+            }
+        }
         actualizarPrecosAntigos2();
         dispose();
     }//GEN-LAST:event_btnCancelarActionPerformed
@@ -1725,8 +2846,17 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         // TODO add your handling code here:
         if (table.getSelectedColumn() == 3 || table.getSelectedColumn() == 4 || table.getSelectedColumn() == 5) {
             System.out.println("Preparar para actualiza a Qtd......");
-            actualizarPreco();
-//            JOptionPane.showMessageDialog( null, "Preparar para actualizar qtd" );
+            // preço: só quando termina uma edição na coluna Preço (newValue == null)
+            if (table.getSelectedColumn() == 3 && permitirAlterarPreco
+                    && "tableCellEditor".equals(evt.getPropertyName()) && evt.getNewValue() == null) {
+                actualizarPreco();
+            }
+//            util.ui.Mensagem.showMessageDialog( null, "Preparar para actualizar qtd" );
+            actualizarQtdTable();
+        } else if (table.getSelectedColumn() == 6 && permitirAlterarIva
+                && "tableCellEditor".equals(evt.getPropertyName()) && evt.getNewValue() == null) {
+            // IVA: ao confirmar a edição (Enter / sair da célula) recalcula a linha
+            // (preço x quantidade da coluna 4, desconto e nova taxa) e os totais
             actualizarQtdTable();
         }
     }//GEN-LAST:event_tablePropertyChange
@@ -1746,6 +2876,14 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         // TODO add your handling code here:
         mostrar_proximo_codigo_documento();
     }//GEN-LAST:event_cmbSeriesActionPerformed
+
+    private void txtBuscaRefActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtBuscaRefActionPerformed
+        procedimento_busca();
+    }//GEN-LAST:event_txtBuscaRefActionPerformed
+
+    private void txtTotalPagarGeralActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtTotalPagarGeralActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtTotalPagarGeralActionPerformed
 
     /**
      * @param args the command line arguments
@@ -2173,6 +3311,11 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         for (int i = modelo.getRowCount() - 1; i >= 0; i--) {
             modelo.removeRow(i);
         }
+        // ginásio: pedidos que estavam nesta venda voltam a aparecer em aberto
+        if (!pedidosGinasioNaVenda.isEmpty()) {
+            pedidosGinasioNaVenda.clear();
+            actualizarContadorPedidosGinasio();
+        }
 
     }
 
@@ -2212,13 +3355,28 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
     public static void procedimento_salvar_venda_comercial(boolean frNormal) {
         if (MetodosUtil.tabela_vazia(table)) {
-            JOptionPane.showMessageDialog(null, "Caro usuário, adicione item na tabela", "Aviso", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Caro usuário, adicione item na tabela", "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         // Verifica se a data do documento é válida
-        if (!data_documento_superior_ou_igual_ao_ultimo_doc()) {
-            JOptionPane.showMessageDialog(null, "A data do documento é inferior ao último documento emitido", "Aviso", JOptionPane.WARNING_MESSAGE);
+        if (isFrConsumidorFinal()) {
+            // FR a Consumidor Final: aceita data retroactiva (ex.: 02-01-2026), com confirmação
+            if (dc_data_documento.getDate() == null) {
+                util.ui.Mensagem.showMessageDialog(null, "Indique a data do documento", "Aviso", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            if (!data_documento_superior_ou_igual_ao_ultimo_doc()
+                    && util.ui.Mensagem.showConfirmDialog(null,
+                            "A data do documento ("
+                            + new java.text.SimpleDateFormat("dd-MM-yyyy").format(dc_data_documento.getDate())
+                            + ") é inferior ao último documento emitido nesta série.\n"
+                            + "Deseja emitir a Factura Recibo a Consumidor Final com esta data?",
+                            "Data retroactiva", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) {
+                return;
+            }
+        } else if (!data_documento_superior_ou_igual_ao_ultimo_doc()) {
+            util.ui.Mensagem.showMessageDialog(null, "A data do documento é inferior ao último documento emitido", "Aviso", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -2233,6 +3391,11 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             return;
         }
 
+        // multas reduzidas no carrinho: administrador + motivo
+        if (!comercial.mensalidade.MultasMensalidade.validarVenda(table)) {
+            return;
+        }
+
         // Verifica se há algum erro lógico ou de transação anterior
 //        if ( transtorno() )
 //        {
@@ -2244,13 +3407,176 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         }
 
         // Agora chama o método que realmente salva a venda
-        salvar_venda_comercial(frNormal);
-
-        // Atualiza a data após a venda
-        dc_data_documento.setDate(new Date());
+        try {
+            salvar_venda_comercial(frNormal);
+        } finally {
+            // Atualiza a data após a venda (mesmo que a impressão falhe, uma data
+            // retroactiva não pode passar para a venda seguinte)
+            dc_data_documento.setDate(new Date());
+            actualizar_data_documento_editavel();
+        }
     }
 
-    private static void salvar_venda_comercial(boolean frNormal) {
+    /**
+     * Factura Recibo (FR) emitida a Consumidor Final (cliente 1).
+     */
+    private static boolean isFrConsumidorFinal() {
+        return getIdDocumento() == DOC_FACTURA_RECIBO_FR && getIdCliente() == 1;
+    }
+
+    /**
+     * A data do documento só é editável numa FR a Consumidor Final; nos
+     * restantes casos volta à data actual e fica bloqueada.
+     */
+    private static void actualizar_data_documento_editavel() {
+        if (dc_data_documento == null) {
+            return;
+        }
+        boolean editavel = isFrConsumidorFinal();
+        dc_data_documento.setEnabled(editavel);
+        if (!editavel || dc_data_documento.getDate() == null) {
+            dc_data_documento.setDate(new Date());
+        }
+    }
+
+//    private static void salvar_venda_comercial(boolean frNormal) {
+//        BDConexao conexaoTransactionLocal = BDConexao.getInstancia();
+//        vendasController = new VendasController(conexaoTransactionLocal);
+//        itemVendasController = new ItemVendasController(conexaoTransactionLocal);
+//        formaPagamentoItemController = new FormaPagamentoItemController(conexaoTransactionLocal);
+//        pagamentoMensalidadeController = new PagamentoMensalidadeController(conexaoTransactionLocal.getConnectionAtiva());
+//        precosController = new PrecosController(conexaoTransactionLocal);
+//
+//        StoksController stocksControllerLocal = new StoksController(conexaoTransactionLocal);
+//        DocumentosController.start(conexaoTransactionLocal); // Inicia a transação
+//        try {
+//            System.out.println("AutoCommit após iniciar transação? "
+//                    + conexaoTransactionLocal.getConnection().getAutoCommit());
+//
+//        } catch (SQLException e) {
+//            e.printStackTrace();
+//        }
+//
+//        Integer idVendaGerada = 0;
+//
+//        try {
+//
+//            // Construção do objeto venda
+//            TbVenda venda = construirVenda();
+//            boolean respostaAGT = false;
+//
+//            TbDadosInstituicao dadosInstituicao = dadosInstituicaoController.findByCodigo(1);
+//            Documento documento = documentosController.findDocumentoById(getIdDocumento());
+//            TbCliente cliente = clientesController.findByCodigo(getIdCliente());
+//
+//            if (venda.getFkDocumento().getPkDocumento() == DVML.DOC_FACTURA_PROFORMA_PP) {
+//                venda.setEstado("P");
+//                venda.setRequestID(venda.getCodFact());
+//                Map<String, Object> payload = new LinkedHashMap<>();
+//                payload.put("codFact", venda.getCodFact());
+//                venda.setSubmissionUUID(JwsGenerator.gerarJws(CLIENT_KEY, payload));
+//                // Salvar a venda e obter o ID
+//                idVendaGerada = vendasController.salvarRetornaID(venda);
+////            venda.setHashCod( MetodosUtil.criptografia_hash( vendasController.findById( idVendaGerada), getGrossTotal().doubleValue(), conexaoTransaction ) );
+//
+//                vendasController.actualizar_hash_and_assinatura(idVendaGerada, getGrossTotal().doubleValue());
+//            } else {
+//
+////                respostaAGT = FacturaElectronicaUtilOriginal.criarFE(
+//                respostaAGT = FacturaElectronicaUtil.criarFE(
+//                        venda,
+//                        dadosInstituicao,
+//                        documento,
+//                        cliente,
+//                        table,
+//                        getObjectsColumnsIds()
+//                );
+//
+//                if (respostaAGT) {
+//                    System.out.println("AGT-Factura ESTADO: " + venda.getEstado());
+//                    System.out.println("AGT-Factura requestID: " + venda.getRequestID());
+//                    System.out.println("AGT-Factura submissionUUID: " + venda.getSubmissionUUID());
+//                    // Salvar a venda e obter o ID
+//                    idVendaGerada = vendasController.salvarRetornaID(venda);
+////            venda.setHashCod( MetodosUtil.criptografia_hash( vendasController.findById( idVendaGerada), getGrossTotal().doubleValue(), conexaoTransaction ) );
+//                    vendasController.actualizar_hash_and_assinatura(idVendaGerada, getGrossTotal().doubleValue());
+////                }
+//                    //actualiza como 'P' o estado dependendo da resposta 
+////                    venda.setEstado(prox_doc);
+//
+//                } else {
+//                    venda.setEstado("P");// força o estado para o 'P'
+//                }
+//
+//                idVendaGerada = vendasController.salvarRetornaID(venda);
+//                vendasController.actualizar_hash_and_assinatura(idVendaGerada, getGrossTotal().doubleValue());
+//
+//                if (idVendaGerada == null || idVendaGerada == 0) {
+//                    throw new Exception("Falha ao obter o ID da venda gravada.");
+//                }
+//
+//            }
+//
+//            // Ações específicas por tipo de documento
+//            if (getIdDocumento() == DOC_FACTURA_RECIBO_FR) {
+//                MetodosUtil.adicionar_saldo_banco(
+//                        venda.getTotalVenda().doubleValue(),
+//                        venda.getIdBanco().getIdBanco(),
+//                        conexaoTransactionLocal
+//                );
+//            }
+//
+//            if (getIdDocumento() == DOC_FACTURA_FT) {
+//                ExtratoContaClienteController
+//                        .registro_movimento_conta_cliente(
+//                                venda,
+//                                conexaoTransactionLocal
+//                        );
+//            }
+//
+//            // Salvar os itens da venda
+//            salvar_item_venda_comercial(idVendaGerada, conexaoTransactionLocal, stocksControllerLocal);
+//
+//            // Registrar formas de pagamento
+//            if (getIdDocumento() == DOC_FACTURA_RECIBO_FR) {
+//                registrarFormaPagamento(idVendaGerada, venda.getTotalVenda(), frNormal);
+//
+//            }
+//
+//            //actualizar precos antigos
+//            actualizarPrecosAntigos();
+//
+//            // Finaliza transação
+//            DocumentosController.commit(conexaoTransactionLocal);
+//
+//            util.ui.Mensagem.showMessageDialog(null, "Factura efectuada com sucesso!");
+//            txtNomeConsumidorFinal.setVisible(true);
+//            lbNomeCliente.setVisible(true);
+//            txtBuscaRef.setEnabled(true);
+//            imprimir_factura(idVendaGerada); // Imprime a factura
+//
+//        } catch (Exception e) {
+//
+//            DocumentosController.rollback(conexaoTransactionLocal);
+//            e.printStackTrace();
+//            util.ui.Mensagem.showMessageDialog(null, "Erro ao processar a venda: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+//        } finally {
+//            conexaoTransactionLocal.close();
+//        }
+//
+////        // fora do try-catch da transação
+////        try
+////        {
+////            imprimir_factura( idVendaGerada );
+////        }
+////        catch ( Exception ex )
+////        {
+////            ex.printStackTrace();
+////            util.ui.Mensagem.showMessageDialog( null, "Erro ao imprimir factura: " + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE );
+////        }
+//    }
+
+        private static void salvar_venda_comercial(boolean frNormal) {
         BDConexao conexaoTransactionLocal = BDConexao.getInstancia();
         vendasController = new VendasController(conexaoTransactionLocal);
         itemVendasController = new ItemVendasController(conexaoTransactionLocal);
@@ -2269,6 +3595,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         }
 
         Integer idVendaGerada = 0;
+        boolean emitidaOffline = false;
 
         try
         {
@@ -2286,7 +3613,8 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                 venda.setRequestID(venda.getCodFact());
                 Map<String, Object> payload = new LinkedHashMap<>();
                 payload.put("codFact", venda.getCodFact());
-                venda.setSubmissionUUID(JwsGenerator.gerarJws(CLIENT_KEY, payload));
+//                venda.setSubmissionUUID(JwsGenerator.gerarJws(CLIENT_KEY, payload));
+                venda.setSubmissionUUID(JwsGenerator.gerarJws(FEConfig.getChaveClientePrivada(), payload));
                 // Salvar a venda e obter o ID
                 idVendaGerada = vendasController.salvarRetornaID(venda);
 //            venda.setHashCod( MetodosUtil.criptografia_hash( vendasController.findById( idVendaGerada), getGrossTotal().doubleValue(), conexaoTransaction ) );
@@ -2314,8 +3642,15 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                 } else {
                     venda.setEstado("P");// força o estado para o 'P'
                 }
+                // Modo contingência: sem ligação à AGT a venda segue em 'P' sem
+                // requestID e é comunicada depois (ComunicacaoPendentesFE)
+                emitidaOffline = util.fe.FacturaElectronicaUtil.isUltimoEnvioOffline();
+                if (emitidaOffline) {
+                    venda.setRequestID(null);
+                }
 
                 idVendaGerada = vendasController.salvarRetornaID(venda);
+                System.out.println("ID VENDA GERADA: "+idVendaGerada);
                 vendasController.actualizar_hash_and_assinatura(idVendaGerada, getGrossTotal().doubleValue());
 
                 if (idVendaGerada == null || idVendaGerada == 0) {
@@ -2342,7 +3677,23 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             }
 
             // Salvar os itens da venda
-            salvar_item_venda_comercial(idVendaGerada, conexaoTransactionLocal, stocksControllerLocal);
+            // um documento inválido na AGT ('I') não desconta stock; pendente/offline desconta
+            // (se depois a AGT o der como inválido, o stock volta: util.fe.StockFE)
+            salvar_item_venda_comercial(idVendaGerada, conexaoTransactionLocal, stocksControllerLocal,
+                    !DVML.ESTADO_INVALIDO.equalsIgnoreCase(venda.getEstado()));
+
+            // consultas de mesa convertidas nesta factura (uma factura inválida na AGT não as converte)
+            if (!consultaDoc.isEmpty() && getIdDocumento() != DOC_FACTURA_CONSULTA_MESA
+                    && !DVML.ESTADO_INVALIDO.equalsIgnoreCase(venda.getEstado())) {
+                procedimentoActualizarStausConsulta();
+            }
+            statusConversao = false;
+
+            // ginásio: os pedidos que entraram nesta factura deixam de estar em aberto
+            // (uma factura inválida na AGT não os fecha: continuam por facturar)
+            if (!DVML.ESTADO_INVALIDO.equalsIgnoreCase(venda.getEstado())) {
+                marcarPedidosGinasioFacturados(conexaoTransactionLocal, idVendaGerada);
+            }
 
             // Registrar formas de pagamento
             if (getIdDocumento() == DOC_FACTURA_RECIBO_FR) {
@@ -2355,8 +3706,20 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
             // Finaliza transação
             DocumentosController.commit(conexaoTransactionLocal);
+            pedidosGinasioNaVenda.clear();
+            actualizarContadorPedidosGinasio();
 
-            JOptionPane.showMessageDialog(null, "Factura efectuada com sucesso!");
+            if (emitidaOffline) {
+                util.ui.Mensagem.showMessageDialog(null,
+                        "Factura efectuada com sucesso em MODO OFFLINE.\n\n"
+                        + "Não foi possível comunicar com a AGT (sem internet ou serviço indisponível).\n"
+                        + "A factura fica no estado PENDENTE e será comunicada automaticamente\n"
+                        + "quando a ligação voltar.",
+                        "Factura emitida offline", JOptionPane.WARNING_MESSAGE);
+            } else {
+                // polegar verde, como no SysKitandaHotel
+                util.ui.ConfirmacaoPositiva.documentoGravado(venda);
+            }
             txtNomeConsumidorFinal.setVisible(true);
             imprimir_factura(idVendaGerada); // Imprime a factura
 
@@ -2364,7 +3727,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
             DocumentosController.rollback(conexaoTransactionLocal);
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Erro ao processar a venda: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Erro ao processar a venda: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
         } finally {
             conexaoTransactionLocal.close();
         }
@@ -2377,10 +3740,10 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 //        catch ( Exception ex )
 //        {
 //            ex.printStackTrace();
-//            JOptionPane.showMessageDialog( null, "Erro ao imprimir factura: " + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE );
+//            util.ui.Mensagem.showMessageDialog( null, "Erro ao imprimir factura: " + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE );
 //        }
     }
-
+    
     private static FormaPagamentoItem criarItemFormaPagamento(int idVenda, int idForma, BigDecimal valor, BigDecimal troco, String referencia) {
         FormaPagamentoItem item = new FormaPagamentoItem();
         item.setValor(valor);
@@ -2496,6 +3859,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         accao_cliente();
         limpar_consumidor_final();
         txtNomeConsumidorFinal.setVisible(true);
+        lbNomeCliente.setVisible(true);
         txtNomeConsumidorFinal.getText().equals("Consumidor Final");
 
         txtQuatindade.setText("1");
@@ -2537,6 +3901,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         txtNomeConsumidorFinal.setText(nomeCliente);
         String nif = clientesController.findByNome(nomeCliente).getNif();
         txtNifClientePesquisa.setText(nif);
+        actualizar_data_documento_editavel();
     }
 
     private static void accao_cliente_tel() {
@@ -2552,9 +3917,11 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         if (cmbCliente.getSelectedItem().equals("Consumidor Final")) {
 //            lbClienteConsumidorFinal.setVisible( true );
             txtNomeConsumidorFinal.setVisible(true);
+            lbNomeCliente.setVisible(true);
         } else {
 //            lbClienteConsumidorFinal.setVisible( false );
             txtNomeConsumidorFinal.setVisible(false);
+            lbNomeCliente.setVisible(false);
         }
 
     }
@@ -2567,11 +3934,11 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         Date data_sistema = new Date();
         //comparar as datas
         if (MetodosUtil.maior_data_1_data_2(data_documento, data_sistema)) {
-            JOptionPane.showMessageDialog(null, "Após essa emissão, não poderá ser emitido um novo documento\n "
+            util.ui.Mensagem.showMessageDialog(null, "Após essa emissão, não poderá ser emitido um novo documento\n "
                     + "com a data actual ou anterior, dentro da mesma série.",
                     "AVISO", JOptionPane.WARNING_MESSAGE);
 
-            aviso_continuar_documento = JOptionPane.showConfirmDialog(null, "Ainda assim deseja continuar com a operação ?")
+            aviso_continuar_documento = util.ui.Mensagem.showConfirmDialog(null, "Ainda assim deseja continuar com a operação ?")
                     == JOptionPane.YES_OPTION;
 
         } else {
@@ -2602,7 +3969,9 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         if ((getIdDocumento() == DVML.DOC_FACTURA_PROFORMA_PP) || (getIdDocumento() == DVML.DOC_FACTURA_FT)) {
             return dc_data_vencimento.getDate();
         } else {
-            return new Date();
+            // FR: vence na própria data do documento (pode ser retroactiva, ex.: 02-01-2026)
+            Date dataDocumento = dc_data_documento.getDate();
+            return dataDocumento != null ? dataDocumento : new Date();
         }
     }
 
@@ -2611,7 +3980,11 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
         // Datas
         venda.setDataVenda(dc_data_documento.getDate());
-        venda.setHora(new java.sql.Time(System.currentTimeMillis()));
+        // systemEntryDate: momento real da gravação (sem milissegundos, como fica no DATETIME).
+        // Fixado aqui porque o envio à AGT (criarFE) é montado antes de gravar a venda.
+        long agora = System.currentTimeMillis() / 1000L * 1000L;
+        venda.setDataRegisto(new Date(agora));
+        venda.setHora(new java.sql.Time(agora));
         venda.setDataVencimento(getDataVencimentoFr()); // se aplicável
 //        venda.setDataVencimento( dc_data_vencimento.getDate() ); // se aplicável
         venda.setRefDataFact(dc_data_documento.getDate());       // se aplicável
@@ -2659,7 +4032,8 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         // Strings
         if (getIdDocumento() == DOC_FACTURA_RECIBO_FR && getIdCliente() == 1) {
 
-            venda.setNomeCliente(txtNomeConsumidorFinal.getText().trim());
+            String nomeConsumidor = txtNomeConsumidorFinal.getText().trim();
+            venda.setNomeCliente(nomeConsumidor.isEmpty() ? DVML._CLIENTE_CONSUMIDOR_FINAL : nomeConsumidor);
             venda.setClienteNif(txtNifClientePesquisa.getText().trim());
         } else if (getIdDocumento() == DOC_FACTURA_RECIBO_FR && getIdCliente() > 1) {
 
@@ -2680,6 +4054,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         venda.setAssinatura("");        // preencher se estiver em uso
         venda.setObs("");
         venda.setStatusEliminado("false");
+        venda.setStatusConvertidoConsulta(Boolean.FALSE);
         venda.setStatusRecibo(false); // ou true se for o caso
 
         // Cliente / usuário / banco / armazém
@@ -2727,13 +4102,23 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
     }
 
-    public static void salvar_item_venda_comercial(Integer cod_venda, BDConexao conexaoLocal, StoksController stoksControllerLocal) throws Exception {
+    public static void salvar_item_venda_comercial(Integer cod_venda, BDConexao conexaoLocal, StoksController stoksControllerLocal,
+            boolean abaterStock) throws Exception {
+        // confirma uma descrição que ainda esteja a ser editada na tabela
+        if (table.isEditing() && table.getEditingColumn() == 1) {
+            table.getCellEditor().stopCellEditing();
+        }
         for (int i = 0; i < table.getRowCount(); i++) {
             try {
                 int idProduto = Integer.parseInt(table.getModel().getValueAt(i, 0).toString());
-                String designacaoItem = table.getModel().getValueAt(i, 1).toString();
+                Object designacaoCelula = table.getModel().getValueAt(i, 1);
+                String designacaoItem = designacaoCelula == null ? "" : designacaoCelula.toString().trim();
 
                 TbProduto produto = (TbProduto) produtosController.findById(idProduto);
+                // descrição livre do utilizador; se ficou vazia, usa a do produto
+                if (designacaoItem.isEmpty()) {
+                    designacaoItem = produto.getDesignacao();
+                }
 
                 TbItemVenda item = new TbItemVenda();
                 item.setCodigoVenda(new TbVenda(cod_venda));
@@ -2744,8 +4129,14 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                 item.setValorIva(Double.parseDouble(table.getModel().getValueAt(i, 6).toString()));
                 item.setValorRetencao(Double.parseDouble(table.getModel().getValueAt(i, 7).toString()));
                 TbPreco precoProduto = precosController.getLastIdPrecoByIdProduto(idProduto, item.getQuantidade());
-                item.setMotivoIsensao(getMotivoIsensao(idProduto));
-                item.setCodigoIsensao(MetodosUtil.getCodigoRegime(idProduto));
+                // a taxa pode ter sido editada na tabela: linha com IVA > 0 não leva isenção
+                if (item.getValorIva() != null && item.getValorIva() > 0) {
+                    item.setMotivoIsensao("");
+                    item.setCodigoIsensao("");
+                } else {
+                    item.setMotivoIsensao(getMotivoIsensao(idProduto));
+                    item.setCodigoIsensao(MetodosUtil.getCodigoRegime(idProduto));
+                }
                 item.setTotal(new BigDecimal(CfMethods.parseMoedaFormatada(table.getModel().getValueAt(i, 10).toString())));
                 item.setFkPreco(precosController.getLastIdPrecoByIdProduto(idProduto, item.getQuantidade()));
                 item.setDataServico(new Date());
@@ -2757,9 +4148,17 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                     throw new Exception("Erro ao salvar item da venda. Produto: " + produto.getDesignacao());
                 } else {
                     String mes = getMes(designacaoItem);
-                    if (!mes.equals("N/S")) {
+                    // FE: numa factura inválida na AGT ('I') o mês não fica pago nem a multa registada
+                    if (!abaterStock) {
+                        // nada a registar
+                    } else if (!mes.equals("N/S")) {
                         procedimentoPagamentoMensalidadeServico(cod_venda, getIdCliente(), idProduto, mes, conexaoLocal);
-                        System.out.println("Pagmento de mensalidade pago com sucesso!..");
+                        // a multa deste mês (cobrada, ajustada ou perdoada) fica registada
+                        comercial.mensalidade.MultasMensalidade.aoGravarMes(conexaoLocal.getConnectionAtiva(), cod_venda,
+                                getIdCliente(), idProduto, mes, cod_usuario);
+                    } else {
+                        comercial.mensalidade.MultasMensalidade.aoGravarLinha(conexaoLocal.getConnectionAtiva(), cod_venda,
+                                designacaoItem, new BigDecimal(CfMethods.parseMoedaFormatada(table.getModel().getValueAt(i, 9).toString())));
                     }
                 }
 
@@ -2773,7 +4172,8 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                     if ((getIdDocumento() == DOC_FACTURA_RECIBO_FR
                             || getIdDocumento() == DOC_FACTURA_FT
                             || getIdDocumento() == DOC_FACTURA_CONSULTA_MESA
-                            || getIdDocumento() == DVML.DOC_GUIA_TRANSPORTE_GT) && stock_local_local != null) {
+                            || getIdDocumento() == DVML.DOC_GUIA_TRANSPORTE_GT) && stock_local_local != null
+                            && abaterStock) {
 
                         MovimentacaoController.registrarMovimento(
                                 idProduto,
@@ -2786,6 +4186,14 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                         );
 
                         if (getIdDocumento() == DOC_FACTURA_RECIBO_FR || getIdDocumento() == DOC_FACTURA_FT) {
+                            // farmácia / bens alimentares: sai dos lotes, primeiro o que vence primeiro (FEFO), na mesma transacção
+                            if (dadosInstituicao != null && comercial.controller.LoteProdutoUtil.negocioUsaLotes(dadosInstituicao.getNegocio())) {
+                                comercial.controller.LoteController lotes = new comercial.controller.LoteController(conexaoLocal);
+                                if (lotes.existeLotesDisponiveis(idProduto, idArmazem)) {
+                                    // a versão com Connection usa a transacção da venda (a outra faz commit a meio)
+                                    lotes.baixarStock(conexaoLocal.getConnectionAtiva(), idProduto, idArmazem, item.getQuantidade(), cod_venda);
+                                }
+                            }
                             actualizar_quantidade(idProduto, item.getQuantidade(), conexaoLocal);
                         }
                     }
@@ -2799,12 +4207,18 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
     private static boolean procedimentoPagamentoMensalidadeServico(int vendaId, int idCliente, int idProduto, String mes, BDConexao conexaoParm) {
 
-        mesRhController = new MesRhController(conexaoParm.getConnectionAtiva());
-        int mesId = mesRhController.getIdByDescricao(mes);
+        // "Março/2026" (ou só "Março" nas linhas antigas = ano corrente)
+        comercial.mensalidade.Periodo periodo = comercial.mensalidade.Periodo.ler(mes,
+                comercial.mensalidade.Periodo.actual().getAno());
+        if (periodo == null) {
+            System.err.println("Mensalidade: mês inválido na designação: " + mes);
+            return false;
+        }
         PagamentoMensalidade pagamentoMensalidade = new PagamentoMensalidade();
         pagamentoMensalidade.setClienteId(idCliente);
         pagamentoMensalidade.setProdutoId(idProduto);
-        pagamentoMensalidade.setMesId(mesId);
+        pagamentoMensalidade.setMesId(periodo.getMes());
+        pagamentoMensalidade.setAno(periodo.getAno());
         pagamentoMensalidade.setVendaId(vendaId);
         pagamentoMensalidade.setDataCadastro(new Date());
 
@@ -2908,19 +4322,22 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
     private javax.swing.JButton jButton5;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
+    private javax.swing.JLabel jLabel3;
+    private javax.swing.JLabel jLabel4;
+    private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel9;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel jlEmpresa;
+    private javax.swing.JLabel jlEmpresa_sistema;
     private javax.swing.JLabel lbCliente;
-    private javax.swing.JLabel lbCliente1;
-    private javax.swing.JLabel lbClienteConsumidorFinal;
-    private javax.swing.JLabel lbClienteConsumidorFinal1;
     private javax.swing.JLabel lbCodigoProduto;
     private javax.swing.JLabel lbCodigoProduto1;
     private javax.swing.JLabel lbCodigoProduto2;
     private javax.swing.JLabel lbCodigoProduto3;
-    private javax.swing.JLabel lbCodigoProduto4;
+    private javax.swing.JLabel lbCodigoProduto5;
     private javax.swing.JLabel lbDescontoFinanceiro;
+    private javax.swing.JLabel lbDescontoFinanceiro1;
+    private static javax.swing.JLabel lbNomeCliente;
     private javax.swing.JLabel lbQuantidade;
     private javax.swing.JLabel lbQuantidadeStock;
     public static javax.swing.JLabel lbValorPorExtenco;
@@ -2932,7 +4349,8 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
     private javax.swing.JPanel painelTopo;
     private static javax.swing.JSpinner sp_desconto_financeiro;
     private static javax.swing.JSpinner spnCopia;
-    private static javax.swing.JTable table;
+    public static javax.swing.JTable table;
+    private static javax.swing.JTextField txtBuscaRef;
     private javax.swing.JTextField txtCodClientePesquisa;
     public static javax.swing.JTextField txtCodigoBarra;
     public static javax.swing.JTextField txtCodigoManual;
@@ -2944,11 +4362,11 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
     public static javax.swing.JTextField txtPreco;
     public static javax.swing.JTextField txtQuantidadeStock;
     public static javax.swing.JTextField txtQuatindade;
-    private javax.swing.JTextField txtRef;
     private static javax.swing.JTextField txtReferencia;
     private static javax.swing.JTextField txtTelClientePesquisa;
     public static javax.swing.JTextField txtTotalPagar;
-    private static javax.swing.JLabel txtTotal_AOA_Retencao;
+    public static javax.swing.JTextField txtTotalPagarGeral;
+    public static javax.swing.JLabel txtTotalPagarRetencao;
     // End of variables declaration//GEN-END:variables
 
     public boolean validar() {
@@ -2957,14 +4375,14 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         boolean seguradoras = DVML.DOC_FACTURA_PROFORMA_PP == getIdDocumento();
         if (cmbCliente.getSelectedItem().equals("--Seleccione o Cliente--")) {
 
-            JOptionPane.showMessageDialog(null, "Por favor, Seleccione ou Digite o nome do Cliente!");
+            util.ui.Mensagem.showMessageDialog(null, "Por favor, Seleccione ou Digite o nome do Cliente!");
             txtIniciaisCliente.requestFocus();
             txtIniciaisCliente.setBackground(Color.YELLOW);
             return false;
 
         } else if (documentoIsFA && dc_data_vencimento.getDate() == null || documentoIsPP && dc_data_vencimento.getDate() == null) {
 
-            JOptionPane.showMessageDialog(null, "Por favor, Seleccione a data de Vencimento para este cliente!");
+            util.ui.Mensagem.showMessageDialog(null, "Por favor, Seleccione a data de Vencimento para este cliente!");
             dc_data_vencimento.requestFocus();
             dc_data_vencimento.setBackground(Color.YELLOW);
             return false;
@@ -2994,13 +4412,13 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             configuracaoMesComecoController = new ConfiguracaoMesComecoController(conexao.getConnectionAtiva());
 
             System.out.println("***** Chegue 0");
-            boolean existeConfiguracaoDoCliente = configuracaoMesComecoController
+            boolean existeConfiguracaoDoCliente = comercial.mensalidade.Mensalidades.activo() && configuracaoMesComecoController
                     .existeConfiguracaoDoCliente(
                             getIdCliente(),
                             getCodigoProduto());
 
             if (existeConfiguracaoDoCliente) {
-                new MesesPagoClienteVisao(this,
+                new comercial.mensalidade.MesesMensalidadeDialog(this,
                         rootPaneCheckingEnabled,
                         getIdCliente(),
                         getCodigoProduto(), conexao).setVisible(true);
@@ -3011,7 +4429,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
         } catch (Exception ex) {
             Logger.getLogger(FormVendaResponsivaVisaoTop.class.getName()).log(Level.SEVERE, null, ex);
-            JOptionPane.showMessageDialog(null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
         } finally {
         }
 
@@ -3224,7 +4642,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                 txtQuatindade.requestFocus();
 
             } else {
-                JOptionPane.showMessageDialog(null, "Nao existe produto/servico relacionado com esta referencia");
+                util.ui.Mensagem.showMessageDialog(null, "Nao existe produto/servico relacionado com esta referencia");
             }
 
         } catch (Exception e) {
@@ -3242,7 +4660,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                     if (isStocavel(produto.getStocavel())) {
 
                         if (estado_critico()) {
-                            JOptionPane.showMessageDialog(null, "O produto: " + produto.getDesignacao() + " precisa de ser actualizado no stock", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+                            util.ui.Mensagem.showMessageDialog(null, "O produto: " + produto.getDesignacao() + " precisa de ser actualizado no stock", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
                         }
                         adicionar_produto(mes);
 
@@ -3250,11 +4668,11 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                         adicionar_produto(mes);
                     }
                 } else {
-                    JOptionPane.showMessageDialog(null, "Impossivel adicionar o produto porque já foi expirado.", "Aviso", JOptionPane.WARNING_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Impossivel adicionar o produto porque já foi expirado.", "Aviso", JOptionPane.WARNING_MESSAGE);
                 }
 
             } else {
-                JOptionPane.showMessageDialog(null, "Por Favor Digite a Quantidade");
+                util.ui.Mensagem.showMessageDialog(null, "Por Favor Digite a Quantidade");
             }
 
         } catch (SQLException ex) {
@@ -3279,20 +4697,20 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                     if (isStocavel(produto.getStocavel()) && (documentoIsFR || documentoIsFA)) {
                         if (possivel_quantidade()) {
                             if (estado_critico()) {
-                                JOptionPane.showMessageDialog(null, "O produto: " + produto.getDesignacao() + " precisa de ser actualizado no stock", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+                                util.ui.Mensagem.showMessageDialog(null, "O produto: " + produto.getDesignacao() + " precisa de ser actualizado no stock", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
                             }
                             adicionar_produto(mes);
                         } else {
-                            JOptionPane.showMessageDialog(null, "O produto: " + produto.getDesignacao() + " não pode ser vendido pra esta quantidade", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                            util.ui.Mensagem.showMessageDialog(null, "O produto: " + produto.getDesignacao() + " não pode ser vendido pra esta quantidade", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
                         }
                     } else {
                         adicionar_produto(mes);
                     }
                 } else {
-                    JOptionPane.showMessageDialog(null, "Impossivel adicionar o produto porque já foi expirado.", "Aviso", JOptionPane.WARNING_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Impossivel adicionar o produto porque já foi expirado.", "Aviso", JOptionPane.WARNING_MESSAGE);
                 }
             } else {
-                JOptionPane.showMessageDialog(null, "Por Favor Digite a Quantidade");
+                util.ui.Mensagem.showMessageDialog(null, "Por Favor Digite a Quantidade");
             }
 
         } catch (SQLException ex) {
@@ -3315,7 +4733,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         } catch (Exception ex) {
             ex.printStackTrace();
             Logger.getLogger(FormVendaResponsivaVisaoTop.class.getName()).log(Level.SEVERE, null, ex);
-            JOptionPane.showMessageDialog(null, "Não existe produto com este código de barra.", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Não existe produto com este código de barra.", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
         }
 
     }
@@ -3331,11 +4749,11 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                     if (possivel_quantidade()) {
 
                         if (estado_critico()) {
-                            JOptionPane.showMessageDialog(null, "O produto: " + produto.getDesignacao() + " precisa de ser actualizado no stock", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+                            util.ui.Mensagem.showMessageDialog(null, "O produto: " + produto.getDesignacao() + " precisa de ser actualizado no stock", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
                         }
                         adicionar_produto(mes);
                     } else {
-                        JOptionPane.showMessageDialog(null, "O produto: " + produto.getDesignacao() + " nao pode ser vendido pra esta quantidade", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                        util.ui.Mensagem.showMessageDialog(null, "O produto: " + produto.getDesignacao() + " nao pode ser vendido pra esta quantidade", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
                     }
 
                 } else {
@@ -3343,7 +4761,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                 }
 
             } else {
-                JOptionPane.showMessageDialog(null, "Por Favor Digite a Quantidade");
+                util.ui.Mensagem.showMessageDialog(null, "Por Favor Digite a Quantidade");
             }
 
         } catch (SQLException ex) {
@@ -3373,15 +4791,15 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             descricao_produto = "Pgt. Ref. de " + descricao_produto + " de #" + mes;
         }
 
-        // Evitar produto duplicado
-        if (exist_produto_tabela_formulario(descricao_produto)) {
-            JOptionPane.showMessageDialog(null, "O produto já consta na tabela.");
+        // Evitar produto duplicado (excepto ao converter consultas de mesa)
+        if (!statusConversao && exist_produto_tabela_formulario(descricao_produto)) {
+            util.ui.Mensagem.showMessageDialog(null, "O produto já consta na tabela.");
             return;
         }
 
         // Quantidade inválida
         if (validar_zero()) {
-            JOptionPane.showMessageDialog(null, "Atenção\nA quantidade a sair não pode ser igual a zero!");
+            util.ui.Mensagem.showMessageDialog(null, "Atenção\nA quantidade a sair não pode ser igual a zero!");
             return;
         }
 
@@ -3495,6 +4913,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         // --------------------------
         setTotalRetencao();
         setTotalPagar();
+        setTotalPagarGeral();
         calculaTotalIVA();
         valor_por_extenco();
 
@@ -3536,14 +4955,14 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 //        // Não permitir duplicados
 //        if ( exist_produto_tabela_formulario( descricao_produto ) )
 //        {
-//            JOptionPane.showMessageDialog( null, "O produto já consta na tabela." );
+//            util.ui.Mensagem.showMessageDialog( null, "O produto já consta na tabela." );
 //            return;
 //        }
 //
 //        // Quantidade inválida
 //        if ( validar_zero() )
 //        {
-//            JOptionPane.showMessageDialog( null, "Atenção\nA quantidade a sair não pode ser igual a zero!" );
+//            util.ui.Mensagem.showMessageDialog( null, "Atenção\nA quantidade a sair não pode ser igual a zero!" );
 //            return;
 //        }
 //
@@ -3793,12 +5212,12 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 //            }
 //            else
 //            {
-//                JOptionPane.showMessageDialog( null, "Atenção\nA quantidade a sair não pode ser igual a zero!" );
+//                util.ui.Mensagem.showMessageDialog( null, "Atenção\nA quantidade a sair não pode ser igual a zero!" );
 //            }
 //        }
 //        else
 //        {
-//            JOptionPane.showMessageDialog( null, "O produto já consta na tabela." );
+//            util.ui.Mensagem.showMessageDialog( null, "O produto já consta na tabela." );
 //        }
 //
 //        // Atualização de totais
@@ -3901,7 +5320,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                 txtQuatindade.requestFocus();
 
             } else {
-                JOptionPane.showMessageDialog(null, "Nao existe produto/servico relacionado com esta referencia");
+                util.ui.Mensagem.showMessageDialog(null, "Nao existe produto/servico relacionado com esta referencia");
             }
 
         } catch (Exception e) {
@@ -3914,7 +5333,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
     public static void adicionar_preco_quantidade_anitgo() {
         try {
             if (txtQuatindade.getText().isEmpty()) {
-                JOptionPane.showMessageDialog(null, "Não informou a quantidade, por favor informe a quantidade!");
+                util.ui.Mensagem.showMessageDialog(null, "Não informou a quantidade, por favor informe a quantidade!");
             } else {
                 TbStock stockLocal = stocksController.getStockByIdProdutoAndIdArmazem(getCodigoProduto(), getCodigoArmazem());
                 if (stockLocal != (null)) {
@@ -3942,7 +5361,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
     public static void adicionar_preco_quantidade_anitgo(int codigo_produto) {
         try {
             if (txtQuatindade.getText().isEmpty()) {
-                JOptionPane.showMessageDialog(null, "Não informou a quantidade, por favor informe a quantidade!");
+                util.ui.Mensagem.showMessageDialog(null, "Não informou a quantidade, por favor informe a quantidade!");
             } else {
                 TbStock stockLocal = stocksController.getStockByIdProdutoAndIdArmazem(codigo_produto, getCodigoArmazem());
                 if (stockLocal != (null)) {
@@ -3976,23 +5395,23 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                     if (isStocavel(produtoLocal.getStocavel())) {
                         if (possivel_quantidade()) {
                             if (estado_critico()) {
-                                JOptionPane.showMessageDialog(null, "O produto: " + produtoLocal.getDesignacao() + " precisa de ser actualizado no stock", "DVML", JOptionPane.WARNING_MESSAGE);
+                                util.ui.Mensagem.showMessageDialog(null, "O produto: " + produtoLocal.getDesignacao() + " precisa de ser actualizado no stock", "DVML", JOptionPane.WARNING_MESSAGE);
                             }
                             adicionar_produto("");
 
                         } else {
-                            JOptionPane.showMessageDialog(null, "O produto: " + produtoLocal.getDesignacao() + " nao pode ser vendido pra esta quantidade", "DVML", JOptionPane.ERROR_MESSAGE);
+                            util.ui.Mensagem.showMessageDialog(null, "O produto: " + produtoLocal.getDesignacao() + " nao pode ser vendido pra esta quantidade", "DVML", JOptionPane.ERROR_MESSAGE);
                         }
 
                     } else {
                         adicionar_produto("");
                     }
                 } else {
-                    JOptionPane.showMessageDialog(null, "Produto não pode ser vendido porque foi expirado.", "Aviso", JOptionPane.WARNING_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Produto não pode ser vendido porque foi expirado.", "Aviso", JOptionPane.WARNING_MESSAGE);
                 }
 
             } else {
-                JOptionPane.showMessageDialog(null, "Por Favor Digite a Quantidade");
+                util.ui.Mensagem.showMessageDialog(null, "Por Favor Digite a Quantidade");
             }
 
         } catch (SQLException ex) {
@@ -4011,6 +5430,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         txtCodigoProduto.setText("");
         txtCodigoManual.setText("");
         txtTotalPagar.setText("0");
+        txtTotalPagarRetencao.setText("0");
         txtCodigoBarra.setText("");
         txtNomeConsumidorFinal.setText("");
         dc_data_vencimento.setCalendar(null);
@@ -4034,18 +5454,18 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
 //        if ( getValor_entregue() < CfMethods.parseMoedaFormatada( txtTotal_AOA_liquido.getText() ) && ( getIdDocumento() != DVML.DOC_FACTURA_PROFORMA_PP ) && ( getIdDocumento() != DVML.DOC_FACTURA_FT ) )
         if (false) {
-            JOptionPane.showMessageDialog(null, "O valor entregue tem quer ser maior ou igual ao Total a Pagar", "AVISO", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "O valor entregue tem quer ser maior ou igual ao Total a Pagar", "AVISO", JOptionPane.WARNING_MESSAGE);
 //            txtValorEntregue.requestFocus();
             return true;
         }
 
         if (cambio == null) {
-            JOptionPane.showMessageDialog(null, "Por favor seleccione a moeda", "AVISO", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Por favor seleccione a moeda", "AVISO", JOptionPane.WARNING_MESSAGE);
             return true;
         }
 
         if (cmbTipoDocumento == null) {
-            JOptionPane.showMessageDialog(null, "Por favor seleccione o Tipo de Documento", "AVISO", JOptionPane.WARNING_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Por favor seleccione o Tipo de Documento", "AVISO", JOptionPane.WARNING_MESSAGE);
             return true;
         }
 
@@ -4081,15 +5501,14 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
     }
 
-    public static void setTotalRetencao() {
-        try {
-            BigDecimal totalRetencao = getTotalRetencaoLiquido();
-            txtTotal_AOA_Retencao.setText(CfMethods.formatarComoMoeda(totalRetencao));
-        } catch (Exception e) {
-        }
-
-    }
-
+//    public static void setTotalRetencao() {
+//        try {
+//            BigDecimal totalRetencao = getTotalRetencaoLiquido();
+//            txtTotalPagarRetencao.setText(CfMethods.formatarComoMoeda(totalRetencao));
+//        } catch (Exception e) {
+//        }
+//
+//    }
 //    private static BigDecimal getTotalRetencaoLiquido()
 //    {
 //        DefaultTableModel modelo = (DefaultTableModel) table.getModel();
@@ -4190,29 +5609,124 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
     }
 
+//    public static void setTotalPagar() {
+//
+//        DefaultTableModel modelo = (DefaultTableModel) table.getModel();
+//        double total_liquido = 0;
+//
+//        for (int i = 0; i < modelo.getRowCount(); i++) {
+//            total_liquido += CfMethods.parseMoedaFormatada(String.valueOf(modelo.getValueAt(i, 10)));
+//        }
+//        
+//        
+//        txtTotalPagar.setText(CfMethods.formatarComoMoeda(total_liquido));
+//    }
+    
     public static void setTotalPagar() {
-//        BigDecimal total = getTotalAOALiquido();
-//        String valorFormatado = CfMethods.formatarComoMoeda( total );
-//        txtTotalPagar.setText( valorFormatado );
 
-        DefaultTableModel modelo = (DefaultTableModel) table.getModel();
-        double total_liquido = 0;
+    DefaultTableModel modelo = (DefaultTableModel) table.getModel();
 
-        for (int i = 0; i < modelo.getRowCount(); i++) {
-            total_liquido += CfMethods.parseMoedaFormatada(String.valueOf(modelo.getValueAt(i, 10)));
-        }
-        txtTotalPagar.setText(CfMethods.formatarComoMoeda(total_liquido));
+    double totalPagar = 0;
+    double totalRetencao = 0;
+
+    for (int i = 0; i < modelo.getRowCount(); i++) {
+
+        totalPagar += CfMethods.parseMoedaFormatada(
+                String.valueOf(modelo.getValueAt(i, 10)));
+
+        totalRetencao += CfMethods.parseMoedaFormatada(
+                String.valueOf(modelo.getValueAt(i, 8)));
     }
+
+    // Apenas aplica retenção para Factura-Recibo
+    if (getIdDocumento() == DOC_FACTURA_RECIBO_FR) {
+
+        totalPagar -= totalRetencao;
+
+//        txtTotalPagarRetencao.setText(
+//                CfMethods.formatarComoMoeda(totalRetencao));
+
+    } else {
+
+        txtTotalPagarRetencao.setText(
+                CfMethods.formatarComoMoeda(totalRetencao));
+
+    }
+
+    txtTotalPagar.setText(
+            CfMethods.formatarComoMoeda(totalPagar));
+}
+    
+    public static void setTotalPagar1() {
+
+    DefaultTableModel modelo = (DefaultTableModel) table.getModel();
+
+    double totalPagar = 0;
+    double totalRetencao = 0;
+
+    for (int i = 0; i < modelo.getRowCount(); i++) {
+
+        totalPagar += CfMethods.parseMoedaFormatada(
+                String.valueOf(modelo.getValueAt(i, 10)));
+
+        totalRetencao += CfMethods.parseMoedaFormatada(
+                String.valueOf(modelo.getValueAt(i, 8)));
+    }
+
+    double totalLiquido = totalPagar - totalRetencao;
+
+    txtTotalPagar.setText(
+            CfMethods.formatarComoMoeda(totalLiquido));
+
+    txtTotalPagarRetencao.setText(
+            CfMethods.formatarComoMoeda(totalRetencao));
+}
+
+    public static void setTotalRetencao() {
+        try {
+            DefaultTableModel modelo = (DefaultTableModel) table.getModel();
+            double total_retencao = 0;
+
+            for (int i = 0; i < modelo.getRowCount(); i++) {
+                total_retencao += CfMethods.parseMoedaFormatada(String.valueOf(modelo.getValueAt(i, 8)));
+            }
+            txtTotalPagarRetencao.setText(CfMethods.formatarComoMoeda(total_retencao));
+        } catch (Exception e) {
+        }
+
+    }
+
 
     public static String formatarComoMoeda(BigDecimal valor) {
         return valor.setScale(2, RoundingMode.CEILING).toString().replace(".", ",") + " Kz";
     }
 
-    private static void valor_por_extenco() {
+    private static void valor_por_extenco1() {
+        
         BigDecimal total = BigDecimal.valueOf(CfMethods.parseMoedaFormatada(txtTotalPagar.getText()));
-//        BigDecimal total = CfMethods.parseMoedaFormatadaBigDecimal( txtTotalPagar.getText() );
+
         lbValorPorExtenco.setText(MetodosUtil.valorPorExtensoBigDecima(total, getMoeda().getDesignacao()));
     }
+    
+    private static void valor_por_extenco() {
+
+    BigDecimal total = BigDecimal.valueOf(
+            CfMethods.parseMoedaFormatada(txtTotalPagar.getText()));
+
+    if (getIdDocumento() == DVML.DOC_FACTURA_PROFORMA_PP
+            || getIdDocumento() == DVML.DOC_FACTURA_FT) {
+
+        BigDecimal totalRetencao = BigDecimal.valueOf(
+                CfMethods.parseMoedaFormatada(txtTotalPagarRetencao.getText()));
+
+        total = total.subtract(totalRetencao);
+    }
+
+    lbValorPorExtenco.setText(
+            MetodosUtil.valorPorExtensoBigDecima(
+                    total,
+                    getMoeda().getDesignacao()));
+}
 
     private static void valor_por_extenco(Moeda moeda) {
         System.out.println("Valor XXXXXXX: " + CfMethods.parseMoedaFormatada(txtTotalPagar.getText()));
@@ -4318,7 +5832,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
         // Se encontrou produtos com erro
         if (produtosComErro.length() > 0) {
-            int opcao = JOptionPane.showConfirmDialog(
+            int opcao = util.ui.Mensagem.showConfirmDialog(
                     null,
                     "Atenção\nO(s) produto(s):\n" + produtosComErro
                     + ". Possuem preços Zero.\n\nDeves removê-lo(s) da lista!!!",
@@ -4618,7 +6132,14 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
     private void empresa() {
         TbDadosInstituicao dados = (TbDadosInstituicao) dadosInstituicaoController.findById(1);
 
-        jlEmpresa.setText("KITANDA 1.2                      " + dados.getNome());
+        jlEmpresa.setText("ESTABELECIMENTO: " + dados.getNome() + "                  NIF: " + dados.getNif());
+
+    }
+
+    private void empresa_sistema() {
+        TbDadosInstituicao dados = (TbDadosInstituicao) dadosInstituicaoController.findById(1);
+
+        jlEmpresa_sistema.setText("KITANDA " + util.DVML.VERSION_SOFTWARE);
 
     }
 
@@ -4652,7 +6173,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                     this.abreviacao = Abreviacao.FA;
 //                    ck_A4.setSelected( true );
                 } else if (ck_A7.isSelected() || ck_simplificada.isSelected() || ck_S_A6.isSelected()) {
-//                    JOptionPane.showMessageDialog( null, "Atenção, selecione outro formato pra venda a crédito!" );
+//                    util.ui.Mensagem.showMessageDialog( null, "Atenção, selecione outro formato pra venda a crédito!" );
                     ck_A4.setSelected(true);
                 } else {
                     this.abreviacao = Abreviacao.FT_A4_Duplicado;
@@ -4683,9 +6204,11 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         if (cmbCliente.getSelectedItem().equals("Consumidor Final")) {
 //            lbClienteConsumidorFinal.setVisible( true );
             txtNomeConsumidorFinal.setVisible(true);
+            lbNomeCliente.setVisible(true);
         } else {
 //            lbClienteConsumidorFinal.setVisible( false );
             txtNomeConsumidorFinal.setVisible(false);
+            lbNomeCliente.setVisible(false);
         }
 
     }
@@ -4700,7 +6223,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         boolean documentoIsCM = DVML.DOC_FACTURA_CONSULTA_MESA == getIdDocumento();
         System.err.println("documentoIsFA: " + documentoIsFA);
         System.err.println("documentoIsPP: " + documentoIsPP);
-        ck_A4.setSelected(!documentoIsFA && !documentoIsPP && !documentoIsGT);
+//        ck_A4.setSelected(!documentoIsFA && !documentoIsPP && !documentoIsGT);
         btnProcessar.setVisible(documentoIsPP || documentoIsFA || documentoIsGT || documentoIsCM);
         btnFormaPagamento.setVisible(!documentoIsFA && !documentoIsPP && !documentoIsGT && !documentoIsCM);
 //        btnSemFormaPagamento.setVisible( !documentoIsFA && !documentoIsPP && !documentoIsGT && !documentoIsCM );
@@ -4728,7 +6251,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         } catch (Exception ex) {
             ex.printStackTrace();
             Logger.getLogger(FormVendaResponsivaVisaoTop.class.getName()).log(Level.SEVERE, null, ex);
-            JOptionPane.showMessageDialog(null, "Não existe produto com este código de barra.", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Não existe produto com este código de barra.", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
         }
 
     }
@@ -4789,11 +6312,26 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
         String designacao = modelo.getValueAt(table.getSelectedRow(), 1).toString();
         if (designacao.contentEquals("#")) {
-            JOptionPane.showMessageDialog(null, "Não é permitido remover um  serviço ");
+            util.ui.Mensagem.showMessageDialog(null, "Não é permitido remover um  serviço ");
+        }
+
+        // uma multa tirada sozinha é um perdão: administrador + motivo
+        if (!comercial.mensalidade.MultasMensalidade.aoRemoverLinha(table, designacao)) {
+            return;
         }
 
         modelo.removeRow(table.getSelectedRow());
+        // a multa de um mês sai com o mês
+        String prefixoMulta = comercial.mensalidade.MultasMensalidade.prefixoDaMultaDoMes(designacao);
+        if (prefixoMulta != null) {
+            for (int i = modelo.getRowCount() - 1; i >= 0; i--) {
+                if (String.valueOf(modelo.getValueAt(i, 1)).startsWith(prefixoMulta)) {
+                    modelo.removeRow(i);
+                }
+            }
+        }
         setTotalPagar();
+        setTotalPagarGeral();
         setTotalRetencao();
         calculaTotalIVA();
         //txtDesconto.setText("0");
@@ -4838,11 +6376,11 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
             configuracaoMesComecoController = new ConfiguracaoMesComecoController(conexao.getConnectionAtiva());
 
-            boolean existeConfiguracaoDoCliente = configuracaoMesComecoController.existeConfiguracaoDoCliente(
+            boolean existeConfiguracaoDoCliente = comercial.mensalidade.Mensalidades.activo() && configuracaoMesComecoController.existeConfiguracaoDoCliente(
                     getIdCliente(), produtoLocal.getCodigo());
             if (existeConfiguracaoDoCliente) {
 
-                new MesesPagoClienteVisao(null,
+                new comercial.mensalidade.MesesMensalidadeDialog(null,
                         true,
                         getIdCliente(),
                         getCodigoProduto(), conexao).setVisible(true);
@@ -4857,7 +6395,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             Logger
                     .getLogger(FormVendaResponsivaVisaoTop.class
                             .getName()).log(Level.SEVERE, null, ex);
-            JOptionPane.showMessageDialog(null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
         }
 
     }
@@ -4904,7 +6442,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
     private boolean podeRemoverServico(DefaultTableModel model, int selectedRow) {
         if (selectedRow == -1) {
-            JOptionPane.showMessageDialog(null, "Selecione um serviço para remover!");
+            util.ui.Mensagem.showMessageDialog(null, "Selecione um serviço para remover!");
             return false;
         }
 
@@ -4945,7 +6483,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                 }
             }
             if (indexMesAtual == -1) {
-                JOptionPane.showMessageDialog(null, "Mês inválido: " + mesAtual);
+                util.ui.Mensagem.showMessageDialog(null, "Mês inválido: " + mesAtual);
                 return false;
             }
 
@@ -5008,7 +6546,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
             // se o mês do selectedRow não é o mês mais recente -> bloqueia
             if (indexMesAtual != maxIndexPresente) {
-                JOptionPane.showMessageDialog(null,
+                util.ui.Mensagem.showMessageDialog(null,
                         "Não pode remover " + meses[indexMesAtual]
                         + " antes de remover " + mesMaisRecentePresente + " (remova do último para o primeiro).");
                 return false;
@@ -5024,7 +6562,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                     }
                 }
                 if (selectedRow != maiorLinha) {
-                    JOptionPane.showMessageDialog(null,
+                    util.ui.Mensagem.showMessageDialog(null,
                             "Existem várias entradas para " + mesMaisRecentePresente
                             + ". Remova a linha mais abaixo (última ocorrência) primeiro.");
                     return false;
@@ -5035,7 +6573,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             return true;
 
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(null, "Erro ao verificar serviço: " + ex.getMessage());
+            util.ui.Mensagem.showMessageDialog(null, "Erro ao verificar serviço: " + ex.getMessage());
             return false;
         }
     }
@@ -5067,7 +6605,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 //        String codigoBarra = txtCodigoBarra.getText().trim();
 //
 //        if (codigoBarra.isEmpty()) {
-//            JOptionPane.showMessageDialog(null, 
+//            util.ui.Mensagem.showMessageDialog(null, 
 //                "Digite o código de barra!", 
 //                DVML.DVML_COMERCIAL, 
 //                JOptionPane.WARNING_MESSAGE
@@ -5079,7 +6617,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 //        TbProduto produto = produtosController.findByCodBarra(codigoBarra);
 //
 //        if (produto == null) {
-//            JOptionPane.showMessageDialog(
+//            util.ui.Mensagem.showMessageDialog(
 //                null,
 //                "Nenhum produto encontrado com o código de barra informado.",
 //                DVML.DVML_COMERCIAL,
@@ -5110,7 +6648,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 //                );
 //
 //        if (existeConfiguracaoDoCliente) {
-//            new MesesPagoClienteVisao(
+//            new comercial.mensalidade.MesesMensalidadeDialog(
 //                    this,
 //                    rootPaneCheckingEnabled,
 //                    getIdCliente(),
@@ -5123,7 +6661,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 //
 //    } catch (Exception ex) {
 //        Logger.getLogger(FormVendaResponsivaVisaoTop.class.getName()).log(Level.SEVERE, null, ex);
-//        JOptionPane.showMessageDialog(null,
+//        util.ui.Mensagem.showMessageDialog(null,
 //            "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(),
 //            DVML.DVML_COMERCIAL,
 //            JOptionPane.ERROR_MESSAGE
@@ -5138,7 +6676,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             String codigoBarra = txtCodigoBarra.getText().trim();
 
             if (codigoBarra.isEmpty()) {
-                JOptionPane.showMessageDialog(null,
+                util.ui.Mensagem.showMessageDialog(null,
                         "Digite o código de barra!",
                         DVML.DVML_COMERCIAL,
                         JOptionPane.WARNING_MESSAGE
@@ -5150,7 +6688,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             TbProduto produto = produtosController.findByCodBarra(codigoBarra);
 
             if (produto == null) {
-                JOptionPane.showMessageDialog(
+                util.ui.Mensagem.showMessageDialog(
                         null,
                         "Nenhum produto encontrado com o código de barra informado.",
                         DVML.DVML_COMERCIAL,
@@ -5171,10 +6709,10 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             // Verificação da configuração do cliente
             configuracaoMesComecoController = new ConfiguracaoMesComecoController(conexao.getConnectionAtiva());
             boolean existeConfiguracaoDoCliente
-                    = configuracaoMesComecoController.existeConfiguracaoDoCliente(getIdCliente(), produto.getCodigo());
+                    = comercial.mensalidade.Mensalidades.activo() && configuracaoMesComecoController.existeConfiguracaoDoCliente(getIdCliente(), produto.getCodigo());
 
             if (existeConfiguracaoDoCliente) {
-                new MesesPagoClienteVisao(this, rootPaneCheckingEnabled, getIdCliente(),
+                new comercial.mensalidade.MesesMensalidadeDialog(this, rootPaneCheckingEnabled, getIdCliente(),
                         produto.getCodigo(), conexao).setVisible(true);
             } else {
                 // --- ADICIONA PRODUTO NA TABELA ---
@@ -5189,7 +6727,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
         } catch (Exception ex) {
             Logger.getLogger(FormVendaResponsivaVisaoTop.class.getName()).log(Level.SEVERE, null, ex);
-            JOptionPane.showMessageDialog(null,
+            util.ui.Mensagem.showMessageDialog(null,
                     "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(),
                     DVML.DVML_COMERCIAL,
                     JOptionPane.ERROR_MESSAGE
@@ -5333,7 +6871,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             String codigoBarra = model.getValueAt(row, 0).toString().trim();
 
             if (codigoBarra.isEmpty()) {
-                JOptionPane.showMessageDialog(null,
+                util.ui.Mensagem.showMessageDialog(null,
                         "Digite o código de barra!",
                         DVML.DVML_COMERCIAL,
                         JOptionPane.WARNING_MESSAGE);
@@ -5344,7 +6882,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             TbProduto produto = produtosController.findByCodBarra(codigoBarra);
 
             if (produto == null) {
-                JOptionPane.showMessageDialog(null,
+                util.ui.Mensagem.showMessageDialog(null,
                         "Produto não encontrado!",
                         DVML.DVML_COMERCIAL,
                         JOptionPane.ERROR_MESSAGE);
@@ -5482,7 +7020,8 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
         String unidade = getUnidade_Produto();
 
-        BigDecimal qtd = new BigDecimal("1");
+        // Como na referência: usa a quantidade do campo Quantidade (1 se inválida)
+        BigDecimal qtd = quantidadeDoCampo();
         BigDecimal preco = BigDecimal.valueOf(getPreco(codigoProduto, qtd.doubleValue()));
         BigDecimal descontoPercent = BigDecimal.valueOf(getDescontoPercentagem());
         BigDecimal taxaIva = BigDecimal.valueOf(getTaxaImpostoIva(codigoProduto));
@@ -5668,7 +7207,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             String valorDigitado = model.getValueAt(row, 0).toString().trim();
 
             if (valorDigitado.isEmpty()) {
-                JOptionPane.showMessageDialog(null,
+                util.ui.Mensagem.showMessageDialog(null,
                         "Digite o código!",
                         DVML.DVML_COMERCIAL,
                         JOptionPane.WARNING_MESSAGE);
@@ -5688,6 +7227,9 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
                     // tenta buscar por ID interno
                     produto = (TbProduto) produtosController.findById(codigo);
+                    if (produto != null && "Desactivo".equals(produto.getStatus())) {
+                        produto = null; // artigo desactivado: não se vende
+                    }
                 } catch (Exception e) {
                 }
 
@@ -5705,7 +7247,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             // 2) Se mesmo assim não encontrou
             // -------------------------------
             if (produto == null) {
-                JOptionPane.showMessageDialog(null,
+                util.ui.Mensagem.showMessageDialog(null,
                         "Produto não encontrado!",
                         DVML.DVML_COMERCIAL,
                         JOptionPane.ERROR_MESSAGE);
@@ -5716,7 +7258,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                 return;
             }
 
-            if (possivel_quantidade(produto.getCodigo(), 1)) {
+            if (possivel_quantidade(produto.getCodigo(), quantidadeDoCampo().doubleValue())) {
                 adicionar_preco_quantidade_anitgo(produto.getCodigo());
 
                 // -------------------------------
@@ -5729,7 +7271,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
                 // focar próxima linha
             } else {
-                JOptionPane.showMessageDialog(null, "Quantidade inexistente no Stock.");
+                util.ui.Mensagem.showMessageDialog(null, "Quantidade inexistente no Stock.");
             }
 
 //            int last = model.getRowCount() - 1;
@@ -5870,17 +7412,49 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
     }
 
     private void actualizarPreco() {
-        String preco = table.getValueAt(table.getSelectedRow(), 3).toString();
-        int idProduto = Integer.parseInt(table.getValueAt(table.getSelectedRow(), 0).toString());
-        preco = preco.replaceAll("A", "").
-                replace("O", "").
-                replace(".", "").
-                replace(",", ".");
+        int linha = table.getSelectedRow();
+        if (linha < 0 || !linhaTemProduto(table.getModel(), linha)) {
+            return;
+        }
+        String preco = String.valueOf(table.getValueAt(linha, 3));
+        int idProduto = Integer.parseInt(table.getValueAt(linha, 0).toString());
+        // Aceita tanto "1.200,50 AOA" (formatado) como "1200.50" (BigDecimal)
+        double parseMoedaFormatada = CfMethods.parseMoedaFormatadaNovo(preco);
 
-        String precoUnitario = CfMethods.formatarComoMoeda(Double.parseDouble(preco));
-        table.setValueAt(precoUnitario, table.getSelectedRow(), 3);
+        if (parseMoedaFormatada <= 0) {
+            util.ui.Mensagem.showMessageDialog(null, "O preço tem de ser um valor maior do que zero.");
+            Double precoActual = getPrecoLinha(idProduto, linha);
+            table.setValueAt(CfMethods.formatarComoMoeda(precoActual == null ? 0d : precoActual), linha, 3);
+            return;
+        }
 
-        actualizarPrecoVendaManual(idProduto, CfMethods.parseMoedaFormatada(precoUnitario), precosController);
+        BigDecimal precoSemIva = BigDecimal.valueOf(parseMoedaFormatada).setScale(
+                DVML.CASAS_DECIMAIS_TAXA,
+                RoundingMode.HALF_UP);
+
+        // A célula do preço tem de ficar SEMPRE no formato de moeda (vírgula decimal):
+        // o CfMethods.parseMoedaFormatada (ponto = milhares) leria "701.75" como 70.175.
+        table.setValueAt(CfMethods.formatarComoMoeda(precoSemIva), linha, 3);
+
+        // só grava novo preço do produto se mudou (evita registos repetidos em tb_preco)
+        Double precoActual = getPrecoLinha(idProduto, linha);
+        if (precoActual != null && Math.abs(precoActual - precoSemIva.doubleValue()) < 0.005) {
+            return;
+        }
+
+        actualizarPrecoVendaManual(idProduto,
+                precoSemIva.doubleValue(),
+                precosController);
+    }
+
+    /** Preço do produto na BD para a quantidade da linha (null se não houver). */
+    private static Double getPrecoLinha(int idProduto, int linha) {
+        double qtd = 1d;
+        try {
+            qtd = Double.parseDouble(String.valueOf(table.getValueAt(linha, 4)));
+        } catch (Exception e) {
+        }
+        return getPreco(idProduto, qtd);
     }
 
     private static void actualizarPrecoVendaManual(int idProduto, Double precoVenda, PrecosController precosControllerLocal) {
@@ -6028,6 +7602,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                 actuazlizar_quantidade_tabela_formulario(String.valueOf(qtd), desconto);
                 setTotalRetencao();
                 setTotalPagar();
+                setTotalPagarGeral();
                 calculaTotalIVA();
                 valor_por_extenco();
             } else {
@@ -6041,7 +7616,14 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         double qtd = Double.parseDouble(quantidade);
         double retencao = 0;
 
-        double preco_venda = CfMethods.parseMoedaFormatada(String.valueOf(modelo.getValueAt(linha_actual, 3)));
+        int idProduto = Integer.parseInt(String.valueOf(modelo.getValueAt(linha_actual, 0)));
+
+        // Como na referência: o preço vem da BD para esta quantidade (retalho/grosso).
+        // Um preço editado na tabela já foi gravado como preço do produto (actualizarPreco).
+        Double precoBD = getPreco(idProduto, qtd);
+        double preco_venda = (precoBD != null && precoBD > 0)
+                ? precoBD
+                : CfMethods.parseMoedaFormatadaNovo(String.valueOf(modelo.getValueAt(linha_actual, 3)));
         double taxa = Double.parseDouble(String.valueOf(modelo.getValueAt(linha_actual, 6)));
 //        double ret = CfMethods.parseMoedaFormatada( String.valueOf( modelo.getValueAt( linha_actual, 7) ) );
         double ret = Double.parseDouble(String.valueOf(modelo.getValueAt(linha_actual, 7)));
@@ -6066,6 +7648,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
         String totalIlquidoString = CfMethods.formatarComoMoeda(totalIliquidoItem);
 
+        modelo.setValueAt(CfMethods.formatarComoMoeda(preco_venda), linha_actual, 3);
         modelo.setValueAt(qtd, linha_actual, 4);
         modelo.setValueAt(desconto, linha_actual, 5);
         modelo.setValueAt(total_retencao, linha_actual, 8);
@@ -6080,7 +7663,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
     private void resetValue(String msg, int columnValue) {
         System.out.println("Cheguei aqui...");
         table.setValueAt(1, linha_actual, columnValue);
-        JOptionPane.showMessageDialog(null, msg);
+        util.ui.Mensagem.showMessageDialog(null, msg);
         table.clearSelection();
 
     }
@@ -6100,7 +7683,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             Logger
                     .getLogger(VendaUsuarioVisao.class
                             .getName()).log(Level.SEVERE, null, ex);
-            JOptionPane.showMessageDialog(null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
         }
 
     }
@@ -6112,7 +7695,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             double valor_desconto_geral = (double) sp_desconto_financeiro.getValue();
 
             if (valor_desconto_geral > total_pagar) {
-                JOptionPane.showMessageDialog(null, "O desconto global não pode ser maior que o total à pagar.", "AVISO", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "O desconto global não pode ser maior que o total à pagar.", "AVISO", JOptionPane.WARNING_MESSAGE);
                 //reset desconto global
                 reset_desconto_global();
                 setTotalPagar();
@@ -6148,16 +7731,21 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                 if (!validarPrecos_tabela(table)) {
                     return; // Se houver erro, não abre forma de pagamento
                 }
+                if (!clientePedidosGinasioValido(true)) {
+                    return; // pedidos do ginásio nunca em nome do Consumidor Final
+                }
 
                 new FormaPagamentoVisao(this, rootPaneCheckingEnabled, null, DVML.VENDA_PONTUAL_TOP, BDConexao.getInstancia()).setVisible(true);
             } else {
-                JOptionPane.showMessageDialog(null, "Caro usuário, adicione itens na tabela");
+                util.ui.Mensagem.showMessageDialog(null, "Caro usuário, adicione itens na tabela");
             }
         }
 
         try {
 
-            table.getCellEditor().cancelCellEditing();
+            if (table.isEditing()) {
+                table.getCellEditor().cancelCellEditing();
+            }
         } catch (Exception e) {
         }
     }
@@ -6184,9 +7772,212 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             @Override
             public boolean isCellEditable(int row, int column) {
 //                return ( column == 3 ||  column == 4) ; // 3ª coluna editável
+                if (column == 1) {
+                    // descrição: só com "Alterar Descrição = Permitir"
+                    return permitirAlterarDescricao && descricaoEditavel(this, row);
+                }
+                if (column == 3) {
+                    // preço: só com "Alterar Preço = Permitir" e numa linha com produto
+                    return permitirAlterarPreco && linhaTemProduto(this, row);
+                }
+                if (column == 5) {
+                    // desconto comercial (%): só com "Alterar Desconto = Permitir"
+                    return permitirAlterarDesconto && linhaTemProduto(this, row);
+                }
+                if (column == 6) {
+                    // taxa de IVA: só com "Alterar IVA = Permitir" e numa linha com produto
+                    return permitirAlterarIva && linhaTemProduto(this, row);
+                }
                 return (column == 4); // 3ª coluna editável
             }
         });
+        // setModel recria as colunas: os editores têm de ser instalados depois
+        table.getColumnModel().getColumn(1).setCellEditor(criarEditorDescricao());
+        table.getColumnModel().getColumn(5).setCellEditor(criarEditorDesconto());
+        table.getColumnModel().getColumn(6).setCellEditor(criarEditorIva());
+        // ao clicar num botão (ex.: pagamento) a descrição em edição é confirmada, não perdida
+        table.putClientProperty("terminateEditOnFocusLost", Boolean.TRUE);
+    }
+
+    private static final int MAX_DESCRICAO_ITEM = 200;
+
+    private static DefaultCellEditor criarEditorDescricao() {
+        final JTextField campo = new JTextField();
+        return new DefaultCellEditor(campo) {
+            @Override
+            public boolean stopCellEditing() {
+                // "#" é reservado às mensalidades (ver getMes)
+                String texto = campo.getText().replace("#", "").trim();
+                if (texto.isEmpty()) {
+                    util.ui.Mensagem.showMessageDialog(null,
+                            "A descrição do produto/serviço não pode ficar vazia.",
+                            DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+                    return false;
+                }
+                if (texto.length() > MAX_DESCRICAO_ITEM) {
+                    texto = texto.substring(0, MAX_DESCRICAO_ITEM);
+                }
+                campo.setText(texto);
+                return super.stopCellEditing();
+            }
+        };
+    }
+
+    /**
+     * A descrição (coluna 1) pode ser alterada livremente pelo utilizador e é
+     * gravada em tb_item_venda.designacao_item, saindo assim na factura.
+     * Excepções: linhas sem produto e linhas de mensalidade (contêm "#"), cuja
+     * descrição é usada para identificar o mês pago.
+     */
+    /** Quantidade escrita no campo Quantidade; 1 se vazia, inválida ou <= 0. */
+    private static BigDecimal quantidadeDoCampo() {
+        try {
+            BigDecimal qtd = new BigDecimal(txtQuatindade.getText().trim().replace(",", "."));
+            return qtd.signum() > 0 ? qtd : BigDecimal.ONE;
+        } catch (Exception e) {
+            return BigDecimal.ONE;
+        }
+    }
+
+    private static boolean linhaTemProduto(javax.swing.table.TableModel model, int row) {
+        Object codigo = model.getValueAt(row, 0);
+        return codigo != null && !codigo.toString().trim().isEmpty();
+    }
+
+    /** Lê alterar_preco / alterar_iva / alterar_descricao de tb_dados_instituicao. */
+    private static void setPermissoesTabela(TbDadosInstituicao dados) {
+        permitirAlterarPreco = permitido(dados == null ? null : dados.getAlterarPreco());
+        permitirAlterarIva = permitido(dados == null ? null : dados.getAlterarIva());
+        permitirAlterarDescricao = permitido(dados == null ? null : dados.getAlterarDescricao());
+        permitirAlterarDesconto = permitido(dados == null ? null : dados.getAlterarDesconto());
+    }
+
+    private static boolean permitido(String valor) {
+        // como na referência: só "Bloquear" tranca; sem valor (NULL) permite
+        return !"Bloquear".equalsIgnoreCase(valor == null ? "" : valor.trim());
+    }
+
+    /**
+     * Editor do desconto comercial em % (coluna 5): número entre 0 e 100.
+     * Ao confirmar (Enter / sair da célula), o tablePropertyChange recalcula
+     * a linha (preço x quantidade, desconto e IVA) e os totais.
+     */
+    private static DefaultCellEditor criarEditorDesconto() {
+        final JTextField campo = new JTextField();
+        campo.setHorizontalAlignment(JTextField.RIGHT);
+        return new DefaultCellEditor(campo) {
+            private Double descontoValidado;
+
+            @Override
+            public Component getTableCellEditorComponent(JTable tabela, Object valor,
+                    boolean isSelected, int row, int column) {
+                descontoValidado = null;
+                Component c = super.getTableCellEditorComponent(tabela, valor, isSelected, row, column);
+                campo.selectAll();
+                return c;
+            }
+
+            @Override
+            public boolean stopCellEditing() {
+                String texto = campo.getText().replace("%", "").replace(",", ".").trim();
+                double desconto;
+                try {
+                    desconto = texto.isEmpty() ? 0 : Double.parseDouble(texto);
+                } catch (NumberFormatException e) {
+                    util.ui.Mensagem.showMessageDialog(null, "O desconto tem de ser um número (ex.: 10 para 10%).",
+                            DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+                    return false;
+                }
+                if (desconto < 0 || desconto > 100) {
+                    util.ui.Mensagem.showMessageDialog(null, "O desconto tem de estar entre 0% e 100%.",
+                            DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+                    return false;
+                }
+                descontoValidado = desconto;
+                return super.stopCellEditing();
+            }
+
+            @Override
+            public Object getCellEditorValue() {
+                return descontoValidado != null ? descontoValidado : super.getCellEditorValue();
+            }
+        };
+    }
+
+    /**
+     * Editor da taxa de IVA (coluna 6). Só aceita taxas registadas na tabela
+     * imposto; 0% exige que o produto tenha motivo de isenção configurado
+     * (obrigatório na factura/SAF-T). Ao confirmar, o tablePropertyChange
+     * recalcula a linha (preço x quantidade) e os totais.
+     */
+    private static DefaultCellEditor criarEditorIva() {
+        final JTextField campo = new JTextField();
+        campo.setHorizontalAlignment(JTextField.RIGHT);
+        return new DefaultCellEditor(campo) {
+            private int linhaEditada = -1;
+            private Double taxaValidada;
+
+            @Override
+            public Component getTableCellEditorComponent(JTable tabela, Object valor,
+                    boolean isSelected, int row, int column) {
+                linhaEditada = row;
+                taxaValidada = null;
+                Component c = super.getTableCellEditorComponent(tabela, valor, isSelected, row, column);
+                campo.selectAll();
+                return c;
+            }
+
+            @Override
+            public boolean stopCellEditing() {
+                double taxa;
+                try {
+                    taxa = Double.parseDouble(campo.getText().replace("%", "").replace(",", ".").trim());
+                } catch (NumberFormatException e) {
+                    util.ui.Mensagem.showMessageDialog(null, "A taxa de IVA tem de ser um número (ex.: 14).",
+                            DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+                    return false;
+                }
+
+                ImpostosController impostos = new ImpostosController(conexao);
+                if (taxa < 0 || taxa > 100 || impostos.getImpostoByTaxa(taxa) == null) {
+                    Vector<String> taxas = impostos.getVector();
+                    taxas.remove(0); // "--SELECIONE--"
+                    util.ui.Mensagem.showMessageDialog(null,
+                            "Taxa de IVA inválida: " + campo.getText()
+                            + "\nTaxas registadas: " + String.join("%, ", taxas) + "%",
+                            DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+                    return false;
+                }
+
+                if (taxa == 0 && linhaEditada >= 0) {
+                    int idProduto = Integer.parseInt(String.valueOf(table.getModel().getValueAt(linhaEditada, 0)));
+                    String motivo = getMotivoIsensao(idProduto);
+                    if (motivo == null || motivo.trim().isEmpty()) {
+                        util.ui.Mensagem.showMessageDialog(null,
+                                "Para usar IVA 0% o produto tem de ter um motivo de isenção configurado.",
+                                DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+                        return false;
+                    }
+                }
+
+                taxaValidada = taxa;
+                return super.stopCellEditing();
+            }
+
+            @Override
+            public Object getCellEditorValue() {
+                // grava como Double, tal como as linhas adicionadas pelo sistema
+                return taxaValidada != null ? taxaValidada : super.getCellEditorValue();
+            }
+        };
+    }
+
+    private static boolean descricaoEditavel(javax.swing.table.TableModel model, int row) {
+        if (!linhaTemProduto(model, row)) {
+            return false;
+        }
+        Object descricao = model.getValueAt(row, 1);
+        return descricao == null || !descricao.toString().contains("#");
     }
 
     private void configurarTabela(int coluna) {
@@ -6413,6 +8204,581 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             cmbSeries.addItem(s.getDesignacao());
         }
     }
+
+    private void procedimento_busca() {
+        String referencia = txtBuscaRef.getText().trim();
+
+        if (referencia.isEmpty()) {
+            util.ui.Mensagem.showMessageDialog(
+                    this,
+                    "Informe a referência da factura proforma.",
+                    "AVISO",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            txtBuscaRef.requestFocus();
+            return;
+        }
+
+        PreparedStatement psVenda = null;
+        PreparedStatement psItens = null;
+        ResultSet rsVenda = null;
+        ResultSet rsItens = null;
+
+        try {
+            //====================================================
+            // 1. BUSCAR CABEÇALHO DA PRÓ-FORMA
+            //====================================================
+            String sqlVenda
+                    = "SELECT "
+                    + "v.codigo, "
+                    + "v.cod_fact, "
+                    + "v.total_venda, "
+                    + "v.referencia, "
+                    + "v.nome_cliente, "
+                    + "v.dataVencimento, "
+                    + "v.codigo_cliente, "
+                    + "v.fk_documento, "
+                    + "v.idArmazemFK, "
+                    + "v.fk_cambio "
+                    + "FROM tb_venda v "
+                    + "WHERE v.cod_fact = ? "
+                    + "AND v.fk_documento = ?";
+
+            psVenda = conexao.getConnection().prepareStatement(sqlVenda);
+            psVenda.setString(1, referencia);
+            psVenda.setInt(2, DVML.DOC_FACTURA_PROFORMA_PP);
+
+            rsVenda = psVenda.executeQuery();
+
+            if (!rsVenda.next()) {
+                util.ui.Mensagem.showMessageDialog(
+                        this,
+                        "Factura proforma não encontrada.",
+                        "AVISO",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
+            int codigoVenda = rsVenda.getInt("codigo");
+
+            //====================================================
+            // 2. PREENCHER DADOS GERAIS
+            //====================================================
+            txtReferencia.setText(
+                    rsVenda.getString("referencia")
+            );
+
+            cmbCliente.setSelectedItem(
+                    rsVenda.getString("nome_cliente")
+            );
+
+            // Se tiver combobox de cliente
+            try {
+                TbCliente cliente
+                        = (TbCliente) clientesController.findById(
+                                rsVenda.getInt("codigo_cliente")
+                        );
+
+                if (cliente != null) {
+                    cmbCliente.setSelectedItem(
+                            cliente.getNome()
+                    );
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+
+            Date dataVencimento = rsVenda.getDate("dataVencimento");
+
+            if (dataVencimento != null) {
+                dc_data_vencimento.setDate(dataVencimento);
+            } else {
+                dc_data_vencimento.setDate(null);
+            }
+
+            //====================================================
+            // 3. LIMPAR TABELA
+            //====================================================
+            DefaultTableModel modelo
+                    = (DefaultTableModel) table.getModel();
+
+            modelo.setRowCount(0);
+
+            //====================================================
+            // 4. BUSCAR ITENS DA PRÓ-FORMA
+            //====================================================
+            String sqlItens
+                    = "SELECT "
+                    + "i.codigo, "
+                    + "i.quantidade, "
+                    + "i.desconto, "
+                    + "i.valor_iva, "
+                    + "i.valor_retencao, "
+                    + "i.total, "
+                    + "i.designacao_item, "
+                    + "p.codigo AS codigo_produto, "
+                    + "u.abreviacao AS unidade, "
+                    + "pr.preco_venda "
+                    + "FROM tb_item_venda i "
+                    + "INNER JOIN tb_produto p "
+                    + "ON p.codigo = i.codigo_produto "
+                    + "INNER JOIN unidade u "
+                    + "ON u.pk_unidade = p.cod_unidade "
+                    + "INNER JOIN tb_preco pr "
+                    + "ON pr.pk_preco = i.fk_preco "
+                    + "WHERE i.codigo_venda = ? "
+                    + "ORDER BY i.codigo";
+
+            psItens = conexao.getConnection().prepareStatement(sqlItens);
+            psItens.setInt(1, codigoVenda);
+
+            rsItens = psItens.executeQuery();
+
+            while (rsItens.next()) {
+
+                BigDecimal preco = rsItens.getBigDecimal("preco_venda");
+
+                double quantidade = rsItens.getDouble("quantidade");
+                double desconto = rsItens.getDouble("desconto");
+                double valorRetencao = rsItens.getDouble("valor_retencao");
+
+                BigDecimal qtd = BigDecimal.valueOf(quantidade);
+
+                BigDecimal totalIliquido = preco.multiply(qtd);
+
+                double totalRetencao = MetodosUtil.getValorComRetencao(
+                        quantidade,
+                        valorRetencao,
+                        preco.doubleValue(),
+                        desconto
+                );
+
+                modelo.addRow(new Object[]{
+                    rsItens.getInt("codigo_produto"), // 0
+                    rsItens.getString("designacao_item"), // 1
+                    rsItens.getString("unidade"), // 2
+
+                    CfMethods.formatarComoMoeda(preco), // 3
+
+                    quantidade, // 4
+                    desconto, // 5
+                    rsItens.getDouble("valor_iva"), // 6
+                    valorRetencao, // 7
+
+                    CfMethods.formatarComoMoeda(
+                    totalRetencao
+                    ), // 8
+
+                    CfMethods.formatarComoMoeda(
+                    totalIliquido
+                    ), // 9
+
+                    CfMethods.formatarComoMoeda(
+                    rsItens.getBigDecimal("total")
+                    ) // 10
+                });
+            }
+
+//            while (rsItens.next()) {
+//                BigDecimal preco
+//                        = rsItens.getBigDecimal("preco_venda");
+//
+//                BigDecimal qtd
+//                        = BigDecimal.valueOf(
+//                                rsItens.getDouble("quantidade")
+//                        );
+//
+//                BigDecimal totalIliquido
+//                        = preco.multiply(qtd);
+//
+//                double valorRetencao
+//                        = rsItens.getDouble("valor_retencao");
+//                
+//                double totalRetencao = 0;
+//
+//                modelo.addRow(new Object[]{
+//                    rsItens.getInt("codigo_produto"), // 0
+//                    rsItens.getString("designacao_item"), // 1
+//                    rsItens.getString("unidade"), // 2
+//
+//                    CfMethods.formatarComoMoeda(preco), // 3
+//
+//                    rsItens.getDouble("quantidade"), // 4
+//                    rsItens.getDouble("desconto"), // 5
+//                    rsItens.getDouble("valor_iva"), // 6
+//                    valorRetencao, // 7
+//
+//                    CfMethods.formatarComoMoeda(
+//                    totalRetencao
+//                    ), // 8
+//
+//                    CfMethods.formatarComoMoeda(
+//                    totalIliquido
+//                    ), // 9
+//
+//                    CfMethods.formatarComoMoeda(
+//                    rsItens.getBigDecimal("total")
+//                    ) // 10
+//                });
+//            }
+            //====================================================
+            // 6. TOTAIS
+            //====================================================
+            txtTotalPagar.setText(
+                    CfMethods.formatarComoMoeda(
+                            rsVenda.getBigDecimal("total_venda")
+                    )
+            );
+
+            setTotalRetencao();
+            calculaTotalIVA();
+            setTotalPagar();
+            setTotalPagarGeral();
+            valor_por_extenco();
+
+            util.ui.Mensagem.showMessageDialog(
+                    this,
+                    "factura proforma carregada com sucesso."
+            );
+        } catch (Exception e) {
+            e.printStackTrace();
+
+            util.ui.Mensagem.showMessageDialog(
+                    this,
+                    "Erro ao carregar factura proforma:\n"
+                    + e.getMessage(),
+                    "ERRO",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        } finally {
+            try {
+                if (rsItens != null) {
+                    rsItens.close();
+                }
+
+                if (psItens != null) {
+                    psItens.close();
+                }
+
+                if (rsVenda != null) {
+                    rsVenda.close();
+                }
+
+                if (psVenda != null) {
+                    psVenda.close();
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    private void procedimento_busca0() {
+        String refDoc = txtBuscaRef.getText().trim();
+
+        if (refDoc.isEmpty()) {
+            util.ui.Mensagem.showMessageDialog(
+                    this,
+                    "Por favor insira a referência da factura proforma.",
+                    "AVISO",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            txtBuscaRef.requestFocus();
+            return;
+        }
+
+        try {
+            // Buscar pró-forma
+            proforma_global = vendasController.findByCodFactAndDoc(
+                    refDoc,
+                    DVML.DOC_FACTURA_PROFORMA_PP
+            );
+
+            if (proforma_global == null) {
+
+                util.ui.Mensagem.showMessageDialog(
+                        this,
+                        "Não existe factura proforma com esta referência.",
+                        "AVISO",
+                        JOptionPane.WARNING_MESSAGE
+                );
+
+                txtBuscaRef.requestFocus();
+                return;
+            }
+
+            //====================================================
+            // DADOS GERAIS
+            //====================================================
+//            cmbTipoDocumento.setSelectedItem(
+//                    proforma_global.getFkDocumento().getDesignacao()
+//            );
+//
+//            cmbArmazem.setSelectedItem(
+//                    proforma_global.getIdArmazemFK().getDesignacao()
+//            );
+//            cmbMoeda.setSelectedItem(
+//                    proforma_global.getFkCambio()
+//                            .getFkMoeda()
+//                            .getDesignacao()
+//            );
+//            cmbCliente.setSelectedItem(
+//                    proforma_global.getCodigoCliente().getNome()
+//            );
+//
+//            cmbCliente.setSelectedItem(
+//                    proforma_global.getNomeCliente()
+//            );
+//
+//            txtReferencia.setText(
+//                    proforma_global.getReferencia()
+//            );
+            //====================================================
+            // LIMPAR TABELA
+            //====================================================
+            DefaultTableModel modelo
+                    = (DefaultTableModel) table.getModel();
+
+            modelo.setRowCount(0);
+
+            //====================================================
+            // ITENS
+            //====================================================
+            List<TbItemVenda> linhas
+                    = proforma_global.getTbItemVendaList();
+
+            for (TbItemVenda item : linhas) {
+                BigDecimal preco
+                        = item.getFkPreco().getPrecoVenda();
+
+                BigDecimal qtd
+                        = BigDecimal.valueOf(
+                                item.getQuantidade()
+                        );
+
+                BigDecimal totalIliquido
+                        = preco.multiply(qtd);
+
+                BigDecimal retencao
+                        = BigDecimal.valueOf(
+                                MetodosUtil.getValorComRetencao(
+                                        item.getQuantidade(),
+                                        item.getValorRetencao(),
+                                        preco.doubleValue(),
+                                        item.getDesconto()
+                                )
+                        );
+
+                modelo.addRow(new Object[]{
+                    item.getCodigoProduto().getCodigo(), // 0
+                    item.getDesignacaoItem(), // 1
+                    item.getCodigoProduto()
+                    .getCodUnidade()
+                    .getDescricao(), // 2
+
+                    CfMethods.formatarComoMoeda(preco), // 3
+
+                    item.getQuantidade(), // 4
+                    item.getDesconto(), // 5
+                    item.getValorIva(), // 6
+                    item.getValorRetencao(), // 7
+
+                    CfMethods.formatarComoMoeda(retencao), // 8
+
+                    CfMethods.formatarComoMoeda(
+                    totalIliquido
+                    ), // 9
+
+                    CfMethods.formatarComoMoeda(
+                    item.getTotal()
+                    ) // 10
+                });
+            }
+
+            //====================================================
+            // LINHA VAZIA FINAL
+            //====================================================
+            modelo.addRow(new Object[]{
+                "", "", "", "", "", "", "", "", "", "", ""
+            });
+
+            //====================================================
+            // TOTAIS
+            //====================================================
+            txtTotalPagar.setText(
+                    CfMethods.formatarComoMoeda(
+                            proforma_global.getTotalVenda()
+                    )
+            );
+
+//        sp_valor_entregue.setValue(
+//                proforma_global.getTotalVenda()
+//        );
+            setTotalRetencao();
+            calculaTotalIVA();
+            setTotalPagar();
+            valor_por_extenco();
+
+            lbValorPorExtenco.setText(
+                    "São: "
+                    + MetodosUtil.valorPorExtenso(
+                            CfMethods.parseMoedaFormatada(
+                                    txtTotalPagar.getText()
+                            ),
+                            getMoeda().getDesignacao()
+                    )
+            );
+
+            util.ui.Mensagem.showMessageDialog(
+                    this,
+                    "Pró-forma carregada com sucesso."
+            );
+
+        } catch (Exception e) {
+            util.ui.Mensagem.showMessageDialog(
+                    this,
+                    "Erro ao carregar pró-forma:\n" + e.getMessage(),
+                    "ERRO",
+                    JOptionPane.ERROR_MESSAGE
+            );
+
+            e.printStackTrace();
+        }
+    }
+
+    private void procedimento_busca1() {
+        /**
+         * @1. inserir a referência;
+         * @1.1 Se o campo estiver vazio emitir a mensagem: "por favor insira a
+         * refrência da pró-forma"
+         * @2. buscar a venda relacionada com esta referência desde que o
+         * documento seja do tipo pro-forma;
+         * @2.1 Senão existe emitir uma mensagem: "Não existe pró-forma com esta
+         * referência"
+         * @3. percorrer e preencher os campos do formulário;
+         * @4. setar o total
+         * @5. setar cliente
+         */
+
+        //@1. Inserir a referência
+        String ref_doc = txtBuscaRef.getText().toUpperCase();
+        if (!ref_doc.equals("")) {
+            //@2. buscar a venda relacionada com esta referência desde que o documento seja do tipo pro-forma;
+            proforma_global = vendaDao.findByCodFact(ref_doc, DVML.DOC_FACTURA_PROFORMA_PP);
+            if (proforma_global != null) {
+
+                /*@3. percorrer e preencher os campos do formulário;*/
+                //3.1 preeenche o tipo documento
+                cmbTipoDocumento.setSelectedItem(proforma_global.getFkDocumento().getDesignacao());
+
+                //3.2 preenche o armazém
+                cmbArmazem.setSelectedItem(proforma_global.getIdArmazemFK().getDesignacao());
+
+                //3.3 preenche a moeda
+                cmbMoeda.setSelectedItem(proforma_global.getFkCambio().getFkMoeda().getDesignacao());
+
+                //@5.setar o cliente
+//                txtClienteNome.setText( proforma_global.getNomeCliente() );
+                cmbCliente.setSelectedItem(proforma_global.getCodigoCliente().getNome());
+
+                //3.4 preencher a tabela com os itens
+                List<TbItemVenda> linhas = proforma_global.getTbItemVendaList();
+                DefaultTableModel modelo = (DefaultTableModel) table.getModel();
+                //3.4.1 limpa a tabela
+                modelo.setRowCount(0);
+                for (TbItemVenda object : linhas) {
+                    modelo.addRow(new Object[]{
+                        object.getCodigoProduto().getCodigo(),
+                        object.getCodigoProduto().getDesignacao(),
+                        CfMethods.formatarComoMoeda(object.getFkPreco().getPrecoVenda()),
+                        object.getQuantidade(),
+                        object.getDesconto(),
+                        object.getValorIva(),
+                        CfMethods.formatarComoMoeda(
+                        object.getFkPreco().getPrecoVenda().doubleValue()
+                        * object.getQuantidade()
+                        - object.getDesconto()),
+                        CfMethods.formatarComoMoeda(object.getTotal())
+
+                    });
+                }
+
+            } else {
+                proforma_global = null;
+                util.ui.Mensagem.showMessageDialog(null, "Não existe pró-forma com esta referência", "AVISO", JOptionPane.WARNING_MESSAGE);
+            }
+
+        } else {
+            proforma_global = null;
+            util.ui.Mensagem.showMessageDialog(null, "por favor insira a refrência da pró-forma", "AVISO", JOptionPane.WARNING_MESSAGE);
+        }
+
+    }
+
+    private void configurarTxtBuscaRefMaiusculo() {
+
+        ((AbstractDocument) txtBuscaRef.getDocument()).setDocumentFilter(
+                new DocumentFilter() {
+
+            @Override
+            public void insertString(FilterBypass fb,
+                    int offset,
+                    String string,
+                    AttributeSet attr)
+                    throws BadLocationException {
+
+                if (string != null) {
+                    string = string.toUpperCase();
+                }
+
+                super.insertString(fb, offset, string, attr);
+            }
+
+            @Override
+            public void replace(FilterBypass fb,
+                    int offset,
+                    int length,
+                    String text,
+                    AttributeSet attrs)
+                    throws BadLocationException {
+
+                if (text != null) {
+                    text = text.toUpperCase();
+                }
+
+                super.replace(fb, offset, length, text, attrs);
+            }
+        });
+    }
+    
+    private static void setTotalPagarGeral() {
+
+    BigDecimal totalPagar = BigDecimal.valueOf(
+            CfMethods.parseMoedaFormatada(txtTotalPagar.getText()));
+
+    BigDecimal totalRetencao = BigDecimal.valueOf(
+            CfMethods.parseMoedaFormatada(txtTotalPagarRetencao.getText()));
+
+    BigDecimal totalGeral;
+
+    if (getIdDocumento() == DVML.DOC_FACTURA_PROFORMA_PP
+            || getIdDocumento() == DOC_FACTURA_FT) {
+
+        totalGeral = totalPagar.subtract(totalRetencao);
+
+    } else if (getIdDocumento() == DOC_FACTURA_RECIBO_FR) {
+
+        totalGeral = totalPagar;
+
+    } else {
+
+        totalGeral = totalPagar;
+    }
+
+    txtTotalPagarGeral.setText(
+            CfMethods.formatarComoMoeda(totalGeral));
+}
 
     private static TableColumIdUtil getObjectsColumnsIds() {
         TableColumIdUtil tableColumIdUtil = new TableColumIdUtil();

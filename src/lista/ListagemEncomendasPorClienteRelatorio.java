@@ -53,15 +53,15 @@ public class ListagemEncomendasPorClienteRelatorio {
 
                 jasperViewer.setVisible(true);
             } else {
-                JOptionPane.showMessageDialog(null, "Nao Existe nehuma encomenda deste cliente!...");
+                util.ui.Mensagem.showMessageDialog(null, "Nao Existe nehuma encomenda deste cliente!...");
             }
         } catch (JRException jex) {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR AS ENCOMENDAS!...");
+            util.ui.Mensagem.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR AS ENCOMENDAS!...");
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "ERRO AO TENTAR AS ENCOMENDAS!...");
+            util.ui.Mensagem.showMessageDialog(null, "ERRO AO TENTAR AS ENCOMENDAS!...");
         }
     }
  

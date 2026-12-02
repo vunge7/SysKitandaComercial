@@ -85,7 +85,7 @@ public class StoksController implements EntidadeFactory
     public List<TbStock> listarTodos()
     {
 
-        String FIND_ALL = "SELECT * FROM tb_stock ORDER BY codigo ASC";
+        String FIND_ALL = "SELECT s.* FROM tb_stock s JOIN tb_produto p ON p.codigo = s.cod_produto_codigo WHERE p.status <> 'Desactivo' ORDER BY s.codigo ASC";
         ResultSet result = conexao.executeQuery( FIND_ALL );
         List<TbStock> lista_stock = new ArrayList<>();
         TbStock stock;
@@ -244,7 +244,7 @@ public class StoksController implements EntidadeFactory
     {
 
 //        String FIND__BY_CODIGO = "SELECT * FROM tb_stock s WHERE s.cod_produto_codigo = " + idProduto + " AND s.cod_armazem = " + idArmazem;s.cod_armazem = " + idArmazem + " AND
-        String FIND__BY_CODIGO = " SELECT p.* FROM tb_stock s INNER JOIN tb_produto p ON p.codigo = s.cod_produto_codigo WHERE p.cod_Tipo_Produto = " + idTipoProduto + " AND s.cod_armazem = " + idArmazem;
+        String FIND__BY_CODIGO = " SELECT p.* FROM tb_stock s INNER JOIN tb_produto p ON p.codigo = s.cod_produto_codigo WHERE p.status <> 'Desactivo' AND p.cod_Tipo_Produto = " + idTipoProduto + " AND s.cod_armazem = " + idArmazem;
         ResultSet result = conexao.executeQuery( FIND__BY_CODIGO );
 //        TbStock stock = null;
         List<TbProduto> lista_stock = new ArrayList<>();
@@ -629,7 +629,7 @@ public class StoksController implements EntidadeFactory
                 + "FROM tb_produto p "
                 + "INNER JOIN tb_tipo_produto tp ON tp.codigo = p.cod_Tipo_Produto "
                 + "INNER JOIN familia f ON f.pk_familia = tp.fk_familia "
-                + " WHERE p.fk_grupo = 3 AND f.pk_familia " + codicao + " "
+                + " WHERE p.fk_grupo = 3 AND p.status <> 'Desactivo' AND f.pk_familia " + codicao + " "
                 //  + "AND p.codigo BETWEEN 1 AND 30  "
                 + "GROUP BY p.codigo "
                 + "ORDER BY p.designacao ";
@@ -745,7 +745,7 @@ public class StoksController implements EntidadeFactory
                 + "FROM tb_produto p "
                 + "INNER JOIN tb_tipo_produto tp ON tp.codigo = p.cod_Tipo_Produto "
                 + "INNER JOIN familia f ON f.pk_familia = tp.fk_familia "
-                + " WHERE p.fk_grupo = 2 AND f.pk_familia " + codicao + " "
+                + " WHERE p.fk_grupo = 2 AND p.status <> 'Desactivo' AND f.pk_familia " + codicao + " "
                 //  + "AND p.codigo BETWEEN 1 AND 30  "
                 + "GROUP BY p.codigo "
                 + "ORDER BY p.designacao ";
@@ -832,7 +832,7 @@ public class StoksController implements EntidadeFactory
     public List<TbStock> findStockByDesignacaoProduto( int idArmazem, String designacao )
     {
 
-        String FIND_ALL = "SELECT s.* FROM tb_stock s INNER JOIN tb_produto p ON p.codigo = s.cod_produto_codigo WHERE s.cod_armazem = " + idArmazem + " AND p.designacao LIKE '%" + designacao + "%' ";
+        String FIND_ALL = "SELECT s.* FROM tb_stock s INNER JOIN tb_produto p ON p.codigo = s.cod_produto_codigo WHERE s.cod_armazem = " + idArmazem + " AND p.status <> 'Desactivo' AND p.designacao LIKE '%" + designacao + "%' ";
         ResultSet result = conexao.executeQuery( FIND_ALL );
         System.out.println( "Query " + FIND_ALL );
         List<TbStock> lista_stock = new ArrayList<>();
@@ -872,7 +872,7 @@ public class StoksController implements EntidadeFactory
     {
 
 //        String FIND__BY_CODIGO = "SELECT * FROM tb_stock s WHERE s.cod_produto_codigo = " + idProduto + " AND s.cod_armazem = " + idArmazem;s.cod_armazem = " + idArmazem + " AND
-        String FIND__BY_CODIGO = " SELECT p.* FROM tb_stock s INNER JOIN tb_produto p ON p.codigo = s.cod_produto_codigo WHERE p.cod_Tipo_Produto = " + idTipoProduto + " AND s.cod_armazem = " + idArmazem;
+        String FIND__BY_CODIGO = " SELECT p.* FROM tb_stock s INNER JOIN tb_produto p ON p.codigo = s.cod_produto_codigo WHERE p.status <> 'Desactivo' AND p.cod_Tipo_Produto = " + idTipoProduto + " AND s.cod_armazem = " + idArmazem;
         ResultSet result = conexao.executeQuery( FIND__BY_CODIGO );
 //        TbStock stock = null;
         List<TbProduto> lista_stock = new ArrayList<>();
@@ -924,7 +924,8 @@ public class StoksController implements EntidadeFactory
                 + " INNER JOIN tb_produto p ON p.codigo = s.cod_produto_codigo "
                 + " WHERE p.cod_Tipo_Produto = " + idTipoProduto
                 + " AND s.cod_armazem = " + idArmazem
-                + " AND p.fk_grupo = " + idGrupo;
+                + " AND p.fk_grupo = " + idGrupo
+                + " AND p.status <> 'Desactivo'";
         ResultSet result = conexao.executeQuery( FIND__BY_CODIGO );
 //        TbStock stock = null;
         List<TbProduto> lista_stock = new ArrayList<>();
@@ -975,7 +976,7 @@ public class StoksController implements EntidadeFactory
 //        String FIND_ALL = "SELECT s.* FROM tb_stock s INNER JOIN tb_produto p ON p.codigo = s.cod_produto_codigo WHERE s.cod_armazem = " + idArmazem  + " AND p.designacao LIKE '%" + designacao+ "%' ";
         String FIND__BY_CODIGO = "SELECT s.* FROM tb_stock s "
                 + " INNER JOIN tb_produto p ON p.codigo = s.cod_produto_codigo "
-                + " WHERE p.codBarra = '" + codBarra + "' AND s.cod_armazem = " + idArmazem;
+                + " WHERE p.status <> 'Desactivo' AND p.codBarra = '" + codBarra + "' AND s.cod_armazem = " + idArmazem;
         ResultSet result = conexao.executeQuery( FIND__BY_CODIGO );
         TbStock stock = null;
         try
@@ -1016,7 +1017,7 @@ public class StoksController implements EntidadeFactory
 //        String FIND_ALL = "SELECT s.* FROM tb_stock s INNER JOIN tb_produto p ON p.codigo = s.cod_produto_codigo WHERE s.cod_armazem = " + idArmazem  + " AND p.designacao LIKE '%" + designacao+ "%' ";
         String FIND__BY_CODIGO = "SELECT s.* FROM tb_stock s "
                 + " INNER JOIN tb_produto p ON p.codigo = s.cod_produto_codigo "
-                + " WHERE p.codigo_manual = '" + codManueal + "' AND s.cod_armazem = " + idArmazem;
+                + " WHERE p.status <> 'Desactivo' AND p.codigo_manual = '" + codManueal + "' AND s.cod_armazem = " + idArmazem;
         ResultSet result = conexao.executeQuery( FIND__BY_CODIGO );
         TbStock stock = null;
         try
@@ -1063,6 +1064,72 @@ public class StoksController implements EntidadeFactory
                 + " WHERE cod_produto_codigo = " + cod + " AND  cod_armazem = " + idArmazem;
         return conexao.executeUpdate( sql );
 
+    }
+
+    /** Novo registo de stock na ligação da transacção da compra. */
+    public boolean salvarStock( Object object, Connection conn )
+    {
+        TbStock stock = ( TbStock ) object;
+        String sql = "INSERT INTO tb_stock ("
+                + "cod_produto_codigo, quantidade_existente, status, preco_venda, "
+                + "quant_critica, quant_baixa, quantidade_antiga, cod_armazem, "
+                + "preco_venda_grosso, dataEntrada, qtd_grosso, preco_venda_fabrica"
+                + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        try ( PreparedStatement ps = conn.prepareStatement( sql ) )
+        {
+            ps.setInt( 1, stock.getCodProdutoCodigo().getCodigo() );
+            ps.setDouble( 2, stock.getQuantidadeExistente() );
+            ps.setString( 3, stock.getStatus() );
+            ps.setBigDecimal( 4, stock.getPrecoVenda() );
+            ps.setInt( 5, stock.getQuantCritica() );
+            ps.setInt( 6, stock.getQuantBaixa() );
+            ps.setDouble( 7, stock.getQuantidadeAntiga() );
+            ps.setInt( 8, stock.getCodArmazem().getCodigo() );
+            ps.setBigDecimal( 9, stock.getPrecoVendaGrosso() != null ? stock.getPrecoVendaGrosso() : BigDecimal.ZERO );
+            java.sql.Timestamp ts = new java.sql.Timestamp( stock.getDataEntrada() != null
+                    ? stock.getDataEntrada().getTime() : System.currentTimeMillis() );
+            ts.setNanos( 0 );
+            ps.setTimestamp( 10, ts );
+            ps.setDouble( 11, stock.getQtdGrosso() );
+            ps.setBigDecimal( 12, stock.getPrecoVendaFabrica() != null ? stock.getPrecoVendaFabrica() : BigDecimal.ZERO );
+            return ps.executeUpdate() > 0;
+        }
+        catch ( Exception e )
+        {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    /** Entrada de quantidade com a data da entrada (compra). */
+    public boolean adicionar_quantidades( int cod, double quantidade, double qtdCritica,
+            double qtdBaixa, java.util.Date dataEntrada, int idArmazem )
+    {
+        double qtdUpdate = getQuantidadeProduto( cod, idArmazem ) + quantidade;
+        String sql = "UPDATE tb_stock SET quantidade_existente = ?, quant_critica = ?, dataEntrada = ?, quant_baixa = ? "
+                + "WHERE cod_produto_codigo = ? AND cod_armazem = ?";
+        try ( PreparedStatement ps = conexao.getConnectionAtiva().prepareStatement( sql ) )
+        {
+            ps.setDouble( 1, qtdUpdate );
+            ps.setDouble( 2, qtdCritica );
+            if ( dataEntrada != null )
+            {
+                ps.setTimestamp( 3, new java.sql.Timestamp( dataEntrada.getTime() ) );
+            }
+            else
+            {
+                ps.setNull( 3, java.sql.Types.TIMESTAMP );
+            }
+            ps.setDouble( 4, qtdBaixa );
+            ps.setInt( 5, cod );
+            ps.setInt( 6, idArmazem );
+            return ps.executeUpdate() > 0;
+        }
+        catch ( Exception e )
+        {
+            e.printStackTrace();
+            return false;
+        }
     }
 
     public boolean adicionar_quantidades( int cod, double quantidade, int idArmazem )
@@ -1178,7 +1245,7 @@ public class StoksController implements EntidadeFactory
                 + "    FROM tb_preco "
                 + "    WHERE fk_produto = p.codigo AND qtd_baixo = 0 "
                 + ") "
-                + "WHERE p.fk_grupo <> 3 AND f.pk_familia " + condicao + " "
+                + "WHERE p.fk_grupo <> 3 AND p.status <> 'Desactivo' AND f.pk_familia " + condicao + " "
                 + "ORDER BY p.designacao";
 
         try ( PreparedStatement ps = conexaoTemp.getConnection().prepareStatement( sql ) )
@@ -1489,6 +1556,44 @@ public class StoksController implements EntidadeFactory
             // restaura autoCommit
             conn.setAutoCommit( autoCommit );
         }
+    }
+    
+     public TbStock getStockByIdProdutoAndIdArmazem2( int idProduto, int idArmazem )
+    {
+
+        String FIND__BY_CODIGO = "SELECT * FROM tb_stock s WHERE s.cod_produto_codigo = " + idProduto + " AND s.cod_armazem = " + idArmazem;
+        ResultSet result = conexao.executeQuery( FIND__BY_CODIGO );
+        TbStock stock = null;
+        try
+        {
+
+            if ( result.next() )
+            {
+                stock = new TbStock();
+                stock.setCodigo( result.getInt( "codigo" ) );
+                stock.setCodProdutoCodigo( new TbProduto( result.getInt( "cod_produto_codigo" ) ) );
+//                stock.setDataEntrada( result.getDate("data_entrada" ) );
+                stock.setQuantidadeExistente( result.getDouble( "quantidade_existente" ) );
+                stock.setStatus( result.getString( "status" ) );
+                stock.setPrecoVenda( result.getBigDecimal( "preco_venda" ) );
+                stock.setQuantCritica( result.getInt( "quant_critica" ) );
+                stock.setQuantBaixa( result.getInt( "quant_baixa" ) );
+                stock.setQuantidadeAntiga( result.getDouble( "quantidade_antiga" ) );
+                stock.setCodArmazem( new TbArmazem( result.getInt( "cod_armazem" ) ) );
+                stock.setPrecoVendaGrosso( result.getBigDecimal( "preco_venda_grosso" ) );
+                stock.setQtdGrosso( result.getDouble( "qtd_grosso" ) );
+
+                stock.setPrecoVendaFabrica( result.getBigDecimal( "preco_venda_fabrica" ) );
+
+            }
+
+        }
+        catch ( SQLException e )
+        {
+            e.printStackTrace();
+        }
+        return stock;
+
     }
 
 }

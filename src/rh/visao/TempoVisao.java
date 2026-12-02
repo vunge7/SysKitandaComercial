@@ -474,19 +474,19 @@ public class TempoVisao extends javax.swing.JFrame {
                         salvar_tempo();
                         limpar();
                         busca_tempo();
-                        JOptionPane.showMessageDialog(null, "Tempo Efectuado Com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+                        util.ui.Mensagem.showMessageDialog(null, "Tempo Efectuado Com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
                     } catch (Exception e) {
-                        JOptionPane.showMessageDialog(null, "Falha ao Registrar o Subsidio do Professor", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                        util.ui.Mensagem.showMessageDialog(null, "Falha ao Registrar o Subsidio do Professor", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
                     }
 
             } else {
-                JOptionPane.showMessageDialog(null, "Já Esta Definido a quantia de Tempo para esse Professor!...", DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Já Esta Definido a quantia de Tempo para esse Professor!...", DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
             }
             
               
           }else {
             
-                JOptionPane.showMessageDialog( null, 
+                util.ui.Mensagem.showMessageDialog( null, 
                                                       "Pf. Digite a quantia!",
                                                       DVML_COMERCIAL,
                                                       JOptionPane.WARNING_MESSAGE);               
@@ -505,9 +505,9 @@ public class TempoVisao extends javax.swing.JFrame {
                 try {
                     alterar_tempo();
                     busca_tempo();
-                    JOptionPane.showMessageDialog(null, "Tempo Alterado com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Tempo Alterado com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
                 } catch (Exception e) {
-                    JOptionPane.showMessageDialog(null, "Falha ao Alterar o Tempo do Professor", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Falha ao Alterar o Tempo do Professor", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
                 }
 
        }
@@ -516,15 +516,15 @@ public class TempoVisao extends javax.swing.JFrame {
 
     private void procedimento_elimniar()
     {                  
-            if( JOptionPane.YES_OPTION == JOptionPane.showConfirmDialog(null, "Tens a Plena Certeza que Pretendes Eliminar Tempo ?  ") ) 
+            if( JOptionPane.YES_OPTION == util.ui.Mensagem.showConfirmDialog(null, "Tens a Plena Certeza que Pretendes Eliminar Tempo ?  ") ) 
             {                        
                 try {
                     eliminar_tempo();
                     busca_tempo();
                     limpar();
-                    JOptionPane.showMessageDialog(null, "Registro Eliminado com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Registro Eliminado com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
                 } catch (Exception e) {
-                    JOptionPane.showMessageDialog(null, "Falha ao Eliminar o Tempo", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Falha ao Eliminar o Tempo", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
                 }
 
            }

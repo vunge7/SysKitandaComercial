@@ -348,12 +348,12 @@ public class MapaCompletoVisao extends javax.swing.JFrame
     {
         if ( dcDataComeco.getCalendar() == null )
         {
-            JOptionPane.showMessageDialog( null, "Caro usuário seleccione a data de começo.", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Caro usuário seleccione a data de começo.", "Aviso", JOptionPane.WARNING_MESSAGE );
             return false;
         }
         else if ( dcDataTermino.getCalendar() == null )
         {
-            JOptionPane.showMessageDialog( null, "Caro usuário seleccione a data de termino.", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Caro usuário seleccione a data de termino.", "Aviso", JOptionPane.WARNING_MESSAGE );
             return false;
         }
 

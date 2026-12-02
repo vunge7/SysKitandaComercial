@@ -86,6 +86,115 @@ public class EntradaProdutoVisao extends javax.swing.JFrame
     private static ArmazensController armazensController;
     // private OperacaoSistemaUtil osu =  new OperacaoSistemaUtil();
 
+    // =====================================================================
+    // LAYOUT WEB (padrão dos formulários do SysKitandaHotel, responsivo)
+    // Artigo (códigos, categoria, produto e quantidades), tabela dos artigos
+    // a dar entrada e barra de acções. Componentes e eventos são os mesmos.
+    // =====================================================================
+    private void montarLayoutWeb()
+    {
+        lbCodigoProduto.setText( "Código interno" );
+        lbCategoria2.setText( "Código de barras" );
+        lbCategoria3.setText( "Código manual" );
+        lbCategoria.setText( "Categoria" );
+        lbProduto.setText( "Produto" );
+        lbQuantidadeExistente.setText( "Existente" );
+        lbQuantidadeEntrar.setText( "Qtd a entrar *" );
+        for ( javax.swing.JLabel l : new javax.swing.JLabel[]
+        {
+            lbCodigoProduto, lbCategoria2, lbCategoria3, lbCategoria, lbProduto, lbQuantidadeExistente, lbQuantidadeEntrar
+        } )
+        {
+            l.setHorizontalAlignment( javax.swing.SwingConstants.LEFT );
+        }
+        util.ui.FormularioWeb.campoTexto( txtCodigoProduto, txtCodigoBarra, txtCodigoManual, txtQuatidadeExistente, txtQuatindade );
+        util.ui.FormularioWeb.combo( cmbArmazem, cmbSubFamilia, cmbProduto );
+        for ( javax.swing.JTextField t : new javax.swing.JTextField[]
+        {
+            txtQuatidadeExistente, txtQuatindade
+        } )
+        {
+            t.setFont( util.ui.EstiloUI.FONTE_NEGRITO.deriveFont( 14f ) );
+            t.setHorizontalAlignment( javax.swing.JTextField.CENTER );
+        }
+        txtCodigoProduto.setToolTipText( "Código interno do artigo; Enter procura-o" );
+        txtCodigoBarra.setToolTipText( "Código de barras; Enter procura o artigo" );
+
+        jButton4.setText( "" );
+        btn_adicionar.setText( "Adicionar" );
+        util.ui.ComponentesWeb.botao( btn_adicionar, util.ui.ComponentesWeb.Variante.SUCESSO, null,
+                "Lançar o artigo com a quantidade indicada" );
+        btn_remover.setText( "Remover" );
+        util.ui.ComponentesWeb.botao( btn_remover, util.ui.ComponentesWeb.Variante.AVISO, null,
+                "Remover a linha seleccionada na tabela" );
+        javax.swing.JPanel botoes = util.ui.ComponentesWeb.transparente( new java.awt.FlowLayout( java.awt.FlowLayout.RIGHT, 8, 0 ) );
+        botoes.add( btn_adicionar );
+        botoes.add( btn_remover );
+
+        util.ui.ComponentesWeb.Cartao artigo = util.ui.FormularioWeb.cartao( "Artigo", util.ui.ComponentesWeb.VERDE,
+                util.ui.FormularioWeb.pilha( 8,
+                        util.ui.FormularioWeb.grelha( 180, 3,
+                                util.ui.ComponentesWeb.campo( lbCodigoProduto,
+                                        util.ui.FormularioWeb.comBotao( txtCodigoProduto, jButton4, "Pesquisar o artigo pelo nome (F1)" ) ),
+                                util.ui.ComponentesWeb.campo( lbCategoria2, txtCodigoBarra ),
+                                util.ui.ComponentesWeb.campo( lbCategoria3, txtCodigoManual ) ),
+                        util.ui.FormularioWeb.grelha( 160, 4,
+                                util.ui.ComponentesWeb.campo( lbCategoria, cmbSubFamilia ),
+                                util.ui.ComponentesWeb.campo( lbProduto, cmbProduto ),
+                                util.ui.ComponentesWeb.campo( lbQuantidadeExistente, txtQuatidadeExistente ),
+                                util.ui.ComponentesWeb.campo( lbQuantidadeEntrar, txtQuatindade ) ),
+                        botoes ) );
+
+        util.ui.EstiloUI.estilizarTabela( table, true );
+        table.setRowHeight( 30 );
+        jScrollPane1.setBorder( new javax.swing.border.LineBorder( util.ui.ComponentesWeb.LINHA, 1, true ) );
+        jScrollPane1.getViewport().setBackground( java.awt.Color.WHITE );
+        jScrollPane1.setPreferredSize( new java.awt.Dimension( 600, 240 ) );
+        jScrollPane1.setMinimumSize( new java.awt.Dimension( 300, 140 ) );
+        util.ui.ComponentesWeb.Cartao itens = util.ui.FormularioWeb.cartao( "Artigos a dar entrada", util.ui.ComponentesWeb.AZUL_VIVO, jScrollPane1 );
+        itens.adicionarAccao( etiquetaLinhasWeb( table ) );
+
+        lbFornecedor.setFont( util.ui.EstiloUI.FONTE_NEGRITO.deriveFont( 13f ) );
+        lbFornecedor.setForeground( java.awt.Color.WHITE );
+        lbArmazem.setText( "Armazém" );
+        cmbArmazem.setPreferredSize( new java.awt.Dimension( 200, 30 ) );
+        javax.swing.JPanel direita = util.ui.ComponentesWeb.transparente( new util.ui.EstiloUI.WrapLayout( java.awt.FlowLayout.RIGHT, 12, 0 ) );
+        direita.add( lbFornecedor );
+        direita.add( util.ui.FormularioWeb.campoCabecalho( lbArmazem, cmbArmazem ) );
+
+        btn_salvar.setText( "Efectuar entrada" );
+        util.ui.FormularioWeb.botaoSalvar( btn_salvar, "Gravar a entrada dos artigos no stock" );
+        btnCancelar.setText( "Sair" );
+        util.ui.FormularioWeb.botaoSair( btnCancelar, "Fechar esta janela" );
+
+        util.ui.FormularioWeb.montar( this,
+                util.ui.FormularioWeb.cabecalho( "Entrada de Produtos", "Entrada de artigos no stock do armazém", direita ),
+                util.ui.FormularioWeb.pilha( 10, artigo, itens ),
+                util.ui.FormularioWeb.barraAccoes( util.ui.FormularioWeb.dica( "F1 pesquisa o artigo  ·  Enter nos códigos procura" ),
+                        btn_salvar, btnCancelar ),
+                "Kitanda  ·  Entrada de Produtos" );
+        util.ui.FormularioWeb.ajustar( this, 1100, 740, 800, 540 );
+    }
+
+    /** Etiqueta com o número de linhas da tabela (acompanha a troca de modelo). */
+    private static util.ui.ComponentesWeb.Etiqueta etiquetaLinhasWeb( final javax.swing.JTable t )
+    {
+        final util.ui.ComponentesWeb.Etiqueta e = new util.ui.ComponentesWeb.Etiqueta( "0 linhas", util.ui.ComponentesWeb.AZUL_VIVO );
+        final Runnable contar = () ->
+        {
+            int n = t.getRowCount();
+            e.setText( n + ( n == 1 ? " linha" : " linhas" ) );
+        };
+        t.getModel().addTableModelListener( ev -> contar.run() );
+        t.addPropertyChangeListener( "model", ev ->
+        {
+            t.getModel().addTableModelListener( x -> contar.run() );
+            contar.run();
+        } );
+        contar.run();
+        return e;
+    }
+
     public EntradaProdutoVisao( java.awt.Frame parent, boolean modal, int idUser, String cod_barra, BDConexao conexao ) throws SQLException
     {
 
@@ -114,6 +223,8 @@ public class EntradaProdutoVisao extends javax.swing.JFrame
         txtQuatidadeExistente.setText( String.valueOf( conexao.getQtdExistenteStock( getCodigoProduto(), getIdArmazem() ) ) );
         MetodosUtil.FUNCAO_F1( this, modal, getCodigoArmazem(), DVML.JANELA_ENTRADA );
         MetodosUtil.setArmazemByCampoConfigArmazem( cmbArmazem, conexao, idUser );
+        // aspecto dos formulários do SysKitandaHotel, sobre o initComponents
+        util.ui.LayoutSeguro.aplicar( this, "Entrada de produtos", this::montarLayoutWeb );
     }
 
     public EntradaProdutoVisao( java.awt.Frame parent, boolean modal, int idUser, String codigo, BDConexao conexao, String armazem, int chamada )
@@ -156,6 +267,8 @@ public class EntradaProdutoVisao extends javax.swing.JFrame
         MetodosUtil.FUNCAO_F1( this, modal, getCodigoArmazem(), DVML.JANELA_ENTRADA );
         MetodosUtil.setArmazemByCampoConfigArmazem( cmbArmazem, conexao, idUser );
 
+        // aspecto dos formulários do SysKitandaHotel, sobre o initComponents
+        util.ui.LayoutSeguro.aplicar( this, "Entrada de produtos", this::montarLayoutWeb );
     }
 
     public void confiLabel()
@@ -638,7 +751,7 @@ public class EntradaProdutoVisao extends javax.swing.JFrame
         catch ( Exception ex )
         {
             //Logger.getLogger(VendaUsuarioVisao.class.getName()).log(Level.SEVERE, null, ex);
-            JOptionPane.showMessageDialog( null, "Possivelmente não selecionaste \n nenhuma linha ou não existe dados na tabela", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Possivelmente não selecionaste \n nenhuma linha ou não existe dados na tabela", "AVISO", JOptionPane.WARNING_MESSAGE );
         }
 
 
@@ -891,7 +1004,7 @@ public class EntradaProdutoVisao extends javax.swing.JFrame
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "O Produto selecionado  nao se encontra no  " + cmbArmazem.getSelectedItem().toString() + " convém cadastrar", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "O Produto selecionado  nao se encontra no  " + cmbArmazem.getSelectedItem().toString() + " convém cadastrar", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -957,7 +1070,7 @@ public class EntradaProdutoVisao extends javax.swing.JFrame
                         //stockDao.repor_qtd(qtd, stockDao.get_stock_by_id_produto_and_id_armazem(codigo, id_armazem_local));
                         actualizar_quantidade( codigo, qtd, id_armazem_local );
 
-                    }//else JOptionPane.showMessageDialog(null, "Possivelmente este produto não esta cadastrado neste armazém", "AVISO", JOptionPane.WARNING_MESSAGE);
+                    }//else util.ui.Mensagem.showMessageDialog(null, "Possivelmente este produto não esta cadastrado neste armazém", "AVISO", JOptionPane.WARNING_MESSAGE);
 
                 }
                 catch ( Exception ex )
@@ -970,14 +1083,14 @@ public class EntradaProdutoVisao extends javax.swing.JFrame
         else
         {
             certeza = false;
-            JOptionPane.showMessageDialog( null, "Impossivel dar entrada porque a tabela esta vazia!\nConvém dar entrada de produtos", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Impossivel dar entrada porque a tabela esta vazia!\nConvém dar entrada de produtos", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
         }
 
         if ( certeza )
         {
             remover_all_item_carrinho();
             procedimento_actualizar_quantidade();
-            JOptionPane.showMessageDialog( null, "Entrada efectuada com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Entrada efectuada com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
         }
 
     }
@@ -1137,7 +1250,7 @@ public class EntradaProdutoVisao extends javax.swing.JFrame
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "O Produto selecionado ainda nao se encontra no stock \n convém dar a entrada!...", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "O Produto selecionado ainda nao se encontra no stock \n convém dar a entrada!...", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -1218,7 +1331,7 @@ public class EntradaProdutoVisao extends javax.swing.JFrame
         {
             ex.printStackTrace();
             Logger.getLogger(EntradaProdutoVisao.class.getName() ).log( Level.SEVERE, null, ex );
-            JOptionPane.showMessageDialog( null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -1247,7 +1360,7 @@ public class EntradaProdutoVisao extends javax.swing.JFrame
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Não existe produto relacionado a esta referência" );
+                util.ui.Mensagem.showMessageDialog( null, "Não existe produto relacionado a esta referência" );
             }
 
         }
@@ -1357,7 +1470,7 @@ public class EntradaProdutoVisao extends javax.swing.JFrame
                 if ( sucessoItens )
                 {
                     DocumentosController.commit( conexaoTransaction );
-                    JOptionPane.showMessageDialog( null, "Entrada efectuada com sucesso!.." );
+                    util.ui.Mensagem.showMessageDialog( null, "Entrada efectuada com sucesso!.." );
                     new ListaEntradaProdutos( last_entrada, conexaoTransaction );
                     return true;
                 }
@@ -1379,7 +1492,7 @@ public class EntradaProdutoVisao extends javax.swing.JFrame
         catch ( Exception e )
         {
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Falha ao Processar a Entrada", "FALHA", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao Processar a Entrada", "FALHA", JOptionPane.ERROR_MESSAGE );
             DocumentosController.rollback( conexaoTransaction );
             return false;
         }
@@ -1395,7 +1508,7 @@ public class EntradaProdutoVisao extends javax.swing.JFrame
 
         if ( MetodosUtil.tabela_vazia( table ) )
         {
-            JOptionPane.showMessageDialog( null, "Adiciona itens na tabela caro usuário", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Adiciona itens na tabela caro usuário", "AVISO", JOptionPane.WARNING_MESSAGE );
             return false;
         }
 
@@ -1444,7 +1557,7 @@ public class EntradaProdutoVisao extends javax.swing.JFrame
             catch ( Exception e )
             {
                 e.printStackTrace();
-                JOptionPane.showMessageDialog( null, "Falha ao registrar a entrada", "Falha", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar a entrada", "Falha", JOptionPane.ERROR_MESSAGE );
                 return false; // rollback será feito no método pai
             }
         }

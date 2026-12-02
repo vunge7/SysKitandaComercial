@@ -97,6 +97,10 @@ public class DVML {
     public final static String DESALOJAR = "Des.";
     public final static String SEXO_MASCULINO = "Masculino";
     public final static String SEXO_FEMENINO = "Feminino";
+    public static String ESTADO_INVALIDO = "I";
+    /** tb_venda.estado: pendente (sem requestID = por comunicar à AGT). */
+    public static final String ESTADO_PENDENTE = "P";
+    public static final String ESTADO_VALIDO = "V";
     public static final int ID_CONSUMIDOR_FINAL = 1;
     public static String _CLIENTE_CONSUMIDOR_FINAL = "Consumidor Final";
     public static String _FORNECEDOR_DIFERENCIADO = "Diferenciado";
@@ -109,6 +113,8 @@ public class DVML {
     public static String FORMA_PAGAMENTO_CASH = "Cash";
     public static String FORMA_PAGAMENTO_CARTAO = "Cartão";
     public final static String ENVIAR_TICKET = "Enviar Ticket";
+    /** O mesmo que ENVIAR_TICKET (talão da cozinha), com o nome usado na gestão de mesas. */
+    public final static String ENVIAR_COZINHA = ENVIAR_TICKET;
     public final static String ENVIAR_SALA = "Enviar Sala";
     public final static String NAO_ENVIAR_TICKET = "Nao Enviar Ticket";
     public static int SOLTEIRO = 1;
@@ -137,6 +143,9 @@ public class DVML {
     public static int DEZEMBRO = 12;
     public static Integer MESA_BALCAO = 16;
     public static Integer LUGAR_BALCAO = 1;
+    // facturas penduradas (vendas suspensas): mesa e lugar reservados
+    public static Integer MESA_PENDENTE = 41;
+    public static Integer LUGAR_PENDENTE = 11;
     public static Integer COD_TIPO_USUARIO_ADMINISTRADOR = 1;
     public static Integer COD_TIPO_USUARIO_SUB_ADMINISTRADOR = 2;
     public static String CLIENTE_SINGULAR = "Singular";
@@ -241,7 +250,7 @@ public class DVML {
     public static String CAMINHO_REPORT = "relatorios/";
     public static String NAME_SOFTWARE = "Kitanda";
     public static String NAME_COMPANY = "DVML-COMERCIAL, LDA";
-    public static String VERSION_SOFTWARE = "1.1";
+    public static String VERSION_SOFTWARE = "1.3.1.2";
     public final static String CAMINHO_SAFT = "../FICHEIRO_SAFT/";
     public final static String CAMINHO_BK = "../BD_BACKUP/";
     public final static String FICHEIRO_SAFT = "SAFT_FACTURACAO.xml";
@@ -279,7 +288,9 @@ public class DVML {
     public static int JANELA_VENDA_EXPRESSO = 15;
     public static int JANELA_RECOLHA = 11;
     public static int JANELA_FICHA_TECNICA = 14;
+    public static int JANELA_REFERENCIAS = 19;
     public static final int CASAS_DECIMAIS = 2;
+    public static final int CASAS_DECIMAIS_TAXA = 7;
     public static final int DOC_FACTURA_RECIBO_FR = 1;
     public static final int DOC_FACTURA_FT = 2;
     public static final int DOC_FACTURA_PROFORMA_PP = 3;
@@ -362,6 +373,7 @@ public class DVML {
         ND,
         NC,
         RC,
+        RG,
         GT,
         SO,
         NE,
@@ -808,7 +820,7 @@ public class DVML {
     }
 
     public static int getConfirmacaoDialog(String message) {
-        return JOptionPane.showConfirmDialog(null, message, "Aviso", JOptionPane.YES_OPTION);
+        return util.ui.Mensagem.showConfirmDialog(null, message, "Aviso", JOptionPane.YES_OPTION);
     }
 
     public static void main(String[] args) {
@@ -852,7 +864,7 @@ public class DVML {
 //        MetodosUtil.getDias();
         System.out.println("Dias Úteis de Trabalho: " + MetodosUtil.getDiasUteis(MetodosUtil.stringToDate("09/07/2020"), MetodosUtil.stringToDate("10/07/2020"), 1));
 
-        JOptionPane.showMessageDialog(null, "Apenas para fim de teste.");
+        util.ui.Mensagem.showMessageDialog(null, "Apenas para fim de teste.");
 
     }
 
@@ -1044,7 +1056,7 @@ public class DVML {
         } catch (Exception e) {
             System.err.println("STATUS: falha ao actualizar a factura");
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE);
 
             DocumentosController.rollback(conexaoTransaction);
 

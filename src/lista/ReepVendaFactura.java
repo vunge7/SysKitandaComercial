@@ -78,15 +78,15 @@ public class ReepVendaFactura {
                 jasperViewer.setVisible(true);
                 
             } else {
-                JOptionPane.showMessageDialog(null, "Não Exite factura com este código!...");
+                util.ui.Mensagem.showMessageDialog(null, "Não Exite factura com este código!...");
             }
         } catch (JRException jex) {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR A FACTURA!...");
+            util.ui.Mensagem.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR A FACTURA!...");
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "ERRO AO EFECTUAR A FACTURA!...");
+            util.ui.Mensagem.showMessageDialog(null, "ERRO AO EFECTUAR A FACTURA!...");
         }
     }
     

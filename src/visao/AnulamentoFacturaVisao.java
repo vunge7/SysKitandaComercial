@@ -375,7 +375,7 @@ public class AnulamentoFacturaVisao extends javax.swing.JDialog
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Factura não eliminada", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Factura não eliminada", "AVISO", JOptionPane.WARNING_MESSAGE );
         }
 
 
@@ -469,7 +469,7 @@ public class AnulamentoFacturaVisao extends javax.swing.JDialog
             txtTotalVenda.setBackground( backGround );
             txtTotalVenda.setForeground( foreGround );
             txtTotalVenda.setCaretColor( caretColor );
-            JOptionPane.showMessageDialog( null, "Pf. Preêncha o campo Nome: " );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. Preêncha o campo Nome: " );
             return true;
         }
 
@@ -497,12 +497,12 @@ public class AnulamentoFacturaVisao extends javax.swing.JDialog
         if ( new PagamentoVendaCreditoController().salvar( pagamentoVendaCreditoModelo ) )
         {
 
-            JOptionPane.showMessageDialog( null, "CREDITO PAGO COM SUCESSO!..." );
+            util.ui.Mensagem.showMessageDialog( null, "CREDITO PAGO COM SUCESSO!..." );
 
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "CREDITO PAGO COM SUCESSO!...", "DM_SOFT", JOptionPane.ERROR );
+            util.ui.Mensagem.showMessageDialog( null, "CREDITO PAGO COM SUCESSO!...", "DM_SOFT", JOptionPane.ERROR );
         }
 
     }
@@ -540,17 +540,17 @@ public class AnulamentoFacturaVisao extends javax.swing.JDialog
                         {
                             if ( eliminar_factura( codigo_venda ) )
                             {
-                                JOptionPane.showMessageDialog( null, "FACTURA ELIMINADA COM SUCESSO!... " );
+                                util.ui.Mensagem.showMessageDialog( null, "FACTURA ELIMINADA COM SUCESSO!... " );
                             }
                             else
                             {
-                                JOptionPane.showMessageDialog( null, "ERRO AO ELIMIAR OS PROSUTOS RELACIONADOS A VENDA ", "DM_SOFT", JOptionPane.ERROR );
+                                util.ui.Mensagem.showMessageDialog( null, "ERRO AO ELIMIAR OS PROSUTOS RELACIONADOS A VENDA ", "DM_SOFT", JOptionPane.ERROR );
                             }
 
                         }
                         else
                         {
-                            JOptionPane.showMessageDialog( null, "ERRO AO ELIMINAR OS PROSUTOS RELACIONADOS A VENDA ", "DM_SOFT", JOptionPane.ERROR );
+                            util.ui.Mensagem.showMessageDialog( null, "ERRO AO ELIMINAR OS PROSUTOS RELACIONADOS A VENDA ", "DM_SOFT", JOptionPane.ERROR );
                         }
                     }
 
@@ -634,7 +634,7 @@ public class AnulamentoFacturaVisao extends javax.swing.JDialog
                 }
                 catch ( SQLException ex )
                 {
-                    JOptionPane.showMessageDialog( null, "Esta factura nao existe!... Ou ja foi elimnada!...", "DM_SOFT", JOptionPane.WARNING_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Esta factura nao existe!... Ou ja foi elimnada!...", "DM_SOFT", JOptionPane.WARNING_MESSAGE );
                     dcDataVenda.setDate( new Date( 1900, 2, 1 ) );
                     eliminar = false;
 
@@ -644,7 +644,7 @@ public class AnulamentoFacturaVisao extends javax.swing.JDialog
                 catch ( Exception e )
                 {
                     eliminar = false;
-                    JOptionPane.showMessageDialog( null, "Esta factura nao existe!... Ou ja foi elimnada!...", "DM_SOFT", JOptionPane.WARNING_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Esta factura nao existe!... Ou ja foi elimnada!...", "DM_SOFT", JOptionPane.WARNING_MESSAGE );
                 }
                 finally
                 {
@@ -733,7 +733,7 @@ public class AnulamentoFacturaVisao extends javax.swing.JDialog
                 catch ( Exception e )
                 {
                     elimnado = false;
-                    JOptionPane.showMessageDialog( null, "Falha ao eliminar a factura", "DVML-COMERCIAL,Lda", JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Falha ao eliminar a factura", "DVML-COMERCIAL,Lda", JOptionPane.ERROR_MESSAGE );
                     break;
                 }
 
@@ -748,7 +748,7 @@ public class AnulamentoFacturaVisao extends javax.swing.JDialog
             //elimina a factua (lembra só altera o status e nada mais mas não elimina por completo)
             vendaDao.alterar_status_venda( this.venda.getCodigo(), "true" );
             limpar_dados();
-            JOptionPane.showMessageDialog( null, "Factura eliminada com sucesso!", "DVML-COMERCIAL,Lda", JOptionPane.INFORMATION_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Factura eliminada com sucesso!", "DVML-COMERCIAL,Lda", JOptionPane.INFORMATION_MESSAGE );
         }
 
     }
@@ -784,14 +784,14 @@ public class AnulamentoFacturaVisao extends javax.swing.JDialog
             {
                 this.venda = null;
                 limpar_dados();
-                JOptionPane.showMessageDialog( null, "Possivelmente esta factura nao existe!... Ou ja foi elimnada \n Convém ir à reciclagem!...", "DVML-COMERCIAL, Lda", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Possivelmente esta factura nao existe!... Ou ja foi elimnada \n Convém ir à reciclagem!...", "DVML-COMERCIAL, Lda", JOptionPane.WARNING_MESSAGE );
             }
 
         }
         catch ( Exception e )
         {
             limpar_dados();
-            JOptionPane.showMessageDialog( null, "Possivelmente esta factura nao existe!... Ou ja foi elimnada \n Convém ir à reciclagem!...", "DVML-COMERCIAL, Lda", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Possivelmente esta factura nao existe!... Ou ja foi elimnada \n Convém ir à reciclagem!...", "DVML-COMERCIAL, Lda", JOptionPane.WARNING_MESSAGE );
         }
 
     }

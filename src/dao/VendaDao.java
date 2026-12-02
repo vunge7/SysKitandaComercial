@@ -503,7 +503,7 @@ public class VendaDao extends TbVendaJpaController
         catch ( SQLException ex )
         {
 
-            Logger.getLogger( VendaDao.class.getName() ).log( Level.SEVERE, null, ex );
+            Logger.getLogger(VendaDao.class.getName() ).log( Level.SEVERE, null, ex );
         }
 
         return null;
@@ -578,7 +578,7 @@ public class VendaDao extends TbVendaJpaController
         catch ( SQLException ex )
         {
 
-            Logger.getLogger( VendaDao.class.getName() ).log( Level.SEVERE, null, ex );
+            Logger.getLogger(VendaDao.class.getName() ).log( Level.SEVERE, null, ex );
         }
 
         return null;
@@ -665,7 +665,7 @@ public class VendaDao extends TbVendaJpaController
         catch ( SQLException ex )
         {
 
-            Logger.getLogger( VendaDao.class.getName() ).log( Level.SEVERE, null, ex );
+            Logger.getLogger(VendaDao.class.getName() ).log( Level.SEVERE, null, ex );
         }
 
         return null;
@@ -1361,7 +1361,7 @@ public class VendaDao extends TbVendaJpaController
         }
         catch ( SQLException ex )
         {
-            Logger.getLogger( VendaDao.class.getName() ).log( Level.SEVERE, null, ex );
+            Logger.getLogger(VendaDao.class.getName() ).log( Level.SEVERE, null, ex );
         }
         return false;
 
@@ -1389,7 +1389,7 @@ public class VendaDao extends TbVendaJpaController
         }
         catch ( SQLException ex )
         {
-            Logger.getLogger( VendaDao.class.getName() ).log( Level.SEVERE, null, ex );
+            Logger.getLogger(VendaDao.class.getName() ).log( Level.SEVERE, null, ex );
         }
         return "";
 
@@ -1409,7 +1409,7 @@ public class VendaDao extends TbVendaJpaController
         }
         catch ( SQLException ex )
         {
-            Logger.getLogger( VendaDao.class.getName() ).log( Level.SEVERE, null, ex );
+            Logger.getLogger(VendaDao.class.getName() ).log( Level.SEVERE, null, ex );
         }
         return "";
 
@@ -1530,32 +1530,28 @@ public class VendaDao extends TbVendaJpaController
         catch ( SQLException ex )
         {
             ex.printStackTrace();
-            Logger.getLogger( VendaDao.class.getName() ).log( Level.SEVERE, null, ex );
+            Logger.getLogger(VendaDao.class.getName() ).log( Level.SEVERE, null, ex );
         }
 
         return 0;
 
     }
 
+    /**
+     * Maior número já usado (parte depois da última "/" do cod_fact) para o
+     * documento e ano. Antes lia o cod_fact do ÚLTIMO registo gravado: um
+     * registo com número mais baixo ou ilegível fazia a contagem voltar a 1.
+     */
     public int getUltimaContagemByIdDocumentoAndAnoEconomico( int pk_documento, int pk_ano_economico, BDConexao conexao )
     {
+        String sql = "SELECT MAX(CAST(SUBSTRING_INDEX(TRIM(cod_fact), '/', -1) AS UNSIGNED)) AS ultimo "
+                + "FROM tb_venda WHERE fk_documento = " + pk_documento
+                + " AND fk_ano_economico = " + pk_ano_economico
+                + " AND (estado IS NULL OR estado <> 'I')"; // nº de factura inválida (I) pode ser reutilizado
         try
         {
-            Integer codVenda = getLastCodigoVenda( pk_documento, pk_ano_economico, conexao );
-            System.out.println( "LastCodVenda: " + codVenda );
-            String codFact = MetodosUtil.getCodFact( codVenda, conexao );
-            System.out.println( "LastCodFact: " + codFact );
-
-            if ( codFact != null )
-            {
-                String cod = codFact.split( "/" )[ 1 ];
-                //System.out.println( "Codigo Ordem Documento: " + cod );
-                return Integer.parseInt( cod );
-            }
-            else
-            {
-                return 0;
-            }
+            ResultSet rs = conexao.executeQuery( sql );
+            return ( rs != null && rs.next() ) ? rs.getInt( "ultimo" ) : 0;
         }
         catch ( Exception e )
         {
@@ -1785,7 +1781,7 @@ public class VendaDao extends TbVendaJpaController
         catch ( SQLException ex )
         {
 
-            Logger.getLogger( VendaDao.class.getName() ).log( Level.SEVERE, null, ex );
+            Logger.getLogger(VendaDao.class.getName() ).log( Level.SEVERE, null, ex );
         }
 
         return null;
@@ -1923,7 +1919,7 @@ public class VendaDao extends TbVendaJpaController
         catch ( SQLException ex )
         {
             ex.printStackTrace();
-            Logger.getLogger( VendaDao.class.getName() ).log( Level.SEVERE, null, ex );
+            Logger.getLogger(VendaDao.class.getName() ).log( Level.SEVERE, null, ex );
         }
 
         return 0d;
@@ -1949,7 +1945,7 @@ public class VendaDao extends TbVendaJpaController
         catch ( SQLException ex )
         {
             ex.printStackTrace();
-            Logger.getLogger( VendaDao.class.getName() ).log( Level.SEVERE, null, ex );
+            Logger.getLogger(VendaDao.class.getName() ).log( Level.SEVERE, null, ex );
         }
 
         return 0d;
@@ -1975,7 +1971,7 @@ public class VendaDao extends TbVendaJpaController
         catch ( SQLException ex )
         {
             ex.printStackTrace();
-            Logger.getLogger( VendaDao.class.getName() ).log( Level.SEVERE, null, ex );
+            Logger.getLogger(VendaDao.class.getName() ).log( Level.SEVERE, null, ex );
         }
 
         return 0d;
@@ -2001,7 +1997,7 @@ public class VendaDao extends TbVendaJpaController
         catch ( SQLException ex )
         {
             ex.printStackTrace();
-            Logger.getLogger( VendaDao.class.getName() ).log( Level.SEVERE, null, ex );
+            Logger.getLogger(VendaDao.class.getName() ).log( Level.SEVERE, null, ex );
         }
 
         return 0;
@@ -2027,7 +2023,7 @@ public class VendaDao extends TbVendaJpaController
         catch ( SQLException ex )
         {
             ex.printStackTrace();
-            Logger.getLogger( VendaDao.class.getName() ).log( Level.SEVERE, null, ex );
+            Logger.getLogger(VendaDao.class.getName() ).log( Level.SEVERE, null, ex );
         }
 
         return 0;
@@ -2081,7 +2077,7 @@ public class VendaDao extends TbVendaJpaController
         }
         catch ( SQLException ex )
         {
-            Logger.getLogger( VendaDao.class.getName() ).log( Level.SEVERE, null, ex );
+            Logger.getLogger(VendaDao.class.getName() ).log( Level.SEVERE, null, ex );
         }
         return 0;
 
@@ -2136,7 +2132,7 @@ public class VendaDao extends TbVendaJpaController
         }
         catch ( SQLException ex )
         {
-            Logger.getLogger( VendaDao.class.getName() ).log( Level.SEVERE, null, ex );
+            Logger.getLogger(VendaDao.class.getName() ).log( Level.SEVERE, null, ex );
         }
         return "";
 

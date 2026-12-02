@@ -397,7 +397,7 @@ public class PermissoesVisao extends javax.swing.JFrame
                     if ( !cpc.salvar( contaPermissoes ) )
                     {
                         DocumentosController.rollback( conexao );
-                        JOptionPane.showMessageDialog( null, "Falha ao adcionar as permissões.", "Falha", JOptionPane.ERROR_MESSAGE );
+                        util.ui.Mensagem.showMessageDialog( null, "Falha ao adcionar as permissões.", "Falha", JOptionPane.ERROR_MESSAGE );
                         sucesso = false;
                         break;
                     }
@@ -409,7 +409,7 @@ public class PermissoesVisao extends javax.swing.JFrame
             {
                 DocumentosController.commit( conexao );
                 adicionarContasPermitidas();
-                JOptionPane.showMessageDialog( null, "Permissões atribuidas com sucesso." );
+                util.ui.Mensagem.showMessageDialog( null, "Permissões atribuidas com sucesso." );
             }
         }
 

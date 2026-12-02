@@ -1253,7 +1253,7 @@ public class RecibosVisao extends javax.swing.JFrame
 
 //        if ( cmbFormaPagamento.getSelectedIndex() == 0 )
 //        {
-//            JOptionPane.showMessageDialog( null, "Pf. Seleccione uma forma de pagamento!..." );
+//            util.ui.Mensagem.showMessageDialog( null, "Pf. Seleccione uma forma de pagamento!..." );
 //            return false;
 //        }
         return true;
@@ -1603,7 +1603,7 @@ public class RecibosVisao extends javax.swing.JFrame
         catch ( Exception e )
         {
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Falha ao Processar o Recibo", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao Processar o Recibo", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
         }
     }
 
@@ -1646,7 +1646,7 @@ public class RecibosVisao extends javax.swing.JFrame
         catch ( Exception e )
         {
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Falha ao Processar o Recibo", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao Processar o Recibo", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -1731,11 +1731,11 @@ public class RecibosVisao extends javax.swing.JFrame
             {
                 e.printStackTrace();
 
-                JOptionPane.showMessageDialog( null, "Falha ao registrar o recibo: " );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar o recibo: " );
                 break;
             }
         }
-        JOptionPane.showMessageDialog( null, "Recibo efectuado com sucesso!.." );
+        util.ui.Mensagem.showMessageDialog( null, "Recibo efectuado com sucesso!.." );
 
         try
         {
@@ -1783,7 +1783,7 @@ public class RecibosVisao extends javax.swing.JFrame
             {
                 successo = false;
                 e.printStackTrace();
-                JOptionPane.showMessageDialog( null, "Falha ao registrar o recibo: " );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar o recibo: " );
                 break;
             }
 
@@ -1867,11 +1867,11 @@ public class RecibosVisao extends javax.swing.JFrame
         {
             e.printStackTrace();
 
-            JOptionPane.showMessageDialog( null, "Falha ao registrar o item no recibo: " );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar o item no recibo: " );
 //                break;
         }
 
-        JOptionPane.showMessageDialog( null, "Recibo efectuado com sucesso!.." );
+        util.ui.Mensagem.showMessageDialog( null, "Recibo efectuado com sucesso!.." );
 
 //        ListaRecibo listaRecibo = new ListaRecibo( cod_recibo_rh );
     }

@@ -181,6 +181,12 @@ public class TbDadosInstituicao implements Serializable {
     private String janelaServico;
     @Column(name = "impressora_sala")
     private String impressoraSala;
+    // impressora da gaveta do dinheiro (restaurante: botão "Abrir gaveta")
+    @Column(name = "impressora_caixa")
+    private String impressoraCaixa;
+    // ENUM('Abrir','Esconder'): ecrã do cliente (preços) no segundo monitor da gestão de mesas
+    @Column(name = "segundo_monitor")
+    private String segundoMonitor;
     @Column(name = "prazo_proforma")
     private Integer prazoProforma;
     @Column(name = "desactivar_lugares")
@@ -195,6 +201,10 @@ public class TbDadosInstituicao implements Serializable {
     private String tipoFichaTecnica;
     @Column(name = "numero_estabelecimento")
     private String numeroEstabelecimento;
+    @Column(name = "nome_comercial")
+    private String nomeComercial;
+    @Column(name = "morada_comercial")
+    private String moradaComercial;
     @Basic(optional = false)
     @Column(name = "hora_comeco_venda")
     @Temporal(TemporalType.TIME)
@@ -204,12 +214,82 @@ public class TbDadosInstituicao implements Serializable {
     private Date horaTerminoVenda;
 //    @Column(name = "editar_preco")
 //    private boolean editarPreco;
+        @Column(name = "ambiente")
+    private String ambiente;
+    // ENUM('Permitir','Bloquear'): permite editar o preço na tabela de vendas
+    @Column(name = "alterar_preco")
+    private String alterarPreco;
+    // ENUM('Permitir','Bloquear'): permite editar a taxa de IVA na tabela de vendas
+    @Column(name = "alterar_iva")
+    private String alterarIva;
+    // ENUM('Permitir','Bloquear'): permite editar a descrição na tabela de vendas
+    @Column(name = "alterar_descricao")
+    private String alterarDescricao;
+    // ENUM('Permitir','Bloquear'): permite editar o desconto comercial (%) na tabela de vendas
+    @Column(name = "alterar_desconto")
+    private String alterarDesconto;
 
     public TbDadosInstituicao() {
     }
 
+    public String getAlterarDesconto() {
+        return alterarDesconto;
+    }
+
+    public void setAlterarDesconto(String alterarDesconto) {
+        this.alterarDesconto = alterarDesconto;
+    }
+
+    public String getAlterarIva() {
+        return alterarIva;
+    }
+
+    public void setAlterarIva(String alterarIva) {
+        this.alterarIva = alterarIva;
+    }
+
+    public String getAlterarDescricao() {
+        return alterarDescricao;
+    }
+
+    public void setAlterarDescricao(String alterarDescricao) {
+        this.alterarDescricao = alterarDescricao;
+    }
+
+    public String getAlterarPreco() {
+        return alterarPreco;
+    }
+
+    public void setAlterarPreco(String alterarPreco) {
+        this.alterarPreco = alterarPreco;
+    }
+
     public TbDadosInstituicao(Integer idDadosInsitiuicao) {
         this.idDadosInsitiuicao = idDadosInsitiuicao;
+    }
+
+    public String getAmbiente() {
+        return ambiente;
+    }
+
+    public void setAmbiente(String ambiente) {
+        this.ambiente = ambiente;
+    }
+
+    public String getNomeComercial() {
+        return nomeComercial;
+    }
+
+    public void setNomeComercial(String nomeComercial) {
+        this.nomeComercial = nomeComercial;
+    }
+
+    public String getMoradaComercial() {
+        return moradaComercial;
+    }
+
+    public void setMoradaComercial(String moradaComercial) {
+        this.moradaComercial = moradaComercial;
     }
 
     public TbDadosInstituicao(Integer idDadosInsitiuicao, String nome, String telefone, String enderecos, String email, String nif) {
@@ -284,6 +364,22 @@ public class TbDadosInstituicao implements Serializable {
 
     public void setImpressoraSala(String impressoraSala) {
         this.impressoraSala = impressoraSala;
+    }
+
+    public String getImpressoraCaixa() {
+        return impressoraCaixa;
+    }
+
+    public void setImpressoraCaixa(String impressoraCaixa) {
+        this.impressoraCaixa = impressoraCaixa;
+    }
+
+    public String getSegundoMonitor() {
+        return segundoMonitor;
+    }
+
+    public void setSegundoMonitor(String segundoMonitor) {
+        this.segundoMonitor = segundoMonitor;
     }
 
     public String getTelefone() {

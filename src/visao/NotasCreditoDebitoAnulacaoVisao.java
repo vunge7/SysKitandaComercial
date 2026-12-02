@@ -54,6 +54,9 @@ import util.DVML.Abreviacao;
 import static util.DVML.ESTADO_NOTA.ANULADO;
 import util.JPAEntityMannagerFactoryUtil;
 import util.MetodosUtil;
+import util.ui.ComponentesWeb;
+import util.ui.EstiloUI;
+import util.ui.FormularioWeb;
 import static util.MetodosUtil.esvaziar_tabela;
 import static util.MetodosUtil.showMessageUtil;
 import util.fe.FacturaElectronicaUtil;
@@ -139,6 +142,7 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
         vendasController = new VendasController( conexao );
         setWindowsListener();
         init();
+        util.ui.LayoutSeguro.aplicar( this, "Anulação de documentos", this::montarLayoutResponsivo );
     }
 
     @SuppressWarnings( "unchecked" )
@@ -513,6 +517,107 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
     }//GEN-LAST:event_cmbSeriesActionPerformed
 
 
+    // =====================================================================
+    // LAYOUT WEB / RESPONSIVO (mesmo estilo e cores da Emissão de Recibos)
+    // O initComponents e o .form continuam a criar os componentes e os eventos.
+    // =====================================================================
+    private final javax.swing.JLabel lbDicaAnular = FormularioWeb.dica(
+            "O botão de anulação aparece depois de indicar a referência do documento e o motivo");
+
+    private void montarLayoutResponsivo() {
+        estilizarComponentes();
+
+        javax.swing.JPanel resumo = new ComponentesWeb.CaixaSuave(new java.awt.BorderLayout(),
+                EstiloUI.AZUL_CLARO, EstiloUI.AZUL_BORDA);
+        resumo.add(FormularioWeb.pilha(4, lbCliente,
+                FormularioWeb.grelha(190, 3, lbUsuario, lbData, lbTotalPagar, lbDesconto, lbValorEnregue, lbTroco)),
+                java.awt.BorderLayout.CENTER);
+
+        javax.swing.JPanel referencia = ComponentesWeb.campo(lbPreco4, txtRefDoc);
+        ComponentesWeb.Cartao documento = FormularioWeb.cartao("Documento a Anular", ComponentesWeb.VERDE,
+                FormularioWeb.pilha(8, referencia,
+                        FormularioWeb.dica("Escreva FT ou FR, complete o número e prima Enter para pesquisar"),
+                        resumo));
+        ComponentesWeb.Cartao motivo = FormularioWeb.cartao("Motivo da Alteração ou Rectificação",
+                ComponentesWeb.LARANJA, jScrollPane2);
+        ComponentesWeb.Cartao itens = FormularioWeb.cartao("Itens do Documento", ComponentesWeb.AZUL_VIVO, jScrollPane1);
+
+        javax.swing.JPanel conteudo = ComponentesWeb.transparente(new java.awt.BorderLayout(0, 8));
+        conteudo.add(FormularioWeb.grelha(380, 2, documento, motivo), java.awt.BorderLayout.NORTH);
+        conteudo.add(itens, java.awt.BorderLayout.CENTER);
+
+        FormularioWeb.montar(this,
+                FormularioWeb.cabecalho("Anulação de Documentos", "Emissão da nota de crédito de anulação", cabecalhoDocumento()),
+                conteudo,
+                FormularioWeb.barraAccoes(lbDicaAnular, anularJButton, btnCancelar),
+                "Kitanda  ·  Anulação de Documentos");
+        EstiloUI.ajustarAoEcra(this, 1000, 640);
+    }
+
+    private javax.swing.JPanel cabecalhoDocumento() {
+        lb_proximo_documento.setFont(EstiloUI.FONTE_NEGRITO.deriveFont(13f));
+        lb_proximo_documento.setForeground(java.awt.Color.WHITE);
+        lb_ano_academico.setFont(EstiloUI.FONTE_NEGRITO.deriveFont(14f));
+        lb_ano_academico.setForeground(java.awt.Color.WHITE);
+        lb_ano_academico.setPreferredSize(new java.awt.Dimension(90, FormularioWeb.ALTURA_CAMPO));
+        lb_ano_academico1.setText("Ano económico");
+        lb_ano_academico1.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+
+        FormularioWeb.combo(cmbTipoDocumento, cmbSeries);
+        cmbTipoDocumento.setPreferredSize(new java.awt.Dimension(150, FormularioWeb.ALTURA_CAMPO));
+        cmbSeries.setPreferredSize(new java.awt.Dimension(180, FormularioWeb.ALTURA_CAMPO));
+
+        javax.swing.JPanel direita = ComponentesWeb.transparente(new EstiloUI.WrapLayout(java.awt.FlowLayout.RIGHT, 12, 0));
+        direita.add(lb_proximo_documento);
+        direita.add(FormularioWeb.campoCabecalho(new javax.swing.JLabel("Documento"), cmbTipoDocumento));
+        direita.add(FormularioWeb.campoCabecalho(new javax.swing.JLabel("Série"), cmbSeries));
+        direita.add(FormularioWeb.campoCabecalho(lb_ano_academico1, lb_ano_academico));
+        return direita;
+    }
+
+    private void estilizarComponentes() {
+        lbPreco4.setText("Referência do documento *");
+        FormularioWeb.campoTexto(txtRefDoc);
+
+        // limpar() deixa estes rótulos vazios: altura fixa para o cartão não saltar
+        for (javax.swing.JLabel l : new javax.swing.JLabel[]{lbUsuario, lbData, lbTotalPagar, lbDesconto, lbValorEnregue, lbTroco}) {
+            l.setFont(EstiloUI.FONTE_NEGRITO);
+            l.setForeground(ComponentesWeb.TEXTO);
+            l.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
+            l.setPreferredSize(new java.awt.Dimension(10, 22));
+        }
+        lbCliente.setFont(EstiloUI.FONTE_NEGRITO.deriveFont(15f));
+        lbCliente.setForeground(ComponentesWeb.AZUL);
+        lbCliente.setPreferredSize(new java.awt.Dimension(10, 24));
+        // nome comprido fica cortado em janelas estreitas: completo na dica
+        lbCliente.addPropertyChangeListener("text", e -> lbCliente.setToolTipText(lbCliente.getText()));
+
+        motivoJTextArea.setFont(EstiloUI.FONTE.deriveFont(13.5f));
+        motivoJTextArea.setLineWrap(true);
+        motivoJTextArea.setWrapStyleWord(true);
+        jScrollPane2.setPreferredSize(new java.awt.Dimension(300, 90));
+        jScrollPane2.setMinimumSize(new java.awt.Dimension(200, 80));
+
+        EstiloUI.estilizarTabela(table, true);
+        table.setRowHeight(30);
+        int[] larguras = {70, 320, 100, 60, 90, 60, 100, 100};
+        EstiloUI.ZebraRenderer numero = new EstiloUI.ZebraRenderer(javax.swing.SwingConstants.RIGHT);
+        for (int i = 0; i < larguras.length; i++) {
+            table.getColumnModel().getColumn(i).setPreferredWidth(larguras[i]);
+            if (i >= 2) {
+                table.getColumnModel().getColumn(i).setCellRenderer(numero);
+            }
+        }
+        jScrollPane1.setPreferredSize(new java.awt.Dimension(700, 160));
+        jScrollPane1.setMinimumSize(new java.awt.Dimension(300, 130));
+
+        anularJButton.setText("Efectuar Anulação");
+        ComponentesWeb.botao(anularJButton, ComponentesWeb.Variante.AVISO, null, "Emitir a nota de crédito de anulação");
+        btnCancelar.setText("Sair");
+        FormularioWeb.botaoSair(btnCancelar, "Fechar esta janela");
+
+    }
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton anularJButton;
     private javax.swing.JButton btnCancelar;
@@ -585,7 +690,7 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
 
         if ( cambio == null )
         {
-            JOptionPane.showMessageDialog( null, "Por favor seleccione a moeda", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Por favor seleccione a moeda", "AVISO", JOptionPane.WARNING_MESSAGE );
             return true;
         }
 
@@ -812,7 +917,7 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
         else
         {
             sql = "SELECT preco FROM tb_produto WHERE( codigo = " + codProduto + ")";
-            JOptionPane.showMessageDialog( null, "O produto provavelmente nap estocavel!..." );
+            util.ui.Mensagem.showMessageDialog( null, "O produto provavelmente nap estocavel!..." );
         }
         ResultSet rs = conexao.executeQuery( sql );
 
@@ -985,7 +1090,7 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
                 {
                     if ( MetodosUtil.menor_data_1_data_2( data_actual, documento_ref_data ) )
                     {
-                        JOptionPane.showMessageDialog( null, "Caro usário verifique a data do sistema", "AVISO", JOptionPane.WARNING_MESSAGE );
+                        util.ui.Mensagem.showMessageDialog( null, "Caro usário verifique a data do sistema", "AVISO", JOptionPane.WARNING_MESSAGE );
                     }
                     else
                     {
@@ -1000,7 +1105,7 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Não existe documento com esta referência ou já foi eliminado.", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Não existe documento com esta referência ou já foi eliminado.", "Aviso", JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -1096,13 +1201,40 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
                 constructCreditNote( localNote, orginDoc );
                 Log.info( "##builder credit note sucessful" );
 
-                if ( FacturaElectronicaUtil.criarFE(
+                boolean respostaAGT = FacturaElectronicaUtil.criarFE(
                         localNote,
                         dadosInstituicao,
                         documento,
                         cliente,
                         table,
-                        getObjectsColumnsIds() ) )
+                        getObjectsColumnsIds() );
+
+                // Modo contingência: sem ligação à AGT a NC é gravada em 'P' sem
+                // requestID e comunicada depois (por ordem, após a factura de origem).
+                // Também grava se a AGT aceitou a submissão mas ainda não validou.
+                // Só não grava se a AGT rejeitou ('I') ou recusou os dados.
+                boolean emitidaOffline = FacturaElectronicaUtil.isUltimoEnvioOffline();
+                boolean submetida = localNote.getRequestID() != null
+                        && !localNote.getRequestID().trim().isEmpty()
+                        && !DVML.ESTADO_INVALIDO.equalsIgnoreCase( localNote.getEstado() );
+                boolean podeGravar = respostaAGT || emitidaOffline || submetida;
+                if ( podeGravar && !respostaAGT )
+                {
+                    localNote.setEstado( DVML.ESTADO_PENDENTE );
+                    if ( emitidaOffline )
+                    {
+                        localNote.setRequestID( null );
+                    }
+                }
+
+                if ( !podeGravar )
+                {
+                    util.ui.Mensagem.showMessageDialog( null,
+                            "A Nota de Crédito não foi aceite pela AGT e não foi gravada.\n"
+                            + "Verifique os dados do documento.",
+                            "FALHA", JOptionPane.ERROR_MESSAGE );
+                }
+                else
                 {
 
                     try
@@ -1182,12 +1314,21 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
                         }
 
                         System.out.println( "STATUS:itens adicionado na facrtura com sucesso." );
+                        if ( emitidaOffline )
+                        {
+                            util.ui.Mensagem.showMessageDialog( null,
+                                    "Nota de Crédito emitida em MODO OFFLINE.\n\n"
+                                    + "Não foi possível comunicar com a AGT (sem internet ou serviço indisponível).\n"
+                                    + "O documento fica PENDENTE e será comunicado automaticamente\n"
+                                    + "quando a ligação voltar.",
+                                    "Documento emitido offline", JOptionPane.WARNING_MESSAGE );
+                        }
                     }
                     catch ( Exception e )
                     {
                         System.err.println( "STATUS: falha ao actualizar a factura" );
                         e.printStackTrace();
-                        JOptionPane.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
+                        util.ui.Mensagem.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
                     }
 
                     atualizarFormulario();
@@ -1197,7 +1338,7 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Erro: Não é permitido processar um documento com data anterior a factura.", "FALHA", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Erro: Não é permitido processar um documento com data anterior a factura.", "FALHA", JOptionPane.ERROR_MESSAGE );
             }
 
         }
@@ -1241,6 +1382,16 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
 //                    if ( stock_local.getCodigo() != 0 )
                     if ( Objects.nonNull( stock_local ) )
                     {
+                        // farmácia / bens alimentares: a quantidade devolvida volta ao(s) lote(s) de onde saiu
+                        comercial.controller.LoteController loteController = new comercial.controller.LoteController( conexao );
+                        if ( comercial.controller.LoteProdutoUtil.negocioActualUsaLotes()
+                                && loteController.existeLotes( itemDocumentos.getCodigoProduto().getCodigo() ) )
+                        {
+                            loteController.devolverStock( conexao.getConnectionAtiva(),
+                                    documentoParm.getCodigo(),
+                                    itemDocumentos.getCodigoProduto().getCodigo(),
+                                    itemDocumentos.getQuantidade() );
+                        }
                         MovimentacaoController.registrarMovimento(
                                 itemVendaLocal.getCodigoProduto().getCodigo(),
                                 documentoParm.getIdArmazemFK().getCodigo(),
@@ -1274,7 +1425,7 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
 
     public static void exibirMensagemErro( Component rootPane, String tituloJanela, String menssagem )
     {
-        JOptionPane.showMessageDialog( rootPane, menssagem, tituloJanela, JOptionPane.ERROR_MESSAGE );
+        util.ui.Mensagem.showMessageDialog( rootPane, menssagem, tituloJanela, JOptionPane.ERROR_MESSAGE );
     }
 
     public static int exibirMensagemConfirmacao( Component rootPane, String tituloJanela, String menssagem )
@@ -1576,8 +1727,8 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
 
 //                    if ( venda_local.getDataVenda().getYear() == new Date().getYear()
 //                            && venda_local.getDataVenda().getMonth() == new Date().getMonth() )
-                    if ( MetodosUtil.mesmoMesData( venda_local.getDataVenda(), new Date() ) )
-                    {
+//                    if ( MetodosUtil.mesmoMesData( venda_local.getDataVenda(), new Date() ) )
+//                    {
                         if ( venda_local.getStatusEliminado().equals( "false" ) )
                         {
                             //3.1 preencher a tabela com os itens
@@ -1621,17 +1772,17 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
                             MetodosUtil.showMessageUtil( "Atenção: esta factura já foi anulada por ordem.", TIPO_MENSAGEM_AVISO );
                         }
 
-                    }
-                    else
-                    {
-                        JOptionPane.showMessageDialog( null, "Atenção:\nO documento a ser anulado, deve estar no mesmo período do mês em curso.", "Aviso", JOptionPane.WARNING_MESSAGE );
-                    }
+//                    }
+//                    else
+//                    {
+//                        util.ui.Mensagem.showMessageDialog( null, "Atenção:\nO documento a ser anulado, deve estar no mesmo período do mês em curso.", "Aviso", JOptionPane.WARNING_MESSAGE );
+//                    }
 
                 }
                 else
                 {
                     procedimento_limpar_dados();
-                    JOptionPane.showMessageDialog( null, "Não existe factura com esta referência", "AVISO", JOptionPane.WARNING_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Não existe factura com esta referência", "AVISO", JOptionPane.WARNING_MESSAGE );
                 }
 
             }
@@ -1641,13 +1792,13 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
                 txtRefDoc.setText( "" );
                 txtRefDoc.requestFocus();
                 procedimento_limpar_dados();
-                JOptionPane.showMessageDialog( null, "Atenção: não existe factura relacionada a esta referência.", "AVISO", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Atenção: não existe factura relacionada a esta referência.", "AVISO", JOptionPane.WARNING_MESSAGE );
             }
 
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Por favor insira a refrência da factura ", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Por favor insira a refrência da factura ", "AVISO", JOptionPane.WARNING_MESSAGE );
         }
     }
 
@@ -1707,7 +1858,7 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
     {
         System.out.println( "Cheguei aqui..." );
         table.setValueAt( 1, linha_actual, columnValue );
-        JOptionPane.showMessageDialog( null, msg );
+        util.ui.Mensagem.showMessageDialog( null, msg );
         table.clearSelection();
     }
 

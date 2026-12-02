@@ -287,7 +287,7 @@ public class SaidaVisao extends javax.swing.JFrame
     {//GEN-HEADEREND:event_jButton1ActionPerformed
         // TODO add your handling code here:
 
-        int opcao = JOptionPane.showConfirmDialog( null, "Deseja continuar o processo?" );
+        int opcao = util.ui.Mensagem.showConfirmDialog( null, "Deseja continuar o processo?" );
         double valor = Double.parseDouble( txtValor.getText() );
         if ( JOptionPane.YES_OPTION == opcao )
         {
@@ -296,7 +296,7 @@ public class SaidaVisao extends javax.swing.JFrame
 
             if ( valor > saldoActual )
             {
-                int opcao1 = JOptionPane.showConfirmDialog( null, "Valor superior ao da conta.\nDeseja continuar?\nNota: Se continuar o saldo tornará negativo" );
+                int opcao1 = util.ui.Mensagem.showConfirmDialog( null, "Valor superior ao da conta.\nDeseja continuar?\nNota: Se continuar o saldo tornará negativo" );
 
                 if ( JOptionPane.YES_OPTION == opcao1 )
                 {
@@ -452,7 +452,7 @@ public class SaidaVisao extends javax.swing.JFrame
                 if ( comprasController.actualizarValores( compra.getCodFact(), new BigDecimal( txtValor.getText() ), compra.getValorPago(), compra.getValorPorPagar() ) )
                 {
                     DocumentosController.commit( conexao );
-                    JOptionPane.showMessageDialog( null, "Movimento registrado com sucesso" );
+                    util.ui.Mensagem.showMessageDialog( null, "Movimento registrado com sucesso" );
                     FornecedorOutroVisao.mostrarSaldoFornecedor();
                     FornecedorOutroVisao.mostrarContaCorrenteFornecedor();
                     FornecedorOutroVisao.adicionar_compras();
@@ -461,14 +461,14 @@ public class SaidaVisao extends javax.swing.JFrame
                 else
                 {
                     DocumentosController.rollback( conexao );
-                    JOptionPane.showMessageDialog( null, "Falha ao registrar a saida.", "Falha", JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar a saida.", "Falha", JOptionPane.ERROR_MESSAGE );
                 }
 
             }
             else
             {
                 DocumentosController.rollback( conexao );
-                JOptionPane.showMessageDialog( null, "Falha ao registrar a saida.", "Falha", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar a saida.", "Falha", JOptionPane.ERROR_MESSAGE );
             }
         }
 //        DocumentosController.startTransaction( conexao );
@@ -492,27 +492,27 @@ public class SaidaVisao extends javax.swing.JFrame
 //                if ( comprasController.actualizarValores( compra.getCodFact(), new BigDecimal( txtValor.getText() ), compra.getValorPago(), compra.getValorPorPagar() ) )
 //                {
 //                    DocumentosController.commitTransaction( conexao );
-//                    JOptionPane.showMessageDialog( null, "Movimento registrado com sucesso" );
+//                    util.ui.Mensagem.showMessageDialog( null, "Movimento registrado com sucesso" );
 //                    dispose();
 //                }
 //                else
 //                {
 //                    DocumentosController.rollback( conexao );
-//                    JOptionPane.showMessageDialog( null, "Falha ao registrar a saida.", "Falha", JOptionPane.ERROR_MESSAGE );
+//                    util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar a saida.", "Falha", JOptionPane.ERROR_MESSAGE );
 //                }
 //
 //            }
 //            else
 //            {
 //                DocumentosController.rollback( conexao );
-//                JOptionPane.showMessageDialog( null, "Falha ao registrar a saida.", "Falha", JOptionPane.ERROR_MESSAGE );
+//                util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar a saida.", "Falha", JOptionPane.ERROR_MESSAGE );
 //            }
 //
 //        }
 //        else
 //        {
 //            DocumentosController.rollback( conexao );
-//            JOptionPane.showMessageDialog( null, "Falha ao registrar a saida.", "Falha", JOptionPane.ERROR_MESSAGE );
+//            util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar a saida.", "Falha", JOptionPane.ERROR_MESSAGE );
 //        }
 //
     }

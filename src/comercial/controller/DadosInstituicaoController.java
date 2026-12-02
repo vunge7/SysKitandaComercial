@@ -163,34 +163,65 @@ public class DadosInstituicaoController implements EntidadeFactory {
             if (result != null && result.next()) {
                 dadosInstituicao = new TbDadosInstituicao();
 
-                dadosInstituicao.setIdDadosInsitiuicao(result.getInt("idDadosInsitiuicao"));
-                dadosInstituicao.setNome(result.getString("nome"));
-                dadosInstituicao.setDocpadrao(result.getString("docpadrao"));
-                dadosInstituicao.setNegocio(result.getString("negocio"));
-                dadosInstituicao.setConfigArmazens(result.getString("config_armazens"));
-                dadosInstituicao.setTranstorno(result.getString("transtorno"));
-                dadosInstituicao.setDescontoFinanceiro(result.getString("desconto_financeiro"));
-                dadosInstituicao.setAnoEconomico(result.getString("ano_economico"));
-                dadosInstituicao.setVizualisarStock(result.getString("vizualisar_stock"));
-                dadosInstituicao.setNumeroVias(result.getInt("numero_vias"));
-                dadosInstituicao.setImpressora(result.getString("impressora"));
-                dadosInstituicao.setImpressoraCozinha(result.getString("impressora_cozinha"));
-                dadosInstituicao.setImpressoraSala(result.getString("impressora_sala"));
-                dadosInstituicao.setFoco(result.getString("foco"));
-                dadosInstituicao.setRegime(result.getString("regime"));
-                dadosInstituicao.setUsarDoisPrecos(result.getString("usar_dois_precos"));
-                dadosInstituicao.setDesactivarvias(result.getString("desactivarvias"));
-                dadosInstituicao.setTeclado(result.getString("teclado"));
-                dadosInstituicao.setPrazoProforma(result.getInt("prazo_proforma"));
-                dadosInstituicao.setDesactivarLugares(result.getString("desactivar_lugares"));
-                dadosInstituicao.setHoraTerminoVenda(result.getTimestamp("hora_termino_venda"));
-                dadosInstituicao.setTipoFechoCaixa(result.getString("tipo_fecho_caixa"));
-                dadosInstituicao.setEnviarEmail(result.getString("enviar_email"));
-                dadosInstituicao.setStockConsulta(result.getString("stock_consulta"));
-                dadosInstituicao.setTipoFichaTecnica(result.getString("tipo_ficha_tecnica"));
-                dadosInstituicao.setNumeroEstabelecimento(result.getString("numero_estabelecimento"));
-            } else {
-                System.err.println("[DadosInstituicaoController] ⚠ Nenhum registo encontrado para o ID: " + codigo);
+
+                dadosInstituicao.setIdDadosInsitiuicao( result.getInt( "idDadosInsitiuicao" ) );
+                dadosInstituicao.setNome( result.getString( "nome" ) );
+                dadosInstituicao.setDocpadrao( result.getString( "docpadrao" ) );
+                dadosInstituicao.setNegocio( result.getString( "negocio" ) );
+                dadosInstituicao.setConfigArmazens( result.getString( "config_armazens" ) );
+                dadosInstituicao.setTranstorno( result.getString( "transtorno" ) );
+                dadosInstituicao.setDescontoFinanceiro( result.getString( "desconto_financeiro" ) );
+                dadosInstituicao.setAnoEconomico( result.getString( "ano_economico" ) );
+                dadosInstituicao.setVizualisarStock( result.getString( "vizualisar_stock" ) );
+                dadosInstituicao.setNumeroVias( result.getInt( "numero_vias" ) );
+                dadosInstituicao.setImpressora( result.getString( "impressora" ) );
+                dadosInstituicao.setImpressoraCozinha( result.getString( "impressora_cozinha" ) );
+                dadosInstituicao.setImpressoraSala( result.getString( "impressora_sala" ) );
+                dadosInstituicao.setFoco( result.getString( "foco" ) );
+                dadosInstituicao.setRegime( result.getString( "regime" ) );
+                dadosInstituicao.setUsarDoisPrecos( result.getString( "usar_dois_precos" ) );
+                dadosInstituicao.setDesactivarvias( result.getString( "desactivarvias" ) );
+                dadosInstituicao.setTeclado( result.getString( "teclado" ) );
+                dadosInstituicao.setPrazoProforma( result.getInt( "prazo_proforma" ) );
+                dadosInstituicao.setDesactivarLugares( result.getString( "desactivar_lugares" ) );
+                dadosInstituicao.setHoraTerminoVenda( result.getTimestamp( "hora_termino_venda" ) );
+                dadosInstituicao.setTipoFechoCaixa( result.getString( "tipo_fecho_caixa" ) );
+                dadosInstituicao.setEnviarEmail( result.getString( "enviar_email" ) );
+                dadosInstituicao.setStockConsulta( result.getString( "stock_consulta" ) );
+                dadosInstituicao.setTipoFichaTecnica( result.getString( "tipo_ficha_tecnica" ) );
+                dadosInstituicao.setNif(result.getString( "nif" ) );
+                try {
+                    dadosInstituicao.setAlterarPreco( result.getString( "alterar_preco" ) );
+                } catch ( SQLException semColuna ) {
+                    // base antiga sem a coluna alterar_preco: mantém o comportamento por omissão
+                    System.err.println( "[DadosInstituicaoController] ⚠ Coluna alterar_preco inexistente: " + semColuna.getMessage() );
+                }
+                try {
+                    dadosInstituicao.setAlterarIva( result.getString( "alterar_iva" ) );
+                } catch ( SQLException semColuna ) {
+                    System.err.println( "[DadosInstituicaoController] ⚠ Coluna alterar_iva inexistente: " + semColuna.getMessage() );
+                }
+                try {
+                    dadosInstituicao.setAlterarDescricao( result.getString( "alterar_descricao" ) );
+                } catch ( SQLException semColuna ) {
+                    System.err.println( "[DadosInstituicaoController] ⚠ Coluna alterar_descricao inexistente: " + semColuna.getMessage() );
+                }
+                try {
+                    dadosInstituicao.setAlterarDesconto( result.getString( "alterar_desconto" ) );
+                } catch ( SQLException semColuna ) {
+                    System.err.println( "[DadosInstituicaoController] ⚠ Coluna alterar_desconto inexistente: " + semColuna.getMessage() );
+                }
+                try {
+                    dadosInstituicao.setImpressoraCaixa( result.getString( "impressora_caixa" ) );
+                    dadosInstituicao.setSegundoMonitor( result.getString( "segundo_monitor" ) );
+                } catch ( SQLException semColuna ) {
+                    System.err.println( "[DadosInstituicaoController] ⚠ Colunas impressora_caixa / segundo_monitor inexistentes: " + semColuna.getMessage() );
+                }
+            }
+            else
+            {
+                System.err.println( "[DadosInstituicaoController] ⚠ Nenhum registo encontrado para o ID: " + codigo );
+
             }
 
         } catch (SQLException e) {
@@ -288,6 +319,12 @@ public class DadosInstituicaoController implements EntidadeFactory {
                 dadosInstituicao.setStockConsulta(result.getString("stock_consulta"));
                 dadosInstituicao.setTipoFichaTecnica(result.getString("tipo_ficha_tecnica"));
                 dadosInstituicao.setNumeroEstabelecimento(result.getString("numero_estabelecimento"));
+                try {
+                    dadosInstituicao.setImpressoraCaixa( result.getString( "impressora_caixa" ) );
+                    dadosInstituicao.setSegundoMonitor( result.getString( "segundo_monitor" ) );
+                } catch ( SQLException semColuna ) {
+                    System.err.println( "[DadosInstituicaoController] ⚠ Colunas impressora_caixa / segundo_monitor inexistentes: " + semColuna.getMessage() );
+                }
 
             }
 

@@ -20,14 +20,142 @@ import util.fe.http.HttpClientUtil;
 public class PayloadFactory {
 
     private static final String SOFTWARE_KEY = "Chaves/ChavePrivada_2048_PKCS8.pem";
-    private static final String CLIENT_KEY = "Chaves/chave_cliente/ChavePrivada2048Cliente.pem";
+
+    // =====================================================
+    // ERROS DO ÚLTIMO ENVIO (para quem chama poder reagir)
+    // =====================================================
+    /**
+     * Descrições de erro devolvidas pela AGT no último envio/consulta.
+     * Por thread: o envio automático em segundo plano não se mistura com a
+     * venda que está a ser feita na caixa.
+     */
+    private static final ThreadLocal<List<String>> ULTIMOS_ERROS_TL
+            = ThreadLocal.withInitial(ArrayList::new);
+
+    /**
+     * Envio em lote: true = não mostrar JOptionPane por cada documento
+     * (os erros continuam disponíveis em getUltimosErros()). Por thread.
+     */
+    private static final ThreadLocal<Boolean> MODO_SILENCIOSO
+            = ThreadLocal.withInitial(() -> Boolean.FALSE);
+
+    public static void setModoSilencioso(boolean silencioso) {
+        MODO_SILENCIOSO.set(silencioso);
+    }
+
+    public static boolean isModoSilencioso() {
+        return MODO_SILENCIOSO.get();
+    }
+
+    /**
+     * Sem a confirmação "Factura Válida" a meio do processo: quem chama mostra a
+     * sua no fim (ex.: Nota de Crédito, depois de gravar). Os erros e avisos
+     * continuam a aparecer. Como no SysKitandaHotel.
+     */
+    private static final ThreadLocal<Boolean> CONFIRMACAO_ADIADA
+            = ThreadLocal.withInitial(() -> Boolean.FALSE);
+
+    public static void setConfirmacaoAdiada(boolean adiada) {
+        CONFIRMACAO_ADIADA.set(adiada);
+    }
+
+    private static void aviso(Object mensagem, String titulo, int tipo) {
+        if (!MODO_SILENCIOSO.get()) {
+            util.ui.Mensagem.showMessageDialog(null, mensagem, titulo, tipo);
+        }
+    }
+
+    public static void limparUltimosErros() {
+        ULTIMOS_ERROS_TL.get().clear();
+        ULTIMOS_CODIGOS_TL.get().clear();
+    }
+
+    public static List<String> getUltimosErros() {
+        return new ArrayList<>(ULTIMOS_ERROS_TL.get());
+    }
+
+    /** Códigos de erro (idError / errorCode) devolvidos pela AGT no último envio/consulta. */
+    private static final ThreadLocal<List<String>> ULTIMOS_CODIGOS_TL
+            = ThreadLocal.withInitial(ArrayList::new);
+
+    public static List<String> getUltimosCodigosErro() {
+        return new ArrayList<>(ULTIMOS_CODIGOS_TL.get());
+    }
+
+    /**
+     * Regista a descrição (e o código) de um erro da AGT. Aceita os dois
+     * formatos da AGT: idError/descriptionError (registarFactura) e
+     * errorCode/errorDescription (documentStatusList do obterEstado).
+     */
+    private static void registarErro(JsonNode erro) {
+        if (erro == null) {
+            return;
+        }
+        JsonNode codigo = erro.has("idError") ? erro.get("idError") : erro.get("errorCode");
+        JsonNode descricao = erro.has("descriptionError") ? erro.get("descriptionError") : erro.get("errorDescription");
+        String cod = codigo == null || codigo.isNull() ? "" : codigo.asText().trim();
+        if (!cod.isEmpty()) {
+            ULTIMOS_CODIGOS_TL.get().add(cod.toUpperCase());
+        }
+        if (descricao != null && !descricao.isNull()) {
+            ULTIMOS_ERROS_TL.get().add((cod.isEmpty() ? "" : cod + ": ") + descricao.asText());
+        }
+    }
+
+    private static String descricaoErro(JsonNode erro) {
+        JsonNode d = erro.has("descriptionError") ? erro.get("descriptionError") : erro.get("errorDescription");
+        return d == null || d.isNull() ? "" : d.asText();
+    }
+
+    /**
+     * E09 (FE-RNG-012): a AGT recusou o número do documento por já existir no
+     * repositório ("Factura especificada no parâmetro documentNo (...) está
+     * duplicado na presente lista ou já consta no repositório do sistema").
+     * O E46 (enviado antes e rejeitado) NÃO é duplicado: o documento não está
+     * no repositório - ver ultimoErroDocumentoRejeitadoAntes().
+     */
+    public static boolean ultimoErroNumeroDuplicado() {
+        if (ULTIMOS_CODIGOS_TL.get().contains("E09")) {
+            return true;
+        }
+        if (ultimoErroDocumentoRejeitadoAntes()) {
+            return false;
+        }
+        for (String e : ULTIMOS_ERROS_TL.get()) {
+            String s = e.toLowerCase();
+            if (s.contains("documentno") && (s.contains("duplicad") || s.contains("consta no reposit"))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * E46 (FE-RNG-073): o nº do documento já foi submetido antes e REJEITADO
+     * pela AGT ("... já foi submetido. Caso pretenda efetuar uma correção ...").
+     * Não está no repositório e a AGT não aceita de novo o mesmo número: a
+     * correcção tem de ser feita com um novo número de documento.
+     */
+    public static boolean ultimoErroDocumentoRejeitadoAntes() {
+        if (ULTIMOS_CODIGOS_TL.get().contains("E46")) {
+            return true;
+        }
+        for (String e : ULTIMOS_ERROS_TL.get()) {
+            String s = e.toLowerCase();
+            if ((s.contains("foi submetido") && s.contains("documento"))
+                    || s.contains("novo número de documento") || s.contains("novo numero de documento")) {
+                return true;
+            }
+        }
+        return false;
+    }
 
     // =====================================================
     // BASE PAYLOAD
     // =====================================================
     private static Map<String, Object> criarBasePayload(String taxRegistrationNumber) {
         Map<String, Object> payload = new LinkedHashMap<>();
-        payload.put("schemaVersion", "1.0");
+        payload.put("schemaVersion", "2.0");
         payload.put("submissionUUID", SubmissionUUID.gerar());
         payload.put("taxRegistrationNumber", taxRegistrationNumber);
         payload.put("submissionTimeStamp", DataUtil.converter(new Date()));
@@ -77,7 +205,7 @@ public class PayloadFactory {
 //        signatureMap.put( "seriesContingencyIndicator", "N" );
 
 //        payload.put( "jwsSignature", JwsGenerator.gerarJws( SOFTWARE_KEY, signatureMap ) );
-        payload.put("jwsSignature", JwsGenerator.gerarJws(CLIENT_KEY, signatureMap));
+        payload.put("jwsSignature", JwsGenerator.gerarJws(FEConfig.getChaveClientePrivada(), signatureMap));
         payload.put("seriesContingencyIndicator", "N");
         return payload;
     }
@@ -86,17 +214,30 @@ public class PayloadFactory {
     // LISTAR FATURAS
     // =====================================================
     public static Map<String, Object> criarPayloadListarFacturas(String taxRegistrationNumber, String queryStartDate, String queryEndDate) {
+        return criarPayloadListarFacturas(taxRegistrationNumber, queryStartDate, queryEndDate, null);
+    }
+
+    /**
+     * @param page página pedida (0 = primeira) ou null para não enviar o campo.
+     * A AGT devolve no máximo 10 facturas por resposta.
+     */
+    public static Map<String, Object> criarPayloadListarFacturas(String taxRegistrationNumber, String queryStartDate, String queryEndDate, Integer page) {
 
         Map<String, Object> payload = criarBasePayload(taxRegistrationNumber);
+        if (page != null) {
+            payload.put("page", page);
+        }
 
         Map<String, Object> signatureMap = new LinkedHashMap<>();
         signatureMap.put("taxRegistrationNumber", taxRegistrationNumber);
         signatureMap.put("queryStartDate", queryStartDate);
         signatureMap.put("queryEndDate", queryEndDate);
 
-        payload.put("jwsSignature", JwsGenerator.gerarJws(CLIENT_KEY, signatureMap));
+        payload.put("jwsSignature", JwsGenerator.gerarJws(FEConfig.getChaveClientePrivada(), signatureMap));
         payload.put("queryStartDate", queryStartDate);
         payload.put("queryEndDate", queryEndDate);
+        // Facturas emitidas pelo NIF (sem este campo a AGT pode listar as RECEBIDAS)
+        payload.put("tipoListagem", "EMITIDAS");
 
         return payload;
     }
@@ -116,7 +257,7 @@ public class PayloadFactory {
         signatureMap.put("taxRegistrationNumber", taxRegistrationNumber);
         signatureMap.put("numberOfEntries", docs.size());
 
-        payload.put("jwsSignature", JwsGenerator.gerarJws(CLIENT_KEY, signatureMap));
+        payload.put("jwsSignature", JwsGenerator.gerarJws(FEConfig.getChaveClientePrivada(), signatureMap));
 
         return payload;
     }
@@ -136,6 +277,7 @@ public class PayloadFactory {
                     montarFatura(document, dto);
                     break;
                 case "RC":
+                case "RG":
                     montarRecibo(document, dto);
                     break;
                 default:
@@ -151,7 +293,7 @@ public class PayloadFactory {
         Map<String, Object> document = new LinkedHashMap<>();
 
         Map<String, Object> signaturePayload = jwsDocumentSignature(taxRegistrationNumber, dto);
-        document.put("jwsDocumentSignature", JwsGenerator.gerarJws(CLIENT_KEY, signaturePayload));
+        document.put("jwsDocumentSignature", JwsGenerator.gerarJws(FEConfig.getChaveClientePrivada(), signaturePayload));
 
         document.put("documentNo", dto.getDocumentNo());
         document.put("documentStatus", dto.getDocumentStatus());
@@ -225,6 +367,10 @@ public class PayloadFactory {
         tax.put("taxCode", t.getTaxCode());
         tax.put("taxPercentage", t.getTaxPercentage());
         tax.put("taxContribution", t.getTaxContribution());
+        // linha isenta (ISE): a AGT exige o código de isenção
+        if (t.getTaxExemptionCode() != null && !t.getTaxExemptionCode().trim().isEmpty()) {
+            tax.put("taxExemptionCode", t.getTaxExemptionCode().trim());
+        }
         return tax;
     }
 
@@ -336,7 +482,7 @@ public class PayloadFactory {
         Map<String, Object> jsonJWSignature = JwsGenerator.jwsConsutlarFactura(taxRegistrationNumber, requestID);
 
         String jwsSoftwareSignature = JwsGenerator.gerarJws("Chaves/ChavePrivada_2048_PKCS8.pem", softwareInfoDetail);
-        String jwsSignature = JwsGenerator.gerarJws("Chaves/chave_cliente/ChavePrivada2048Cliente.pem", jsonJWSignature);
+        String jwsSignature = JwsGenerator.gerarJws(FEConfig.getChaveClientePrivada(), jsonJWSignature);
 
         // softwareInfo
         Map<String, Object> softwareInfo = new LinkedHashMap<>();
@@ -345,7 +491,8 @@ public class PayloadFactory {
 
         // payload principal
         Map<String, Object> payload = new LinkedHashMap<>();
-        payload.put("schemaVersion", "1.0");
+        payload.put("schemaVersion", "2.0");
+//        payload.put("schemaVersion", "1.0");
         payload.put("submissionUUID", SubmissionUUID.gerar());
         payload.put("taxRegistrationNumber", taxRegistrationNumber);
         payload.put("submissionTimeStamp", DataUtil.converter(new Date()));
@@ -364,11 +511,54 @@ public class PayloadFactory {
         ObjectMapper mapper = new ObjectMapper();
 
         // 1️⃣ Extrair requestID
+//        JsonNode rootNode = mapper.readTree(resposta);
+//        String requestID = rootNode.get("requestID").asText();
         JsonNode rootNode = mapper.readTree(resposta);
-        String requestID = rootNode.get("requestID").asText();
+
+        JsonNode requestNode = rootNode.get("requestID");
+
+//        if (requestNode == null || requestNode.isNull() || requestNode.asText().trim().isEmpty()) {
+//            System.out.println("ERRO: requestID não encontrado na resposta da submissão.");
+//            System.out.println(resposta);
+//            return false;
+//        }
+//
+//        String requestID = requestNode.asText().trim();
+//        JsonNode requestNode = rootNode.get("requestID");
+        if (requestNode == null || requestNode.isNull() || requestNode.asText().trim().isEmpty()) {
+
+            System.out.println("ERRO: requestID não encontrado na resposta da submissão.");
+            System.out.println(resposta);
+
+            JsonNode erros = rootNode.get("errorList");
+
+            if (erros != null && erros.isArray()) {
+                for (JsonNode erro : erros) {
+
+                    JsonNode idError = erro.get("idError");
+                    JsonNode descricao = erro.get("descriptionError");
+                    registarErro(erro);
+
+                    System.out.println(
+                            "Código erro: "
+                            + (idError != null ? idError.asText() : "")
+                    );
+
+                    System.out.println(
+                            "Descrição: "
+                            + (descricao != null ? descricao.asText() : "")
+                    );
+                }
+            }
+
+            return false;
+        }
+
+        String requestID = requestNode.asText().trim();
+
         venda.setRequestID(requestID);
 
-        System.out.println("Request ID: " + requestID);
+        System.out.println("RequestID recebido: " + requestID);
 
         // 2️⃣ Criar payload de consulta
         Map<String, Object> jsonPayload = PayloadFactory.consultaPayloadFactura(
@@ -406,30 +596,28 @@ public class PayloadFactory {
                 for (JsonNode erro : requestErrorList) {
 
                     if (Objects.nonNull(erro.get("idError"))) {
+                        registarErro(erro);
                         String idErro = erro.get("idError").asText();
+                        String descriptionError = erro.get("descriptionError").asText();
                         venda.setEstado("P");
 
                         // ✅ REGRA DE NEGÓCIO
-                        if ("E92".equalsIgnoreCase(idErro)) {
-                            JOptionPane.showMessageDialog(null, "Documeto processado no estado PENDENTE.\nAguardando a resposta da AGT.");
-                            System.out.println("E92 - Solicitação em processamento. Considerando TRUE.");
-                            return true;
-                        }
-                        // ✅ REGRA DE NEGÓCIO
                         if ("E94".equalsIgnoreCase(idErro)) {
-                            JOptionPane.showMessageDialog(null, "Documeto processado no estado PENDENTE.\nAguardando a resposta da AGT.");
+                            aviso("Documeto processado no estado PENDENTE.\nAguardando a resposta da AGT.",
+                                    "Mensagem", JOptionPane.INFORMATION_MESSAGE);
+                            System.err.println("Documeto processado no estado PENDENTE.\nAguardando a resposta da AGT.");
                             System.out.println("E94 - Solicitação não encontrada. Considerando TRUE.");
-                            return true;
+                            //return true;
                         }
 
+                        System.err.println("Erro da FE: " + erro.get("descriptionError").asText());
                         // Outros erros reais
-                        JOptionPane.showMessageDialog(
-                                null,
+                        aviso(
                                 "Erro da FE: " + erro.get("descriptionError").asText(),
                                 "Erro na Consulta",
-                                JOptionPane.ERROR_MESSAGE
+                                JOptionPane.WARNING_MESSAGE
                         );
-                        return false;
+                        return true;
                     }
 
                 }
@@ -444,12 +632,16 @@ public class PayloadFactory {
 
                 // ✅ FACTURA VÁLIDA
                 if ("V".equalsIgnoreCase(documentStatus)) {
-                    JOptionPane.showMessageDialog(
-                            null,
-                            "Documento validado com sucesso ✅",
-                            "Factura Válida",
-                            JOptionPane.INFORMATION_MESSAGE
-                    );
+
+                    System.out.println("Documento validado com sucesso ✅");
+                    // polegar verde (ConfirmacaoPositiva), como no SysKitandaHotel
+                    if (!MODO_SILENCIOSO.get() && !CONFIRMACAO_ADIADA.get()) {
+                        util.ui.ConfirmacaoPositiva.mostrar(
+                                "Factura Válida",
+                                "Factura Válida",
+                                "Documento " + venda.getCodFact() + " validado com sucesso pela AGT."
+                        );
+                    }
                     venda.setEstado("V");
                     return true;
                 } // ❌ FACTURA INVÁLIDA
@@ -461,14 +653,15 @@ public class PayloadFactory {
 
                     if (errorList != null && errorList.isArray()) {
                         for (JsonNode erro : errorList) {
+                            registarErro(erro);
                             mensagens.append("• ")
-                                    .append(erro.get("descriptionError").asText())
+                                    .append(descricaoErro(erro))
                                     .append("\n");
                         }
                     }
 
-                    JOptionPane.showMessageDialog(
-                            null,
+                    System.err.println("Erro de Validação");
+                    aviso(
                             mensagens.toString(),
                             "Erro de Validação",
                             JOptionPane.ERROR_MESSAGE

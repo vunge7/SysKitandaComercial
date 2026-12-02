@@ -856,7 +856,7 @@ public class NotaLevantamentoVisao extends javax.swing.JFrame implements Runnabl
                 if ( qtd_aceite != 0 )
                 {
 
-                    int opcao = JOptionPane.showConfirmDialog( null, "Desculpe pelo transtorno, o produto " + produtoDao.findTbProduto( cod_produto ).getDesignacao() + " só é possivel  a " + qtd_aceite + " quantidade(s)" + ", contrariamente de " + qtd + "\n Deseja actualizar ou remover da tabela ?" );
+                    int opcao = util.ui.Mensagem.showConfirmDialog( null, "Desculpe pelo transtorno, o produto " + produtoDao.findTbProduto( cod_produto ).getDesignacao() + " só é possivel  a " + qtd_aceite + " quantidade(s)" + ", contrariamente de " + qtd + "\n Deseja actualizar ou remover da tabela ?" );
 
                     if ( opcao == JOptionPane.YES_OPTION )
                     {
@@ -880,7 +880,7 @@ public class NotaLevantamentoVisao extends javax.swing.JFrame implements Runnabl
                 {
                     modelo.removeRow( i );
 
-                    JOptionPane.showMessageDialog( null, "Desculpe pelo transtorno o produto " + produtoDao.findTbProduto( cod_produto ).getDesignacao() + " já não se encontra disponível no stock", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Desculpe pelo transtorno o produto " + produtoDao.findTbProduto( cod_produto ).getDesignacao() + " já não se encontra disponível no stock", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
                 }
 
             }
@@ -906,7 +906,7 @@ public class NotaLevantamentoVisao extends javax.swing.JFrame implements Runnabl
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Pf. Digite o Nome do Cliente!...", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. Digite o Nome do Cliente!...", "AVISO", JOptionPane.WARNING_MESSAGE );
         }
     }
 
@@ -1001,13 +1001,13 @@ public class NotaLevantamentoVisao extends javax.swing.JFrame implements Runnabl
             else
             {
                 procedimento_limpar_dados();
-                JOptionPane.showMessageDialog( null, "Não existe documento com esta referência", "AVISO", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Não existe documento com esta referência", "AVISO", JOptionPane.WARNING_MESSAGE );
             }
 
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "por favor insira a refrência do documento", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "por favor insira a refrência do documento", "AVISO", JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -1142,13 +1142,13 @@ public class NotaLevantamentoVisao extends javax.swing.JFrame implements Runnabl
 //                e.printStackTrace();
 //                efectuada = false;
 //                transaction.rollback();
-//                JOptionPane.showMessageDialog(null, "Falha ao registrar o produto: " + itemVendaLevantamento.getCodigoProduto().getCodigo() + " na Factura");
+//                util.ui.Mensagem.showMessageDialog(null, "Falha ao registrar o produto: " + itemVendaLevantamento.getCodigoProduto().getCodigo() + " na Factura");
 //                break;
 //            }
 //        }
         if ( efectuada )
         {
-            JOptionPane.showMessageDialog( null, "Factura efectuada com sucesso!.." );
+            util.ui.Mensagem.showMessageDialog( null, "Factura efectuada com sucesso!.." );
             String motivos_isentos = "";
             try
             {
@@ -1253,7 +1253,7 @@ public class NotaLevantamentoVisao extends javax.swing.JFrame implements Runnabl
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Impossivel Remover Produtos na Tabela!...." );
+            util.ui.Mensagem.showMessageDialog( null, "Impossivel Remover Produtos na Tabela!...." );
         }
 
     }
@@ -1402,7 +1402,7 @@ public class NotaLevantamentoVisao extends javax.swing.JFrame implements Runnabl
             actualizar_cod_doc();
             // txtClienteNome.requestFocus();
             actualizar_abreviacao();
-            JOptionPane.showMessageDialog( null, "Documento criado com sucesso!" );
+            util.ui.Mensagem.showMessageDialog( null, "Documento criado com sucesso!" );
             ListaVenda1 listaVenda1 = new ListaVenda1( last_venda, this.abreviacao, false, false, "Original", "" );
 
             System.out.println( "STATUS:itens adicionado na factura com sucesso." );
@@ -1411,7 +1411,7 @@ public class NotaLevantamentoVisao extends javax.swing.JFrame implements Runnabl
         {
             System.err.println( "STATUS: falha ao actualizar a factura" );
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -1480,7 +1480,7 @@ public class NotaLevantamentoVisao extends javax.swing.JFrame implements Runnabl
         else
         {
             sql = "SELECT preco FROM tb_produto WHERE( codigo = " + codProduto + ")";
-            JOptionPane.showMessageDialog( null, "O produto provavelmente não é stocavel!..." );
+            util.ui.Mensagem.showMessageDialog( null, "O produto provavelmente não é stocavel!..." );
         }
         ResultSet rs = conexao.executeQuery( sql );
 

@@ -91,6 +91,35 @@ public class MenuPrincipalLavandariaVisao extends javax.swing.JFrame
         jMenuItem12.setVisible( false );
         jMenuItemAlteracaoGuia.setVisible( false );
         jMenuItemConverterGuia.setVisible( false );
+        // fechos de caixa (como na gestão hoteleira)
+        comercial.caixa.MenuFechos.adicionarABarra( jMenuBar1, this, cod );
+        comercial.caixa.MenuFechos.iniciarAgendadores();
+        // a permissão continua a chamar-se "Front Office": só muda o nome que se vê
+        jmFrontOffice.putClientProperty( util.ui.MenuNegocioWeb.ROTULO, "Menu Lavandaria" );
+        // aspecto do menu principal do SysKitandaHotel, com os desenhos do negócio
+        util.ui.LayoutSeguro.aplicar( this, "Menu Lavandaria", () -> util.ui.MenuNegocioWeb.montar( this, jMenuBar1,
+                "Lavandaria", util.ui.MenuWeb.Simbolo.LAVANDARIA, cod,
+                util.ui.MenuNegocioWeb.procurar( jMenuBar1, "Log Out" ), null,
+                new util.ui.MenuNegocioWeb.Cartao( util.ui.MenuNegocioWeb.procurar( jMenuBar1, "Front Office" ), util.ui.MenuWeb.Simbolo.LAVANDARIA,
+                        "Menu Lavandaria", "Recolha, entrega e caixa" ),
+                new util.ui.MenuNegocioWeb.Cartao( util.ui.MenuNegocioWeb.procurar( jMenuBar1, "Venda" ), util.ui.MenuWeb.Simbolo.CAMISA,
+                        "Venda", "Facturação dos serviços de lavandaria" ),
+                new util.ui.MenuNegocioWeb.Cartao( util.ui.MenuNegocioWeb.procurar( jMenuBar1, "Produto" ), util.ui.MenuWeb.Simbolo.FERRO,
+                        "Serviços e Artigos", "Lavar, passar, limpar a seco..." ),
+                new util.ui.MenuNegocioWeb.Cartao( util.ui.MenuNegocioWeb.procurar( jMenuBar1, "Cadastro de Cliente" ), util.ui.MenuWeb.Simbolo.PESSOAS,
+                        "Clientes", "Cadastro e contactos dos clientes" ),
+                new util.ui.MenuNegocioWeb.Cartao( util.ui.MenuNegocioWeb.procurar( jMenuBar1, "Processar Recibos de Factura" ), util.ui.MenuWeb.Simbolo.RECIBO,
+                        "Recibos", "Receber facturas em aberto" ),
+                new util.ui.MenuNegocioWeb.Cartao( util.ui.MenuNegocioWeb.procurar( jMenuBar1, "Compras" ), util.ui.MenuWeb.Simbolo.CARRINHO,
+                        "Compras", "Detergentes, consumíveis e stock" ),
+                new util.ui.MenuNegocioWeb.Cartao( util.ui.MenuNegocioWeb.procurar( jMenuBar1, "Inventario" ), util.ui.MenuWeb.Simbolo.CAIXA,
+                        "Inventário", "Existências por armazém" ),
+                new util.ui.MenuNegocioWeb.Cartao( util.ui.MenuNegocioWeb.procurar( jMenuBar1, "Saidas Produtos" ), util.ui.MenuWeb.Simbolo.CABIDE,
+                        "Saídas de Produtos", "Consumos e saídas de stock" ),
+                new util.ui.MenuNegocioWeb.Cartao( util.ui.MenuNegocioWeb.procurar( jMenuBar1, "Gestao de Turno" ), util.ui.MenuWeb.Simbolo.CALENDARIO,
+                        "Turnos", "Abertura e fecho de turno" ),
+                new util.ui.MenuNegocioWeb.Cartao( util.ui.MenuNegocioWeb.procurar( jMenuBar1, "Converter Proformas em Facturas" ), util.ui.MenuWeb.Simbolo.PRANCHETA,
+                        "Proformas", "Converter proformas em facturas" ) ) );
     }
 
     public void busca_permissao()
@@ -689,7 +718,7 @@ public class MenuPrincipalLavandariaVisao extends javax.swing.JFrame
 
         jLabel2.setFont(new java.awt.Font("Lucida Grande", 1, 24)); // NOI18N
         jLabel2.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel2.setText("KITANDA v1.1");
+        jLabel2.setText("KITANDA v" + util.DVML.VERSION_SOFTWARE);
         getContentPane().add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(10, 620, 180, -1));
 
         btnProdutosEspirados.setFont(new java.awt.Font("Lucida Grande", 1, 13)); // NOI18N
@@ -1890,7 +1919,7 @@ public class MenuPrincipalLavandariaVisao extends javax.swing.JFrame
         {
             // TODO add your handling code here:
 
-            new ProdutosVisao(this, rootPaneCheckingEnabled, cod_utilizador, this.conexao ).setVisible( true );
+            new visao.produto.ProdutosModernoVisao( this, rootPaneCheckingEnabled, cod_utilizador, this.conexao ).setVisible( true );
         }
         catch ( Exception ex )
         {
@@ -2548,18 +2577,11 @@ public class MenuPrincipalLavandariaVisao extends javax.swing.JFrame
 
     private void setArmazem( String armazem )
     {
-        if ( !armazem.equalsIgnoreCase( "Multi_armazem" ) )
-        {
-            jmTransferenciaArmazem.setVisible( false );
-            jmFrontOffice.setVisible( false );
-
-        }
-        else
-        {
-            jmTransferenciaArmazem.setVisible( true );
-            jmFrontOffice.setVisible( true );
-
-        }
+        // a recolha/entrega (Front Office) e a venda são da lavandaria com um ou vários armazéns:
+        // o tipo de armazém só decide a transferência entre armazéns
+        jmFrontOffice.setVisible( true );
+        jmVenda.setVisible( true );
+        jmTransferenciaArmazem.setVisible( "Multi_armazem".equalsIgnoreCase( armazem ) );
     }
 
     public static void fazerBackupAgora()
@@ -2570,7 +2592,7 @@ public class MenuPrincipalLavandariaVisao extends javax.swing.JFrame
 //String rodar_camando = "cmd /c mysqldump --single-transaction=TRUE -uroot -pDoV90x?# --dump-date --triggers --add-drop-database  --routines --skip-quote-names --compact --skip-opt --skip-set-charset --hex-blob --add-locks --disable-keys --lock-tables  --databases kitanda_db > \"..\\BD_BACKUP\\_database_backup_" + data + ".sql\"";
         Process rodarComandoWindows = rodarComandoWindows( rodar_camando, true );
 
-//        JOptionPane.showMessageDialog ( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
+//        util.ui.Mensagem.showMessageDialog( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
         System.err.println( "Backup realizado com sucesso! " );
 
     }

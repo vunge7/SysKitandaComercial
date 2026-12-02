@@ -139,7 +139,7 @@ public class LoginEncomendaVisao extends javax.swing.JFrame {
            pswSenha.setText("");
             new GestaoEncomendaVisao(idUusario).setVisible(true);
        }
-       else JOptionPane.showMessageDialog(null, "Erro Senha errada");
+       else util.ui.Mensagem.showMessageDialog(null, "Erro Senha errada");
 
     }
     

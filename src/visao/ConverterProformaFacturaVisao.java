@@ -749,13 +749,13 @@ public class ConverterProformaFacturaVisao extends javax.swing.JFrame implements
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "O documento não pode ser processado porque possui uma data inferior ao úlimo documento efectuado", "AVISO", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "O documento não pode ser processado porque possui uma data inferior ao úlimo documento efectuado", "AVISO", JOptionPane.WARNING_MESSAGE );
             }
 
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "A data do documento a ser emitido deve estar no intervalo do ano economico", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "A data do documento a ser emitido deve estar no intervalo do ano economico", "Aviso", JOptionPane.WARNING_MESSAGE );
         }
 
 
@@ -834,13 +834,13 @@ public class ConverterProformaFacturaVisao extends javax.swing.JFrame implements
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "O documento não pode ser processado porque possui uma data inferior ao úlimo documento efectuado", "AVISO", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "O documento não pode ser processado porque possui uma data inferior ao úlimo documento efectuado", "AVISO", JOptionPane.WARNING_MESSAGE );
             }
 
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "A data do documento a ser emitido deve estar no intervalo do ano economico", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "A data do documento a ser emitido deve estar no intervalo do ano economico", "Aviso", JOptionPane.WARNING_MESSAGE );
         }
 
     }//GEN-LAST:event_btnFormaPagamentoActionPerformed
@@ -1072,7 +1072,7 @@ public class ConverterProformaFacturaVisao extends javax.swing.JFrame implements
 
         if ( getValor_entregue() < CfMethods.parseMoedaFormatada( txtTotal_AOA_liquido.getText() ) && ( getIdDocumento() != DVML.DOC_FACTURA_PROFORMA_PP ) )
         {
-            JOptionPane.showMessageDialog( null, "O valor entregue tem quer ser maior ou igual ao Total a Pagar", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "O valor entregue tem quer ser maior ou igual ao Total a Pagar", "AVISO", JOptionPane.WARNING_MESSAGE );
             sp_valor_entregue.requestFocus();
             return true;
         }
@@ -1080,19 +1080,19 @@ public class ConverterProformaFacturaVisao extends javax.swing.JFrame implements
         if ( txtClienteNome.getText().equals( "" ) || txtClienteNome.getText() == null )
         {
             txtClienteNome.requestFocus();
-            JOptionPane.showMessageDialog( null, "Por favor digite o nome do cliente", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Por favor digite o nome do cliente", "AVISO", JOptionPane.WARNING_MESSAGE );
             return true;
         }
 
         if ( cambio == null )
         {
-            JOptionPane.showMessageDialog( null, "Por favor seleccione a moeda", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Por favor seleccione a moeda", "AVISO", JOptionPane.WARNING_MESSAGE );
             return true;
         }
 
         if ( cmbTipoDocumento == null )
         {
-            JOptionPane.showMessageDialog( null, "Por favor seleccione o Tipo de Documento", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Por favor seleccione o Tipo de Documento", "AVISO", JOptionPane.WARNING_MESSAGE );
             return true;
         }
 
@@ -1156,7 +1156,7 @@ public class ConverterProformaFacturaVisao extends javax.swing.JFrame implements
                     if ( qtd_aceite != 0 )
                     {
 
-                        int opcao = JOptionPane.showConfirmDialog( null, "Desculpe pelo transtorno, o produto " + produtoDao.findTbProduto( cod_produto ).getDesignacao() + " só é possivel  a " + qtd_aceite + " quantidade(s)" + ", contrariamente de " + qtd + "\n Deseja actualizar ou remover da tabela ?" );
+                        int opcao = util.ui.Mensagem.showConfirmDialog( null, "Desculpe pelo transtorno, o produto " + produtoDao.findTbProduto( cod_produto ).getDesignacao() + " só é possivel  a " + qtd_aceite + " quantidade(s)" + ", contrariamente de " + qtd + "\n Deseja actualizar ou remover da tabela ?" );
 
                         if ( opcao == JOptionPane.YES_OPTION )
                         {
@@ -1182,7 +1182,7 @@ public class ConverterProformaFacturaVisao extends javax.swing.JFrame implements
                     {
                         modelo.removeRow( i );
 
-                        JOptionPane.showMessageDialog( null, "Desculpe pelo transtorno o produto " + produtoDao.findTbProduto( cod_produto ).getDesignacao() + " já não se encontra disponível no stock", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+                        util.ui.Mensagem.showMessageDialog( null, "Desculpe pelo transtorno o produto " + produtoDao.findTbProduto( cod_produto ).getDesignacao() + " já não se encontra disponível no stock", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
                     }
 
                 }
@@ -1229,7 +1229,7 @@ public class ConverterProformaFacturaVisao extends javax.swing.JFrame implements
         {
             if ( MetodosUtil.menor_data_1_data_2( data_actual, documento_ref_data ) )
             {
-                JOptionPane.showMessageDialog( null, "Caro usuário verifique a data do sistema", "AVISO", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Caro usuário verifique a data do sistema", "AVISO", JOptionPane.WARNING_MESSAGE );
             }
             else
             {
@@ -1256,7 +1256,7 @@ public class ConverterProformaFacturaVisao extends javax.swing.JFrame implements
                     else
                     {
                         txtClienteNome.requestFocus();
-                        JOptionPane.showMessageDialog( null, "Pf. Digite o Nome do Cliente!...", "AVISO", JOptionPane.WARNING_MESSAGE );
+                        util.ui.Mensagem.showMessageDialog( null, "Pf. Digite o Nome do Cliente!...", "AVISO", JOptionPane.WARNING_MESSAGE );
                     }
                 }
             }
@@ -1419,14 +1419,14 @@ public class ConverterProformaFacturaVisao extends javax.swing.JFrame implements
             {
                 procedimento_limpar_dados();
                 proforma_global = null;
-                JOptionPane.showMessageDialog( null, "Não existe pró-forma com esta referência", "AVISO", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Não existe pró-forma com esta referência", "AVISO", JOptionPane.WARNING_MESSAGE );
             }
 
         }
         else
         {
             proforma_global = null;
-            JOptionPane.showMessageDialog( null, "por favor insira a refrência da pró-forma", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "por favor insira a refrência da pró-forma", "AVISO", JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -1773,7 +1773,7 @@ public class ConverterProformaFacturaVisao extends javax.swing.JFrame implements
                 e.printStackTrace();
                 efectuada = false;
                 transaction.rollback();
-                JOptionPane.showMessageDialog( null, "Falha ao registrar o produto: " + itemVenda.getCodigoProduto().getCodigo() + " na Factura" );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar o produto: " + itemVenda.getCodigoProduto().getCodigo() + " na Factura" );
                 break;
             }
         }
@@ -1786,7 +1786,7 @@ public class ConverterProformaFacturaVisao extends javax.swing.JFrame implements
                 registrar_forma_pagamento( cod_venda );
             }
 
-            JOptionPane.showMessageDialog( null, "Factura efectuada com sucesso!.." );
+            util.ui.Mensagem.showMessageDialog( null, "Factura efectuada com sucesso!.." );
             List<TbProduto> lista_produto_isentos = new ArrayList<>();
             lista_produto_isentos = getProdutosIsentos();
             String motivos_isentos = MetodosUtil.getMotivoIsensaoProdutos( lista_produto_isentos );
@@ -1994,7 +1994,7 @@ public class ConverterProformaFacturaVisao extends javax.swing.JFrame implements
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Impossivel Remover Produtos na Tabela!...." );
+            util.ui.Mensagem.showMessageDialog( null, "Impossivel Remover Produtos na Tabela!...." );
         }
 
     }
@@ -2105,7 +2105,7 @@ public class ConverterProformaFacturaVisao extends javax.swing.JFrame implements
 //            System.err.println("STATUS: falha ao actualizar a factura");
 //            e.printStackTrace();
 //            transaction.rollback();
-//            JOptionPane.showMessageDialog(null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE);
+//            util.ui.Mensagem.showMessageDialog(null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE);
 //        }
         Date data_documento = new Date();
         TbVenda venda_local = new TbVenda();
@@ -2208,7 +2208,7 @@ public class ConverterProformaFacturaVisao extends javax.swing.JFrame implements
         {
             System.err.println( "STATUS: falha ao actualizar a factura" );
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -2286,7 +2286,7 @@ public class ConverterProformaFacturaVisao extends javax.swing.JFrame implements
         else
         {
             sql = "SELECT preco FROM tb_produto WHERE( codigo = " + codProduto + ")";
-            JOptionPane.showMessageDialog( null, "O produto provavelmente nap estocavel!..." );
+            util.ui.Mensagem.showMessageDialog( null, "O produto provavelmente nap estocavel!..." );
         }
         ResultSet rs = conexao.executeQuery( sql );
 
@@ -2888,7 +2888,7 @@ public class ConverterProformaFacturaVisao extends javax.swing.JFrame implements
             else
             {
                 modelo.setValueAt( 0.0, linha_actual, 5 );
-                JOptionPane.showMessageDialog( null, "Caro usuário o desconto não pode ser maior que 100%", "AVISO", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Caro usuário o desconto não pode ser maior que 100%", "AVISO", JOptionPane.WARNING_MESSAGE );
             }
 
         }

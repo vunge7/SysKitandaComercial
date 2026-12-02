@@ -472,7 +472,7 @@ public class AprovacaoCompraVisao extends javax.swing.JFrame
         catch ( Exception e )
         {
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Falha ao actualizar a aprovação", "FALHA", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao actualizar a aprovação", "FALHA", JOptionPane.ERROR_MESSAGE );
         }
 
         try
@@ -820,14 +820,14 @@ public class AprovacaoCompraVisao extends javax.swing.JFrame
             comprasDao.edit( compras );
 
             actualizar_item_encomenda( compras.getPkCompra() );
-            JOptionPane.showMessageDialog( null, "Solicitação aprovada com sucesso!..." );
+            util.ui.Mensagem.showMessageDialog( null, "Solicitação aprovada com sucesso!..." );
             mostrar_despachos();
 
         }
         catch ( Exception e )
         {
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Erro ao alterar ", "ERRO", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Erro ao alterar ", "ERRO", JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -863,13 +863,13 @@ public class AprovacaoCompraVisao extends javax.swing.JFrame
         {
             limpar();
 
-            JOptionPane.showMessageDialog( null, "Encomenda actualizada com sucesso!..." );
+            util.ui.Mensagem.showMessageDialog( null, "Encomenda actualizada com sucesso!..." );
             Compras object = comprasDao.findCompras( id_encomenda );
 
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Erro ao Registrar a Encomenda:    ", "ERRO", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Erro ao Registrar a Encomenda:    ", "ERRO", JOptionPane.ERROR_MESSAGE );
 
         }
 
@@ -1031,7 +1031,7 @@ public class AprovacaoCompraVisao extends javax.swing.JFrame
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Pf! adiciona os campos na tabela", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Pf! adiciona os campos na tabela", "AVISO", JOptionPane.WARNING_MESSAGE );
             operacao_efectuada = false;
         }
 
@@ -1039,12 +1039,12 @@ public class AprovacaoCompraVisao extends javax.swing.JFrame
         {
             limpar();
 
-            JOptionPane.showMessageDialog( null, "Aprovação de Solicitação de Compras efectuada com sucesso!..." );
+            util.ui.Mensagem.showMessageDialog( null, "Aprovação de Solicitação de Compras efectuada com sucesso!..." );
 
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Erro ao autorizar a solicitação de Compras:    ", "ERRO", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Erro ao autorizar a solicitação de Compras:    ", "ERRO", JOptionPane.ERROR_MESSAGE );
 
         }
 
