@@ -86,6 +86,8 @@ public class MenuPrincipalLavandariaVisao extends javax.swing.JFrame
 
         boas_vinda();
         busca_permissao();
+        // opções que antes ficavam sempre livres (Inventário, Consultas, Validade, SAFT de inventário...)
+        util.PermissoesMenu.aplicar( cod, jMenuBar1 );
         mostrarNumeroDeprodutosExpirados();
         jMenuItemGestaoCreditos.setVisible( false );
         jMenuItem12.setVisible( false );
@@ -1681,7 +1683,7 @@ public class MenuPrincipalLavandariaVisao extends javax.swing.JFrame
     private void jmPermissaoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jmPermissaoActionPerformed
         // TODO add your handling code here:
 
-        new PermissaoVisao( this.conexao ).setVisible(true);
+        comercial.usuario.PermissoesVisao.abrir(); // novo ecrã de permissões
     }//GEN-LAST:event_jmPermissaoActionPerformed
 
     private void jMenuItem3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem3ActionPerformed
@@ -1941,7 +1943,7 @@ public class MenuPrincipalLavandariaVisao extends javax.swing.JFrame
     private void jmCadastroUsuarioActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jmCadastroUsuarioActionPerformed
     {//GEN-HEADEREND:event_jmCadastroUsuarioActionPerformed
         // TODO add your handling code here:
-        new UsuarioVisao( this, rootPaneCheckingEnabled, BDConexao.getInstancia()).setVisible(true);
+        comercial.usuario.UtilizadoresVisao.abrir(); // novo formulário de utilizadores
     }//GEN-LAST:event_jmCadastroUsuarioActionPerformed
 
     private void jmTurnoActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jmTurnoActionPerformed
@@ -2082,7 +2084,7 @@ public class MenuPrincipalLavandariaVisao extends javax.swing.JFrame
 
     private void jMenuItem8ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jMenuItem8ActionPerformed
     {//GEN-HEADEREND:event_jMenuItem8ActionPerformed
-        new UsuarioAlterarSenhaVissao( usuarioDao.findTbUsuario( cod_utilizador ) ).setVisible(true);
+        comercial.usuario.AlterarSenhaVisao.abrir( usuarioDao.findTbUsuario( cod_utilizador ), false );
     }//GEN-LAST:event_jMenuItem8ActionPerformed
 
     private void jmRelatorioFormaPagamentoActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jmRelatorioFormaPagamentoActionPerformed

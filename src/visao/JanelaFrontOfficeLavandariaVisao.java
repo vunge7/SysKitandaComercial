@@ -76,6 +76,7 @@ public class JanelaFrontOfficeLavandariaVisao extends javax.swing.JFrame
     public JanelaFrontOfficeLavandariaVisao( int idUser, BDConexao conexao )
     {
         initComponents();
+        comercial.lavandaria.PecasServico.garantir(); // os talões usam tb_produto_pecas ("Inclui:")
         setLocationRelativeTo( null );
         this.idUser = idUser;
         this.conexao = conexao;
@@ -136,6 +137,9 @@ public class JanelaFrontOfficeLavandariaVisao extends javax.swing.JFrame
                 "Segunda via da factura e do talão", L, A );
         util.ui.MenuWeb.cartaoModulo( btn_feicho_dia_lav1, util.ui.MenuWeb.Simbolo.PRANCHETA, "Factura Proforma",
                 "Orçamento para o cliente", L, A );
+        javax.swing.JButton etiquetas = accao( "Etiquetas das peças", () -> comercial.lavandaria.ConfigEtiquetasVisao.abrir( this ) );
+        util.ui.MenuWeb.cartaoModulo( etiquetas, util.ui.MenuWeb.Simbolo.CABIDE, "Etiquetas das peças",
+                "Impressora, corte e teste de corte", L, A );
         util.ui.MenuWeb.cartaoModulo( btn_abertura_dia_lav, util.ui.MenuWeb.Simbolo.CAIXA_ABRIR, "Abertura de Caixa",
                 "Valor inicial do dia", L, A );
         util.ui.MenuWeb.cartaoModulo( btn_feicho_dia_lav, util.ui.MenuWeb.Simbolo.CAIXA_FECHAR, "Fecho de Caixa",
@@ -165,13 +169,14 @@ public class JanelaFrontOfficeLavandariaVisao extends javax.swing.JFrame
         pagina.item( atalho( btnRelatorioEntregas, "Entregas por Cliente" ), "Entregas por Cliente" );
         pagina.item( atalho( reimprimir, "Reimprimir Recolha" ), "Reimprimir Recolha" );
         pagina.item( atalho( btn_feicho_dia_lav1, "Factura Proforma" ), "Factura Proforma" );
+        pagina.item( atalho( etiquetas, "Etiquetas das peças" ), "Etiquetas das peças" );
         pagina.grupo( "Caixa" );
         pagina.item( atalho( btn_abertura_dia_lav, "Abertura de Caixa" ), "Abertura de Caixa" );
         pagina.item( atalho( btn_feicho_dia_lav, "Fecho de Caixa" ), "Fecho de Caixa" );
         comercial.caixa.MenuFechos.adicionarAPagina( pagina, this, idUser );
 
         java.awt.Component cartoesOperacao = util.ui.FormularioWeb.grelha( L, 4, btnRecolha, jButton2, jButton3, reimprimir, btnRelatorio,
-                btnRelatorioEntregas, btn_feicho_dia_lav1 );
+                btnRelatorioEntregas, btn_feicho_dia_lav1, etiquetas );
         java.awt.Component cartoesCaixa = util.ui.FormularioWeb.grelha( L, 4, btn_abertura_dia_lav, btn_feicho_dia_lav, fechos, email, whatsapp,
                 btn_feicho_dia_lav2 );
         // ---- painel do dia (números e peças por entregar; duplo clique abre a entrega)
@@ -503,7 +508,7 @@ public class JanelaFrontOfficeLavandariaVisao extends javax.swing.JFrame
     private void btn_feicho_dia_lav1ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_btn_feicho_dia_lav1ActionPerformed
     {//GEN-HEADEREND:event_btn_feicho_dia_lav1ActionPerformed
         // TODO add your handling code here:
-//        new UsuarioAlterarSenhaVissao( usuarioDao.findTbUsuario( idUser ) ).setVisible( true );
+//        comercial.usuario.AlterarSenhaVisao.abrir( usuarioDao.findTbUsuario( idUser ), false );
         try
         {
             new VendaUsuarioVisao(idUser, conexao, "Factura-Proforma").setVisible(true);
@@ -517,7 +522,7 @@ public class JanelaFrontOfficeLavandariaVisao extends javax.swing.JFrame
 
     private void btn_feicho_dia_lav2ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_btn_feicho_dia_lav2ActionPerformed
     {//GEN-HEADEREND:event_btn_feicho_dia_lav2ActionPerformed
-         new UsuarioAlterarSenhaVissao( usuarioDao.findTbUsuario( idUser ) ).setVisible( true );
+         comercial.usuario.AlterarSenhaVisao.abrir( usuarioDao.findTbUsuario( idUser ), false );
     }//GEN-LAST:event_btn_feicho_dia_lav2ActionPerformed
 
     /**
