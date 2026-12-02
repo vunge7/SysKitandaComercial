@@ -33,7 +33,7 @@ public class UsuarioDao extends TbUsuarioJpaController{
     public List<TbUsuario> getAllUsuarios()
     {
             EntityManager em = getEntityManager();
-            Query query = em.createQuery("SELECT u.nome FROM TbUsuario u ORDER BY u.nome ");
+            Query query = em.createQuery("SELECT u.nome FROM TbUsuario u LEFT JOIN u.idStatus st WHERE (u.status IS NULL OR u.status <> 'Desactivo') AND (st IS NULL OR st.idStatus <> 2) ORDER BY u.nome "); // sem desactivados
             
             return query.getResultList();
  
@@ -42,7 +42,7 @@ public class UsuarioDao extends TbUsuarioJpaController{
     public List<TbUsuario> getAllUsuaioByIniciaisNome(String  nome ) {
            
         EntityManager em = getEntityManager();
-        Query query = em.createQuery("SELECT a.nome FROM TbUsuario a WHERE a.nome LIKE :nome")
+        Query query = em.createQuery("SELECT u.nome FROM TbUsuario u LEFT JOIN u.idStatus st WHERE u.nome LIKE :nome AND (u.status IS NULL OR u.status <> 'Desactivo') AND (st IS NULL OR st.idStatus <> 2)")
                 .setParameter("nome",nome +"%");
        
         List<TbUsuario> result = query.getResultList();
@@ -155,7 +155,7 @@ public class UsuarioDao extends TbUsuarioJpaController{
     public List<String> getTodosUsuario(){
         
             EntityManager em = getEntityManager();
-            Query query = em.createQuery("SELECT u.nome FROM TbUsuario u ORDER BY u.nome ");
+            Query query = em.createQuery("SELECT u.nome FROM TbUsuario u LEFT JOIN u.idStatus st WHERE (u.status IS NULL OR u.status <> 'Desactivo') AND (st IS NULL OR st.idStatus <> 2) ORDER BY u.nome "); // sem desactivados
             return query.getResultList();
  
     }

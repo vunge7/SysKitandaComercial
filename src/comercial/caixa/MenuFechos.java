@@ -29,6 +29,7 @@ public final class MenuFechos {
         menu.add(item("Gestão de Fechos de Caixa", () -> abrirFechos()));
         menu.add(item("Relatórios por E-mail", () -> comercial.email.EnvioRelatoriosEmailVisao.abrir(dono, BDConexao.getInstancia(), usuario)));
         menu.add(item("Relatórios por WhatsApp", () -> comercial.whatsapp.EnvioRelatoriosWhatsAppVisao.abrir(dono, BDConexao.getInstancia(), usuario)));
+        util.PermissoesMenu.aplicar(usuario, menu);
         if (barra != null) {
             barra.add(menu);
         }
@@ -38,11 +39,15 @@ public final class MenuFechos {
     /** O mesmo, como grupo de uma página de menu web (ex.: o ERP Kitanda do administrador). */
     public static void adicionarAPagina(util.ui.PaginaMenuWeb pagina, Window dono, int usuario) {
         pagina.grupo(TITULO);
-        pagina.item(botao("Gestão de Fechos de Caixa", () -> abrirFechos()), "Gestão de Fechos de Caixa");
-        pagina.item(botao("Relatórios por E-mail",
-                () -> comercial.email.EnvioRelatoriosEmailVisao.abrir(dono, BDConexao.getInstancia(), usuario)), "Relatórios por E-mail");
-        pagina.item(botao("Relatórios por WhatsApp",
-                () -> comercial.whatsapp.EnvioRelatoriosWhatsAppVisao.abrir(dono, BDConexao.getInstancia(), usuario)), "Relatórios por WhatsApp");
+        // cada opção segue a sua permissão (util.PermissoesMenu)
+        pagina.item(util.PermissoesMenu.exigir(botao("Gestão de Fechos de Caixa", () -> abrirFechos()),
+                usuario, util.PermissoesMenu.FECHOS), "Gestão de Fechos de Caixa");
+        pagina.item(util.PermissoesMenu.exigir(botao("Relatórios por E-mail",
+                () -> comercial.email.EnvioRelatoriosEmailVisao.abrir(dono, BDConexao.getInstancia(), usuario)),
+                usuario, util.PermissoesMenu.ENVIO_EMAIL), "Relatórios por E-mail");
+        pagina.item(util.PermissoesMenu.exigir(botao("Relatórios por WhatsApp",
+                () -> comercial.whatsapp.EnvioRelatoriosWhatsAppVisao.abrir(dono, BDConexao.getInstancia(), usuario)),
+                usuario, util.PermissoesMenu.ENVIO_WHATSAPP), "Relatórios por WhatsApp");
     }
 
     private static void abrirFechos() {

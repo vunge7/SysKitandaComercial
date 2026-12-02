@@ -88,6 +88,8 @@ public class MenuPrincipalVisao extends javax.swing.JFrame {
         boas_vinda();
         busca_permissao();
         visao.espelho.EspelhoBDVisao.adicionarAoMenu(jMenu6, cod, conexao);
+        // opções que antes ficavam sempre livres (Inventário, Consultas, Validade, SAFT de inventário...)
+        util.PermissoesMenu.aplicar( cod, jMenuBar1 );
         permitirLogsAoAdministrador();
         mostrarNumeroDeprodutosExpirados();
         jMenuItemGestaoCreditos.setVisible(false);
@@ -137,6 +139,8 @@ public class MenuPrincipalVisao extends javax.swing.JFrame {
             jmMultas.addActionListener( e -> comercial.mensalidade.MultasRelatorioVisao.abrir( this, BDConexao.getInstancia() ) );
             jmenuRelatorios.insert( jmMultas, 2 );
         }
+        // os itens acabados de acrescentar também seguem as permissões
+        util.PermissoesMenu.aplicar( cod_utilizador, jmenuRelatorios );
 
         // ---- lavandaria: o cartão "Gestão Comercial" abre este menu (e não o MenuPrincipalLavandariaVisao)
         final boolean lavandaria = negocio == util.ui.Tema.Negocio.LAVANDARIA;
@@ -199,29 +203,39 @@ public class MenuPrincipalVisao extends javax.swing.JFrame {
         {
             javax.swing.JButton devedores = new javax.swing.JButton( "Controlo de devedores" );
             devedores.addActionListener( e -> comercial.mensalidade.DevedoresVisao.abrir( this, BDConexao.getInstancia() ) );
+            util.PermissoesMenu.exigir( devedores, cod_utilizador, util.PermissoesMenu.DEVEDORES );
             pagina.cartao( devedores, util.ui.MenuWeb.Simbolo.CARTEIRA, "Devedores",
                     "Mensalidades em atraso e a vencer" );
             pagina.grupo( "Mensalidades" );
             javax.swing.JButton itemDevedores = new javax.swing.JButton( "Controlo de devedores" );
             itemDevedores.addActionListener( e -> comercial.mensalidade.DevedoresVisao.abrir( this, BDConexao.getInstancia() ) );
+            util.PermissoesMenu.exigir( itemDevedores, cod_utilizador, util.PermissoesMenu.DEVEDORES );
             pagina.item( itemDevedores, "Controlo de devedores" );
             javax.swing.JButton itemEstado = new javax.swing.JButton( "Estado dos clientes" );
             itemEstado.addActionListener( e -> comercial.mensalidade.EstadoClientesDialog.abrir( this, BDConexao.getInstancia() ) );
+            util.PermissoesMenu.exigir( itemEstado, cod_utilizador, util.PermissoesMenu.ESTADO_CLIENTES );
             pagina.item( itemEstado, "Estado dos clientes (cartões)" );
             javax.swing.JButton itemInscricoes = new javax.swing.JButton( "Inscrições" );
             itemInscricoes.addActionListener( e -> comercial.mensalidade.InscricoesVisao.abrir( this, BDConexao.getInstancia() ) );
+            util.PermissoesMenu.exigir( itemInscricoes, cod_utilizador, util.PermissoesMenu.INSCRICOES );
             pagina.item( itemInscricoes, "Desistências e reactivações" );
             javax.swing.JButton itemMultas = new javax.swing.JButton( "Multas" );
             itemMultas.addActionListener( e -> comercial.mensalidade.ConfigMultasVisao.abrir( this, BDConexao.getInstancia() ) );
+            util.PermissoesMenu.exigir( itemMultas, cod_utilizador, util.PermissoesMenu.CONFIGURAR_MULTA );
             pagina.item( itemMultas, "Regras das multas" );
             javax.swing.JButton itemRelMultas = new javax.swing.JButton( "Relatório de multas" );
             itemRelMultas.addActionListener( e -> comercial.mensalidade.MultasRelatorioVisao.abrir( this, BDConexao.getInstancia() ) );
+            util.PermissoesMenu.exigir( itemRelMultas, cod_utilizador, util.PermissoesMenu.RELATORIO_MULTAS );
             pagina.item( itemRelMultas, "Relatório de multas" );
             javax.swing.JButton itemAlertas = new javax.swing.JButton( "Alertas de renovação" );
             itemAlertas.addActionListener( e -> comercial.mensalidade.AlertasMensalidade.verificarAgora( true ) );
+            util.PermissoesMenu.exigir( itemAlertas, cod_utilizador, util.PermissoesMenu.DEVEDORES );
             pagina.item( itemAlertas, "Ver alertas de renovação" );
             // alertas de hora a hora (configuráveis no controlo de devedores)
-            comercial.mensalidade.AlertasMensalidade.iniciar( this );
+            if ( util.PermissoesMenu.tem( cod_utilizador, util.PermissoesMenu.DEVEDORES ) )
+            {
+                comercial.mensalidade.AlertasMensalidade.iniciar( this );
+            }
         }
 
         // ---- sair: o mesmo item "Sair" do menu Ficheiro
@@ -407,13 +421,18 @@ public class MenuPrincipalVisao extends javax.swing.JFrame {
 
     }
 
-    // "Ver Logs": sempre disponível para o Administrador; os restantes precisam da permissão "Ver Logs"
+    // "Ver Logs": só para Administradores (nenhuma permissão o dá a outros utilizadores);
+    // para os restantes a opção nem aparece
     private void permitirLogsAoAdministrador() {
+        boolean admin = ehAdministrador();
+        jmVerLogs.setEnabled(admin);
+        jmVerLogs.setVisible(admin);
+    }
+
+    private boolean ehAdministrador() {
         TbUsuario usuario = usuarioDao.findTbUsuario(this.cod_utilizador);
-        if (usuario != null && usuario.getIdTipoUsuario() != null
-                && DVML.COD_TIPO_USUARIO_ADMINISTRADOR.equals(usuario.getIdTipoUsuario().getIdTipoUsuario())) {
-            jmVerLogs.setEnabled(true);
-        }
+        return usuario != null && usuario.getIdTipoUsuario() != null
+                && DVML.COD_TIPO_USUARIO_ADMINISTRADOR.equals(usuario.getIdTipoUsuario().getIdTipoUsuario());
     }
 
     private void boas_vinda() {
@@ -440,9 +459,7 @@ public class MenuPrincipalVisao extends javax.swing.JFrame {
 
             System.out.println("PERMISSAO PRINCIPAL " + permissao);
 
-            if (permissao.equals(jmVerLogs.getText())) {
-                jmVerLogs.setEnabled(true);
-            } else if (permissao.equals("Venda")) {
+            if (permissao.equals("Venda")) {
                 jmVenda.setEnabled(true);
             } else if (permissao.equals("Relatorio por Fornecedor")) {
                 jmRelatorioPorFonecedor.setEnabled(true);
@@ -1776,7 +1793,7 @@ public class MenuPrincipalVisao extends javax.swing.JFrame {
     private void jmPermissaoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jmPermissaoActionPerformed
         // TODO add your handling code here:
 
-        new PermissaoVisao(this.conexao).setVisible(true);
+        comercial.usuario.PermissoesVisao.abrir(); // novo ecrã de permissões
     }//GEN-LAST:event_jmPermissaoActionPerformed
 
     private void jMenuItem3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem3ActionPerformed
@@ -1989,7 +2006,7 @@ public class MenuPrincipalVisao extends javax.swing.JFrame {
     private void jmCadastroUsuarioActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jmCadastroUsuarioActionPerformed
     {//GEN-HEADEREND:event_jmCadastroUsuarioActionPerformed
         // TODO add your handling code here:
-        new UsuarioVisao(this, rootPaneCheckingEnabled, BDConexao.getInstancia()).setVisible(true);
+        comercial.usuario.UtilizadoresVisao.abrir(); // novo formulário de utilizadores
     }//GEN-LAST:event_jmCadastroUsuarioActionPerformed
 
     private void jmTurnoActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jmTurnoActionPerformed
@@ -2107,7 +2124,7 @@ public class MenuPrincipalVisao extends javax.swing.JFrame {
 
     private void jMenuItem8ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jMenuItem8ActionPerformed
     {//GEN-HEADEREND:event_jMenuItem8ActionPerformed
-        new UsuarioAlterarSenhaVissao(usuarioDao.findTbUsuario(cod_utilizador)).setVisible(true);
+        comercial.usuario.AlterarSenhaVisao.abrir( usuarioDao.findTbUsuario(cod_utilizador), false );
     }//GEN-LAST:event_jMenuItem8ActionPerformed
 
     private void jmRelatorioFormaPagamentoActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jmRelatorioFormaPagamentoActionPerformed
@@ -2349,6 +2366,11 @@ public class MenuPrincipalVisao extends javax.swing.JFrame {
 
     private void jmVerLogsActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jmVerLogsActionPerformed
     {//GEN-HEADEREND:event_jmVerLogsActionPerformed
+        if (!ehAdministrador()) {
+            util.ui.Mensagem.showMessageDialog(this, "O registo de actividades só está disponível para administradores.",
+                    "Ver Logs", javax.swing.JOptionPane.WARNING_MESSAGE);
+            return;
+        }
         try {
             visao.log.LogActividadeVisao janela = new visao.log.LogActividadeVisao(conexao);
             janela.setVisible(true);

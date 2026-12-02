@@ -72,6 +72,10 @@ public class EspelhoBDVisao extends JFrame {
                         "Espelho da Base de Dados", JOptionPane.ERROR_MESSAGE);
             }
         });
+        // além de administrador, precisa da permissão "Espelho da Base de Dados"
+        if (!util.PermissoesMenu.tem(codUsuario, util.PermissoesMenu.ESPELHO)) {
+            item.setEnabled(false);
+        }
         menu.addSeparator();
         menu.add(item);
     }

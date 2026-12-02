@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="relatorio_utilizadores" language="java" pageWidth="595" pageHeight="842" columnWidth="535" leftMargin="30" rightMargin="30" topMargin="28" bottomMargin="28" uuid="5f1d2c1e-7a0b-4c3e-9b2a-1e6f0a7c4d21">
+	<!-- Utilizadores do sistema: nome completo, sexo e categoria (comercial.usuario.UtilizadoresVisao) -->
+	<parameter name="INCLUIR_DESACTIVADOS" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[0]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT
+    u.codigo AS codigo,
+    TRIM(u.nome) AS nome,
+    COALESCE(REPLACE(s.designacao, 'Femenino', 'Feminino'), '') AS sexo,
+    COALESCE(t.descricao, '') AS categoria,
+    CASE WHEN COALESCE(u.status, '') <> 'Desactivo' AND COALESCE(u.idStatus, 1) <> 2 THEN 1 ELSE 0 END AS activo,
+    (SELECT d.nome FROM tb_dados_instituicao d ORDER BY d.idDadosInsitiuicao LIMIT 1) AS empresa
+FROM tb_usuario u
+LEFT JOIN tb_sexo s ON s.codigo = u.codigo_sexo
+LEFT JOIN tb_tipo_usuario t ON t.idTipoUsuario = u.idTipoUsuario
+WHERE $P{INCLUIR_DESACTIVADOS} = 1
+   OR (COALESCE(u.status, '') <> 'Desactivo' AND COALESCE(u.idStatus, 1) <> 2)
+ORDER BY activo DESC, u.nome]]>
+	</queryString>
+	<field name="codigo" class="java.lang.Integer"/>
+	<field name="nome" class="java.lang.String"/>
+	<field name="sexo" class="java.lang.String"/>
+	<field name="categoria" class="java.lang.String"/>
+	<field name="activo" class="java.lang.Long"/>
+	<field name="empresa" class="java.lang.String"/>
+	<variable name="TOTAL" class="java.lang.Integer" calculation="Count">
+		<variableExpression><![CDATA[$F{codigo}]]></variableExpression>
+	</variable>
+	<variable name="MASC" class="java.lang.Integer" calculation="Sum">
+		<variableExpression><![CDATA["Masculino".equalsIgnoreCase($F{sexo}) ? 1 : 0]]></variableExpression>
+	</variable>
+	<variable name="FEM" class="java.lang.Integer" calculation="Sum">
+		<variableExpression><![CDATA["Feminino".equalsIgnoreCase($F{sexo}) ? 1 : 0]]></variableExpression>
+	</variable>
+	<variable name="DESACT" class="java.lang.Integer" calculation="Sum">
+		<variableExpression><![CDATA[$F{activo}.intValue() == 1 ? 0 : 1]]></variableExpression>
+	</variable>
+	<title>
+		<band height="62">
+			<textField isBlankWhenNull="true">
+				<reportElement x="0" y="0" width="535" height="20" uuid="0a6e1c7e-1b4f-4d2a-8a55-3f1b2c9d0e11"/>
+				<textElement><font size="14" isBold="true"/></textElement>
+				<textFieldExpression><![CDATA[$F{empresa}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="0" y="22" width="330" height="18" forecolor="#1E3A8A" uuid="0a6e1c7e-1b4f-4d2a-8a55-3f1b2c9d0e12"/>
+				<textElement><font size="12" isBold="true"/></textElement>
+				<text><![CDATA[Utilizadores do sistema]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="335" y="22" width="200" height="18" forecolor="#64748B" uuid="0a6e1c7e-1b4f-4d2a-8a55-3f1b2c9d0e13"/>
+				<textElement textAlignment="Right"><font size="9"/></textElement>
+				<textFieldExpression><![CDATA["Emitido em " + new java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format(new java.util.Date())]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="0" y="42" width="535" height="14" forecolor="#64748B" uuid="0a6e1c7e-1b4f-4d2a-8a55-3f1b2c9d0e14"/>
+				<textElement><font size="9" isItalic="true"/></textElement>
+				<textFieldExpression><![CDATA[$P{INCLUIR_DESACTIVADOS}.intValue() == 1 ? "Activos e desactivados" : "Só utilizadores activos"]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<columnHeader>
+		<band height="22">
+			<rectangle>
+				<reportElement x="0" y="0" width="535" height="20" backcolor="#1E3A8A" uuid="0a6e1c7e-1b4f-4d2a-8a55-3f1b2c9d0e21"/>
+				<graphicElement><pen lineWidth="0.0"/></graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="6" y="0" width="34" height="20" forecolor="#FFFFFF" uuid="0a6e1c7e-1b4f-4d2a-8a55-3f1b2c9d0e22"/>
+				<textElement verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+				<text><![CDATA[Nº]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="44" y="0" width="281" height="20" forecolor="#FFFFFF" uuid="0a6e1c7e-1b4f-4d2a-8a55-3f1b2c9d0e23"/>
+				<textElement verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+				<text><![CDATA[Nome completo]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="329" y="0" width="80" height="20" forecolor="#FFFFFF" uuid="0a6e1c7e-1b4f-4d2a-8a55-3f1b2c9d0e24"/>
+				<textElement verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+				<text><![CDATA[Sexo]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="413" y="0" width="118" height="20" forecolor="#FFFFFF" uuid="0a6e1c7e-1b4f-4d2a-8a55-3f1b2c9d0e25"/>
+				<textElement verticalAlignment="Middle"><font size="9" isBold="true"/></textElement>
+				<text><![CDATA[Categoria]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="20">
+			<rectangle>
+				<reportElement x="0" y="0" width="535" height="20" backcolor="#F1F5F9" uuid="0a6e1c7e-1b4f-4d2a-8a55-3f1b2c9d0e31">
+					<printWhenExpression><![CDATA[$V{REPORT_COUNT}.intValue() % 2 == 0]]></printWhenExpression>
+				</reportElement>
+				<graphicElement><pen lineWidth="0.0"/></graphicElement>
+			</rectangle>
+			<textField>
+				<reportElement x="6" y="0" width="34" height="20" uuid="0a6e1c7e-1b4f-4d2a-8a55-3f1b2c9d0e32"/>
+				<textElement verticalAlignment="Middle"><font size="9"/></textElement>
+				<textFieldExpression><![CDATA[$V{REPORT_COUNT}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="44" y="0" width="281" height="20" uuid="0a6e1c7e-1b4f-4d2a-8a55-3f1b2c9d0e33"/>
+				<textElement verticalAlignment="Middle"><font size="9"/></textElement>
+				<textFieldExpression><![CDATA[$F{nome} + ($F{activo}.intValue() == 1 ? "" : "  (desactivado)")]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="329" y="0" width="80" height="20" uuid="0a6e1c7e-1b4f-4d2a-8a55-3f1b2c9d0e34"/>
+				<textElement verticalAlignment="Middle"><font size="9"/></textElement>
+				<textFieldExpression><![CDATA[$F{sexo}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="413" y="0" width="118" height="20" uuid="0a6e1c7e-1b4f-4d2a-8a55-3f1b2c9d0e35"/>
+				<textElement verticalAlignment="Middle"><font size="9"/></textElement>
+				<textFieldExpression><![CDATA[$F{categoria}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="18">
+			<textField>
+				<reportElement x="335" y="2" width="200" height="14" forecolor="#64748B" uuid="0a6e1c7e-1b4f-4d2a-8a55-3f1b2c9d0e41"/>
+				<textElement textAlignment="Right"><font size="8"/></textElement>
+				<textFieldExpression><![CDATA["Página " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<summary>
+		<band height="30">
+			<line>
+				<reportElement x="0" y="4" width="535" height="1" uuid="0a6e1c7e-1b4f-4d2a-8a55-3f1b2c9d0e51"/>
+			</line>
+			<textField>
+				<reportElement x="0" y="10" width="535" height="16" uuid="0a6e1c7e-1b4f-4d2a-8a55-3f1b2c9d0e52"/>
+				<textElement><font size="9" isBold="true"/></textElement>
+				<textFieldExpression><![CDATA["Total: " + $V{TOTAL} + " utilizador(es)  ·  " + $V{MASC} + " masculino, " + $V{FEM} + " feminino" + ($V{DESACT}.intValue() > 0 ? "  ·  " + $V{DESACT} + " desactivado(s)" : "")]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
+</jasperReport>

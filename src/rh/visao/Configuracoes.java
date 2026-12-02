@@ -219,7 +219,7 @@ public class Configuracoes extends javax.swing.JFrame
 
     private void jButton5ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jButton5ActionPerformed
     {//GEN-HEADEREND:event_jButton5ActionPerformed
-        new UsuarioAlterarSenhaVissao( usuarioDao.findTbUsuario( idUser ) ).setVisible(true);
+        comercial.usuario.AlterarSenhaVisao.abrir( usuarioDao.findTbUsuario( idUser ), false );
     }//GEN-LAST:event_jButton5ActionPerformed
 
     /**

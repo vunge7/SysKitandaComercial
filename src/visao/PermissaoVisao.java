@@ -62,6 +62,71 @@ public class PermissaoVisao extends javax.swing.JFrame
         jcbActivarDesconto.setVisible( false );
         list_armazem.setModel( list_model );
         adicionar_armazem_list_model();
+        montarOutrasOpcoes();
+    }
+
+    // ------------- "Outras opções": permissões de util.PermissoesMenu -------------
+    private final java.util.Map<String, javax.swing.JCheckBox> outrasOpcoes = new java.util.LinkedHashMap<>();
+
+    /** Separador com as opções dos menus que antes ficavam sempre livres. */
+    private void montarOutrasOpcoes()
+    {
+        util.PermissoesMenu.garantirNaBD();
+        javax.swing.JPanel grelha = new javax.swing.JPanel( new java.awt.GridLayout( 0, 3, 10, 10 ) );
+        grelha.setBorder( javax.swing.BorderFactory.createEmptyBorder( 10, 10, 10, 10 ) );
+        for ( java.util.Map.Entry<String, String[]> g : util.PermissoesMenu.GRUPOS.entrySet() )
+        {
+            javax.swing.JPanel caixa = new javax.swing.JPanel();
+            caixa.setLayout( new javax.swing.BoxLayout( caixa, javax.swing.BoxLayout.Y_AXIS ) );
+            caixa.setBorder( javax.swing.BorderFactory.createTitledBorder( g.getKey().toUpperCase() ) );
+            for ( String d : g.getValue() )
+            {
+                javax.swing.JCheckBox cb = new javax.swing.JCheckBox( d );
+                outrasOpcoes.put( d, cb );
+                caixa.add( cb );
+            }
+            grelha.add( caixa );
+        }
+        javax.swing.JPanel topo = new javax.swing.JPanel( new java.awt.BorderLayout() );
+        topo.add( grelha, java.awt.BorderLayout.NORTH );
+        javax.swing.JLabel nota = new javax.swing.JLabel( "<html>Opções dos menus que passaram a ser controladas. "
+                + "Inventário e Consultas estão no separador P-1. "
+                + "Um utilizador sem permissões só tem \"Alteração da Senha\" e \"Sair\".</html>" );
+        nota.setBorder( javax.swing.BorderFactory.createEmptyBorder( 0, 12, 10, 12 ) );
+        topo.add( nota, java.awt.BorderLayout.SOUTH );
+        jTabbedPane1.addTab( "Outras opções", new javax.swing.JScrollPane( topo ) );
+        // o utilizador já escolhido no arranque
+        if ( cmbUsuario.getSelectedItem() != null )
+        {
+            try
+            {
+                marcarOutrasOpcoes( itemPermissaoDao.getAllPermissoesByIdUsuarioAndModulo( getIdUsuario(), DVML.MODULO_GESTAO_COMERCIAL ) );
+            }
+            catch ( Exception e )
+            {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    private void marcarOutrasOpcoes( List<TbItemPermissao> itens )
+    {
+        for ( javax.swing.JCheckBox cb : outrasOpcoes.values() )
+        {
+            cb.setSelected( false );
+        }
+        if ( itens == null )
+        {
+            return;
+        }
+        for ( TbItemPermissao i : itens )
+        {
+            javax.swing.JCheckBox cb = i.getIdPermissao() == null ? null : outrasOpcoes.get( i.getIdPermissao().getDescricao() );
+            if ( cb != null )
+            {
+                cb.setSelected( true );
+            }
+        }
     }
 
     /**
@@ -1994,11 +2059,23 @@ public class PermissaoVisao extends javax.swing.JFrame
             vector.add( jcbActualizacaoPrecos.getText() );
         }
 
+        for ( javax.swing.JCheckBox cb : outrasOpcoes.values() )
+        {
+            if ( cb.isSelected() )
+            {
+                vector.add( cb.getText() );
+            }
+        }
+
         return vector;
     }
 
     public void status_item( boolean status )
     {
+        for ( javax.swing.JCheckBox cb : outrasOpcoes.values() )
+        {
+            cb.setSelected( status );
+        }
 
         //FICHEIRO
         jcbVenda.setSelected( status );
@@ -2115,6 +2192,7 @@ public class PermissaoVisao extends javax.swing.JFrame
 
         //limpa
         status_item( false );
+        marcarOutrasOpcoes( vector );
 
         for ( int i = 0; i < vector.size(); i++ )
         {
