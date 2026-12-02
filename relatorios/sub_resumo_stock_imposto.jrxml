@@ -44,7 +44,7 @@ FROM
      INNER JOIN `imposto` imposto ON produto_imposto.`fk_imposto` = imposto.`pk_imposto`
      INNER JOIN `familia` familia ON tb_tipo_produto.`fk_familia` = familia.`pk_familia`
      INNER JOIN `tb_armazem` tb_armazem ON tb_stock.`cod_armazem` = tb_armazem.`codigo`
-WHERE
+WHERE tb_produto.`status` = 'Activo' AND
 
      tb_armazem.`designacao` = $P{DES_ARMAZEM}
 
