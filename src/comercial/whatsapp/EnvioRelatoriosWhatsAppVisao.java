@@ -646,9 +646,24 @@ public class EnvioRelatoriosWhatsAppVisao extends JDialog {
         JScrollPane rc = new JScrollPane(pContactos);
         rc.setBorder(BorderFactory.createLineBorder(ComponentesWeb.LINHA));
         rc.setPreferredSize(new Dimension(520, Math.min(160, 26 * activos.size() + 8)));
+        // um fecho já gerado (geral ou de uma caixa), enviado como PDF anexo
+        JComboBox<Object> cbFecho = new JComboBox<>();
+        cbFecho.addItem("Nenhum");
+        for (java.io.File ff : comercial.caixa.EnvioFechoCaixa.fechosGuardados(60)) {
+            cbFecho.addItem(ff);
+        }
+        cbFecho.setRenderer(new javax.swing.DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(javax.swing.JList<?> l, Object v, int i, boolean sel, boolean foco) {
+                return super.getListCellRendererComponent(l, v instanceof java.io.File
+                        ? comercial.caixa.EnvioFechoCaixa.tituloFicheiro((java.io.File) v) : v, i, sel, foco);
+            }
+        });
+        cbFecho.setToolTipText("Fechos guardados em anexos/fechos (os mais recentes primeiro)");
         JPanel f = formulario(new Object[][]{
             {"Para", rc},
-            {"Relatórios", pRel}
+            {"Relatórios", pRel},
+            {"Fecho de caixa (PDF)", cbFecho}
         });
         Object[] opcoes = {"Enviar pela API", "Abrir no WhatsApp (sem API)", "Cancelar"};
         int op = JOptionPane.showOptionDialog(this, f, "Enviar agora", JOptionPane.DEFAULT_OPTION, JOptionPane.PLAIN_MESSAGE,
@@ -663,8 +678,9 @@ public class EnvioRelatoriosWhatsAppVisao extends JDialog {
             }
         }
         List<RelatorioWhatsApp> rels = escolhidos(chRel);
-        if (para.isEmpty() || rels.isEmpty()) {
-            util.ui.Mensagem.showMessageDialog(this, "Escolha pelo menos um contacto e um relatório.", "Enviar agora", JOptionPane.WARNING_MESSAGE);
+        java.io.File fecho = cbFecho.getSelectedItem() instanceof java.io.File ? (java.io.File) cbFecho.getSelectedItem() : null;
+        if (para.isEmpty() || (rels.isEmpty() && fecho == null)) {
+            util.ui.Mensagem.showMessageDialog(this, "Escolha pelo menos um contacto e um relatório ou um fecho.", "Enviar agora", JOptionPane.WARNING_MESSAGE);
             return;
         }
         if (op == 0) {
@@ -675,9 +691,9 @@ public class EnvioRelatoriosWhatsAppVisao extends JDialog {
                         "Enviar agora", JOptionPane.WARNING_MESSAGE);
                 return;
             }
-            new ProgressoEnvio(para, rels, envio).iniciar();
+            new ProgressoEnvio(para, rels, fecho, envio).iniciar();
         } else {
-            abrirSemApi(para, rels);
+            abrirSemApi(para, rels, fecho);
         }
     }
 
@@ -686,7 +702,7 @@ public class EnvioRelatoriosWhatsAppVisao extends JDialog {
      * aplicação) com a conversa de cada contacto e o texto escrito; os PDFs
      * arrastam-se para a conversa.
      */
-    private void abrirSemApi(List<Contacto> para, List<RelatorioWhatsApp> rels) {
+    private void abrirSemApi(List<Contacto> para, List<RelatorioWhatsApp> rels, java.io.File fecho) {
         setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.WAIT_CURSOR));
         StringBuilder texto = new StringBuilder();
         boolean temPdf = false;
@@ -701,10 +717,19 @@ public class EnvioRelatoriosWhatsAppVisao extends JDialog {
                     texto.append("\n📎 ").append(res.pdf.getName());
                 }
             }
+            if (fecho != null) {
+                temPdf = true;
+                texto.append(texto.length() == 0 ? "" : "\n\n").append(comercial.caixa.EnvioFechoCaixa.tituloFicheiro(fecho))
+                        .append("\n📎 ").append(fecho.getName());
+            }
             for (Contacto c : para) {
                 for (RelatorioWhatsApp r : rels) {
                     WhatsAppDados.registarEnvio(cn, c.id, c.nome, c.numero, r.titulo, WhatsAppDados.MODO_MANUAL,
                             WhatsAppDados.ESTADO_SIMULADO, "aberto no WhatsApp sem API (envio feito à mão)", usuario);
+                }
+                if (fecho != null) {
+                    WhatsAppDados.registarEnvio(cn, c.id, c.nome, c.numero, comercial.caixa.EnvioFechoCaixa.tituloFicheiro(fecho),
+                            WhatsAppDados.MODO_MANUAL, WhatsAppDados.ESTADO_SIMULADO, "aberto no WhatsApp sem API (envio feito à mão)", usuario);
                 }
             }
         } catch (Exception e) {
@@ -721,8 +746,11 @@ public class EnvioRelatoriosWhatsAppVisao extends JDialog {
             setCursor(null);
         }
         try {
-            if (temPdf) {
+            if (temPdf && !rels.isEmpty()) {
                 Desktop.getDesktop().open(RelatorioWhatsApp.PASTA.getAbsoluteFile());
+            }
+            if (fecho != null) {
+                Desktop.getDesktop().open(fecho.getAbsoluteFile().getParentFile());   // anexos/fechos
             }
             for (Contacto c : para) {
                 Desktop.getDesktop().browse(new URI(WhatsAppEnvio.ligacaoManual(c.numero, texto.toString())));
@@ -740,17 +768,43 @@ public class EnvioRelatoriosWhatsAppVisao extends JDialog {
     /** Janela com o progresso do envio pela API (corre fora da interface). */
     private class ProgressoEnvio extends JDialog {
 
+        /** O PDF do fecho escolhido, a cada contacto, com registo no histórico. */
+        private int enviarFecho(Connection cn, java.util.function.Consumer<String> progresso) {
+            String titulo = comercial.caixa.EnvioFechoCaixa.tituloFicheiro(fecho);
+            RelatorioWhatsApp.Resultado doc = RelatorioWhatsApp.documento(RelatorioWhatsApp.RESUMO_DIA, fecho, titulo, titulo);
+            int ok = 0;
+            for (Contacto c : para) {
+                progresso.accept("A enviar \"" + titulo + "\" para " + c.nome + "…");
+                try {
+                    String detalhe = envio.enviar(c.numero, doc);
+                    WhatsAppDados.registarEnvio(cn, c.id, c.nome, c.numero, titulo, WhatsAppDados.MODO_MANUAL,
+                            envio.simulacao() ? WhatsAppDados.ESTADO_SIMULADO : WhatsAppDados.ESTADO_ENVIADO, detalhe, usuario);
+                    ok++;
+                    progresso.accept("✓ " + titulo + " → " + c.nome + (envio.simulacao() ? " (simulação)" : ""));
+                } catch (Throwable e) {
+                    String erro = e.getMessage() == null ? e.toString() : e.getMessage();
+                    WhatsAppDados.registarEnvio(cn, c.id, c.nome, c.numero, titulo, WhatsAppDados.MODO_MANUAL,
+                            WhatsAppDados.ESTADO_FALHOU, erro, usuario);
+                    progresso.accept("✗ " + titulo + " → " + c.nome + ": " + erro);
+                }
+            }
+            return ok;
+        }
+
         private final List<Contacto> para;
         private final List<RelatorioWhatsApp> rels;
         private final WhatsAppEnvio envio;
         private final JTextArea area = new JTextArea(14, 60);
         private final JButton btFechar = new JButton("A enviar…");
 
-        ProgressoEnvio(List<Contacto> para, List<RelatorioWhatsApp> rels, WhatsAppEnvio envio) {
+        private final java.io.File fecho;
+
+        ProgressoEnvio(List<Contacto> para, List<RelatorioWhatsApp> rels, java.io.File fecho, WhatsAppEnvio envio) {
             super(EnvioRelatoriosWhatsAppVisao.this, "A enviar por WhatsApp", true);
             this.para = para;
             this.rels = rels;
             this.envio = envio;
+            this.fecho = fecho;
             area.setEditable(false);
             area.setFont(EstiloUI.FONTE);
             area.setMargin(new Insets(8, 10, 8, 10));
@@ -771,7 +825,12 @@ public class EnvioRelatoriosWhatsAppVisao extends JDialog {
                 @Override
                 protected Integer doInBackground() throws Exception {
                     try (Connection cn = BDConexao.novaLigacao()) {
-                        return WhatsAppAgendador.enviar(cn, envio, para, rels, WhatsAppDados.MODO_MANUAL, usuario, null, this::publish);
+                        int ok = rels.isEmpty() ? 0
+                                : WhatsAppAgendador.enviar(cn, envio, para, rels, WhatsAppDados.MODO_MANUAL, usuario, null, this::publish);
+                        if (fecho != null) {
+                            ok += enviarFecho(cn, this::publish);
+                        }
+                        return ok;
                     }
                 }
 
@@ -784,7 +843,7 @@ public class EnvioRelatoriosWhatsAppVisao extends JDialog {
 
                 @Override
                 protected void done() {
-                    int total = para.size() * rels.size();
+                    int total = para.size() * (rels.size() + (fecho != null ? 1 : 0));
                     try {
                         int ok = get();
                         area.append("\n" + (ok == total ? "Concluído: " : "Terminado com falhas: ") + ok + " de " + total + " envio(s)"
