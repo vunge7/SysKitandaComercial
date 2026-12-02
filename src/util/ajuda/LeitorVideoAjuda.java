@@ -48,8 +48,10 @@ public class LeitorVideoAjuda extends JDialog {
     /** Abre o vídeo; se o ficheiro não existir, avisa. */
     public static void abrir(Window dono, File ficheiro, String pergunta) {
         if (ficheiro == null || !ficheiro.isFile()) {
-            util.ui.Mensagem.showMessageDialog(dono, "O vídeo desta ajuda ainda não está instalado:\n"
-                    + (ficheiro == null ? "" : ficheiro.getPath()), "Ajuda", JOptionPane.INFORMATION_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(dono, "O vídeo desta ajuda não foi encontrado:\n"
+                    + (ficheiro == null ? "" : ficheiro.getPath())
+                    + "\n\nCopie a pasta «ajuda» para a pasta do programa (onde está a pasta «relatorios»).",
+                    "Ajuda", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
         try {
