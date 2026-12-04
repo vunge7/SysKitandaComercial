@@ -32,7 +32,7 @@ FROM
      `tb_produto` tb_produto INNER JOIN `tb_stock` tb_stock ON tb_produto.`codigo` = tb_stock.`cod_produto_codigo`
      INNER JOIN `tb_tipo_produto` tb_tipo_produto ON tb_produto.`cod_Tipo_Produto` = tb_tipo_produto.`codigo`
      INNER JOIN `tb_armazem` tb_armazem ON tb_stock.`cod_armazem` = tb_armazem.`codigo`
-WHERE
+WHERE tb_produto.`status` = 'Activo' AND
      tb_tipo_produto.`codigo` = $P{ID_TIPO_PRODUTO} AND tb_armazem.`codigo` = $P{PARM_ID_ARMAZEM}
 
 ORDER BY tb_produto.`designacao` ASC]]>

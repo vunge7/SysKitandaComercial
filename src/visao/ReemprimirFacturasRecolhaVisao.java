@@ -67,6 +67,7 @@ public class ReemprimirFacturasRecolhaVisao extends javax.swing.JFrame
         itemVendasController = new ItemVendasController( ReemprimirFacturasRecolhaVisao.conexao );
 //        ck_A4.setVisible( false);
         initComponents();
+        comercial.lavandaria.PecasServico.garantir(); // os talões usam tb_produto_pecas ("Inclui:")
         confLabel();
         setLocationRelativeTo( null );
         try

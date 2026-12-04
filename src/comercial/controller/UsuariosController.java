@@ -400,7 +400,7 @@ public class UsuariosController implements EntidadeFactory
     @Override
     public Vector<String> getVector()
     {
-        String FIND_ALL = "SELECT nome FROM tb_usuario ORDER BY codigo ASC";
+        String FIND_ALL = "SELECT nome FROM tb_usuario WHERE " + comercial.usuario.UtilizadoresDados.condicaoActivo( "" ) + " ORDER BY codigo ASC";
         ResultSet result = conexao.executeQuery( FIND_ALL );
         Vector<String> vector = new Vector();
         try
@@ -421,7 +421,7 @@ public class UsuariosController implements EntidadeFactory
 
     public Vector<String> getVectorExecptoConsumidorFinal()
     {
-        String FIND_ALL = "SELECT nome FROM tb_usuario  WHERE codigo <> 1 ORDER BY codigo ASC";
+        String FIND_ALL = "SELECT nome FROM tb_usuario  WHERE codigo <> 1 AND " + comercial.usuario.UtilizadoresDados.condicaoActivo( "" ) + " ORDER BY codigo ASC";
         ResultSet result = conexao.executeQuery( FIND_ALL );
         Vector<String> vector = new Vector();
         try
@@ -442,7 +442,7 @@ public class UsuariosController implements EntidadeFactory
 
     public Vector<String> getVectorByIinciais( String prefixo )
     {
-        String FIND_ALL = "SELECT nome FROM tb_usuario  WHERE  nome LIKE '%" + prefixo + "%'  ORDER BY codigo ASC";
+        String FIND_ALL = "SELECT nome FROM tb_usuario  WHERE  nome LIKE '%" + prefixo + "%' AND " + comercial.usuario.UtilizadoresDados.condicaoActivo( "" ) + "  ORDER BY codigo ASC";
         ResultSet result = conexao.executeQuery( FIND_ALL );
         Vector<String> vector = new Vector();
         try

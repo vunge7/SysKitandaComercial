@@ -3602,6 +3602,10 @@ repaint();
         try {
             String codigo_barra = txtCodigoBarra.getText().trim();
             TbProduto produtoLocal = produtosController.findByCodBarra(codigo_barra);
+            if (produtoLocal == null && util.ProdutoEstado.avisarSeDesactivado(this, codigo_barra)) {
+                txtCodigoBarra.setText("");
+                return;
+            }
             double qtd = Double.parseDouble(txtQuatindade.getText());
             procedimentoAdicionarTabela(produtoLocal, qtd);
         } catch (Exception ex) {
@@ -5405,6 +5409,10 @@ repaint();
 
             String codigo_manual = txtCodigoManual.getText();
             TbProduto produtoLocal = produtosController.findByCodManual(codigo_manual);
+            if (produtoLocal == null && util.ProdutoEstado.avisarSeDesactivado(this, codigo_manual)) {
+                txtCodigoManual.setText("");
+                return;
+            }
             double qtd = Double.parseDouble(txtQuatindade.getText());
             procedimentoAdicionarTabela(produtoLocal, qtd);
         } catch (Exception ex) {
@@ -5830,6 +5838,11 @@ repaint();
             double qtd = Double.parseDouble(txtQuatindade.getText());
             int codigo = Integer.parseInt(txtCodigoProduto.getText());
             TbProduto produto = (TbProduto) produtosController.findByIdStatus(codigo);
+            if (produto == null && util.ProdutoEstado.avisarSeDesactivado(this, txtCodigoProduto.getText())) {
+                txtCodigoProduto.setText("");
+                txtCodigoProduto.requestFocus();
+                return;
+            }
 
             Integer codTipoProduto = produto.getCodTipoProduto().getCodigo();
             TbTipoProduto tipoProduto = (TbTipoProduto) tipoProdutoController.findById(codTipoProduto);
@@ -5884,6 +5897,12 @@ repaint();
                 if (produtoLocal != null && "Desactivo".equals(produtoLocal.getStatus())) {
                     produtoLocal = null; // artigo desactivado
                 }
+            }
+            // artigo desactivado: diz isso (e não "não existe")
+            if (produtoLocal == null && util.ProdutoEstado.avisarSeDesactivado(this, codigoBarra)) {
+                txtCodigoBarra.setText("");
+                txtCodigoBarra.requestFocus();
+                return;
             }
 
             /**
@@ -6209,6 +6228,12 @@ repaint();
             // --- Buscar produto ---
             TbProduto produto = produtosController.findByCodBarra(codigoBarra);
 
+            if (produto == null && util.ProdutoEstado.avisarSeDesactivado(this, codigoBarra)) {
+                model.setValueAt("", row, 0);
+                table.changeSelection(row, 0, false, false);
+                table.editCellAt(row, 0);
+                return;
+            }
             if (produto == null) {
                 util.ui.Mensagem.showMessageDialog(null,
                         "Produto não encontrado!",
@@ -6573,6 +6598,12 @@ repaint();
             // -------------------------------
             // 2) Se mesmo assim não encontrou
             // -------------------------------
+            if (produto == null && util.ProdutoEstado.avisarSeDesactivado(this, valorDigitado)) {
+                model.setValueAt("", row, 0);
+                table.changeSelection(row, 0, false, false);
+                table.editCellAt(row, 0);
+                return;
+            }
             if (produto == null) {
                 util.ui.Mensagem.showMessageDialog(null,
                         "Produto não encontrado!",

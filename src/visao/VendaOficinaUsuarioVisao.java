@@ -261,6 +261,8 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
         MetodosUtil.setArmazemByCampoConfigArmazem( cmbArmazem, conexao, cod_usuario );
 
         setWindowsListener();
+        // abertura / fecho de caixa no topo do ecrã; sem caixa aberto não se cobra
+        barraCaixa = comercial.caixa.BarraCaixa.anexarNoTopo( this, cod_usuario, "Oficina", false, btnFormaPagamento );
     }
 
     public JFrame getInstance()
@@ -4967,6 +4969,8 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
 
     }
 
+    private comercial.caixa.BarraCaixa barraCaixa;
+
     private void setWindowsListener()
     {
 
@@ -4977,11 +4981,7 @@ public class VendaOficinaUsuarioVisao extends javax.swing.JFrame
             {
                 mostrar_proximo_codigo_documento();
 
-                MetodosUtil.verificarCaixa( caixasController,
-                        cod_usuario,
-                        RootVisao.btn_abertura_dia_root,
-                        RootVisao.btn_abertura_dia_root,
-                        btnFormaPagamento );
+                if ( barraCaixa != null ) { barraCaixa.verificar(); } // caixa no próprio ecrã (antes: botões do RootVisao, que podia não existir)
 
             }
 

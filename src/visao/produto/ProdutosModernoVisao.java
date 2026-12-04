@@ -661,10 +661,8 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
 
     void btnAssociarActionPerformed(java.awt.event.ActionEvent evt)
     {
-        // TODO add your handling code here:
-        new AssociacaoServicoVisao(idUser,
-                getCodigoProduto(),
-                getCodigoArmazem(cmbarmazem1.getSelectedItem().toString()), BDConexao.getInstancia()).setVisible(true);
+        // lavandaria: peças do serviço (uma etiqueta por peça); substitui a associação por cod_pai
+        comercial.lavandaria.PecasServicoVisao.abrir(this, getCodigoProduto());
     }
 
     void jButton2ActionPerformed(java.awt.event.ActionEvent evt)

@@ -359,7 +359,31 @@ public class LoginVisao extends javax.swing.JFrame {
         linhaMarca.add(new util.ui.MenuWeb.MarcaSoftware("KITANDA", versaoSoftwareWeb(), 64f,
                 new Color(250, 232, 190), util.ui.MenuWeb.DOURADO, util.ui.MenuWeb.DOURADO_CLARO, true), BorderLayout.CENTER);
 
-        JPanel bloco = util.ui.FormularioWeb.pilha(10, linhaMarca, lbArea, JEmpresa, JLNif, linhaContrato, Soft);
+        // nome da empresa comprido: muda de linha (área de texto com quebra, mesma letra do JEmpresa)
+        taEmpresaWeb.setFont(JEmpresa.getFont());
+        taEmpresaWeb.setForeground(JEmpresa.getForeground());
+        taEmpresaWeb.setLineWrap(true);
+        taEmpresaWeb.setWrapStyleWord(true);
+        taEmpresaWeb.setEditable(false);
+        taEmpresaWeb.setFocusable(false);
+        taEmpresaWeb.setOpaque(false);
+        taEmpresaWeb.setBorder(null);
+        taEmpresaWeb.setHighlighter(null);
+        taEmpresaWeb.setColumns(1);   // a largura vem do painel, não do texto
+        taEmpresaWeb.setText(nomeEmpresaWeb);
+        // a altura depende da largura: quando a largura muda, volta a medir
+        taEmpresaWeb.addComponentListener(new java.awt.event.ComponentAdapter() {
+            private int largura = -1;
+
+            @Override
+            public void componentResized(java.awt.event.ComponentEvent e) {
+                if (taEmpresaWeb.getWidth() != largura) {
+                    largura = taEmpresaWeb.getWidth();
+                    javax.swing.SwingUtilities.invokeLater(taEmpresaWeb::revalidate);
+                }
+            }
+        });
+        JPanel bloco = util.ui.FormularioWeb.pilha(10, linhaMarca, lbArea, taEmpresaWeb, JLNif, linhaContrato, Soft);
 
         // ao centro, na altura, para ficar alinhado com o cartão
         JPanel centro = util.ui.ComponentesWeb.transparente(new java.awt.GridBagLayout());
@@ -390,6 +414,36 @@ public class LoginVisao extends javax.swing.JFrame {
         painel.setPreferredSize(new java.awt.Dimension(10, 10));
         painel.setMinimumSize(new java.awt.Dimension(0, 0));
         return painel;
+    }
+
+    private String nomeEmpresaWeb = "";
+    private final javax.swing.JTextArea taEmpresaWeb = new javax.swing.JTextArea() {
+        @Override
+        public void updateUI() {
+            // o Synthetica pinta as áreas de texto com fundo branco mesmo transparentes:
+            // a pintura básica respeita setOpaque(false) e o nome fica sobre o fundo azul
+            setUI(new javax.swing.plaf.basic.BasicTextAreaUI());
+            setOpaque(false);
+            setBackground(new Color(0, 0, 0, 0));
+            setBorder(null);
+        }
+
+        @Override
+        public java.awt.Dimension getPreferredSize() {
+            // altura para a largura que tem (várias linhas se o nome não couber numa)
+            java.awt.Dimension d = super.getPreferredSize();
+            int w = getWidth() > 0 ? getWidth() : 520;
+            setSize(w, Short.MAX_VALUE);
+            java.awt.Dimension p = super.getPreferredSize();
+            return new java.awt.Dimension(Math.min(d.width, 60), p.height);
+        }
+    };
+
+    /** Nome da empresa no painel da esquerda (o JEmpresa fica com o mesmo texto). */
+    private void actualizarNomeEmpresaWeb() {
+        JEmpresa.setText(nomeEmpresaWeb);
+        taEmpresaWeb.setText(nomeEmpresaWeb);
+        taEmpresaWeb.revalidate();
     }
 
     private CartaoAcessoWeb criarCartaoAcessoWeb() {
@@ -859,7 +913,8 @@ public class LoginVisao extends javax.swing.JFrame {
     private void prazo() {
 
         TbDadosInstituicao dadosInstituicao = dadosInstituicaoDao.findTbDadosInstituicao(1);
-        JEmpresa.setText("Empresa " + dadosInstituicao.getNome());
+        nomeEmpresaWeb = "Empresa " + dadosInstituicao.getNome();
+        actualizarNomeEmpresaWeb();
         JLNif.setText("NIF " + dadosInstituicao.getNif());
         JLDataFecho.setText("Contrato válido até " + (dadosInstituicao.getDataFecho().getDate()) + " / " + (dadosInstituicao.getDataFecho().getMonth() + 1) + " / " + (1900 + dadosInstituicao.getDataFecho().getYear()));
     }
@@ -1167,6 +1222,11 @@ public class LoginVisao extends javax.swing.JFrame {
             LogActividadeUtil.registar(null, getUserName(), LogActividadeUtil.MODULO_SISTEMA, LogActividadeUtil.LOGIN_FALHADO,
                     "tb_usuario", null, "Tentativa de login falhada com o user name: " + getUserName(), null, null);
             mostrarErroAcesso("Utilizador ou senha incorrectos.");
+        } else if (utilizadorDesactivado(usuario)) {
+            // desactivado em Utilizadores: não entra (volta a entrar quando for activado)
+            LogActividadeUtil.registar(usuario.getCodigo(), getUserName(), LogActividadeUtil.MODULO_SISTEMA, LogActividadeUtil.LOGIN_FALHADO,
+                    "tb_usuario", usuario.getCodigo(), "Tentativa de entrada de um utilizador desactivado: " + getUserName(), null, null);
+            mostrarErroAcesso("Este utilizador está desactivado. Fale com o administrador.");
         } else {
             if (usuario.getDataUltimoAcesso() == null) {
                 alterarSenha();
@@ -1246,6 +1306,18 @@ public class LoginVisao extends javax.swing.JFrame {
                         break;
                 }
             }
+        }
+    }
+
+    /** Desactivado em Utilizadores: status 'Desactivo' ou idStatus 2 (tb_status "Desactivo"). */
+    private static boolean utilizadorDesactivado(TbUsuario u) {
+        if (u.getStatus() != null && "Desactivo".equalsIgnoreCase(u.getStatus().trim())) {
+            return true;
+        }
+        try {
+            return u.getIdStatus() != null && u.getIdStatus().getIdStatus() != null && u.getIdStatus().getIdStatus() == 2;
+        } catch (Exception e) {
+            return false;
         }
     }
 
@@ -2048,9 +2120,10 @@ public class LoginVisao extends javax.swing.JFrame {
     }
 
     private void alterarSenha() {
-        util.ui.Mensagem.showMessageDialog(null, "A senha que está a usar Atualmente não é segura, deve mudar a senha!");
+        // primeiro acesso (senha provisória): o formulário explica e volta ao início de sessão no fim
+        TbUsuario u = usuarioDao.getUsuariowithEncriptedPass(txtUserName.getText(), new String(pswSenha.getPassword()));
         dispose();
-        new UsuarioAlterarSenhaVissao(usuarioDao.getUsuariowithEncriptedPass(txtUserName.getText(), new String(pswSenha.getPassword())));
+        comercial.usuario.AlterarSenhaVisao.abrir(u, true);
     }
 
     private void verificar_data_sistema() {

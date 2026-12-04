@@ -184,7 +184,12 @@ public class VendaPOSVisao extends javax.swing.JFrame {
             @Override
             public void actionPerformed(ActionEvent e) {
                 try {
-                    procedimentoChamarFormaPagemnto();
+                    // o F5 segue o botão Cobrar: com o caixa fechado (botão desligado) não cobra
+                    if (btnFinalizar.isEnabled()) {
+                        procedimentoChamarFormaPagemnto();
+                    } else {
+                        util.ui.Mensagem.aviso(VendaPOSVisao.this, "Abra o caixa antes de cobrar (botão \"Abertura de caixa\").");
+                    }
                 } catch (Exception ex) {
                     ex.printStackTrace();
                 }
@@ -197,6 +202,274 @@ public class VendaPOSVisao extends javax.swing.JFrame {
         //Abre no segundo monitor, se existir
         MetodosUtil.abrirNoSegundoMonitor(telaCliente);
 
+        // aspecto web (como a Recolha e a Gestão de Mesas), sobre os mesmos componentes e eventos
+        util.ui.LayoutSeguro.aplicar(this, "Venda POS", this::montarLayoutWeb);
+    }
+
+    // =====================================================================
+    // LAYOUT WEB: cabeçalho com documento, caixa e Sair; à esquerda a leitura
+    // do código e o carrinho; à direita o visor do total, Cobrar e o cliente.
+    // Os componentes e os eventos são os do initComponents (o .form fica igual).
+    // =====================================================================
+    private comercial.caixa.BarraCaixa barraCaixa;
+
+    private void montarLayoutWeb() {
+        java.awt.Color claro = util.ui.Tema.claro();
+        util.ui.FormularioWeb.campoTexto(txtIniciaisCliente, txtCodClientePesquisa, txtNomeConsumidorFinal, txtNifClientePesquisa);
+        util.ui.FormularioWeb.combo(cmbCliente, cmbAnoEconomico);
+        util.ui.FormularioWeb.data(dc_data_documento);
+
+        // ------------------------------------------------ cabeçalho
+        String nomeUtilizador = "";
+        try {
+            nomeUtilizador = usuarioDao.findTbUsuario(id_usuario).getNome();
+        } catch (Exception e) {
+            // sem nome
+        }
+        final javax.swing.JLabel subtitulo = new javax.swing.JLabel();
+        subtitulo.setFont(util.ui.EstiloUI.FONTE.deriveFont(13f));
+        subtitulo.setForeground(claro);
+        final String operador = nomeUtilizador == null ? "" : nomeUtilizador;
+        Runnable legenda = () -> subtitulo.setText("Armazém " + lb_armazem.getText()
+                + (operador.isEmpty() ? "" : "  ·  " + operador)
+                + "  ·  " + new java.text.SimpleDateFormat("dd/MM/yyyy").format(new Date()));
+        legenda.run();
+        lb_armazem.addPropertyChangeListener("text", e -> legenda.run());
+        javax.swing.JPanel cabecalho = util.ui.FormularioWeb.cabecalho("Venda POS", " ", null);
+        substituirSubtitulo(cabecalho, subtitulo);
+
+        lb_proximo_documento.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(14f));
+        lb_proximo_documento.setForeground(java.awt.Color.WHITE);
+        cmbAnoEconomico.setPreferredSize(new java.awt.Dimension(96, 30));
+        dc_data_documento.setPreferredSize(new java.awt.Dimension(140, 30));
+        jButton1.setText("Abrir gaveta (F8)");
+        jButton1.setIcon(null);
+        util.ui.ComponentesWeb.botao(jButton1, util.ui.ComponentesWeb.Variante.SECUNDARIO, null, "Abrir a gaveta do dinheiro (impressora de caixa)");
+        jButton4.setText("Sair");
+        jButton4.setIcon(null);
+        util.ui.FormularioWeb.botaoSair(jButton4, "Fechar a venda POS");
+        javax.swing.JPanel direitaTopo = util.ui.ComponentesWeb.transparente(
+                new util.ui.EstiloUI.WrapLayout(java.awt.FlowLayout.RIGHT, 10, 0));
+        direitaTopo.add(lb_proximo_documento);
+        direitaTopo.add(util.ui.FormularioWeb.campoCabecalho(new javax.swing.JLabel("Ano"), cmbAnoEconomico));
+        direitaTopo.add(util.ui.FormularioWeb.campoCabecalho(new javax.swing.JLabel("Data"), dc_data_documento));
+        direitaTopo.add(rodape(jButton1));
+        direitaTopo.add(rodape(jButton4));
+
+        // caixa: estado + abertura / fecho (o Cobrar só com o caixa aberto)
+        barraCaixa = new comercial.caixa.BarraCaixa(id_usuario, "POS", true, true, btnFinalizar);
+        barraCaixa.seguirJanela(this);
+        javax.swing.JPanel linhaCaixa = util.ui.ComponentesWeb.transparente(new java.awt.FlowLayout(java.awt.FlowLayout.RIGHT, 0, 0));
+        linhaCaixa.add(barraCaixa);
+        javax.swing.JPanel colunaDireita = util.ui.ComponentesWeb.transparente(new java.awt.BorderLayout(0, 8));
+        colunaDireita.add(direitaTopo, java.awt.BorderLayout.NORTH);
+        colunaDireita.add(linhaCaixa, java.awt.BorderLayout.SOUTH);
+        cabecalho.add(colunaDireita, java.awt.BorderLayout.CENTER);
+
+        // ------------------------------------------------ leitura do código
+        util.ui.FormularioWeb.campoTexto(txt_cod_barra, txt_qtd);
+        txt_cod_barra.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(20f));
+        txt_cod_barra.setPreferredSize(new java.awt.Dimension(300, 46));
+        txt_cod_barra.setToolTipText("Leia o código de barras ou escreva o código interno e carregue em Enter (F2)");
+        txt_qtd.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(20f));
+        txt_qtd.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        txt_qtd.setPreferredSize(new java.awt.Dimension(90, 46));
+        txt_qtd.setToolTipText("Quantidade do próximo produto");
+        btn_lupa.setIcon(null);
+        btn_lupa.setText("Pesquisar (F3)");
+        util.ui.ComponentesWeb.botao(btn_lupa, util.ui.ComponentesWeb.Variante.PRIMARIO, null, "Procurar um produto pelo nome");
+        btn_remover.setIcon(null);
+        btn_remover.setText("Remover (F4)");
+        util.ui.ComponentesWeb.botao(btn_remover, util.ui.ComponentesWeb.Variante.PERIGO, null, "Tirar do carrinho a linha seleccionada");
+        for (javax.swing.JButton b : new javax.swing.JButton[]{btn_lupa, btn_remover}) {
+            b.setPreferredSize(new java.awt.Dimension(150, 46));
+        }
+        javax.swing.JPanel botoesLeitura = util.ui.ComponentesWeb.transparente(new java.awt.GridLayout(1, 2, 8, 0));
+        botoesLeitura.add(btn_lupa);
+        botoesLeitura.add(btn_remover);
+        javax.swing.JPanel leitura = util.ui.ComponentesWeb.transparente(new java.awt.BorderLayout(10, 0));
+        leitura.add(util.ui.ComponentesWeb.campo("Qtd", txt_qtd), java.awt.BorderLayout.WEST);
+        leitura.add(util.ui.ComponentesWeb.campo("Código de barras ou código interno  ·  Enter adiciona", txt_cod_barra), java.awt.BorderLayout.CENTER);
+        leitura.add(rodape(botoesLeitura), java.awt.BorderLayout.EAST);
+
+        // ------------------------------------------------ carrinho
+        comercial.caixa.UiCaixa.tabela(table, new int[]{130, 70, 320, 110, 70, 80, 90, 120}, util.ui.ComponentesWeb.AZUL);
+        table.setRowHeight(34);
+        table.setFont(util.ui.EstiloUI.FONTE.deriveFont(14f));
+        for (int i = 0; i < table.getColumnCount(); i++) {
+            table.getColumnModel().getColumn(i).setMaxWidth(Integer.MAX_VALUE);
+        }
+        String[] titulos = {"Cód. barras", "Cód.", "Produto", "Preço", "Qtd", "Taxa", "Desconto", "Total"};
+        for (int i = 0; i < titulos.length && i < table.getColumnCount(); i++) {
+            table.getColumnModel().getColumn(i).setHeaderValue(titulos[i]);
+        }
+        javax.swing.table.DefaultTableCellRenderer aDireita = new javax.swing.table.DefaultTableCellRenderer();
+        aDireita.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        for (int i : new int[]{3, 4, 5, 6, 7}) {
+            if (i < table.getColumnCount()) {
+                table.getColumnModel().getColumn(i).setCellRenderer(aDireita);
+            }
+        }
+        jScrollPane1.setBorder(new javax.swing.border.LineBorder(util.ui.ComponentesWeb.LINHA, 1, true));
+        jScrollPane1.getViewport().setBackground(java.awt.Color.WHITE);
+        jScrollPane1.setPreferredSize(new java.awt.Dimension(600, 320));
+        jScrollPane1.setMinimumSize(new java.awt.Dimension(300, 160));
+        final util.ui.ComponentesWeb.Etiqueta etiquetaArtigos = new util.ui.ComponentesWeb.Etiqueta("Carrinho vazio", util.ui.ComponentesWeb.CINZA);
+        util.ui.ComponentesWeb.Cartao cartaoCarrinho = new util.ui.ComponentesWeb.Cartao("Carrinho",
+                util.ui.ComponentesWeb.AZUL_VIVO, new java.awt.BorderLayout(0, 12));
+        cartaoCarrinho.adicionarAccao(etiquetaArtigos);
+        cartaoCarrinho.getCorpo().add(leitura, java.awt.BorderLayout.NORTH);
+        cartaoCarrinho.getCorpo().add(jScrollPane1, java.awt.BorderLayout.CENTER);
+
+        // ------------------------------------------------ visor do total (claro, verde, extenso a vermelho)
+        javax.swing.JLabel lbVisor = new javax.swing.JLabel("TOTAL A PAGAR");
+        lbVisor.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(11.5f));
+        lbVisor.setForeground(new java.awt.Color(71, 85, 105));
+        final javax.swing.JLabel lbArtigosVisor = new javax.swing.JLabel(" ");
+        lbArtigosVisor.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(11.5f));
+        lbArtigosVisor.setForeground(new java.awt.Color(71, 85, 105));
+        lb_total_geral.setFont(util.ui.MesasWeb.fonteVisor(36));
+        lb_total_geral.setForeground(new java.awt.Color(21, 128, 61));
+        lb_total_geral.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
+        final util.ui.ComponentesWeb.TextoQuebrado extenso = new util.ui.ComponentesWeb.TextoQuebrado();
+        extenso.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(java.awt.Font.BOLD | java.awt.Font.ITALIC, 13f));
+        extenso.setForeground(new java.awt.Color(220, 38, 38));
+        final Runnable porExtenso = () -> {
+            double v = 0;
+            try {
+                v = CfMethods.parseMoedaFormatada(lb_total_geral.getText());
+            } catch (Exception ex) {
+                // vazio
+            }
+            extenso.setText(v <= 0.004 ? "" : MetodosUtil.valorPorExtenso(v, "Kwanza"));
+        };
+        lb_total_geral.addPropertyChangeListener("text", e -> porExtenso.run());
+        if (lb_total_geral.getText().startsWith("0.0")) {
+            lb_total_geral.setText(CfMethods.formatarComoMoeda(0d)); // "0,00" como depois de cada venda
+        }
+        javax.swing.JPanel topoVisor = util.ui.ComponentesWeb.transparente(new java.awt.BorderLayout());
+        topoVisor.add(lbVisor, java.awt.BorderLayout.WEST);
+        topoVisor.add(lbArtigosVisor, java.awt.BorderLayout.EAST);
+        util.ui.ComponentesWeb.CaixaSuave visor = new util.ui.ComponentesWeb.CaixaSuave(new java.awt.BorderLayout(0, 4),
+                new java.awt.Color(240, 253, 244), new java.awt.Color(134, 239, 172));
+        visor.setBorder(javax.swing.BorderFactory.createEmptyBorder(12, 16, 12, 16));
+        visor.add(topoVisor, java.awt.BorderLayout.NORTH);
+        visor.add(lb_total_geral, java.awt.BorderLayout.CENTER);
+        visor.add(extenso, java.awt.BorderLayout.SOUTH);
+
+        // nº de linhas e unidades no carrinho e no visor
+        final Runnable contar = () -> {
+            int linhas = table.getRowCount();
+            double unidades = 0;
+            for (int i = 0; i < linhas; i++) {
+                try {
+                    unidades += Double.parseDouble(String.valueOf(table.getValueAt(i, 4)).replace(",", "."));
+                } catch (Exception ex) {
+                    // célula vazia
+                }
+            }
+            String u = unidades == Math.rint(unidades) ? String.valueOf((long) unidades) : String.valueOf(unidades);
+            if (linhas == 0) {
+                etiquetaArtigos.setText("Carrinho vazio");
+                etiquetaArtigos.setCor(util.ui.ComponentesWeb.CINZA);
+                lbArtigosVisor.setText(" ");
+            } else {
+                etiquetaArtigos.setText(linhas + (linhas == 1 ? " linha" : " linhas") + "  ·  " + u + (unidades == 1 ? " unidade" : " unidades"));
+                etiquetaArtigos.setCor(util.ui.ComponentesWeb.VERDE);
+                lbArtigosVisor.setText(u + (unidades == 1 ? " ARTIGO" : " ARTIGOS"));
+            }
+            porExtenso.run();
+        };
+        final javax.swing.event.TableModelListener ouvinte = e -> javax.swing.SwingUtilities.invokeLater(contar);
+        table.getModel().addTableModelListener(ouvinte);
+        table.addPropertyChangeListener("model", e -> {
+            if (e.getOldValue() instanceof javax.swing.table.TableModel) {
+                ((javax.swing.table.TableModel) e.getOldValue()).removeTableModelListener(ouvinte);
+            }
+            if (e.getNewValue() instanceof javax.swing.table.TableModel) {
+                ((javax.swing.table.TableModel) e.getNewValue()).addTableModelListener(ouvinte);
+            }
+            contar.run();
+        });
+        contar.run();
+
+        // ------------------------------------------------ cliente
+        jButton5.setIcon(null);
+        jButton5.setText("+");
+        javax.swing.JPanel linhaPesquisa = util.ui.ComponentesWeb.transparente(new java.awt.BorderLayout(8, 0));
+        linhaPesquisa.add(util.ui.ComponentesWeb.campo("Pesquisar (iniciais)", txtIniciaisCliente), java.awt.BorderLayout.CENTER);
+        txtCodClientePesquisa.setPreferredSize(new java.awt.Dimension(80, 30));
+        linhaPesquisa.add(util.ui.ComponentesWeb.campo("Código", txtCodClientePesquisa), java.awt.BorderLayout.EAST);
+        javax.swing.JPanel dadosConsumidor = util.ui.FormularioWeb.grelha(140, 2,
+                util.ui.ComponentesWeb.campo("Nome do consumidor", txtNomeConsumidorFinal),
+                util.ui.ComponentesWeb.campo("NIF", txtNifClientePesquisa));
+        javax.swing.JPanel corpoCliente = util.ui.FormularioWeb.pilha(8,
+                linhaPesquisa,
+                util.ui.FormularioWeb.comBotao(util.ui.ComponentesWeb.campo("Cliente", cmbCliente), jButton5, "Cadastrar um cliente novo"),
+                dadosConsumidor);
+        javax.swing.JComponent cartaoCliente = util.ui.FormularioWeb.cartao("Cliente", util.ui.ComponentesWeb.ROXO, corpoCliente);
+
+        // ------------------------------------------------ cobrar
+        btnFinalizar.setIcon(null);
+        btnFinalizar.setText("Cobrar  (F5)");
+        util.ui.ComponentesWeb.botao(btnFinalizar, util.ui.ComponentesWeb.Variante.SUCESSO, null, "Escolher a forma de pagamento e emitir o documento");
+        btnFinalizar.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(20f));
+        btnFinalizar.setPreferredSize(new java.awt.Dimension(300, 64));
+
+        javax.swing.JPanel direitaConteudo = util.ui.FormularioWeb.pilha(10, visor, btnFinalizar, cartaoCliente);
+
+        javax.swing.JPanel colunas = util.ui.ComponentesWeb.transparente(new util.ui.ComponentesWeb.ColunasResponsivas(
+                new double[]{0.66, 0.34}, new int[]{520, 330}, 10));
+        colunas.add(cartaoCarrinho);
+        colunas.add(direitaConteudo);
+
+        javax.swing.JLabel atalhos = util.ui.FormularioWeb.dica(
+                "F2 código  ·  F3 pesquisar  ·  F4 remover linha  ·  F5 cobrar  ·  F8 gaveta  ·  Enter adiciona o produto");
+        util.ui.FormularioWeb.montar(this, cabecalho, colunas, util.ui.FormularioWeb.barraAccoes(atalhos), "Venda POS");
+
+        // atalhos (o F5 já existe e segue o botão Cobrar)
+        atalho("F2", () -> txt_cod_barra.requestFocusInWindow());
+        atalho("F3", () -> btn_lupa.doClick());
+        atalho("F4", () -> btn_remover.doClick());
+        atalho("F8", () -> jButton1.doClick());
+        barraCaixa.verificar();
+        javax.swing.SwingUtilities.invokeLater(() -> txt_cod_barra.requestFocusInWindow());
+    }
+
+    private void atalho(String tecla, Runnable accao) {
+        getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(tecla), "pos." + tecla);
+        getRootPane().getActionMap().put("pos." + tecla, new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                accao.run();
+            }
+        });
+    }
+
+    /** O componente alinhado em baixo (botões ao lado de campos com rótulo). */
+    private static javax.swing.JPanel rodape(javax.swing.JComponent c) {
+        javax.swing.JPanel p = util.ui.ComponentesWeb.transparente(new java.awt.BorderLayout());
+        p.add(c, java.awt.BorderLayout.SOUTH);
+        return p;
+    }
+
+    /** Troca o subtítulo (2.ª etiqueta dos títulos) do cabeçalho do FormularioWeb por um que muda. */
+    private static boolean substituirSubtitulo(java.awt.Container c, javax.swing.JLabel novo) {
+        for (java.awt.Component x : c.getComponents()) {
+            if (x instanceof java.awt.Container) {
+                java.awt.Container k = (java.awt.Container) x;
+                if (k.getLayout() instanceof java.awt.GridLayout && k.getComponentCount() == 2
+                        && k.getComponent(1) instanceof javax.swing.JLabel) {
+                    k.remove(1);
+                    k.add(novo);
+                    return true;
+                }
+                if (substituirSubtitulo(k, novo)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private void mostrar_proximo_codigo_documento() {
@@ -1702,6 +1975,9 @@ public class VendaPOSVisao extends javax.swing.JFrame {
                         btn_abertura_dia,
                         btn_feicho_dia,
                         btnFinalizar);
+                if (barraCaixa != null) {
+                    barraCaixa.verificar();
+                }
             }
 
         });

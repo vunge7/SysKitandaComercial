@@ -263,6 +263,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
         }
 
         jPanel1.setLayout(new AbsoluteLayout());
+        comercial.lavandaria.PecasServico.garantir(); // tabela das peças por serviço (etiquetas e "Inclui:" na factura)
         comercial.lavandaria.TaxasLavandaria.prepararCategoria(); // taxas automáticas: a categoria existe sempre e fica fora do catálogo
         adicionar_catgorias();
         setSalvarPedidos();

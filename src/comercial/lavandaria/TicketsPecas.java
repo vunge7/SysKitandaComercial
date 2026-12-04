@@ -31,7 +31,10 @@ import util.BDConexao;
  *
  * Antes saía tudo num só trabalho de impressão e a térmica só cortava no fim.
  * Uma linha com quantidade 10 dá 10 etiquetas (Peça 1..10).
- * Agora cada peça é um trabalho próprio: o driver corta no fim de cada um.
+ * Por omissão saem em TEXTO da impressora, num só trabalho, com o corte entre
+ * peças no sítio certo (EtiquetasTexto) — sem o branco da lâmina em cada
+ * etiqueta. Modo "jasper" (etiquetas.properties) ou falha: o modo antigo,
+ * em que cada peça é um trabalho próprio e o driver corta no fim de cada um.
  * O relatório não tem paginação (isIgnorePagination) e começa em y=0 com
  * topMargin=0, por isso cada etiqueta tem só a altura do conteúdo — sem
  * espaço em branco em cima, para poupar papel.
@@ -74,6 +77,22 @@ public final class TicketsPecas
             return 0;
         }
 
+        // por omissão: texto da impressora, um só trabalho, corte entre peças
+        // sem o branco da lâmina em cada uma (EtiquetasTexto)
+        EtiquetasTexto.Config config = EtiquetasTexto.ler();
+        if ( config.texto() && EtiquetasTexto.aceitaTexto( servico ) )
+        {
+            try
+            {
+                EtiquetasTexto.imprimir( pecas, servico, config, "Etiquetas " + pecas.get( 0 ).get( "cod_fact" ) );
+                return pecas.size();
+            }
+            catch ( Exception e )
+            {
+                e.printStackTrace();   // segue para o modo antigo
+            }
+        }
+
         String jasper = new File( RELATORIO ).getAbsolutePath();
         int enviados = 0;
         for ( int i = 0; i < pecas.size(); i++ )
@@ -102,9 +121,10 @@ public final class TicketsPecas
      * repetindo cada linha da venda pela sua QUANTIDADE (o proc ignorava a
      * quantidade: 10 camisas iguais davam um só ticket).
      *
-     * Como no proc: produto com associados (tb_produto.cod_pai) dá uma
-     * etiqueta por associado; a numeração "Peça N" é seguida; a data de
-     * entrega é a da venda (dataVencimento).
+     * Serviço com peças (PecasServico, ex.: Fato completo = Casaco, Calça,
+     * Colete) dá uma etiqueta por peça e por unidade de cada peça, com
+     * "de: <serviço>"; a numeração "Peça N" é seguida; a data de entrega é a
+     * da venda (dataVencimento).
      */
     static List<Map<String, ?>> lerPecas( Connection c, int codVenda )
     {
@@ -119,8 +139,6 @@ public final class TicketsPecas
         try
         {
             PreparedStatement ps = c.prepareStatement( sql );
-            PreparedStatement associados = c.prepareStatement(
-                    "SELECT designacao FROM tb_produto WHERE cod_pai = ? ORDER BY codigo" );
             try
             {
                 ps.setInt( 1, codVenda );
@@ -139,13 +157,13 @@ public final class TicketsPecas
                     int quantidade = unidades( rs.getDouble( 9 ) );
 
                     List<String> filhos = new ArrayList<String>();
-                    associados.setInt( 1, codProduto );
-                    ResultSet ra = associados.executeQuery();
-                    while ( ra.next() )
+                    for ( PecasServico.Peca peca : PecasServico.listar( c, codProduto ) )
                     {
-                        filhos.add( ra.getString( 1 ) );
+                        for ( int q = 0; q < peca.quantidade; q++ )
+                        {
+                            filhos.add( peca.designacao );
+                        }
                     }
-                    ra.close();
 
                     for ( int u = 0; u < quantidade; u++ )
                     {
@@ -166,7 +184,6 @@ public final class TicketsPecas
             }
             finally
             {
-                associados.close();
                 ps.close();
             }
         }
@@ -213,7 +230,7 @@ public final class TicketsPecas
         return null;
     }
 
-    private static PrintService procurarImpressora( String nome )
+    static PrintService procurarImpressora( String nome )
     {
         if ( nome == null )
         {

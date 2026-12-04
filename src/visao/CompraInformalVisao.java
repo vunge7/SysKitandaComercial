@@ -1275,6 +1275,12 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
 //            Long cod_barra = Long.parseLong ( codBarra );
 //            produto = produtoDao.getProdutoByCodigoBarra(codBarra);
             produto = produtosController.findByCodBarra(codBarra);
+            if (produto == null) {
+                util.ProdutoEstado.avisarSeDesactivado(null, codBarra);
+                lb_produto.setText("");
+                txtCodBarra.requestFocus();
+                return;
+            }
             if (produto.getCodigo() != 0) {
 //                procedimento_actualizar_quantidade();
                 lb_produto.setText(produto.getDesignacao());
@@ -1406,6 +1412,16 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
         System.err.println("busca_produto_by_cod_barra: ");
 //        produto = ( TbProduto ) produtosController.findById( codBarraInt );
         produto = (TbProduto) produtosController.findByCodBarra(codBarra);
+        if (produto == null || util.ProdutoEstado.desactivado(produto)) {
+            // não encontrado, ou desactivado (não se compra): diz porquê e limpa
+            if (!util.ProdutoEstado.bloquear(null, produto)) {
+                util.ProdutoEstado.avisarSeDesactivado(null, codBarra);
+            }
+            produto = null;
+            lb_produto.setText("");
+            txtCodBarra.requestFocus();
+            return;
+        }
         preco = precosController.getLastIdPrecoByIdProdutos(produto.getCodigo());
 
         if (produto.getCodigo() != 0) {
@@ -1464,9 +1480,19 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
         String codInternoString = txtCodigoInterno.getText();
         Integer codigoInternoInt = (codInternoString.isEmpty() ? 0 : Integer.parseInt(codInternoString));
         System.err.println("busca_produto_by_cod_barra: ");
-        preco = precosController.getLastIdPrecoByIdProdutos(codigoInternoInt);
         System.err.println("codInternoString: " + codInternoString);
         produto = (TbProduto) produtosController.findById(codigoInternoInt);
+        if (produto == null || util.ProdutoEstado.desactivado(produto)) {
+            // não encontrado, ou desactivado (não se compra): diz porquê e limpa
+            if (!util.ProdutoEstado.bloquear(null, produto)) {
+                util.ProdutoEstado.avisarSeDesactivado(null, codInternoString);
+            }
+            produto = null;
+            lb_produto.setText("");
+            txtCodigoInterno.requestFocus();
+            return;
+        }
+        preco = precosController.getLastIdPrecoByIdProdutos(codigoInternoInt);
         if (produto.getCodigo() != 0) {
             lb_produto.setText(produto.getDesignacao());
             prepararCamposLote(produto); // lote e validade activos logo que o produto é escolhido

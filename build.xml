@@ -70,4 +70,10 @@
     nbproject/build-impl.xml file. 
 
     -->
+    <!-- vídeos de ajuda (util.ajuda): vão para dist/ajuda, junto ao .jar -->
+    <target name="-post-jar">
+        <copy todir="${dist.dir}/ajuda" failonerror="false">
+            <fileset dir="ajuda"/>
+        </copy>
+    </target>
 </project>

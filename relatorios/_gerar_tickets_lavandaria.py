@@ -150,7 +150,13 @@ sub_itens_cab = '''<parameter name="CODIGO_VENDA" class="java.lang.Integer"/>
 <queryString><![CDATA[SELECT
      tb_item_venda.`quantidade` AS qtd,
      tb_produto.`designacao` AS peca,
-     tb_item_venda.`obs` AS obs,
+     CONCAT_WS('\n',
+        (SELECT CONCAT('Inclui: ', GROUP_CONCAT(IF(pp.`quantidade` > 1, CONCAT(CAST(pp.`quantidade` AS CHAR), ' ', pp.`designacao`), pp.`designacao`)
+                ORDER BY pp.`ordem`, pp.`pk_peca` SEPARATOR ', '))
+           FROM `tb_produto_pecas` pp WHERE pp.`fk_produto` = tb_produto.`codigo`),
+        NULLIF(TRIM(tb_item_venda.`obs`), '')) AS obs,
+     tb_item_venda.`quantidade` * COALESCE((SELECT SUM(pp2.`quantidade`) FROM `tb_produto_pecas` pp2
+           WHERE pp2.`fk_produto` = tb_produto.`codigo`), 1) AS etiquetas,
      tb_preco.`preco_venda` AS preco,
      tb_item_venda.`data_entrega` AS data_entrega
 FROM `tb_item_venda` tb_item_venda
@@ -163,7 +169,8 @@ ORDER BY tb_item_venda.`posicao`, tb_item_venda.`codigo`]]></queryString>
 <field name="obs" class="java.lang.String"/>
 <field name="preco" class="java.math.BigDecimal"/>
 <field name="data_entrega" class="java.sql.Timestamp"/>
-<variable name="PECAS" class="java.lang.Double" calculation="Sum"><variableExpression><![CDATA[$F{qtd}]]></variableExpression></variable>
+<field name="etiquetas" class="java.lang.Double"/>
+<variable name="PECAS" class="java.lang.Double" calculation="Sum"><variableExpression><![CDATA[$F{etiquetas}]]></variableExpression></variable>
 '''
 QW, VW = 20, 56
 PW = W - QW - VW

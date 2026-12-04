@@ -280,7 +280,7 @@ public class MenuPrincipalRHNovoVisao extends javax.swing.JFrame
 
     private void jButton9ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jButton9ActionPerformed
     {//GEN-HEADEREND:event_jButton9ActionPerformed
-        new UsuarioVisao( this, rootPaneCheckingEnabled, BDConexao.getInstancia()).setVisible(true);
+        comercial.usuario.UtilizadoresVisao.abrir(); // novo formulário de utilizadores
 
     }//GEN-LAST:event_jButton9ActionPerformed
 

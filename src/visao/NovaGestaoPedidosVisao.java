@@ -351,6 +351,9 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
     // O texto dos botões do catálogo não muda (o código usa-o para saber a
     // categoria e o produto): só o aspecto e a grelha.
     // =====================================================================
+    /** Estado do caixa com Abertura / Fecho (montada no layout web). */
+    private comercial.caixa.BarraCaixa barraCaixa;
+
     private void montarLayoutWeb()
     {
         java.awt.Color claroCabecalho = util.ui.Tema.claro();
@@ -475,6 +478,11 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
         JPanel linhaBaixo = util.ui.ComponentesWeb.transparente( new util.ui.EstiloUI.WrapLayout( java.awt.FlowLayout.LEFT, 0, 4 ) );
         JPanel linhaBaixoTudo = util.ui.ComponentesWeb.transparente( new java.awt.BorderLayout( 12, 0 ) );
         linhaBaixo.add( impressao );
+        // caixa do empregado: estado, abertura e fecho (sem caixa aberto não se cobra)
+        barraCaixa = new comercial.caixa.BarraCaixa( idUser, "Mesas", true, true, BT_Conversao );
+        barraCaixa.seguirJanela( this );
+        linhaBaixo.add( javax.swing.Box.createHorizontalStrut( 14 ) );
+        linhaBaixo.add( barraCaixa );
         linhaBaixoTudo.add( linhaBaixo, java.awt.BorderLayout.CENTER );
         linhaBaixoTudo.add( botoesTopo, java.awt.BorderLayout.EAST );
 
@@ -7123,11 +7131,15 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
             @Override
             public void windowActivated(WindowEvent e) {
                 mostrar_proximo_codigo_documento();
-                MetodosUtil.verificarCaixa(caixasController,
-                        idUser,
-                        RootVisao.btn_abertura_dia_root,
-                        RootVisao.btn_abertura_dia_root,
-                        BT_Conversao);
+                if (barraCaixa != null) {
+                    barraCaixa.verificar(); // abertura / fecho no próprio ecrã
+                } else if (RootVisao.btn_abertura_dia_root != null) {
+                    MetodosUtil.verificarCaixa(caixasController,
+                            idUser,
+                            RootVisao.btn_abertura_dia_root,
+                            RootVisao.btn_abertura_dia_root,
+                            BT_Conversao);
+                }
             }
 
         });
