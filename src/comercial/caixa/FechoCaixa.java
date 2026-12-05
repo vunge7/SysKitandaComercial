@@ -222,7 +222,7 @@ public final class FechoCaixa {
         if (r.abertura == null) {
             r.abertura = new Date(0);
         }
-        calcular(cn, r, r.idUsuario, r.fecho != null ? r.fecho : new Date());
+        calcular(cn, r, r.idUsuario, r.fecho != null ? r.fecho : agoraServidor(cn));
         detalhar(cn, r);
         if (r.fechada()) {
             lerContados(cn, r);
@@ -266,6 +266,31 @@ public final class FechoCaixa {
         }
     }
 
+    /**
+     * A data/hora em que o documento foi feito. A tela de venda (CampoData) grava
+     * dataVenda só com o dia (00:00): sem o trigger trg_venda_numero_diario, que
+     * põe NOW(), essas vendas ficavam antes da abertura e o fecho saía a zero
+     * (reclamação de 2026-12-06). Nesse caso usa-se a hora gravada em tb_venda.hora.
+     */
+    static String dataReal(String alias) {
+        return "IF(TIME(" + alias + ".dataVenda) = '00:00:00' AND " + alias + ".hora IS NOT NULL,"
+                + " TIMESTAMP(DATE(" + alias + ".dataVenda), " + alias + ".hora), " + alias + ".dataVenda)";
+    }
+
+    /**
+     * Hora do servidor MySQL: a abertura (NOW()) e as vendas (trigger) usam-na;
+     * com o relógio do posto atrasado, as últimas vendas ficavam depois do fecho.
+     */
+    static Date agoraServidor(Connection cn) {
+        try (Statement st = cn.createStatement(); ResultSet rs = st.executeQuery("SELECT NOW()")) {
+            if (rs.next() && rs.getTimestamp(1) != null) {
+                return new Date(rs.getTimestamp(1).getTime());
+            }
+        } catch (SQLException ignorado) {
+        }
+        return new Date();
+    }
+
     /** Calcula as vendas (FR), os recibos (RC), os totais e os documentos entre a abertura e {@code ate}. */
     static void calcular(Connection cn, Resumo r, int idUser, Date ate) throws SQLException {
         r.ate = ate;
@@ -298,7 +323,7 @@ public final class FechoCaixa {
                 + " LEFT JOIN forma_pagamento_item i ON i.fk_venda = v.codigo"
                 + " WHERE v.fk_documento IN (" + DOC_FR + ", " + DOC_RC + ")"
                 + " AND (v.status_eliminado IS NULL OR v.status_eliminado = 'false')"
-                + " AND v.codigo_usuario = ? AND v.dataVenda BETWEEN ? AND ? ORDER BY v.dataVenda, v.codigo")) {
+                + " AND v.codigo_usuario = ? AND " + dataReal("v") + " BETWEEN ? AND ? ORDER BY v.dataVenda, v.codigo")) {
             ps.setInt(1, idUser);
             ps.setTimestamp(2, de);
             ps.setTimestamp(3, a);
@@ -374,7 +399,7 @@ public final class FechoCaixa {
                 + " COALESCE(NULLIF(TRIM(v.nome_consumidor_final), ''), NULLIF(TRIM(v.nome_cliente), ''), cl.nome, ''),"
                 + " COALESCE(v.total_venda, 0), '' FROM tb_venda v LEFT JOIN tb_cliente cl ON cl.codigo = v.codigo_cliente"
                 + " WHERE v.fk_documento IN (" + DOC_FR + ", " + DOC_RC + ") AND v.status_eliminado = 'true'"
-                + " AND v.codigo_usuario = ? AND v.dataVenda BETWEEN ? AND ? ORDER BY v.dataVenda, v.codigo")) {
+                + " AND v.codigo_usuario = ? AND " + dataReal("v") + " BETWEEN ? AND ? ORDER BY v.dataVenda, v.codigo")) {
             ps.setInt(1, idUser);
             ps.setTimestamp(2, de);
             ps.setTimestamp(3, a);
@@ -402,7 +427,7 @@ public final class FechoCaixa {
                 + " COALESCE(SUM(v.total_geral), 0) FROM tb_venda v"
                 + " WHERE v.fk_documento IN (" + DOC_FR + ", " + DOC_RC + ")"
                 + " AND (v.status_eliminado IS NULL OR v.status_eliminado = 'false')"
-                + " AND v.codigo_usuario = ? AND v.dataVenda BETWEEN ? AND ? GROUP BY v.fk_documento";
+                + " AND v.codigo_usuario = ? AND " + dataReal("v") + " BETWEEN ? AND ? GROUP BY v.fk_documento";
         r.numeroVendas = 0;
         r.numeroRecibos = 0;
         r.totalIva = BigDecimal.ZERO;
@@ -473,7 +498,7 @@ public final class FechoCaixa {
                 + " SUM(it.total) FROM tb_item_venda it JOIN tb_venda v ON v.codigo = it.codigo_venda"
                 + " LEFT JOIN tb_produto p ON p.codigo = it.codigo_produto"
                 + " WHERE v.fk_documento = " + DOC_FR + " AND (v.status_eliminado IS NULL OR v.status_eliminado = 'false')"
-                + " AND v.codigo_usuario = ? AND v.dataVenda BETWEEN ? AND ?"
+                + " AND v.codigo_usuario = ? AND " + dataReal("v") + " BETWEEN ? AND ?"
                 + " GROUP BY it.codigo_produto, 2 ORDER BY 2")) {
             ps.setInt(1, r.idUsuario);
             ps.setTimestamp(2, de);
@@ -504,7 +529,7 @@ public final class FechoCaixa {
                 + " WHERE n.fk_documento = " + DOC_NC + " AND (n.status_eliminado IS NULL OR n.status_eliminado <> 'true')" // a NC fica com 'ANULADO'
                 + " AND (TRIM(n.ref_cod_fact) LIKE 'FR%' OR TRIM(n.ref_cod_fact) LIKE 'RC%')"
                 + (idUsuario > 0 ? " AND n.codigo_usuario = ?" : "")
-                + " AND n.dataVenda BETWEEN ? AND ? GROUP BY n.codigo ORDER BY n.dataVenda, n.codigo")) {
+                + " AND " + dataReal("n") + " BETWEEN ? AND ? GROUP BY n.codigo ORDER BY n.dataVenda, n.codigo")) {
             int i = 1;
             if (idUsuario > 0) {
                 ps.setInt(i++, idUsuario);
