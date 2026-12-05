@@ -79,6 +79,9 @@ public class EntregaLavandariaVisao extends javax.swing.JFrame
     {
         initComponents();
         comercial.lavandaria.PecasServico.garantir(); // os talões usam tb_produto_pecas ("Inclui:")
+        // nº do documento como na Nota de Crédito do hotel: escreve-se "FR" (ou "FT") e a série
+        // aparece sozinha; com o número completo a recolha é procurada sem carregar no Enter
+        util.ui.NumeroDocumentoAutomatico.instalar( txtCodRef, txtCodRef::postActionEvent, "FR", "FT" );
         setLocationRelativeTo( null );
         this.conexao = conexao;
         this.idUser = idUser;
@@ -116,7 +119,7 @@ public class EntregaLavandariaVisao extends javax.swing.JFrame
     private void montarLayoutWeb()
     {
         util.ui.FormularioWeb.campoTexto( txtCodRef );
-        txtCodRef.setToolTipText( "Nº do documento da recolha (ex.: FR 2026/15859) e Enter" );
+        txtCodRef.setToolTipText( "Escreva FR ou FT: a série aparece sozinha; complete o número e a recolha abre" );
         javax.swing.JButton procurar = new javax.swing.JButton( "Procurar" );
         util.ui.ComponentesWeb.botao( procurar, util.ui.ComponentesWeb.Variante.PRIMARIO, null, "Mostrar as peças desta recolha" );
         procurar.addActionListener( e -> txtCodRef.postActionEvent() );
@@ -767,7 +770,8 @@ public class EntregaLavandariaVisao extends javax.swing.JFrame
 
         if ( !btnRecolha.isSelected() )
         {
-            codFact = txtCodRef.getText();
+            // o nº como está gravado (sem a sigla repetida, minúsculas ou espaços também serve)
+            codFact = util.ui.NumeroDocumentoAutomatico.codFactGravado( txtCodRef.getText() );
             listarTodosByCodFact = itemVendasController.listarTodosByCodFact( codFact, false );
 
             System.out.println( "SIZE: " + listarTodosByCodFact.size() );

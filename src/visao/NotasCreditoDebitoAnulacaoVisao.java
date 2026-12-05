@@ -129,6 +129,9 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
     public NotasCreditoDebitoAnulacaoVisao( int cod_usuario, BDConexao conexao ) throws SQLException
     {
         initComponents();
+        // nº do documento como na Nota de Crédito do hotel: escreve-se a sigla e a série
+        // aparece sozinha; com o número completo a factura é procurada sem Enter
+        util.ui.NumeroDocumentoAutomatico.instalar( txtRefDoc, txtRefDoc::postActionEvent, "FR", "FT", "RC" );
         setLocationRelativeTo( null );
         setResizable( false );
         this.cod_usuario = cod_usuario;
@@ -1707,6 +1710,9 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
 
     private void procedimento_busca()
     {
+        // o nº como está gravado (sem a sigla repetida, minúsculas ou espaços também serve):
+        // o resto do ecrã volta a ler o campo ao gravar a nota
+        txtRefDoc.setText( util.ui.NumeroDocumentoAutomatico.codFactGravado( txtRefDoc.getText() ) );
         String ref_doc = txtRefDoc.getText();
         mostrar( ref_doc );
     }
