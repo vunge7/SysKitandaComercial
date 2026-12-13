@@ -1243,6 +1243,8 @@ public class LoginVisao extends javax.swing.JFrame {
                 LogActividadeUtil.registar(LogActividadeUtil.MODULO_SISTEMA, LogActividadeUtil.LOGIN,
                         "tb_usuario", usuario.getCodigo(), "Entrou no sistema");
                 AuditoriaJanelas.instalar();
+                // lembra a abertura da caixa (ou o fecho de um turno anterior) depois de a janela de entrada aparecer
+                comercial.caixa.CaixaObrigatoria.aoEntrar(null, usuario.getCodigo(), "Vendas", false);
                 try {
 //                    BackupUtil.fazerBackupAgora();
                 } catch (Exception e) {
@@ -1250,6 +1252,7 @@ public class LoginVisao extends javax.swing.JFrame {
                 }
 
 //                dispose();
+                java.util.Set<java.awt.Window> janelasAntes = comercial.caixa.CaixaObrigatoria.janelasVisiveis();
                 switch (usuario.getIdTipoUsuario().getIdTipoUsuario()) {
 
                     //1 - Administrador
@@ -1305,6 +1308,8 @@ public class LoginVisao extends javax.swing.JFrame {
                         util.ui.Mensagem.showMessageDialog(null, "Erro Senha errado ou  User Name");
                         break;
                 }
+                // fechar no X a janela de entrada também avisa do fecho de caixa obrigatório
+                comercial.caixa.CaixaObrigatoria.vigiarSaida(janelasAntes);
             }
         }
     }

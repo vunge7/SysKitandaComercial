@@ -25,6 +25,16 @@ public class FormaPagamentoGoldVisao extends javax.swing.JDialog
     private static FormaPagamentoController formaPagamentoController;
     private static CaixasController caixasController;
 
+    /** Caixa obrigatória para receber pagamentos (comercial.caixa.CaixaObrigatoria, como no hotel). */
+    @Override
+    public void setVisible(boolean b) {
+        if (b && !isVisible() && !comercial.caixa.CaixaObrigatoria.garantirParaPagamento(getOwner(), false)) {
+            dispose();
+            return;
+        }
+        super.setVisible(b);
+    }
+
     public FormaPagamentoGoldVisao( java.awt.Frame parent, boolean modal, BDConexao conexao )
     {
         super( parent, modal );

@@ -2123,6 +2123,10 @@ public class MetodosUtil {
     }
 
     public static void logo_out(int id_user, int id_empresa) {
+        // fecho de caixa obrigatório antes de sair (como no hotel)
+        if (!comercial.caixa.CaixaObrigatoria.podeSairSeNaoAdministrador(null, id_user)) {
+            return;
+        }
         EntityManagerFactory emf = JPAEntityMannagerFactoryUtil.em;
         UsuarioDao usuarioDao = new UsuarioDao(emf);
         EmpresaDao empresaDao = new EmpresaDao(emf);

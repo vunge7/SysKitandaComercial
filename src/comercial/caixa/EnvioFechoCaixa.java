@@ -181,8 +181,11 @@ public final class EnvioFechoCaixa {
                     ok += enviarEmail(cn, email, c.id, c.nome, c.email, lista(fecho), titulo, usuario);
                     enviados.add(c.email);
                 }
-                String emailFecho = emailFechoInstituicao(cn);
-                if (emailFecho != null && !enviados.contains(emailFecho)) {
+                for (String emailFecho : emailsFechoInstituicao(cn)) {
+                    if (enviados.contains(emailFecho)) {
+                        continue;
+                    }
+                    enviados.add(emailFecho);
                     List<RelatorioWhatsApp.Resultado> anexos = lista(fecho);
                     if (mensal != null && mensal.exists()) {
                         anexos.add(RelatorioWhatsApp.documento(RelatorioWhatsApp.RESUMO_DIA, mensal,
@@ -263,13 +266,77 @@ public final class EnvioFechoCaixa {
         return l;
     }
 
-    private static String emailFechoInstituicao(Connection cn) {
+    /**
+     * Os e-mails do fecho nos dados da instituição. O campo pode ter vários,
+     * separados por "/", ";", "," ou espaços (ex.: "A@x.com/B@y.com"): antes um
+     * campo assim não era um e-mail válido e ninguém o recebia (2026-12-14).
+     */
+    public static List<String> emailsFechoInstituicao(Connection cn) {
+        List<String> l = new ArrayList<>();
         try (PreparedStatement ps = cn.prepareStatement("SELECT email FROM tb_dados_instituicao LIMIT 1");
                 ResultSet rs = ps.executeQuery()) {
-            return rs.next() ? EmailDados.normalizarEmail(rs.getString(1)) : null;
+            if (rs.next() && rs.getString(1) != null) {
+                for (String parte : rs.getString(1).split("[/;,\\s]+")) {
+                    String e = EmailDados.normalizarEmail(parte);
+                    if (e != null && !l.contains(e)) {
+                        l.add(e);
+                    }
+                }
+            }
         } catch (Exception e) {
-            return null;
+            // sem e-mail da instituição
         }
+        return l;
+    }
+
+    /**
+     * Para quem vai o talão de um fecho, como se mostra ao operador: uma linha por
+     * destino; e, à parte, o que impede um canal de enviar (null se nada).
+     */
+    public static String[] destinos(Connection cn) {
+        StringBuilder para = new StringBuilder(), problema = new StringBuilder();
+        try {
+            EmailDados.garantirTabelas(cn);
+            WhatsAppDados.garantirTabelas(cn);
+            List<String> emails = new ArrayList<>();
+            for (EmailDados.Contacto c : EmailDados.contactosFecho(cn)) {
+                if (!emails.contains(c.email)) {
+                    emails.add(c.email);
+                    para.append("E-mail: ").append(c.nome).append(" <").append(c.email).append(">\n");
+                }
+            }
+            for (String e : emailsFechoInstituicao(cn)) {
+                if (!emails.contains(e)) {
+                    emails.add(e);
+                    para.append("E-mail: ").append(e).append(" (dados da instituição)\n");
+                }
+            }
+            String pe = EmailEnvio.daBase(cn).problemaConfiguracao();
+            if (pe != null && !emails.isEmpty()) {
+                problema.append("O e-mail não está configurado: ").append(pe).append("\n");
+            }
+            List<WhatsAppDados.Contacto> whats = WhatsAppDados.contactosFecho(cn);
+            for (WhatsAppDados.Contacto c : whats) {
+                para.append("WhatsApp: ").append(c.nome).append(" ").append(WhatsAppDados.numeroLegivel(c.numero)).append("\n");
+            }
+            String pw = estadoWhatsApp(cn);
+            if (pw != null && !whats.isEmpty()) {
+                problema.append("O WhatsApp não envia: ").append(pw).append("\n");
+            }
+        } catch (Exception e) {
+            problema.append("Não foi possível ler os destinatários: ").append(e.getMessage()).append("\n");
+        }
+        return new String[]{para.toString().trim(), problema.length() == 0 ? null : problema.toString().trim()};
+    }
+
+    /** null se o WhatsApp está pronto a enviar; senão o motivo (sem conta, ou em Simulação). */
+    public static String estadoWhatsApp(Connection cn) {
+        WhatsAppEnvio w = WhatsAppEnvio.daBase(cn);
+        String p = w.problemaConfiguracao();
+        if (p == null && w.simulacao()) {
+            p = "está em \"Simulação\" (não envia de verdade).";
+        }
+        return p;
     }
 
     static String nomeHotel(Connection cn) {

@@ -37,7 +37,17 @@ public final class FechoGeralAgendador {
     private FechoGeralAgendador() {
     }
 
+    /**
+     * DESLIGADO em 2026-12-13, a pedido do utilizador: o fecho geral passa a ser
+     * manual (FechosCaixaVisao, aba "Fecho geral", só administradores), feito por
+     * data e sem gravar nada. Não se gera nem se avisa "faltam x minutos".
+     */
+    public static final boolean AUTOMATICO = false;
+
     public static synchronized void iniciar() {
+        if (!AUTOMATICO) {
+            return;
+        }
         if (executor != null) {
             return;
         }

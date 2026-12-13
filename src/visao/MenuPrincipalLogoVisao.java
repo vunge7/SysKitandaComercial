@@ -1477,6 +1477,10 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
     }//GEN-LAST:event_jmVendaActionPerformed
 
     private void jMenuItem1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem1ActionPerformed
+        // fecho de caixa obrigatório antes de sair (como no hotel)
+        if (!comercial.caixa.CaixaObrigatoria.podeSair(this, 0)) {
+            return;
+        }
         // TODO add your handling code here:
         MetodosUtil.actualizarEstadoLog( "OFF" );
         System.exit( 0 );

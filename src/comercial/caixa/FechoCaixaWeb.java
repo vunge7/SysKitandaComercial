@@ -349,7 +349,7 @@ public final class FechoCaixaWeb extends JDialog {
                     } catch (Exception e) {
                         aviso = "A caixa foi fechada, mas o talão não foi gerado: " + e.getMessage();
                     }
-                    return new Object[]{f, jp, pdf, aviso};
+                    return new Object[]{f, jp, pdf, aviso, EnvioFechoCaixa.destinos(cn)};
                 }
             }
 
@@ -389,12 +389,29 @@ public final class FechoCaixaWeb extends JDialog {
                 if (pdf != null) {
                     EnvioFechoCaixa.enviarEmSegundoPlano(f, nome, area, pdf, null, idUser);
                 }
+                // a quem vai o talão (ou porque não vai), para o operador saber que os gestores o recebem
+                String[] destinos = (String[]) res[4];
+                String envio = "";
+                boolean alerta = res[3] != null;
+                if (pdf != null) {
+                    if (destinos[0].isEmpty()) {
+                        envio = "\n\nATENÇÃO: não há nenhum gestor a receber os fechos.\nO Administrador indica-os em"
+                                + " Gestão de Fechos de Caixa → \"Quem recebe os fechos\".";
+                        alerta = true;
+                    } else {
+                        envio = "\n\nO talão está a ser enviado a:\n" + destinos[0];
+                    }
+                    if (destinos[1] != null) {
+                        envio += "\n\nATENÇÃO: " + destinos[1];
+                        alerta = true;
+                    }
+                }
                 String msg = "Caixa fechada com sucesso.\nFecho Nº " + f.numero() + " · total "
                         + UiCaixa.moeda(f.totalEsperado()) + " Kz."
-                        + (pdf != null ? "\nO talão está a ser enviado aos responsáveis." : "")
+                        + envio
                         + (res[3] != null ? "\n\n" + res[3] : "");
                 util.ui.Mensagem.showMessageDialog(FechoCaixaWeb.this, msg, "Fecho de caixa",
-                        res[3] == null ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.WARNING_MESSAGE, new IconeCaixa(IconeCaixa.Tipo.FECHO, 48));
+                        alerta ? JOptionPane.WARNING_MESSAGE : JOptionPane.INFORMATION_MESSAGE, new IconeCaixa(IconeCaixa.Tipo.FECHO, 48));
                 dispose();
             }
         }.execute();

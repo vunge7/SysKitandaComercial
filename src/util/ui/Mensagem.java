@@ -150,6 +150,23 @@ public final class Mensagem {
                 == JOptionPane.YES_OPTION;
     }
 
+    /**
+     * Várias opções; a primeira é a principal (fica à direita, destacada).
+     *
+     * @return o índice da opção escolhida (0 = a primeira), ou -1 se fechar a janela
+     */
+    public static int escolher(Component pai, Tipo tipo, String titulo, Object texto, String... opcoes) {
+        int n = opcoes.length;
+        String[] textos = new String[n];
+        int[] valores = new int[n];
+        for (int i = 0; i < n; i++) {
+            textos[i] = opcoes[n - 1 - i];
+            valores[i] = n - 1 - i;
+        }
+        int r = janela(pai, tipo, titulo, texto, textos, valores);
+        return r >= 0 && r < n ? r : -1;
+    }
+
     /** Pergunta Sim/Não com o título «Confirmar». */
     public static boolean confirmar(Component pai, String texto) {
         return confirmar(pai, Tipo.PERGUNTA, Tipo.PERGUNTA.titulo, texto, "Sim", "Não");

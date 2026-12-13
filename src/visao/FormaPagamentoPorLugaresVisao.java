@@ -46,6 +46,16 @@ public class FormaPagamentoPorLugaresVisao extends javax.swing.JFrame
      * @param parent
      * @param modal
      */
+    /** Caixa obrigatória para receber pagamentos (comercial.caixa.CaixaObrigatoria, como no hotel). */
+    @Override
+    public void setVisible(boolean b) {
+        if (b && !isVisible() && !comercial.caixa.CaixaObrigatoria.garantirParaPagamento(null, false)) {
+            dispose();
+            return;
+        }
+        super.setVisible(b);
+    }
+
     public FormaPagamentoPorLugaresVisao( java.awt.Frame parent, boolean modal, EntityManagerFactory em, int formulario, BDConexao conexao, int lugar, double totalFactura )
     {
 //        super( parent, modal );
