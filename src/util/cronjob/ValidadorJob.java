@@ -15,7 +15,6 @@ import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
 import util.BDConexao;
 import util.MetodosUtil;
-import util.email.EnvioEmailUtil;
 
 /**
  * Fecho automático das caixas + envio do e-mail, uma vez por dia à hora do fecho:
@@ -47,7 +46,16 @@ public class ValidadorJob implements Job
         {
             return; // já feito hoje
         }
+        if ( !enviarEmailActivo() )
+        {
+            return; // "Enviar Email" passou a "Nao" nas Configurações
+        }
         Date fim = horaDoFecho();
+        if ( fim != null && agora.before( fim ) )
+        {
+            // "Faltam x minutos para o fecho automático" (60, 45, 30, 15), com opção de reagendar só para hoje
+            comercial.caixa.FechoGeralAgendador.avisarFechoAutomatico( agora, fim );
+        }
         if ( fim == null || agora.before( fim ) || agora.getTime() >= fim.getTime() + JANELA_MS )
         {
             return; // não é a hora
@@ -60,10 +68,27 @@ public class ValidadorJob implements Job
         MetodosUtil.fechoAutomatico( lavandaria );
         if ( lavandaria )
         {
-            EnvioEmailUtil.inicio();
+            // os anexos escolhidos em Gestão de Fechos de Caixa → "Quem recebe os fechos", por e-mail e WhatsApp,
+            // aos contactos dos dados da instituição e aos que recebem os fechos (2026-12-14)
+            boolean desligar = false;
+            try ( Connection cn = BDConexao.novaLigacao() )
+            {
+                comercial.caixa.RelatorioDiarioLavandaria.enviar( cn ); // síncrono: termina antes de desligar
+                desligar = comercial.caixa.RelatorioDiarioLavandaria.desligarDepois( cn );
+            }
+            catch ( Exception e )
+            {
+                System.err.println( "[Cronjob] relatório diário não enviado: " + e );
+            }
+            MetodosUtil.actualizarEstadoLog( "OFF" );
+            if ( desligar )
+            {
+                // depois de enviar, o computador desliga-se (2 minutos de aviso, com "Cancelar"); pedido de 2026-12-14
+                comercial.caixa.RelatorioDiarioLavandaria.desligarComputador();
+            }
+            return;
         }
         MetodosUtil.actualizarEstadoLog( "OFF" );
-        // Desligamento automático removido: o computador continua ligado após o fecho geral.
     }
 
     /** tb_dados_instituicao.negocio = "Lavandaria"? */
@@ -82,12 +107,53 @@ public class ValidadorJob implements Job
         }
     }
 
-    /** Hora do fecho de hoje (reagendada ou hora_fecho_geral); recurso: hora de término da venda. */
+    /** "Enviar Email" = Sim nos dados da instituição (lido a cada minuto: a alteração vale sem reiniciar). */
+    private static boolean enviarEmailActivo()
+    {
+        try ( Connection cn = BDConexao.novaLigacao();
+                java.sql.Statement st = cn.createStatement();
+                java.sql.ResultSet rs = st.executeQuery( "SELECT enviar_email FROM tb_dados_instituicao ORDER BY idDadosInsitiuicao LIMIT 1" ) )
+        {
+            return rs.next() && "Sim".equalsIgnoreCase( rs.getString( 1 ) == null ? "" : rs.getString( 1 ).trim() );
+        }
+        catch ( Exception e )
+        {
+            return true; // na dúvida, mantém o comportamento de quando foi agendado
+        }
+    }
+
+    /**
+     * Hora do fecho de hoje: a reagendada no aviso (só hoje) ou a "Hora do Fecho
+     * Automático" das Configurações (tb_dados_instituicao.hora_termino_venda).
+     * Antes lia hora_fecho_geral (o fecho geral, agora manual): o job corria às
+     * 08:00 com a hora configurada nas 21:30 (2026-12-14).
+     */
     private static Date horaDoFecho()
     {
         try ( Connection cn = BDConexao.novaLigacao() )
         {
-            return FechoGeral.config( cn ).fimHoje();
+            FechoGeral.Config c = FechoGeral.config( cn );
+            Calendar k = Calendar.getInstance();
+            k.set( Calendar.SECOND, 0 );
+            k.set( Calendar.MILLISECOND, 0 );
+            if ( c.horaHoje != null )
+            {
+                k.set( Calendar.HOUR_OF_DAY, c.horaHoje );
+                k.set( Calendar.MINUTE, c.minutoHoje );
+                return k.getTime();
+            }
+            try ( java.sql.Statement st = cn.createStatement();
+                    java.sql.ResultSet rs = st.executeQuery( "SELECT HOUR(hora_termino_venda), MINUTE(hora_termino_venda)"
+                            + " FROM tb_dados_instituicao WHERE hora_termino_venda IS NOT NULL ORDER BY idDadosInsitiuicao LIMIT 1" ) )
+            {
+                if ( rs.next() )
+                {
+                    k.set( Calendar.HOUR_OF_DAY, rs.getInt( 1 ) );
+                    k.set( Calendar.MINUTE, rs.getInt( 2 ) );
+                    return k.getTime();
+                }
+            }
+            return c.fimHoje();
         }
         catch ( Exception e )
         {

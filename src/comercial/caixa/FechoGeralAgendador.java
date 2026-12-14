@@ -135,6 +135,15 @@ public final class FechoGeralAgendador {
         }
     }
 
+    /**
+     * Os avisos "Faltam x minutos para o fecho automático" do fecho automático
+     * das caixas (util.cronjob.ValidadorJob, "Hora do Fecho Automático"), que
+     * continua a existir quando "Enviar Email" = Sim.
+     */
+    public static void avisarFechoAutomatico(Date agora, Date fim) {
+        avisar(agora, fim);
+    }
+
     /** Hora (ms) do fecho a que se referem os avisos já mostrados, e o último aviso (minutos). */
     private static volatile long avisoAlvo;
     private static volatile int avisoUltimo = Integer.MAX_VALUE;

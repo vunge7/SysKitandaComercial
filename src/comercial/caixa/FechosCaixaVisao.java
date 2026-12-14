@@ -314,9 +314,138 @@ public final class FechosCaixaVisao extends JFrame {
         estado.add(linhaEstado(lbEstadoEmail, cfgEmail));
         estado.add(linhaEstado(lbEstadoWhats, cfgWhats, actualizar));
         estado.add(linhaEstado(lbEstadoInst));
-        p.add(FormularioWeb.pilha(10, info, FormularioWeb.cartao("Estado dos envios", ComponentesWeb.LARANJA, estado), duas),
+        p.add(FormularioWeb.pilha(10, info, FormularioWeb.cartao("Estado dos envios", ComponentesWeb.LARANJA, estado),
+                FormularioWeb.cartao("Relatório diário automático (Lavandaria)", ComponentesWeb.AZUL_VIVO, painelAnexos()), duas),
                 BorderLayout.NORTH);
         return p;
+    }
+
+    /**
+     * Os anexos do relatório diário da lavandaria (RelatorioDiarioLavandaria):
+     * um ou vários, escolhidos aqui. Enviados à "Hora do Fecho Automático"
+     * (Configurações Sistema) quando o negócio é Lavandaria e "Enviar Email" = Sim,
+     * aos mesmos destinatários dos fechos e aos contactos dos dados da instituição.
+     */
+    private JPanel painelAnexos() {
+        List<JCheckBox> caixas = new ArrayList<>();
+        JPanel opcoes = ComponentesWeb.transparente(new FlowLayout(FlowLayout.LEFT, 14, 0));
+        java.util.Set<String> escolha;
+        String quando = "";
+        JCheckBox chDesligar = new JCheckBox("Desligar o computador depois do envio (aviso de 2 minutos, pode cancelar)", true);
+        chDesligar.setOpaque(false);
+        chDesligar.setFont(EstiloUI.FONTE.deriveFont(13f));
+        chDesligar.setEnabled(administrador);
+        try (Connection cn = BDConexao.novaLigacao()) {
+            escolha = RelatorioDiarioLavandaria.seleccionados(cn);
+            chDesligar.setSelected(RelatorioDiarioLavandaria.desligarDepois(cn));
+            try (java.sql.Statement st = cn.createStatement();
+                    ResultSet rs = st.executeQuery("SELECT negocio, enviar_email, TIME_FORMAT(hora_termino_venda, '%H:%i')"
+                            + " FROM tb_dados_instituicao LIMIT 1")) {
+                if (rs.next()) {
+                    boolean lav = "Lavandaria".equalsIgnoreCase(FechoCaixa.texto(rs.getString(1)));
+                    boolean enviar = "Sim".equalsIgnoreCase(FechoCaixa.texto(rs.getString(2)));
+                    quando = !lav ? "Só para o negócio Lavandaria (este é " + FechoCaixa.texto(rs.getString(1)) + ")."
+                            : !enviar ? "DESLIGADO: em Configurações Sistema, \"Enviar Email\" está em \"Nao\"."
+                            : "Enviado todos os dias às " + FechoCaixa.texto(rs.getString(3))
+                            + " (\"Hora do Fecho Automático\" nas Configurações Sistema).";
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            escolha = new java.util.HashSet<>();
+        }
+        for (RelatorioDiarioLavandaria.Anexo a : RelatorioDiarioLavandaria.ANEXOS) {
+            JCheckBox c = new JCheckBox(a.nome, escolha.contains(a.chave));
+            c.setOpaque(false);
+            c.setFont(EstiloUI.FONTE.deriveFont(13f));
+            c.putClientProperty("chave", a.chave);
+            c.setEnabled(administrador);
+            caixas.add(c);
+            opcoes.add(c);
+        }
+        JButton gravar = new JButton("Gravar anexos");
+        FormularioWeb.botaoSalvar(gravar, "Grava os anexos escolhidos");
+        gravar.setEnabled(administrador);
+        gravar.addActionListener(e -> {
+            java.util.Set<String> s = new java.util.LinkedHashSet<>();
+            for (JCheckBox c : caixas) {
+                if (c.isSelected()) {
+                    s.add((String) c.getClientProperty("chave"));
+                }
+            }
+            if (s.isEmpty()) {
+                util.ui.Mensagem.showMessageDialog(this, "Escolha pelo menos um anexo.", "Relatório diário", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            try (Connection cn = BDConexao.novaLigacao()) {
+                RelatorioDiarioLavandaria.gravarSeleccionados(cn, s);
+                RelatorioDiarioLavandaria.gravarDesligarDepois(cn, chDesligar.isSelected());
+                util.ui.Mensagem.showMessageDialog(this, "Anexos gravados: " + s.size() + ".", "Relatório diário",
+                        JOptionPane.INFORMATION_MESSAGE);
+            } catch (Exception ex) {
+                util.ui.Mensagem.showMessageDialog(this, "Falha ao gravar: " + ex.getMessage(), "Relatório diário", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+        opcoes.add(gravar);
+        JButton teste = new JButton("Enviar teste");
+        ComponentesWeb.botao(teste, ComponentesWeb.Variante.SECUNDARIO, null,
+                "Envia agora os anexos gravados só para um e-mail (não desliga o computador)");
+        teste.setEnabled(administrador);
+        teste.addActionListener(e -> enviarTesteRelatorio());
+        opcoes.add(teste);
+        JLabel lbQuando = new JLabel(quando);
+        lbQuando.setFont(EstiloUI.FONTE.deriveFont(13f));
+        lbQuando.setForeground(quando.startsWith("Enviado") ? new java.awt.Color(21, 128, 61) : new java.awt.Color(180, 83, 9));
+        JPanel p = ComponentesWeb.transparente(new BorderLayout(0, 6));
+        p.add(opcoes, BorderLayout.NORTH);
+        p.add(chDesligar, BorderLayout.CENTER);
+        p.add(lbQuando, BorderLayout.SOUTH);
+        return p;
+    }
+
+    /** Envio de teste do relatório diário: os anexos gravados, só para o e-mail indicado. */
+    private void enviarTesteRelatorio() {
+        String sugestao = "";
+        try (Connection cn = BDConexao.novaLigacao()) {
+            List<String> inst = EnvioFechoCaixa.emailsFechoInstituicao(cn);
+            sugestao = inst.isEmpty() ? "" : inst.get(0);
+        } catch (Exception ignorado) {
+        }
+        JTextField tf = new JTextField(sugestao, 28);
+        FormularioWeb.campoTexto(tf);
+        if (util.ui.Mensagem.showConfirmDialog(this, new Object[]{"Enviar os anexos gravados (gerados agora) só para este e-mail:",
+            tf}, "Enviar teste", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
+            return;
+        }
+        String para = EmailDados.normalizarEmail(tf.getText());
+        if (para == null) {
+            util.ui.Mensagem.showMessageDialog(this, "E-mail inválido.", "Enviar teste", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+        new SwingWorker<Integer, Void>() {
+            @Override
+            protected Integer doInBackground() throws Exception {
+                try (Connection cn = BDConexao.novaLigacao()) {
+                    RelatorioDiarioLavandaria.gerarAnexos(cn);
+                    return RelatorioDiarioLavandaria.enviar(cn, para);
+                }
+            }
+
+            @Override
+            protected void done() {
+                setCursor(Cursor.getDefaultCursor());
+                try {
+                    int n = get();
+                    util.ui.Mensagem.showMessageDialog(FechosCaixaVisao.this, n > 0 ? "Teste enviado para " + para + "."
+                            : "O teste não foi entregue. Veja o detalhe no histórico de \"Relatórios por E-mail\".",
+                            "Enviar teste", n > 0 ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.WARNING_MESSAGE);
+                } catch (Exception e) {
+                    util.ui.Mensagem.showMessageDialog(FechosCaixaVisao.this, "Falha: " + e.getMessage(), "Enviar teste",
+                            JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        }.execute();
     }
 
     private static JPanel linhaEstado(JLabel lb, JButton... bts) {
