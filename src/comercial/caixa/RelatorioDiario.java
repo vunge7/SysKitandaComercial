@@ -19,8 +19,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Relatórios diários da lavandaria, enviados à "Hora do Fecho Automático"
- * (Configurações Sistema) quando o negócio é Lavandaria e "Enviar Email" = Sim
+ * Relatórios diários enviados à "Hora do Fecho Automático" (Configurações
+ * Sistema) quando "Enviar Email" = Sim, em qualquer negócio
  * (util.cronjob.ValidadorJob). Pedido do utilizador em 2026-12-14:
  * <ul>
  * <li>os anexos escolhem-se nas Configurações (por omissão: o resumo de caixa
@@ -30,7 +30,7 @@ import java.util.Set;
  * </ul>
  * Substitui o EnvioEmailUtil (conta fixa, só o e-mail da instituição, sem histórico).
  */
-public final class RelatorioDiarioLavandaria {
+public final class RelatorioDiario {
 
     /** Um anexo possível: chave gravada, ficheiro em anexos/, nome para o utilizador, marcado por omissão. */
     public static final class Anexo {
@@ -53,15 +53,15 @@ public final class RelatorioDiarioLavandaria {
             new Anexo("mes", "relatorio_diario_mes_caixa.pdf", "Relatório diário do mês", true),
             new Anexo("mensal", "relatorio_mensal.pdf", "Relatório mensal", true));
 
-    private static final String CHAVE_CONFIG = "lavandaria.anexos";
-    private static final String CHAVE_DESLIGAR = "lavandaria.desligar";
+    private static final String CHAVE_CONFIG = "relatorio_diario.anexos";
+    private static final String CHAVE_DESLIGAR = "relatorio_diario.desligar";
     /** Aviso antes de desligar: dá para cancelar. */
     public static final int SEGUNDOS_ANTES_DE_DESLIGAR = 120;
     private static final File PASTA = new File("anexos");
     /** Um PDF mais antigo do que isto não é o de hoje (a exportação falhou): não se envia. */
     private static final long VALIDADE_MS = 6L * 3600000;
 
-    private RelatorioDiarioLavandaria() {
+    private RelatorioDiario() {
     }
 
     // =====================================================================
@@ -149,7 +149,7 @@ public final class RelatorioDiarioLavandaria {
             return 0;
         }
         String dia = new SimpleDateFormat("dd/MM/yyyy").format(new Date());
-        String titulo = (soParaEmail != null ? "TESTE · " : "") + "Relatório diário da lavandaria · " + dia;
+        String titulo = (soParaEmail != null ? "TESTE · " : "") + "Relatório diário · " + dia;
         String nomeInst = EnvioFechoCaixa.nomeHotel(cn);
         StringBuilder corpo = new StringBuilder("*").append(nomeInst).append("* · Relatório diário de ").append(dia)
                 .append("\nEm anexo:");

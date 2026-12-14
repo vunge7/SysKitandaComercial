@@ -1174,6 +1174,12 @@ public class ConfiguracoesVisao extends javax.swing.JDialog {
 
     private void okButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_okButtonActionPerformed
         gravarLotes();
+        try {
+            comercial.restaurante.EnvioCozinha.definirManual(rbEnvioManual.isSelected());
+        } catch (Exception e) {
+            e.printStackTrace();
+            util.ui.Mensagem.showMessageDialog(this, "Não foi possível gravar o envio para a cozinha: " + e.getMessage());
+        }
         actulizar_dados();
     }//GEN-LAST:event_okButtonActionPerformed
 
@@ -1406,6 +1412,9 @@ public class ConfiguracoesVisao extends javax.swing.JDialog {
     /**
      * Acrescenta, fora do código gerado, o campo "Tela de Venda" no rodapé.
      */
+    private final javax.swing.JRadioButton rbEnvioAutomatico = new javax.swing.JRadioButton("Envio Automático");
+    private final javax.swing.JRadioButton rbEnvioManual = new javax.swing.JRadioButton("Envio Manual");
+
     private void montarSeletorTelaVenda() {
         java.awt.Container content = getContentPane();
         content.removeAll();
@@ -1422,6 +1431,27 @@ public class ConfiguracoesVisao extends javax.swing.JDialog {
         // A hora do envio automático é a "Hora do Fecho Automático" (hora_termino_venda).
         configurarLotes();
         rodape.add(ckUsaLotes);
+
+        // envio dos pedidos da gestão de mesas para a cozinha (comercial.restaurante.EnvioCozinha)
+        javax.swing.JLabel lbCozinha = new javax.swing.JLabel("   Envio p/ Cozinha:");
+        lbCozinha.setFont(new java.awt.Font("Lucida Grande", 1, 14));
+        javax.swing.ButtonGroup grupoCozinha = new javax.swing.ButtonGroup();
+        grupoCozinha.add(rbEnvioAutomatico);
+        grupoCozinha.add(rbEnvioManual);
+        rbEnvioAutomatico.setToolTipText("O prato marcado \"Enviar Ticket\" sai logo na cozinha ao ser lançado na mesa (como sempre)");
+        rbEnvioManual.setToolTipText("Ao lançar o prato, o operador escolhe se o pedido vai ou não para a cozinha");
+        rbEnvioAutomatico.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 13));
+        rbEnvioManual.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 13));
+        rbEnvioAutomatico.setOpaque(false);
+        rbEnvioManual.setOpaque(false);
+        if (comercial.restaurante.EnvioCozinha.manual()) {
+            rbEnvioManual.setSelected(true);
+        } else {
+            rbEnvioAutomatico.setSelected(true);
+        }
+        rodape.add(lbCozinha);
+        rodape.add(rbEnvioAutomatico);
+        rodape.add(rbEnvioManual);
 
         content.add(jPanel7, java.awt.BorderLayout.NORTH);
         content.add(jPanel1, java.awt.BorderLayout.CENTER);

@@ -158,6 +158,7 @@ public class ListaVenda5
             if ( jasperPrint.getPages().size() >= 1 )
             {
                 JasperViewer jasperViewer = new JasperViewer( jasperPrint, false );
+                util.ui.PreVisualizacao.pontoDeVenda( jasperViewer );   // ponto de venda: minimizada só se imprimir directamente
                 switch ( this.doc_breviacao )
                 {
 
@@ -167,7 +168,7 @@ public class ListaVenda5
                         //Imprime directamente
                         if ( !performance )
                         {
-                            JasperPrintManager.printReport( jasperPrint, false );
+                            util.ui.PreVisualizacao.imprimir( jasperPrint, false );
                         }
                     }
                     break;
@@ -236,6 +237,7 @@ public class ListaVenda5
             if ( jasperPrint.getPages().size() >= 1 )
             {
                 JasperViewer jasperViewer = new JasperViewer( jasperPrint, false );
+                util.ui.PreVisualizacao.pontoDeVenda( jasperViewer );   // ponto de venda: minimizada só se imprimir directamente
                 switch ( this.doc_breviacao )
                 {
 
@@ -245,7 +247,7 @@ public class ListaVenda5
                         //Imprime directamente
                         if ( !performance )
                         {
-                            JasperPrintManager.printReport( jasperPrint, false );
+                            util.ui.PreVisualizacao.imprimir( jasperPrint, false );
                         }
                     }
                     break;
@@ -358,6 +360,7 @@ public class ListaVenda5
             if ( jasperPrint.getPages().size() >= 1 )
             {
                 JasperViewer jasperViewer = new JasperViewer( jasperPrint, false );
+                util.ui.PreVisualizacao.pontoDeVenda( jasperViewer );   // ponto de venda: minimizada só se imprimir directamente
                 switch ( this.doc_breviacao )
                 {
 
@@ -367,7 +370,7 @@ public class ListaVenda5
                         //Imprime directamente
                         if ( !performance )
                         {
-                            JasperPrintManager.printReport( jasperPrint, true );
+                            util.ui.PreVisualizacao.imprimir( jasperPrint, true );
                         }
                     }
                     break;

@@ -315,15 +315,15 @@ public final class FechosCaixaVisao extends JFrame {
         estado.add(linhaEstado(lbEstadoWhats, cfgWhats, actualizar));
         estado.add(linhaEstado(lbEstadoInst));
         p.add(FormularioWeb.pilha(10, info, FormularioWeb.cartao("Estado dos envios", ComponentesWeb.LARANJA, estado),
-                FormularioWeb.cartao("Relatório diário automático (Lavandaria)", ComponentesWeb.AZUL_VIVO, painelAnexos()), duas),
+                FormularioWeb.cartao("Relatório diário automático", ComponentesWeb.AZUL_VIVO, painelAnexos()), duas),
                 BorderLayout.NORTH);
         return p;
     }
 
     /**
-     * Os anexos do relatório diário da lavandaria (RelatorioDiarioLavandaria):
+     * Os anexos do relatório diário (RelatorioDiario), em qualquer negócio:
      * um ou vários, escolhidos aqui. Enviados à "Hora do Fecho Automático"
-     * (Configurações Sistema) quando o negócio é Lavandaria e "Enviar Email" = Sim,
+     * (Configurações Sistema) quando "Enviar Email" = Sim,
      * aos mesmos destinatários dos fechos e aos contactos dos dados da instituição.
      */
     private JPanel painelAnexos() {
@@ -336,16 +336,14 @@ public final class FechosCaixaVisao extends JFrame {
         chDesligar.setFont(EstiloUI.FONTE.deriveFont(13f));
         chDesligar.setEnabled(administrador);
         try (Connection cn = BDConexao.novaLigacao()) {
-            escolha = RelatorioDiarioLavandaria.seleccionados(cn);
-            chDesligar.setSelected(RelatorioDiarioLavandaria.desligarDepois(cn));
+            escolha = RelatorioDiario.seleccionados(cn);
+            chDesligar.setSelected(RelatorioDiario.desligarDepois(cn));
             try (java.sql.Statement st = cn.createStatement();
                     ResultSet rs = st.executeQuery("SELECT negocio, enviar_email, TIME_FORMAT(hora_termino_venda, '%H:%i')"
                             + " FROM tb_dados_instituicao LIMIT 1")) {
                 if (rs.next()) {
-                    boolean lav = "Lavandaria".equalsIgnoreCase(FechoCaixa.texto(rs.getString(1)));
                     boolean enviar = "Sim".equalsIgnoreCase(FechoCaixa.texto(rs.getString(2)));
-                    quando = !lav ? "Só para o negócio Lavandaria (este é " + FechoCaixa.texto(rs.getString(1)) + ")."
-                            : !enviar ? "DESLIGADO: em Configurações Sistema, \"Enviar Email\" está em \"Nao\"."
+                    quando = !enviar ? "DESLIGADO: em Configurações Sistema, \"Enviar Email\" está em \"Nao\" (os fechos de caixa são enviados na mesma)."
                             : "Enviado todos os dias às " + FechoCaixa.texto(rs.getString(3))
                             + " (\"Hora do Fecho Automático\" nas Configurações Sistema).";
                 }
@@ -354,7 +352,7 @@ public final class FechosCaixaVisao extends JFrame {
             e.printStackTrace();
             escolha = new java.util.HashSet<>();
         }
-        for (RelatorioDiarioLavandaria.Anexo a : RelatorioDiarioLavandaria.ANEXOS) {
+        for (RelatorioDiario.Anexo a : RelatorioDiario.ANEXOS) {
             JCheckBox c = new JCheckBox(a.nome, escolha.contains(a.chave));
             c.setOpaque(false);
             c.setFont(EstiloUI.FONTE.deriveFont(13f));
@@ -378,8 +376,8 @@ public final class FechosCaixaVisao extends JFrame {
                 return;
             }
             try (Connection cn = BDConexao.novaLigacao()) {
-                RelatorioDiarioLavandaria.gravarSeleccionados(cn, s);
-                RelatorioDiarioLavandaria.gravarDesligarDepois(cn, chDesligar.isSelected());
+                RelatorioDiario.gravarSeleccionados(cn, s);
+                RelatorioDiario.gravarDesligarDepois(cn, chDesligar.isSelected());
                 util.ui.Mensagem.showMessageDialog(this, "Anexos gravados: " + s.size() + ".", "Relatório diário",
                         JOptionPane.INFORMATION_MESSAGE);
             } catch (Exception ex) {
@@ -427,8 +425,8 @@ public final class FechosCaixaVisao extends JFrame {
             @Override
             protected Integer doInBackground() throws Exception {
                 try (Connection cn = BDConexao.novaLigacao()) {
-                    RelatorioDiarioLavandaria.gerarAnexos(cn);
-                    return RelatorioDiarioLavandaria.enviar(cn, para);
+                    RelatorioDiario.gerarAnexos(cn);
+                    return RelatorioDiario.enviar(cn, para);
                 }
             }
 
@@ -769,8 +767,11 @@ public final class FechosCaixaVisao extends JFrame {
             int nw = WhatsAppDados.contactosFecho(cn).size();
             estado(lbEstadoWhats, pw == null ? "WhatsApp: pronto a enviar (" + nw + " a receber os fechos)."
                     : "WhatsApp: NÃO ENVIA — " + pw, pw == null);
-            List<String> inst = EnvioFechoCaixa.emailsFechoInstituicao(cn);
-            estado(lbEstadoInst, inst.isEmpty() ? "E-mail do fecho nos dados da instituição: nenhum válido."
+            List<String> inst = new ArrayList<>(EnvioFechoCaixa.emailsFechoInstituicao(cn));
+            for (String n : RelatorioDiario.telefonesInstituicao(cn, WhatsAppEnvio.daBase(cn).indicativo())) {
+                inst.add("WhatsApp " + WhatsAppDados.numeroLegivel(n));
+            }
+            estado(lbEstadoInst, inst.isEmpty() ? "Dados da instituição: sem e-mail nem telemóvel válidos."
                     : "Também recebe (dados da instituição): " + String.join(", ", inst), !inst.isEmpty());
         } catch (Exception e) {
             e.printStackTrace();

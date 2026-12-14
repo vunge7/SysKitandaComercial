@@ -197,9 +197,23 @@ public final class EnvioFechoCaixa {
                 log("e-mail não configurado: " + email.problemaConfiguracao());
             }
 
-            // ---- WhatsApp: contactos que recebem os fechos
+            // ---- WhatsApp: contactos que recebem os fechos + telemóvel dos dados da instituição (2026-12-14)
             WhatsAppEnvio whats = WhatsAppEnvio.daBase(cn);
             List<WhatsAppDados.Contacto> paraWhats = WhatsAppDados.contactosFecho(cn);
+            List<String> numerosVistos = new ArrayList<>();
+            for (WhatsAppDados.Contacto c : paraWhats) {
+                numerosVistos.add(c.numero);
+            }
+            for (String n : RelatorioDiario.telefonesInstituicao(cn, whats.indicativo())) {
+                if (!numerosVistos.contains(n)) {
+                    numerosVistos.add(n);
+                    WhatsAppDados.Contacto c = new WhatsAppDados.Contacto();
+                    c.id = 0; // sem contacto: fica no histórico sem ligação
+                    c.nome = "Dados da instituição";
+                    c.numero = n;
+                    paraWhats.add(c);
+                }
+            }
             if (!paraWhats.isEmpty()) {
                 String problema = whats.problemaConfiguracao();
                 for (WhatsAppDados.Contacto c : paraWhats) {
@@ -208,13 +222,13 @@ public final class EnvioFechoCaixa {
                             throw new IllegalStateException(problema);
                         }
                         String detalhe = whats.enviar(c.numero, fecho);
-                        WhatsAppDados.registarEnvio(cn, c.id, c.nome, c.numero, titulo, WhatsAppDados.MODO_AUTOMATICO,
+                        WhatsAppDados.registarEnvio(cn, c.id == 0 ? null : c.id, c.nome, c.numero, titulo, WhatsAppDados.MODO_AUTOMATICO,
                                 whats.simulacao() ? WhatsAppDados.ESTADO_SIMULADO : WhatsAppDados.ESTADO_ENVIADO, detalhe, usuario);
                         ok++;
                         log("WhatsApp \"" + titulo + "\" para " + c.nome + ": enviado");
                     } catch (Exception e) {
                         String erro = e.getMessage() == null ? e.toString() : e.getMessage();
-                        WhatsAppDados.registarEnvio(cn, c.id, c.nome, c.numero, titulo, WhatsAppDados.MODO_AUTOMATICO,
+                        WhatsAppDados.registarEnvio(cn, c.id == 0 ? null : c.id, c.nome, c.numero, titulo, WhatsAppDados.MODO_AUTOMATICO,
                                 WhatsAppDados.ESTADO_FALHOU, erro, usuario);
                         log("WhatsApp \"" + titulo + "\" para " + c.nome + " falhou: " + erro);
                     }
@@ -316,11 +330,19 @@ public final class EnvioFechoCaixa {
                 problema.append("O e-mail não está configurado: ").append(pe).append("\n");
             }
             List<WhatsAppDados.Contacto> whats = WhatsAppDados.contactosFecho(cn);
+            List<String> numeros = new ArrayList<>();
             for (WhatsAppDados.Contacto c : whats) {
+                numeros.add(c.numero);
                 para.append("WhatsApp: ").append(c.nome).append(" ").append(WhatsAppDados.numeroLegivel(c.numero)).append("\n");
             }
+            for (String n : RelatorioDiario.telefonesInstituicao(cn, WhatsAppEnvio.daBase(cn).indicativo())) {
+                if (!numeros.contains(n)) {
+                    numeros.add(n);
+                    para.append("WhatsApp: ").append(WhatsAppDados.numeroLegivel(n)).append(" (dados da instituição)\n");
+                }
+            }
             String pw = estadoWhatsApp(cn);
-            if (pw != null && !whats.isEmpty()) {
+            if (pw != null && !numeros.isEmpty()) {
                 problema.append("O WhatsApp não envia: ").append(pw).append("\n");
             }
         } catch (Exception e) {

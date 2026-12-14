@@ -130,6 +130,28 @@ public class BDConexao {
         return AuditoriaJdbc.envolver(DriverManager.getConnection(url, "root", "DoV90x?#"));
     }
 
+    /** Servidor e porta do ficheiro de credenciais: {ip, porta}. */
+    public static String[] servidor() throws SQLException {
+        Vector<String> info = getInstancia().leituraFicheiroSeguro();
+        if (info == null || info.isEmpty()) {
+            throw new SQLException("ficheiro de credenciais não encontrado");
+        }
+        return new String[]{info.get(0).trim(), info.size() > 1 ? info.get(1).trim() : "3306"};
+    }
+
+    /**
+     * Ligação directa a uma base de dados escolhida pelo nome (Reajuste BD):
+     * sem auditoria nem socketTimeout, porque um ALTER TABLE grande demora.
+     * Quem chama é responsável por a fechar.
+     */
+    public static Connection novaLigacaoBD(String bd) throws SQLException {
+        String[] s = servidor();
+        String url = "jdbc:mysql://" + s[0] + ":" + s[1] + "/" + bd
+                + "?zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true"
+                + "&connectTimeout=5000&characterEncoding=UTF-8";
+        return DriverManager.getConnection(url, "root", "DoV90x?#");
+    }
+
     /**
      * Ligação nova e directa (sem o proxy de auditoria e sem socketTimeout),
      * para operações longas de manutenção como o espelho da BD. Quem chama é

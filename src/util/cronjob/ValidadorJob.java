@@ -61,49 +61,26 @@ public class ValidadorJob implements Job
             return; // não é a hora
         }
         ultimoDia = hoje; // antes de correr: não repete mesmo que demore ou falhe a meio
-        // os relatórios diários (PDF + e-mail "Relatório Diário") são os da lavandaria:
-        // só saem quando o negócio nos dados da instituição é "Lavandaria"
-        boolean lavandaria = negocioLavandaria();
-        System.out.println( "[Cronjob] fecho automático " + agora + ( lavandaria ? " + relatórios da lavandaria" : "" ) );
-        MetodosUtil.fechoAutomatico( lavandaria );
-        if ( lavandaria )
+        // relatórios diários em qualquer negócio (2026-12-14: antes só na Lavandaria): os anexos escolhidos
+        System.out.println( "[Cronjob] fecho automático " + agora + " + relatório diário" );
+        MetodosUtil.fechoAutomatico( true );
+        // os anexos escolhidos em Gestão de Fechos de Caixa → "Quem recebe os fechos", por e-mail e WhatsApp,
+        // aos contactos dos dados da instituição e aos que recebem os fechos (2026-12-14)
+        boolean desligar = false;
+        try ( Connection cn = BDConexao.novaLigacao() )
         {
-            // os anexos escolhidos em Gestão de Fechos de Caixa → "Quem recebe os fechos", por e-mail e WhatsApp,
-            // aos contactos dos dados da instituição e aos que recebem os fechos (2026-12-14)
-            boolean desligar = false;
-            try ( Connection cn = BDConexao.novaLigacao() )
-            {
-                comercial.caixa.RelatorioDiarioLavandaria.enviar( cn ); // síncrono: termina antes de desligar
-                desligar = comercial.caixa.RelatorioDiarioLavandaria.desligarDepois( cn );
-            }
-            catch ( Exception e )
-            {
-                System.err.println( "[Cronjob] relatório diário não enviado: " + e );
-            }
-            MetodosUtil.actualizarEstadoLog( "OFF" );
-            if ( desligar )
-            {
-                // depois de enviar, o computador desliga-se (2 minutos de aviso, com "Cancelar"); pedido de 2026-12-14
-                comercial.caixa.RelatorioDiarioLavandaria.desligarComputador();
-            }
-            return;
-        }
-        MetodosUtil.actualizarEstadoLog( "OFF" );
-    }
-
-    /** tb_dados_instituicao.negocio = "Lavandaria"? */
-    private static boolean negocioLavandaria()
-    {
-        try ( Connection cn = BDConexao.novaLigacao();
-                java.sql.Statement st = cn.createStatement();
-                java.sql.ResultSet rs = st.executeQuery( "SELECT negocio FROM tb_dados_instituicao ORDER BY idDadosInsitiuicao LIMIT 1" ) )
-        {
-            return rs.next() && "Lavandaria".equalsIgnoreCase( rs.getString( 1 ) == null ? "" : rs.getString( 1 ).trim() );
+            comercial.caixa.RelatorioDiario.enviar( cn ); // síncrono: termina antes de desligar
+            desligar = comercial.caixa.RelatorioDiario.desligarDepois( cn );
         }
         catch ( Exception e )
         {
-            System.err.println( "[Cronjob] negócio não lido: " + e );
-            return false;
+            System.err.println( "[Cronjob] relatório diário não enviado: " + e );
+        }
+        MetodosUtil.actualizarEstadoLog( "OFF" );
+        if ( desligar )
+        {
+            // depois de enviar, o computador desliga-se (2 minutos de aviso, com "Cancelar"); pedido de 2026-12-14
+            comercial.caixa.RelatorioDiario.desligarComputador();
         }
     }
 

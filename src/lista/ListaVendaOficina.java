@@ -140,6 +140,7 @@ public class ListaVendaOficina
             if ( jasperPrint.getPages().size() >= 1 )
             {
                 JasperViewer jasperViewer = new JasperViewer( jasperPrint, false );
+                util.ui.PreVisualizacao.pontoDeVenda( jasperViewer );   // ponto de venda: minimizada só se imprimir directamente
                 switch ( this.doc_breviacao )
                 {
 
@@ -149,7 +150,7 @@ public class ListaVendaOficina
                         //Imprime directamente
                         if ( !performance )
                         {
-                            JasperPrintManager.printReport( jasperPrint, false );
+                            util.ui.PreVisualizacao.imprimir( jasperPrint, false );
                         }
                     }
                     break;
@@ -159,7 +160,7 @@ public class ListaVendaOficina
                         //Imprime directamente
                         if ( !performance )
                         {
-                            JasperPrintManager.printReport( jasperPrint, false );
+                            util.ui.PreVisualizacao.imprimir( jasperPrint, false );
                         }
                     }
                     break;
@@ -169,7 +170,7 @@ public class ListaVendaOficina
                         //Imprime directamente
                         if ( !performance )
                         {
-                            JasperPrintManager.printReport( jasperPrint, false );
+                            util.ui.PreVisualizacao.imprimir( jasperPrint, false );
                         }
                     }
                     break;
@@ -179,7 +180,7 @@ public class ListaVendaOficina
                         //Imprime directamente
                         if ( !performance )
                         {
-                            JasperPrintManager.printReport( jasperPrint, false );
+                            util.ui.PreVisualizacao.imprimir( jasperPrint, false );
                         }
                     }
                     break;

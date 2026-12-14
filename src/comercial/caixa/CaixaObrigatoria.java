@@ -61,7 +61,7 @@ public final class CaixaObrigatoria {
             if (pk != null) {
                 if (!lembreteAntigaMostrado) {
                     Timestamp ab = abertura(cn, pk);
-                    if (ab != null && ab.before(inicioDoDia())) {
+                    if (ab != null && ab.before(inicioDoDia()) && comVendas(cn, id)) {
                         lembreteAntigaMostrado = true;
                         Mensagem.showMessageDialog(pai, "A sua caixa Nº " + pk + " está aberta desde " + DH.format(ab)
                                 + ".\nO pagamento fica nesta caixa, mas lembre-se: faça o fecho no fim de cada turno.",
@@ -97,22 +97,65 @@ public final class CaixaObrigatoria {
      * abertura; se ficou aberta de um dia anterior, lembra o fecho.
      * Corre depois de a janela de entrada aparecer.
      */
-    public static void aoEntrar(Component janela, int idUser, String area, boolean touch) {
+    public static void aoEntrar(Component janelaDada, int idUser, String area, boolean touch) {
         if (idUser <= 0) {
             return;
         }
         SwingUtilities.invokeLater(() -> {
+            // a janela de entrada pode ter aparecido entretanto (ecrãs abertos de forma diferida)
+            Component janela = janelaDada != null && janelaDada.isShowing() ? janelaDada : janelaPrincipal();
+            try {
+                perguntarAoEntrar(janela, idUser, area, touch);
+            } finally {
+                // depois de "Abrir a caixa agora" ou "Mais tarde", a janela de trabalho fica à frente
+                // (sem isto o Windows voltava ao login, por trás, e parecia que era preciso entrar de novo)
+                java.awt.Window w = janela instanceof java.awt.Window ? (java.awt.Window) janela
+                        : janela == null ? null : SwingUtilities.getWindowAncestor(janela);
+                if (w != null && w.isShowing()) {
+                    w.toFront();
+                    w.requestFocus();
+                }
+            }
+        });
+    }
+
+    /** A janela que o login abriu: a mais recente das que aparecem desde {@code antes}. */
+    public static java.awt.Window janelaNova(java.util.Set<java.awt.Window> antes) {
+        java.awt.Window nova = null;
+        for (java.awt.Window w : java.awt.Window.getWindows()) {
+            if (w instanceof javax.swing.JFrame && w.isShowing() && (antes == null || !antes.contains(w))) {
+                nova = w;
+            }
+        }
+        return nova;
+    }
+
+    /** A janela de trabalho visível mais recente que não é o login. */
+    private static java.awt.Window janelaPrincipal() {
+        java.awt.Window r = null;
+        for (java.awt.Window w : java.awt.Window.getWindows()) {
+            if (w instanceof javax.swing.JFrame && w.isShowing() && !w.getClass().getName().equals("visao.LoginVisao")) {
+                r = w;
+            }
+        }
+        return r;
+    }
+
+    private static void perguntarAoEntrar(Component janela, int idUser, String area, boolean touch) {
+        {
             try (Connection cn = BDConexao.novaLigacao()) {
                 String[] u = FechoCaixa.utilizador(cn, idUser);
                 int tipo = Integer.parseInt(u[2]);
-                if (!perfilDeCaixa(tipo)) {
+                // o Administrador não tem o aviso do login (continua com a caixa obrigatória para receber e ao sair)
+                if (!perfilDeCaixa(tipo) || tipo == 1) {
                     return;
                 }
                 Integer pk = FechoCaixa.caixaAberta(cn, idUser);
                 if (pk == null) {
-                    int e = Mensagem.escolher(janela, Mensagem.Tipo.INFO, "Abertura de caixa", "Bom trabalho, " + u[0] + ".\n\n"
+                    // obrigatório escolher: sem X, sem Esc, sem minimizar (2026-12-14)
+                    int e = Mensagem.escolherObrigatoria(janela, Mensagem.Tipo.INFO, "Abertura de caixa", "Bom trabalho, " + u[0] + ".\n\n"
                             + "Ainda não abriu a caixa. A abertura é obrigatória antes de receber pagamentos\n"
-                            + "e o fecho é obrigatório antes de sair.",
+                            + "e, se fizer vendas, o fecho é obrigatório antes de sair.",
                             "Abrir a caixa agora", "Mais tarde");
                     if (e == 0) {
                         AberturaCaixaWeb.abrir(janela, idUser, touch);
@@ -120,8 +163,9 @@ public final class CaixaObrigatoria {
                     return;
                 }
                 Timestamp ab = abertura(cn, pk);
-                if (ab != null && ab.before(inicioDoDia())) {
-                    int e = Mensagem.escolher(janela, Mensagem.Tipo.AVISO, "Fecho de caixa em falta",
+                // caixa de um turno anterior SEM vendas nem recibos: não há fecho a fazer, continua com ela
+                if (ab != null && ab.before(inicioDoDia()) && comVendas(cn, idUser)) {
+                    int e = Mensagem.escolherObrigatoria(janela, Mensagem.Tipo.AVISO, "Fecho de caixa em falta",
                             "A sua caixa Nº " + pk + " está aberta desde " + DH.format(ab)
                             + ".\nO fecho de cada turno é obrigatório. Feche essa caixa e abra uma nova para hoje.",
                             "Fechar essa caixa agora", "Continuar com ela");
@@ -132,7 +176,7 @@ public final class CaixaObrigatoria {
             } catch (Exception e) {
                 e.printStackTrace();
             }
-        });
+        }
     }
 
     // =====================================================================
@@ -268,6 +312,21 @@ public final class CaixaObrigatoria {
     }
 
     // =====================================================================
+    /**
+     * A caixa aberta do utilizador teve vendas (FR) ou recibos (RC)? O fecho só
+     * é obrigatório para quem vendeu na sua abertura (pedido de 2026-12-14):
+     * abrir e não vender não obriga a fechar.
+     */
+    static boolean comVendas(Connection cn, int idUser) {
+        try {
+            FechoCaixa.Resumo r = FechoCaixa.ler(cn, idUser);
+            return r != null && !r.fechada() && r.temMovimento();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return true; // na dúvida, lembra
+        }
+    }
+
     private static Timestamp abertura(Connection cn, int pk) throws SQLException {
         try (PreparedStatement ps = cn.prepareStatement("SELECT data_abertura FROM caixa WHERE pk_caixa = ?")) {
             ps.setInt(1, pk);

@@ -2057,6 +2057,12 @@ public class MetodosUtil {
     public static void fechar_todas_janelas() {
         System.gc();
         for (Window window : Window.getWindows()) {
+            // o talão do fecho feito ao terminar a sessão continua à vista (2026-12-14)
+            if (window instanceof javax.swing.RootPaneContainer
+                    && Boolean.TRUE.equals(((javax.swing.RootPaneContainer) window).getRootPane()
+                            .getClientProperty(comercial.caixa.FechoCaixaWeb.MANTER_AO_SAIR))) {
+                continue;
+            }
             window.dispose();
             // por vezes pode ser melhor usar setVisivel(false);
         }

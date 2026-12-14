@@ -187,6 +187,12 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
     private TelaClientePrecos telaClientePrecos;
     private TelaCliente telaCliente;
     public static String observacaoCozinha = "";
+    /**
+     * Imprimir o talão da cozinha do item que se está a lançar. Só fica false
+     * quando, em "Envio Manual" (comercial.restaurante.EnvioCozinha), o
+     * operador escolhe "Não enviar" na janela da observação.
+     */
+    public static boolean enviarTalaoCozinha = true;
 
     /**
      * Creates new form GestaoItemPedidosVisao
@@ -3846,7 +3852,7 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
                         actualizar();
 
                         // talão da cozinha/bar: um por prato lançado, com a observação (ticket simples)
-                        if (rbTicketSimples.isSelected()) {
+                        if (rbTicketSimples.isSelected() && enviarTalaoCozinha) {
                             comercial.restaurante.TicketCozinha.item(idLastItemPedido, comercial.restaurante.TicketCozinha.NOVO, nomeEmpregado());
                         }
 
@@ -3949,7 +3955,7 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
                             actualizar();
 
                             // talão da cozinha/bar: um por prato lançado, com a observação (ticket simples)
-                            if (rbTicketSimples.isSelected()) {
+                            if (rbTicketSimples.isSelected() && enviarTalaoCozinha) {
                                 comercial.restaurante.TicketCozinha.item(idLastItemPedidoLugarActivo, comercial.restaurante.TicketCozinha.NOVO, nomeEmpregado());
                             }
 
@@ -3969,7 +3975,7 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
                             actualizar();
 
                             // talão da cozinha/bar: um por prato lançado, com a observação (ticket simples)
-                            if (rbTicketSimples.isSelected()) {
+                            if (rbTicketSimples.isSelected() && enviarTalaoCozinha) {
                                 comercial.restaurante.TicketCozinha.item(idLastItemPedido, comercial.restaurante.TicketCozinha.NOVO, nomeEmpregado());
                             }
 
@@ -7483,8 +7489,16 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
                                 .setVisible(true);
 
                     } else {
-                        procedimento_salvar_pedidos_iten_pedidos(produtoParm.getDesignacao());
-                        status_button_lugar(true);
+                        // "Envio Manual": a bebida do bar também pergunta se vai para o bar (2026-12-14)
+                        if (!perguntarEnvioBar(produtoParm)) {
+                            return;
+                        }
+                        try {
+                            procedimento_salvar_pedidos_iten_pedidos(produtoParm.getDesignacao());
+                            status_button_lugar(true);
+                        } finally {
+                            enviarTalaoCozinha = true;
+                        }
 
                     }
                 } catch (Exception e) {
@@ -7694,8 +7708,25 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
 
                 } else {
 
-                    procedimento_salvar_pedidos_iten_pedidos(produtoParm.getDesignacao());
-                    status_button_lugar(true);
+                    // "Envio Manual": a bebida do bar também pergunta se vai para o bar (2026-12-14)
+
+                    if (!perguntarEnvioBar(produtoParm)) {
+
+                        return;
+
+                    }
+
+                    try {
+
+                        procedimento_salvar_pedidos_iten_pedidos(produtoParm.getDesignacao());
+
+                        status_button_lugar(true);
+
+                    } finally {
+
+                        enviarTalaoCozinha = true;
+
+                    }
 
                 }
             } catch (Exception e) {
@@ -7861,6 +7892,30 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
                     + "(Só saem os produtos marcados \"Enviar Ticket\" ou \"Enviar Sala\" no cadastro.)",
                     "Enviar à cozinha", JOptionPane.INFORMATION_MESSAGE);
         }
+    }
+
+    /**
+     * "Envio Manual" (comercial.restaurante.EnvioCozinha) e produto do bar
+     * ("Enviar Sala"): pergunta se o pedido vai para o bar e deixa a resposta
+     * em {@link #enviarTalaoCozinha}. Os pratos da cozinha perguntam na janela
+     * da observação (ObservacaoCozinhaVisao).
+     *
+     * @return false se o operador fechou a pergunta (não se lança nada)
+     */
+    static boolean perguntarEnvioBar(TbProduto produto) {
+        enviarTalaoCozinha = true;
+        if (!DVML.ENVIAR_SALA.equals(produto.getCozinha()) || !comercial.restaurante.EnvioCozinha.manual()) {
+            return true;
+        }
+        String qtd = txtQuantidade.getText().trim().isEmpty() ? "1" : txtQuantidade.getText().trim();
+        int r = util.ui.Mensagem.escolher(null, util.ui.Mensagem.Tipo.PERGUNTA, "Enviar ao bar",
+                "<html><b>Enviar Pedido pro Bar?</b><br>" + produto.getDesignacao() + " × " + qtd + "</html>",
+                "Sim, enviar", "Não enviar");
+        if (r < 0) {
+            return false;
+        }
+        enviarTalaoCozinha = r == 0;
+        return true;
     }
 
     /** Nome de quem está a lançar, para o talão da cozinha. */

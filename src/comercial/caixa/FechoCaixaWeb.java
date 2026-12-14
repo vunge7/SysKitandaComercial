@@ -112,14 +112,39 @@ public final class FechoCaixaWeb extends JDialog {
         return d.fechou;
     }
 
+    /** Marca das pré-visualizações que ficam abertas quando a sessão termina (MetodosUtil.fechar_todas_janelas). */
+    public static final String MANTER_AO_SAIR = "kitanda.manterAoTerminarSessao";
+
+    /**
+     * Pré-visualização do talão do fecho, sempre à vista (2026-12-14): não fica
+     * bloqueada por trás da janela do fecho (que é modal), continua aberta
+     * quando o fecho é feito ao terminar a sessão e volta à frente depois de o
+     * login (maximizado) aparecer.
+     */
+    public static void mostrarTalao(JasperPrint jp, String titulo) {
+        final JasperViewer v = new JasperViewer(jp, false);
+        v.setTitle(titulo);
+        v.getRootPane().putClientProperty(MANTER_AO_SAIR, Boolean.TRUE);
+        v.setModalExclusionType(java.awt.Dialog.ModalExclusionType.APPLICATION_EXCLUDE);
+        v.setVisible(true);
+        v.toFront();
+        for (int ms : new int[]{1200, 3000}) {
+            javax.swing.Timer t = new javax.swing.Timer(ms, e -> {
+                if (v.isShowing()) {
+                    util.ui.PrimeiroPlano.trazer(v);
+                }
+            });
+            t.setRepeats(false);
+            t.start();
+        }
+    }
+
     /** Mostra (e deixa imprimir) o talão de um fecho já feito. */
     static void reimprimir(Component pai, FechoCaixa.Resumo r) {
         try (Connection cn = BDConexao.novaLigacao()) {
             JasperPrint jp = EnvioFechoCaixa.gerar(cn, r);
-            JasperViewer v = new JasperViewer(jp, false);
-            v.setTitle("Fecho de caixa Nº " + r.numero() + " · " + r.nomeUtilizador);
-            v.setVisible(true);
-        } catch (Exception e) {
+            mostrarTalao(jp, "Fecho de caixa Nº " + r.numero() + " · " + r.nomeUtilizador);
+        } catch (Exception | LinkageError e) {
             util.ui.Mensagem.showMessageDialog(pai, "Não foi possível gerar o talão: " + e.getMessage(), "Fecho de caixa", JOptionPane.ERROR_MESSAGE);
         }
     }
@@ -346,10 +371,19 @@ public final class FechoCaixaWeb extends JDialog {
                         util.ui.ProgressoEmissao.texto("Fecho Nº " + f.numero() + " gravado. A preparar o talão...");
                         jp = EnvioFechoCaixa.gerar(cn, f);
                         pdf = EnvioFechoCaixa.guardarPdf(jp, f, nome);
-                    } catch (Exception e) {
-                        aviso = "A caixa foi fechada, mas o talão não foi gerado: " + e.getMessage();
+                    } catch (Exception | LinkageError e) {
+                        // a caixa JÁ está fechada: um erro no talão/PDF não pode aparecer como "fecho não gravado"
+                        e.printStackTrace();
+                        aviso = "A caixa foi fechada, mas o talão não foi gerado: " + e;
                     }
-                    return new Object[]{f, jp, pdf, aviso, EnvioFechoCaixa.destinos(cn)};
+                    String[] destinos;
+                    try {
+                        destinos = EnvioFechoCaixa.destinos(cn);
+                    } catch (Exception | LinkageError e) {
+                        e.printStackTrace();
+                        destinos = new String[]{"", null};
+                    }
+                    return new Object[]{f, jp, pdf, aviso, destinos};
                 }
             }
 
@@ -381,9 +415,7 @@ public final class FechoCaixaWeb extends JDialog {
                         util.ui.Mensagem.showMessageDialog(FechoCaixaWeb.this, "Não foi possível imprimir o talão: " + e.getMessage()
                                 + "\nPode reimprimi-lo no Menu Relatórios → Gestão de Fechos de Caixa.", "Fecho de caixa", JOptionPane.WARNING_MESSAGE);
                     }
-                    JasperViewer v = new JasperViewer(jp, false);
-                    v.setTitle("Fecho de caixa Nº " + f.numero() + " · " + nome);
-                    v.setVisible(true);
+                    mostrarTalao(jp, "Fecho de caixa Nº " + f.numero() + " · " + nome);
                 }
                 util.ui.ProgressoEmissao.concluirAgora(); // sem talão a barra ainda está aberta (sem efeito se já fechou)
                 if (pdf != null) {

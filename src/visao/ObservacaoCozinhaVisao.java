@@ -255,16 +255,30 @@ public class ObservacaoCozinhaVisao extends JDialog {
             dispose();
             return;
         }
+        // "Envio Manual" (Configurações Sistema): o operador decide se este pedido vai para a cozinha
+        boolean paraCozinha = true;
+        if (comercial.restaurante.EnvioCozinha.manual()) {
+            int r = util.ui.Mensagem.escolher(this, util.ui.Mensagem.Tipo.PERGUNTA, "Enviar à cozinha",
+                    "<html><b>Enviar Pedido pra Cozinha?</b><br>" + produtoLocal.getDesignacao() + " × " + qtd()
+                    + (obs.isEmpty() ? "" : "<br><i>" + obs + "</i>") + "</html>",
+                    "Sim, enviar", "Não enviar");
+            if (r < 0) {
+                return; // fechou a pergunta: volta à observação, nada lançado
+            }
+            paraCozinha = r == 0;
+        }
         String qtdAnterior = NovaGestaoPedidosVisao.txtQuantidade.getText();
         try {
+            NovaGestaoPedidosVisao.enviarTalaoCozinha = paraCozinha;
             NovaGestaoPedidosVisao.observacaoCozinha = obs;
             NovaGestaoPedidosVisao.txtQuantidade.setText(String.valueOf(qtd()));
             dispose();
             NovaGestaoPedidosVisao.procedimento_salvar_pedidos_iten_pedidos(produtoLocal.getDesignacao());
             NovaGestaoPedidosVisao.status_button_lugar(true);
         } finally {
-            // a nota é deste prato: não pode passar para o item seguinte
+            // a nota e a escolha são deste prato: não podem passar para o item seguinte
             NovaGestaoPedidosVisao.observacaoCozinha = "";
+            NovaGestaoPedidosVisao.enviarTalaoCozinha = true;
             NovaGestaoPedidosVisao.txtQuantidade.setText(qtdAnterior);
         }
     }

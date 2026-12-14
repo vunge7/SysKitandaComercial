@@ -318,12 +318,13 @@ public class ListaVendaRecolhas
             {
 
                 JasperViewer jasperViewer = new JasperViewer( jasperPrint, false );
+                util.ui.PreVisualizacao.pontoDeVenda( jasperViewer );   // ponto de venda: minimizada só se imprimir directamente
                 jasperViewer.setVisible( true );
 
                 // Imprime directamente
                 if ( !performance )
                 {
-                    JasperPrintManager.printReport( jasperPrint, false );
+                    util.ui.PreVisualizacao.imprimir( jasperPrint, false );
                 }
             }
             else
@@ -385,12 +386,13 @@ public class ListaVendaRecolhas
             if ( jasperPrint.getPages().size() >= 1 )
             {
                 JasperViewer jasperViewer = new JasperViewer( jasperPrint, false );
+                util.ui.PreVisualizacao.pontoDeVenda( jasperViewer );   // ponto de venda: minimizada só se imprimir directamente
 
                 jasperViewer.setVisible( true );
 //                //Imprime directamente
                 if ( !performance )
                 {
-                    JasperPrintManager.printReport( jasperPrint, false );
+                    util.ui.PreVisualizacao.imprimir( jasperPrint, false );
                 }
 
             }
@@ -448,12 +450,13 @@ public class ListaVendaRecolhas
             if ( jasperPrint.getPages().size() >= 1 )
             {
                 JasperViewer jasperViewer = new JasperViewer( jasperPrint, false );
+                util.ui.PreVisualizacao.pontoDeVenda( jasperViewer );   // ponto de venda: minimizada só se imprimir directamente
 
                 jasperViewer.setVisible( true );
                 //Imprime directamente
                 if ( !performance )
                 {
-                    JasperPrintManager.printReport( jasperPrint, false );
+                    util.ui.PreVisualizacao.imprimir( jasperPrint, false );
                 }
 
             }
