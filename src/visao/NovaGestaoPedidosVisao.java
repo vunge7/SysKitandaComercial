@@ -2643,8 +2643,7 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
             {
                 vendasController.actualizar_hash_and_assinatura( salvar_venda.getCodigo(), getGrossTotal() );
                 System.err.println( "VENDA AQUI " + salvar_venda.getCodigo() );
-                registrar_forma_pagamento( salvar_venda.getCodigo() );
-                if ( salvarItemvenda( salvar_venda ) ) // false: nada foi gravado (ex.: a AGT não recebeu) e a mesa fica como estava
+                if ( salvarItemvenda( salvar_venda, () -> registrar_forma_pagamento( salvar_venda.getCodigo() ) ) ) // false: nada foi gravado (ex.: a AGT não recebeu) e a mesa fica como estava
                 {
                     remover_dados_tabela();
                 }
@@ -4632,7 +4631,9 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
 //            conexaoTransaction.close();
         }
 //        return vendaDao.findTbVenda( last_venda );
-        return new TbVenda(last_venda);
+        // a venda completa (nº, data, cliente, documento): o envio à AGT precisa destes dados
+        venda_local.setCodigo(last_venda);
+        return venda_local;
 
     }
 
@@ -4741,7 +4742,9 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
 //            conexaoTransaction.close();
         }
 //        return vendaDao.findTbVenda( last_venda );
-        return new TbVenda(last_venda);
+        // a venda completa (nº, data, cliente, documento): o envio à AGT precisa destes dados
+        venda_local.setCodigo(last_venda);
+        return venda_local;
 
     }
 
@@ -4844,8 +4847,18 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
         }
     }
 
-    /** true = factura gravada (commit feito); false = nada ficou gravado (rollback). */
     public static boolean salvarItemvenda( TbVenda venda )
+    {
+        return salvarItemvenda( venda, null );
+    }
+
+    /**
+     * @param pagamento regista as formas de pagamento (null = documento sem
+     * pagamento); só corre depois da resposta da AGT e se a factura não for inválida
+     * @return true = factura emitida (commit feito); false = não foi emitida (nada
+     * gravado, ou inválida na AGT) e a mesa continua com o pedido
+     */
+    public static boolean salvarItemvenda( TbVenda venda, Runnable pagamento )
     {
 
         DefaultTableModel modelo = (DefaultTableModel) jTable1.getModel();
@@ -4958,6 +4971,10 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
             boolean invalida = DVML.ESTADO_INVALIDO.equalsIgnoreCase( venda.getEstado() );
             if ( !invalida )
             {
+                if ( pagamento != null )
+                {
+                    pagamento.run();
+                }
                 for ( double[] a : abater )
                 {
                     actualizar_quantidade( ( int ) a[ 0 ], a[ 1 ] );
@@ -4973,8 +4990,9 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
             DocumentosController.commit( conexaoTransaction );
             if ( invalida )
             {
-                // a AGT já mostrou os erros; a mesa fica com o pedido para se corrigir e facturar de novo
-                return true;
+                // a mesa fica com o pedido para se corrigir e facturar de novo
+                util.fe.EmissaoFE.avisarInvalida( venda, "Factura" );
+                return false;
             }
             // polegar verde depois do commit (antes era um aviso simples antes de gravar), como no SysKitandaHotel
             avisoDepoisDeGravar( venda, offline );
@@ -5068,10 +5086,9 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
         }
         else if ( venda.getEstado() == null || venda.getRequestID() == null || venda.getRequestID().trim().isEmpty() )
         {
-            java.util.List<String> erros = util.fe.payloads.PayloadFactory.getUltimosErros();
-            throw new Exception( "A AGT não recebeu o documento " + venda.getCodFact()
-                    + ".\nNada foi gravado e a mesa ficou como estava; pode tentar de novo."
-                    + ( erros.isEmpty() ? "" : "\n\nResposta da AGT:\n• " + String.join( "\n• ", erros ) ) );
+            throw new Exception( util.fe.EmissaoFE.recusada( venda )
+                    ? util.fe.EmissaoFE.mensagemInvalida( venda, "Factura" )
+                    : "A AGT não respondeu ao envio da factura.\nNada foi gravado e a mesa ficou como estava; pode tentar de novo." );
         }
         if ( !vendasController.actualizarEstadoFE( venda, conexaoTransaction.getConnectionAtiva() ) )
         {
@@ -5081,63 +5098,26 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
     }
 
     /**
-     * Envia à AGT e, se a AGT disser que o número já consta no repositório
-     * (ex.: o de uma factura recusada antes, que a numeração volta a usar),
-     * passa ao número seguinte da série, recalcula o hash e a assinatura e
-     * reenvia (até 5 vezes). A mesma regra do SysKitandaHotel.
+     * Envia à AGT; se a AGT recusar o número (já consta no repositório ou já foi
+     * rejeitado antes), passa ao seguinte da série, recalcula o hash e a
+     * assinatura e reenvia (EmissaoFE).
      */
     private static void enviarParaAGTComRenumeracao( TbVenda venda, TbDadosInstituicao dados, Documento documento,
             TbCliente cliente, java.util.List<TbItemVenda> itens, double grossTotal ) throws Exception
     {
-        String numeroInicial = venda.getCodFact();
-        for ( int tentativa = 1; tentativa <= 5; tentativa++ )
-        {
-            util.fe.payloads.PayloadFactory.limparUltimosErros();
-            util.fe.FacturaElectronicaUtil.criarFEGenerico( venda, dados, documento, cliente, itens, conexaoTransaction );
-            if ( !util.fe.payloads.PayloadFactory.ultimoErroNumeroDuplicado() )
-            {
-                break;
-            }
-            if ( tentativa == 5 )
-            {
-                throw new Exception( "A AGT continua a indicar que o número " + venda.getCodFact()
-                        + " já existe, depois de 5 tentativas.\nNada foi gravado. Contacte o suporte." );
-            }
-            String seguinte = numeroSeguinte( venda.getCodFact() );
-            System.err.println( "[FE] Número " + venda.getCodFact() + " já consta na AGT; a usar " + seguinte );
-            venda.setCodFact( seguinte );
-            venda.setRequestID( null );
-            venda.setEstado( null );
-            venda.setSubmissionUUID( null );
-            try ( java.sql.PreparedStatement ps = conexaoTransaction.getConnectionAtiva().prepareStatement(
-                    "UPDATE tb_venda SET cod_fact = ? WHERE codigo = ?" ) )
-            {
-                ps.setString( 1, seguinte );
-                ps.setInt( 2, venda.getCodigo() );
-                ps.executeUpdate();
-            }
-            // hash e assinatura com o número novo
-            vendasController.actualizar_hash_and_assinatura( venda.getCodigo(), grossTotal );
-        }
-        if ( !numeroInicial.equals( venda.getCodFact() ) )
-        {
-            util.ui.Mensagem.showMessageDialog( null,
-                    "O número " + numeroInicial + " já constava no repositório da AGT\n"
-                    + "(de um envio anterior que não ficou gravado neste computador).\n\n"
-                    + "O documento foi emitido com o número " + venda.getCodFact() + ".",
-                    "Facturação Electrónica", JOptionPane.INFORMATION_MESSAGE );
-        }
+        util.fe.EmissaoFE.enviar( venda,
+                () -> util.fe.FacturaElectronicaUtil.criarFEGenerico( venda, dados, documento, cliente, itens, conexaoTransaction ),
+                () ->
+                {
+                    util.fe.EmissaoFE.gravarNumero( conexaoTransaction.getConnectionAtiva(), venda );
+                    vendasController.actualizar_hash_and_assinatura( venda.getCodigo(), grossTotal );
+                    prox_doc = venda.getCodFact();
+                    lb_proximo_documento.setText( "PRÓX.DOC. :" + prox_doc );
+                } );
     }
 
-    /** "FR FR3726S8725N/9" -> "FR FR3726S8725N/10". */
-    private static String numeroSeguinte( String codFact )
-    {
-        int barra = codFact.lastIndexOf( '/' );
-        int numero = Integer.parseInt( codFact.substring( barra + 1 ).trim() );
-        return codFact.substring( 0, barra + 1 ) + ( numero + 1 );
-    }
-
-    public static void salvarItemvendaLugar( TbVenda venda, String lugar )
+    /** @param pagamento ver {@link #salvarItemvenda(TbVenda, Runnable)} */
+    public static void salvarItemvendaLugar( TbVenda venda, String lugar, Runnable pagamento )
     {
 
         DefaultTableModel modelo = (DefaultTableModel) jTable1.getModel();
@@ -5263,7 +5243,12 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
         {
             // inválida na AGT: não abate stock e o lugar continua com o pedido (para se corrigir)
             DocumentosController.commit( conexaoTransaction );
+            util.fe.EmissaoFE.avisarInvalida( venda, "Factura" );
             return;
+        }
+        if ( pagamento != null )
+        {
+            pagamento.run();
         }
         for ( double[] a : abater )
         {
@@ -5747,7 +5732,8 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
     }
 
 //    //Lugar
-    public static void salvarItemvendaLugar( int lugar )
+    /** @param pagamento ver {@link #salvarItemvenda(TbVenda, Runnable)} */
+    public static void salvarItemvendaLugar( int lugar, Runnable pagamento )
     {
         DefaultTableModel modelo = (DefaultTableModel) jTable1.getModel();
 
@@ -5755,7 +5741,7 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
 //        int cod_venda = vendaDao.getLastVenda();
         int cod_mesa = mesasDao.getIdByDescricao( mesa );
         boolean efectuada = true;
-        TbVenda venda_local = vendasController.getVendas( cod_venda );
+        TbVenda venda_local = (TbVenda) vendasController.findById( cod_venda );
 //ESTE
 //        TbVenda venda_local = vendaDao.findTbVenda( cod_venda );
         TbItemVenda itemVenda = null;
@@ -5875,7 +5861,12 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
         {
             // inválida na AGT: não abate stock e o lugar continua com o pedido
             DocumentosController.commit( conexaoTransaction );
+            util.fe.EmissaoFE.avisarInvalida( venda_local, "Factura" );
             return;
+        }
+        if ( pagamento != null )
+        {
+            pagamento.run();
         }
         for ( double[] a : abaterLugar )
         {

@@ -1204,13 +1204,22 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
                 constructCreditNote( localNote, orginDoc );
                 Log.info( "##builder credit note sucessful" );
 
-                boolean respostaAGT = FacturaElectronicaUtil.criarFE(
-                        localNote,
-                        dadosInstituicao,
-                        documento,
-                        cliente,
-                        table,
-                        getObjectsColumnsIds() );
+                boolean respostaAGT = false;
+                try
+                {
+                    respostaAGT = util.fe.EmissaoFE.enviar( localNote, () -> FacturaElectronicaUtil.criarFE(
+                            localNote,
+                            dadosInstituicao,
+                            documento,
+                            cliente,
+                            table,
+                            getObjectsColumnsIds() ), null );
+                }
+                catch ( Exception e )
+                {
+                    e.printStackTrace(); // sem resposta válida: não grava (podeGravar = false)
+                }
+                prox_doc = localNote.getCodFact(); // pode ter mudado no envio
 
                 // Modo contingência: sem ligação à AGT a NC é gravada em 'P' sem
                 // requestID e comunicada depois (por ordem, após a factura de origem).
@@ -1232,10 +1241,7 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
 
                 if ( !podeGravar )
                 {
-                    util.ui.Mensagem.showMessageDialog( null,
-                            "A Nota de Crédito não foi aceite pela AGT e não foi gravada.\n"
-                            + "Verifique os dados do documento.",
-                            "FALHA", JOptionPane.ERROR_MESSAGE );
+                    util.fe.EmissaoFE.avisarInvalida( localNote, "Nota de Crédito" );
                 }
                 else
                 {

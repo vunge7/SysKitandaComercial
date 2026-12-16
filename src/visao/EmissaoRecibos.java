@@ -1850,7 +1850,7 @@ public class EmissaoRecibos extends javax.swing.JFrame {
         DocumentosController.start(conexaoTransation);
         try {
             TbVenda recibo = prepararRecibo(valor_entregue);
-            if (criarFE(recibo)) {
+            if (util.fe.EmissaoFE.enviar(recibo, () -> criarFE(recibo), null)) {
                 Integer last_venda = vendasController.salvarRetornaID(recibo);
                 System.out.println("STATUS:factura criada com sucesso.");
 
@@ -1874,7 +1874,13 @@ public class EmissaoRecibos extends javax.swing.JFrame {
                 }
                 System.out.println("STATUS:itens adicionado na facrtura com sucesso.");
             } else {
-                util.ui.Mensagem.showMessageDialog(null, "Falha ao processar a factura electronica.");
+                DocumentosController.rollback(conexaoTransation);
+                if (util.fe.EmissaoFE.invalida(recibo) || util.fe.EmissaoFE.recusada(recibo)) {
+                    util.fe.EmissaoFE.avisarInvalida(recibo, "Recibo");
+                } else {
+                    util.ui.Mensagem.showMessageDialog(null, "Falha ao processar a factura electronica.");
+                }
+                return false;
             }
 
         } catch (Exception e) {

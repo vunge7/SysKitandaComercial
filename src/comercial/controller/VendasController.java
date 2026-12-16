@@ -109,6 +109,11 @@ public class VendasController implements EntidadeFactory {
                 + venda.getGorjeta()
                 + " ) ";
 
+        try {
+            util.fe.EmissaoFE.libertarNumero(conexao.getConnectionAtiva(), venda.getCodFact());
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
         System.out.println("Modo INSERT" + INSERT);
         return conexao.executeUpdate(INSERT);
 
@@ -321,6 +326,8 @@ public class VendasController implements EntidadeFactory {
         if (venda.getDataRegisto() == null) {
             venda.setDataRegisto(new java.util.Date(System.currentTimeMillis() / 1000L * 1000L));
         }
+
+        util.fe.EmissaoFE.libertarNumero(conexao.getConnectionAtiva(), venda.getCodFact());
 
         try (PreparedStatement stmt = conexao.getConnectionAtiva().prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
@@ -579,7 +586,9 @@ public class VendasController implements EntidadeFactory {
 //        String FIND_ALL = "SELECT DISTINCT v.* FROM tb_venda v WHERE v.codigo = (SELECT MAX(v.codigo) FROM tb_venda v WHERE v.codigo_cliente = " + codigo + ") AND fk_documento = " + DVML.DOC_FACTURA_FT;
 //        String FIND_ALL = "SELECT DISTINCT v.* FROM tb_venda v WHERE v.codigo = (SELECT MAX(v.codigo) FROM tb_venda v WHERE v.codigo_cliente = " + codigo + ")";
 //        String FIND_ALL = "SELECT DISTINCT v.codigo, total_venda, cod_fact, codigo_cliente FROM tb_venda v WHERE v.codigo = (SELECT MAX(v.codigo) FROM tb_venda v WHERE v.codigo_cliente = " + codigo + " AND fk_documento = " + DVML.DOC_FACTURA_FT;
-        String FIND_ALL = "SELECT v.* FROM tb_venda v WHERE v.codigo_cliente = " + codigo + " AND status_eliminado = 'false' AND fk_documento = " + DVML.DOC_FACTURA_FT;
+        String FIND_ALL = "SELECT v.* FROM tb_venda v WHERE v.codigo_cliente = " + codigo + " AND status_eliminado = 'false'"
+                + " AND (v.estado IS NULL OR v.estado <> 'I')" // uma FT inválida na AGT não é dívida
+                + " AND fk_documento = " + DVML.DOC_FACTURA_FT;
 //        String FIND_ALL = "SELECT v.* FROM tb_venda v WHERE v.codigo_cliente = " + codigo + " AND fk_documento = " + DVML.DOC_FACTURA_FT;
         ResultSet result = conexao.executeQuery(FIND_ALL);
         List<TbVenda> lista_venda = new ArrayList<>();
@@ -2074,6 +2083,7 @@ public class VendasController implements EntidadeFactory {
 
         try (PreparedStatement ps = conecction.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS)) {
             int i = 1;
+            util.fe.EmissaoFE.libertarNumero(conecction, venda.getCodFact());
 
             // Primeiro Bloco
             ps.setTimestamp(i++, new java.sql.Timestamp(venda.getDataVenda().getTime()));

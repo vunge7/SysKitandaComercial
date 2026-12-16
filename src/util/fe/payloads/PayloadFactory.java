@@ -59,6 +59,18 @@ public class PayloadFactory {
         CONFIRMACAO_ADIADA.set(adiada);
     }
 
+    /**
+     * Sem a mensagem de documento inválido (nem a de número recusado) a meio do
+     * envio: EmissaoFE decide se repete com outro número e quem chama avisa no
+     * fim, com o motivo. Os erros ficam em getUltimosErros().
+     */
+    private static final ThreadLocal<Boolean> AVISO_INVALIDA_ADIADO
+            = ThreadLocal.withInitial(() -> Boolean.FALSE);
+
+    public static void setAvisoInvalidaAdiado(boolean adiado) {
+        AVISO_INVALIDA_ADIADO.set(adiado);
+    }
+
     private static void aviso(Object mensagem, String titulo, int tipo) {
         if (!MODO_SILENCIOSO.get()) {
             util.ui.Mensagem.showMessageDialog(null, mensagem, titulo, tipo);
@@ -148,6 +160,11 @@ public class PayloadFactory {
             }
         }
         return false;
+    }
+
+    /** A AGT recusou o número (já existe ou já foi rejeitado): só passa com outro. */
+    public static boolean ultimoErroNumeroRecusado() {
+        return ultimoErroNumeroDuplicado() || ultimoErroDocumentoRejeitadoAntes();
     }
 
     // =====================================================
@@ -601,6 +618,10 @@ public class PayloadFactory {
                         String descriptionError = erro.get("descriptionError").asText();
                         venda.setEstado("P");
 
+                        if (AVISO_INVALIDA_ADIADO.get() && ultimoErroNumeroRecusado()) {
+                            return false; // EmissaoFE repete com o número seguinte
+                        }
+
                         // ✅ REGRA DE NEGÓCIO
                         if ("E94".equalsIgnoreCase(idErro)) {
                             aviso("Documeto processado no estado PENDENTE.\nAguardando a resposta da AGT.",
@@ -661,11 +682,13 @@ public class PayloadFactory {
                     }
 
                     System.err.println("Erro de Validação");
-                    aviso(
-                            mensagens.toString(),
-                            "Erro de Validação",
-                            JOptionPane.ERROR_MESSAGE
-                    );
+                    if (!AVISO_INVALIDA_ADIADO.get()) {
+                        aviso(
+                                mensagens.toString(),
+                                "Erro de Validação",
+                                JOptionPane.ERROR_MESSAGE
+                        );
+                    }
 
                     return false;
                 }

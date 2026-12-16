@@ -1247,6 +1247,9 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         lbCodigoProduto5.setText("TOTAL A PAGAR");
         lbCodigoProduto5.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(11.5f));
         lbCodigoProduto5.setForeground(new java.awt.Color(148, 163, 184));
+        // o Synthetica pinta o fundo dos campos de texto mesmo transparentes (verde claro sobre
+        // fundo claro: ilegível); a pintura básica respeita setOpaque(false) e deixa ver o visor escuro
+        txtTotalPagarGeral.setUI(new javax.swing.plaf.basic.BasicTextFieldUI());
         txtTotalPagarGeral.setFont(util.ui.MesasWeb.fonteVisor(28));
         txtTotalPagarGeral.setForeground(new java.awt.Color(134, 239, 172));
         txtTotalPagarGeral.setOpaque(false);
@@ -3407,12 +3410,16 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         }
 
         // Agora chama o método que realmente salva a venda
+        boolean porRepetir = false;
         try {
-            salvar_venda_comercial(frNormal);
+            porRepetir = !salvar_venda_comercial(frNormal);
         } finally {
             // Atualiza a data após a venda (mesmo que a impressão falhe, uma data
-            // retroactiva não pode passar para a venda seguinte)
-            dc_data_documento.setDate(new Date());
+            // retroactiva não pode passar para a venda seguinte). Se a AGT a deu como
+            // inválida, é a mesma venda que se vai repetir: a data mantém-se.
+            if (!porRepetir) {
+                dc_data_documento.setDate(new Date());
+            }
             actualizar_data_documento_editavel();
         }
     }
@@ -3576,7 +3583,11 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 ////        }
 //    }
 
-        private static void salvar_venda_comercial(boolean frNormal) {
+    /**
+     * @return false se a AGT não aceitou a factura (inválida ou recusada): os
+     * itens ficam no ecrã para o operador corrigir e voltar a tentar
+     */
+    private static boolean salvar_venda_comercial(boolean frNormal) {
         BDConexao conexaoTransactionLocal = BDConexao.getInstancia();
         vendasController = new VendasController(conexaoTransactionLocal);
         itemVendasController = new ItemVendasController(conexaoTransactionLocal);
@@ -3603,6 +3614,9 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             // Construção do objeto venda
             TbVenda venda = construirVenda();
             boolean respostaAGT = false;
+            // inválida na AGT ('I'): fica gravada para histórico, mas sem stock, pagamento,
+            // saldo, confirmação nem impressão (o número não vale como documento)
+            boolean invalida = false;
 
             TbDadosInstituicao dadosInstituicao = dadosInstituicaoController.findByCodigo(1);
             Documento documento = documentosController.findDocumentoById(getIdDocumento());
@@ -3622,8 +3636,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                 vendasController.actualizar_hash_and_assinatura(idVendaGerada, getGrossTotal().doubleValue());
             } else {
 
-//                respostaAGT = FacturaElectronicaUtilOriginal.criarFE(
-                respostaAGT = FacturaElectronicaUtil.criarFE(
+                util.fe.EmissaoFE.Envio envio = () -> FacturaElectronicaUtil.criarFE(
                         venda,
                         dadosInstituicao,
                         documento,
@@ -3631,6 +3644,20 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                         table,
                         getObjectsColumnsIds()
                 );
+                // só FR e FT são facturas para a AGT; consultas e guias seguem sempre em 'P'
+                boolean factura = getIdDocumento() == DOC_FACTURA_RECIBO_FR || getIdDocumento() == DOC_FACTURA_FT;
+                respostaAGT = factura ? util.fe.EmissaoFE.enviar(venda, envio, null) : envio.enviar();
+
+                if (factura && util.fe.EmissaoFE.recusada(venda)) {
+                    // a AGT não recebeu o documento: nada se grava
+                    DocumentosController.rollback(conexaoTransactionLocal);
+                    util.fe.EmissaoFE.avisarInvalida(venda, "Factura");
+                    return false;
+                }
+                invalida = factura && util.fe.EmissaoFE.invalida(venda);
+                // o número pode ter mudado no envio; é este que vai para o stock e a tesouraria
+                prox_doc = venda.getCodFact();
+                lb_proximo_documento.setText(prox_doc);
 
                 if (respostaAGT) {
                     System.out.println("AGT-Factura ESTADO: " + venda.getEstado());
@@ -3639,7 +3666,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                     //actualiza como 'P' o estado dependendo da resposta 
 //                    venda.setEstado(prox_doc);
 
-                } else {
+                } else if (!invalida) {
                     venda.setEstado("P");// força o estado para o 'P'
                 }
                 // Modo contingência: sem ligação à AGT a venda segue em 'P' sem
@@ -3660,7 +3687,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             }
 
             // Ações específicas por tipo de documento
-            if (getIdDocumento() == DOC_FACTURA_RECIBO_FR) {
+            if (!invalida && getIdDocumento() == DOC_FACTURA_RECIBO_FR) {
                 MetodosUtil.adicionar_saldo_banco(
                         venda.getTotalVenda().doubleValue(),
                         venda.getIdBanco().getIdBanco(),
@@ -3668,7 +3695,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                 );
             }
 
-            if (getIdDocumento() == DOC_FACTURA_FT) {
+            if (!invalida && getIdDocumento() == DOC_FACTURA_FT) {
                 ExtratoContaClienteController
                         .registro_movimento_conta_cliente(
                                 venda,
@@ -3679,21 +3706,23 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             // Salvar os itens da venda
             // um documento inválido na AGT ('I') não desconta stock; pendente/offline desconta
             // (se depois a AGT o der como inválido, o stock volta: util.fe.StockFE)
-            salvar_item_venda_comercial(idVendaGerada, conexaoTransactionLocal, stocksControllerLocal,
-                    !DVML.ESTADO_INVALIDO.equalsIgnoreCase(venda.getEstado()));
+            salvar_item_venda_comercial(idVendaGerada, conexaoTransactionLocal, stocksControllerLocal, !invalida);
 
-            // consultas de mesa convertidas nesta factura (uma factura inválida na AGT não as converte)
-            if (!consultaDoc.isEmpty() && getIdDocumento() != DOC_FACTURA_CONSULTA_MESA
-                    && !DVML.ESTADO_INVALIDO.equalsIgnoreCase(venda.getEstado())) {
+            if (invalida) {
+                // os itens, as consultas e os pedidos continuam no ecrã para a nova tentativa
+                DocumentosController.commit(conexaoTransactionLocal);
+                util.fe.EmissaoFE.avisarInvalida(venda, "Factura");
+                return false;
+            }
+
+            // consultas de mesa convertidas nesta factura
+            if (!consultaDoc.isEmpty() && getIdDocumento() != DOC_FACTURA_CONSULTA_MESA) {
                 procedimentoActualizarStausConsulta();
             }
             statusConversao = false;
 
             // ginásio: os pedidos que entraram nesta factura deixam de estar em aberto
-            // (uma factura inválida na AGT não os fecha: continuam por facturar)
-            if (!DVML.ESTADO_INVALIDO.equalsIgnoreCase(venda.getEstado())) {
-                marcarPedidosGinasioFacturados(conexaoTransactionLocal, idVendaGerada);
-            }
+            marcarPedidosGinasioFacturados(conexaoTransactionLocal, idVendaGerada);
 
             // Registrar formas de pagamento
             if (getIdDocumento() == DOC_FACTURA_RECIBO_FR) {
@@ -3731,17 +3760,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         } finally {
             conexaoTransactionLocal.close();
         }
-
-//        // fora do try-catch da transação
-//        try
-//        {
-//            imprimir_factura( idVendaGerada );
-//        }
-//        catch ( Exception ex )
-//        {
-//            ex.printStackTrace();
-//            util.ui.Mensagem.showMessageDialog( null, "Erro ao imprimir factura: " + ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE );
-//        }
+        return true;
     }
     
     private static FormaPagamentoItem criarItemFormaPagamento(int idVenda, int idForma, BigDecimal valor, BigDecimal troco, String referencia) {

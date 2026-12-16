@@ -2366,14 +2366,30 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 // 4 - Comunicação AGT
 //==================================================
             boolean respostaAGT
-                    = FacturaElectronicaUtil.criarFEGenerico(
-                            venda_local,
-                            dadosInstituicao,
-                            documento,
-                            cliente,
-                            itensVenda,
-                            conexaoLocal
+                    = util.fe.EmissaoFE.enviar(venda_local,
+                            () -> FacturaElectronicaUtil.criarFEGenerico(
+                                    venda_local,
+                                    dadosInstituicao,
+                                    documento,
+                                    cliente,
+                                    itensVenda,
+                                    conexaoLocal
+                            ),
+                            // a venda já está gravada: o número novo também (o hash é refeito no passo 6)
+                            () -> {
+                                util.fe.EmissaoFE.gravarNumero(conn, venda_local);
+                                prox_doc = venda_local.getCodFact();
+                                lb_proximo_documento.setText(prox_doc);
+                            }
                     );
+
+            if (util.fe.EmissaoFE.recusada(venda_local)) {
+                // a AGT não recebeu o documento: nada fica gravado e os itens continuam no ecrã
+                DocumentosController.rollBackTransaction();
+                util.fe.EmissaoFE.avisarInvalida(venda_local, "Factura");
+                return;
+            }
+            final boolean invalida = util.fe.EmissaoFE.invalida(venda_local);
 
 //if (!respostaAGT) {
 //
@@ -2448,7 +2464,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 
             // Modo contingência: a venda aconteceu mesmo sem resposta da AGT ('P'),
             // por isso o stock só não é abatido quando a AGT rejeita ('I').
-            if (!DVML.ESTADO_INVALIDO.equalsIgnoreCase(venda_local.getEstado())) {
+            if (!invalida) {
 
                 for (TbItemVenda item : itensVenda) {
 
@@ -2504,6 +2520,14 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
                     venda_local.getCodigo(),
                     getGrossTotal()
             );
+
+            if (invalida) {
+                // inválida na AGT: fica gravada para histórico, sem stock, pagamento nem impressão;
+                // os itens e os totais continuam no ecrã para corrigir e voltar a tentar
+                DocumentosController.commitTransaction();
+                util.fe.EmissaoFE.avisarInvalida(venda_local, "Factura");
+                return;
+            }
 
 //==================================================
 // 7 - Forma pagamento
@@ -2607,14 +2631,6 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
                         JOptionPane.INFORMATION_MESSAGE
                 );
 
-            } else if ("I".equalsIgnoreCase(estadoAGT)) {
-
-                util.ui.Mensagem.showMessageDialog(
-                        null,
-                        "A factura foi rejeitada pela AGT.",
-                        "Factura Inválida",
-                        JOptionPane.ERROR_MESSAGE
-                );
             }
 
 //==================================================

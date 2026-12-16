@@ -34,6 +34,14 @@ public final class FechoCaixa {
     static final int DOC_FR = 1;
     static final int DOC_RC = 6;
     static final int DOC_NC = 5;
+    /**
+     * Documento rejeitado pela AGT na emissão (tb_venda com o nome v): ficou só para
+     * histórico, sem pagamento. Um inválido COM pagamento (emitido offline e invalidado
+     * depois) continua a contar: o dinheiro entrou na caixa.
+     */
+    private static final String REJEITADO = "(v.estado = 'I' AND NOT EXISTS"
+            + " (SELECT 1 FROM forma_pagamento_item fi WHERE fi.fk_venda = v.codigo))";
+    private static final String NAO_REJEITADO = "(v.estado IS NULL OR NOT " + REJEITADO + ")";
     /** Linha dos documentos sem forma de pagamento registada. */
     public static final int FORMA_NAO_REGISTADA = 0;
 
@@ -130,7 +138,7 @@ public final class FechoCaixa {
         /** Notas de crédito (NC) de FR / RC emitidas pelo operador nesta caixa, com o documento de origem. */
         /** FR / RC desta caixa anulados por NC (status_eliminado = 'true'): não contam no total. */
         public final List<Documento> anulados = new ArrayList<>();
-        /** FR / RC inválidos na AGT (estado I) no período: não contam no fecho. */
+        /** FR / RC rejeitados pela AGT na emissão (estado I, sem pagamento): não contam no fecho. */
         public int numeroInvalidos;
         public BigDecimal totalInvalidos = BigDecimal.ZERO;
         public final List<Documento> notasCredito = new ArrayList<>();
@@ -297,7 +305,7 @@ public final class FechoCaixa {
                 + " FROM tb_venda v LEFT JOIN tb_cliente cl ON cl.codigo = v.codigo_cliente"
                 + " LEFT JOIN forma_pagamento_item i ON i.fk_venda = v.codigo"
                 + " WHERE v.fk_documento IN (" + DOC_FR + ", " + DOC_RC + ")"
-                + " AND (v.status_eliminado IS NULL OR v.status_eliminado = 'false')"
+                + " AND (v.status_eliminado IS NULL OR v.status_eliminado = 'false') AND " + NAO_REJEITADO
                 + " AND v.codigo_usuario = ? AND v.dataVenda BETWEEN ? AND ? ORDER BY v.dataVenda, v.codigo")) {
             ps.setInt(1, idUser);
             ps.setTimestamp(2, de);
@@ -393,15 +401,30 @@ public final class FechoCaixa {
             }
         }
         origens(cn, r.anulados);
-        // modo SAFT: não há documentos inválidos na AGT
+        // rejeitados pela AGT na emissão: a factura costuma ser repetida logo a seguir;
+        // não contam, mas o talão diz quantos foram
         r.numeroInvalidos = 0;
         r.totalInvalidos = BigDecimal.ZERO;
+        try (PreparedStatement ps = cn.prepareStatement("SELECT COUNT(*), COALESCE(SUM(v.total_venda), 0) FROM tb_venda v"
+                + " WHERE v.fk_documento IN (" + DOC_FR + ", " + DOC_RC + ") AND " + REJEITADO
+                + " AND (v.status_eliminado IS NULL OR v.status_eliminado = 'false')"
+                + " AND v.codigo_usuario = ? AND v.dataVenda BETWEEN ? AND ?")) {
+            ps.setInt(1, idUser);
+            ps.setTimestamp(2, de);
+            ps.setTimestamp(3, a);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    r.numeroInvalidos = rs.getInt(1);
+                    r.totalInvalidos = rs.getBigDecimal(2);
+                }
+            }
+        }
 
         // totais dos documentos (contagens, IVA, descontos, ilíquido)
         String totaisSql = "SELECT v.fk_documento, COUNT(*), COALESCE(SUM(v.total_iva), 0), COALESCE(SUM(v.desconto_total), 0),"
                 + " COALESCE(SUM(v.total_geral), 0) FROM tb_venda v"
                 + " WHERE v.fk_documento IN (" + DOC_FR + ", " + DOC_RC + ")"
-                + " AND (v.status_eliminado IS NULL OR v.status_eliminado = 'false')"
+                + " AND (v.status_eliminado IS NULL OR v.status_eliminado = 'false') AND " + NAO_REJEITADO
                 + " AND v.codigo_usuario = ? AND v.dataVenda BETWEEN ? AND ? GROUP BY v.fk_documento";
         r.numeroVendas = 0;
         r.numeroRecibos = 0;
@@ -473,7 +496,7 @@ public final class FechoCaixa {
                 + " SUM(it.total) FROM tb_item_venda it JOIN tb_venda v ON v.codigo = it.codigo_venda"
                 + " LEFT JOIN tb_produto p ON p.codigo = it.codigo_produto"
                 + " WHERE v.fk_documento = " + DOC_FR + " AND (v.status_eliminado IS NULL OR v.status_eliminado = 'false')"
-                + " AND v.codigo_usuario = ? AND v.dataVenda BETWEEN ? AND ?"
+                + " AND " + NAO_REJEITADO + " AND v.codigo_usuario = ? AND v.dataVenda BETWEEN ? AND ?"
                 + " GROUP BY it.codigo_produto, 2 ORDER BY 2")) {
             ps.setInt(1, r.idUsuario);
             ps.setTimestamp(2, de);

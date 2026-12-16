@@ -507,11 +507,9 @@ public class FormaPagamentoPorLugarVisao extends javax.swing.JFrame
 //                    int lugar = Integer.parseInt( JOptionPane.showInputDialog(null, "Por Favor\nQual lugar deseja pagar?"));
             TbVenda salvar_venda = NovaGestaoPedidosVisao.salvar_venda( lugar );
 
-            if ( salvar_venda != null )
-            {
-                NovaGestaoPedidosVisao.registrar_forma_pagamento_lugar( salvar_venda.getCodigo(), lugar );
-            }
-            NovaGestaoPedidosVisao.salvarItemvendaLugar( lugar );
+            // o pagamento só se regista se a AGT não der a factura como inválida
+            NovaGestaoPedidosVisao.salvarItemvendaLugar( lugar,
+                    () -> NovaGestaoPedidosVisao.registrar_forma_pagamento_lugar( salvar_venda.getCodigo(), lugar ) );
         }
         else
         {
