@@ -190,9 +190,9 @@ public class FacturaElectronicaUtil {
         BigDecimal calcBaseValue = unitPrice.multiply(qtd).setScale(10, RoundingMode.DOWN);
 
 //        BigDecimal taxContribuition = FinanceUtils.getValorIVABigDecimal(qtd, taxPerc, unitPriceBase, discount);
-        BigDecimal taxContribuition = calcBaseValue.multiply(
-                taxPerc.divide(BigDecimal.valueOf(100)).setScale(2, RoundingMode.UP)
-        );
+        // A AGT apura o IVA de cada linha arredondado PARA CIMA ao cêntimo (senão E22/E70)
+        BigDecimal taxContribuition = calcBaseValue.multiply(taxPerc)
+                .divide(BigDecimal.valueOf(100), 2, RoundingMode.CEILING);
 // Lógica de Notas de Crédito vs Débito
         if (venda.getFkDocumento().getPkDocumento() == DVML.DOC_NOTA_CREDITO_NC) {
             ReferenceInfoDTO ref = new ReferenceInfoDTO();
