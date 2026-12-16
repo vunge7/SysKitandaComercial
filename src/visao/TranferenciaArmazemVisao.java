@@ -798,6 +798,16 @@ public class TranferenciaArmazemVisao extends javax.swing.JFrame implements Runn
 //            Long cod_barra = Long.parseLong ( codBarra );
 //            produto = produtoDao.getProdutoByCodigoBarra(codBarra);
             produto = produtosController.findByCodBarra(codBarra);
+            if (produto == null || util.ProdutoEstado.desactivado(produto)) {
+                // não encontrado ou desactivado (não se transfere): diz porquê e limpa
+                if (!util.ProdutoEstado.bloquear(null, produto) && codBarra != null) {
+                    util.ProdutoEstado.avisarSeDesactivado(null, codBarra);
+                }
+                produto = null;
+                lb_produto.setText("");
+                txtCodBarra.requestFocus();
+                return;
+            }
             if (produto.getCodigo() != 0) {
                 procedimento_actualizar_quantidade();
                 lb_produto.setText(produto.getDesignacao());
@@ -828,6 +838,16 @@ public class TranferenciaArmazemVisao extends javax.swing.JFrame implements Runn
 
 //        produto = produtoDao.getProdutoByCodigoProduto(codigoInternoInt);
         produto = (TbProduto) produtosController.findById(codigoInternoInt);
+        if (produto == null || util.ProdutoEstado.desactivado(produto)) {
+            // não encontrado ou desactivado (não se transfere): diz porquê e limpa
+            if (!util.ProdutoEstado.bloquear(null, produto) && codInternoString != null) {
+                util.ProdutoEstado.avisarSeDesactivado(null, codInternoString);
+            }
+            produto = null;
+            lb_produto.setText("");
+            txtCodigoInterno.requestFocus();
+            return;
+        }
         procedimento_actualizar_quantidade();
         if (produto.getCodigo() != 0) {
             lb_produto.setText(produto.getDesignacao());
@@ -892,6 +912,14 @@ public class TranferenciaArmazemVisao extends javax.swing.JFrame implements Runn
 
 //        produto = produtoDao.getProdutoByCodigoProduto(codProduto);
         produto = (TbProduto) produtosController.findById(codProduto);
+        if (produto == null || util.ProdutoEstado.desactivado(produto)) {
+            // não encontrado ou desactivado (não se transfere): diz porquê e limpa
+            util.ProdutoEstado.bloquear(null, produto);
+            produto = null;
+            lb_produto.setText("");
+            txtCodigoInterno.requestFocus();
+            return;
+        }
 
         if (produto.getCodigo() != 0) {
             lb_produto.setText(produto.getDesignacao());

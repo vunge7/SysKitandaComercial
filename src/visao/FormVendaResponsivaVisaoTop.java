@@ -4399,6 +4399,11 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
             int codigo = Integer.parseInt(txtCodigoProduto.getText());
             TbProduto produto = (TbProduto) produtosController.findByIdStatus(codigo);
+            if (produto == null && util.ProdutoEstado.avisarSeDesactivado(this, txtCodigoProduto.getText())) {
+                txtCodigoProduto.setText("");
+                txtCodigoProduto.requestFocus();
+                return;
+            }
 
             Integer codTipoProduto = produto.getCodTipoProduto().getCodigo();
             TbTipoProduto tipoProduto = (TbTipoProduto) tipoProdutoController.findById(codTipoProduto);
@@ -4729,6 +4734,10 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         try {
             String codigo_barra = txtCodigoBarra.getText().trim();
             TbProduto produtoLocal = produtosController.findByCodBarra(codigo_barra);
+            if (produtoLocal == null && util.ProdutoEstado.avisarSeDesactivado(this, codigo_barra)) {
+                txtCodigoBarra.setText("");
+                return;
+            }
             procedimentoAdicionarTabela(produtoLocal);
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -6247,6 +6256,10 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         try {
             String codigo_manual = txtCodigoManual.getText();
             TbProduto produtoLocal = produtosController.findByCodManual(codigo_manual);
+            if (produtoLocal == null && util.ProdutoEstado.avisarSeDesactivado(this, codigo_manual)) {
+                txtCodigoManual.setText("");
+                return;
+            }
             procedimentoAdicionarTabela(produtoLocal);
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -6687,6 +6700,11 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             // Busca o produto pelo código de barra
             TbProduto produto = produtosController.findByCodBarra(codigoBarra);
 
+            if (produto == null && util.ProdutoEstado.avisarSeDesactivado(this, codigoBarra)) {
+                txtCodigoBarra.setText("");
+                txtCodigoBarra.requestFocus();
+                return;
+            }
             if (produto == null) {
                 util.ui.Mensagem.showMessageDialog(
                         null,
@@ -6881,6 +6899,12 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             // --- Buscar produto ---
             TbProduto produto = produtosController.findByCodBarra(codigoBarra);
 
+            if (produto == null && util.ProdutoEstado.avisarSeDesactivado(this, codigoBarra)) {
+                model.setValueAt("", row, 0);
+                table.changeSelection(row, 0, false, false);
+                table.editCellAt(row, 0);
+                return;
+            }
             if (produto == null) {
                 util.ui.Mensagem.showMessageDialog(null,
                         "Produto não encontrado!",
@@ -7246,6 +7270,12 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             // -------------------------------
             // 2) Se mesmo assim não encontrou
             // -------------------------------
+            if (produto == null && util.ProdutoEstado.avisarSeDesactivado(this, valorDigitado)) {
+                model.setValueAt("", row, 0);
+                table.changeSelection(row, 0, false, false);
+                table.editCellAt(row, 0);
+                return;
+            }
             if (produto == null) {
                 util.ui.Mensagem.showMessageDialog(null,
                         "Produto não encontrado!",

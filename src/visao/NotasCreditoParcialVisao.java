@@ -183,7 +183,9 @@ public class NotasCreditoParcialVisao extends javax.swing.JFrame implements Runn
     // Aqui, não crie um novo painel nem adicione outro botão 'rbSelecionarTodas'
 
     // Continuação da sua inicialização normal
-    aplicarFiltroMaisculo(txtRefDoc);
+        // nº do documento como na Nota de Crédito do hotel: escreve-se a sigla e a série
+        // aparece sozinha; com o número completo a factura é procurada sem Enter
+        util.ui.NumeroDocumentoAutomatico.instalar( txtRefDoc, txtRefDoc::postActionEvent, "FR", "FT" );
     setLocationRelativeTo(null);
     setResizable(false);
 
@@ -2728,6 +2730,9 @@ if (c instanceof JComponent) {
 //    }
     private void procedimento_busca()
     {
+        // o nº como está gravado (sem a sigla repetida, minúsculas ou espaços também serve):
+        // o resto do ecrã volta a ler o campo ao gravar a nota
+        txtRefDoc.setText( util.ui.NumeroDocumentoAutomatico.codFactGravado( txtRefDoc.getText() ) );
         String ref_doc = txtRefDoc.getText();
 
         if ( ref_doc.isEmpty() )

@@ -299,7 +299,15 @@ public class VendaUsuarioVisao extends javax.swing.JFrame
         MetodosUtil.setArmazemByCampoConfigArmazem( cmbArmazem, conexao, cod_usuario );
 
         setWindowsListener();
-        btnSemFormaPagamento.setVisible( false );
+        // abertura / fecho de caixa no topo do ecrã; sem caixa aberto não se cobra
+        barraCaixa = comercial.caixa.BarraCaixa.anexarNoTopo( this, cod_usuario, "Vendas", false, btnFormaPagamento, btnSemFormaPagamento );
+        btnSemFormaPagamento.setVisible(false);
+
+//        DefaultTableModel modelo = (DefaultTableModel) table.getModel();
+//        TelaCliente telaCliente = new TelaCliente(modelo);
+//
+//        //Abre no segundo monitor, se existir
+//        MetodosUtil.abrirNoSegundoMonitor(telaCliente);
     }
 
     public VendaUsuarioVisao( int cod_usuario, BDConexao conexao, String docPadraoPersonalizado ) throws SQLException
@@ -5903,8 +5911,9 @@ public class VendaUsuarioVisao extends javax.swing.JFrame
 
     }
 
-    private void setWindowsListener()
-    {
+    private comercial.caixa.BarraCaixa barraCaixa;
+
+    private void setWindowsListener() {
 
         this.addWindowListener( new WindowAdapter()
         {
@@ -5913,13 +5922,8 @@ public class VendaUsuarioVisao extends javax.swing.JFrame
             {
                 mostrar_proximo_codigo_documento();
 
-                try
-                {
-                    MetodosUtil.verificarCaixa( caixasController,
-                            cod_usuario,
-                            RootVisao.btn_abertura_dia_root,
-                            RootVisao.btn_abertura_dia_root,
-                            btnFormaPagamento, btnSemFormaPagamento );
+                try {
+                    if ( barraCaixa != null ) { barraCaixa.verificar(); } // caixa no próprio ecrã (antes: botões do RootVisao, que podia não existir)
 
                 }
                 catch ( Exception ex )

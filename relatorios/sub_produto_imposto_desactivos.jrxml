@@ -36,7 +36,7 @@ FROM
      `tb_produto` tb_produto INNER JOIN `produto_imposto` produto_imposto ON tb_produto.`codigo` = produto_imposto.`fk_produto`
      INNER JOIN `tb_tipo_produto` tb_tipo_produto ON tb_produto.`cod_Tipo_Produto` = tb_tipo_produto.`codigo`
      INNER JOIN `imposto` imposto ON produto_imposto.`fk_imposto` = imposto.`pk_imposto`
-WHERE
+WHERE tb_produto.`status` = 'Desactivo' AND
      tb_tipo_produto.`codigo` = $P{ID_TIPO_PRODUTO}
 AND tb_produto.`fk_grupo` <> 1]]>
 	</queryString>

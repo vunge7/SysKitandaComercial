@@ -114,6 +114,9 @@ public class NotasCreditoRetificacaoVisao extends javax.swing.JFrame implements 
     {
 
         initComponents();
+        // nº do documento como na Nota de Crédito do hotel: escreve-se a sigla e a série
+        // aparece sozinha; com o número completo a factura é procurada sem Enter
+        util.ui.NumeroDocumentoAutomatico.instalar( txtRefDoc, txtRefDoc::postActionEvent, "FR", "FT" );
 
         setLocationRelativeTo( null );
         setResizable( false );
@@ -1526,6 +1529,9 @@ public class NotasCreditoRetificacaoVisao extends javax.swing.JFrame implements 
 
     private void procedimento_busca()
     {
+        // o nº como está gravado (sem a sigla repetida, minúsculas ou espaços também serve):
+        // o resto do ecrã volta a ler o campo ao gravar a nota
+        txtRefDoc.setText( util.ui.NumeroDocumentoAutomatico.codFactGravado( txtRefDoc.getText() ) );
 
         //@1. Inserir a referência
         String ref_doc = txtRefDoc.getText();

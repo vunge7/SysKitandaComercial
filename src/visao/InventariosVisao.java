@@ -515,8 +515,34 @@ public class InventariosVisao extends JFrame {
         parametros.put("SITUACAO_NOME", situacao.nome);
         parametros.put("DIAS_ALERTA", ((Number) spDias.getValue()).intValue());
         parametros.put("INCLUIR_ZERO", chkIncluirZero.isSelected() ? 1 : 0);
+        // os desactivados ficam fora da listagem; se ainda tiverem stock, aviso no fim
+        parametros.put("DESACTIVADOS", produto.id == 0 ? desactivadosComStock(armazem.id) : "");
 
         new AnyReport(parametros, chkValores.isSelected() ? REPORT_VALORES : REPORT);
+    }
+
+    /** "Nome (qtd), ..." dos produtos desactivados com stock no armazém (0 = todos). */
+    private String desactivadosComStock(int armazemId) {
+        StringBuilder b = new StringBuilder();
+        String sql = "SELECT p.designacao, SUM(s.quantidade_existente) FROM tb_stock s"
+                + " INNER JOIN tb_produto p ON p.codigo = s.cod_produto_codigo"
+                + " WHERE p.status = 'Desactivo' AND (? = 0 OR s.cod_armazem = ?)"
+                + " GROUP BY p.codigo, p.designacao HAVING ABS(SUM(s.quantidade_existente)) > 0.0001"
+                + " ORDER BY p.designacao";
+        try (Connection cn = BDConexao.getConnection();
+                PreparedStatement ps = cn.prepareStatement(sql)) {
+            ps.setInt(1, armazemId);
+            ps.setInt(2, armazemId);
+            try (ResultSet rs = ps.executeQuery()) {
+                java.text.DecimalFormat f = new java.text.DecimalFormat("#,##0.###");
+                while (rs.next()) {
+                    b.append(b.length() == 0 ? "" : ";  ").append(rs.getString(1)).append(" (").append(f.format(rs.getDouble(2))).append(")");
+                }
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+        return b.toString();
     }
 
     private void erro(String msg, Exception ex) {
