@@ -366,13 +366,13 @@ public class RegimeTurnoVisao extends javax.swing.JFrame {
                                     modalidadeDao.create(modalidade);
                                     actualizar();
                                     limpar();
-                                    JOptionPane.showMessageDialog(null, "Dados salvo com sucesso!...");   
+                                    util.ui.Mensagem.showMessageDialog(null, "Dados salvo com sucesso!...");   
                         } catch (Exception e) {
-                            JOptionPane.showMessageDialog(null, "Erro ao cadastrar a modalidade ", "ERRO", JOptionPane.ERROR_MESSAGE);
+                            util.ui.Mensagem.showMessageDialog(null, "Erro ao cadastrar a modalidade ", "ERRO", JOptionPane.ERROR_MESSAGE);
                         }
 
-                }else  JOptionPane.showMessageDialog(null, "Esta modalidade ja existe", "AVISO", JOptionPane.WARNING_MESSAGE);
-        }else JOptionPane.showMessageDialog(null, "Pf digita a modalidade ", "AVISO", JOptionPane.WARNING_MESSAGE);
+                }else  util.ui.Mensagem.showMessageDialog(null, "Esta modalidade ja existe", "AVISO", JOptionPane.WARNING_MESSAGE);
+        }else util.ui.Mensagem.showMessageDialog(null, "Pf digita a modalidade ", "AVISO", JOptionPane.WARNING_MESSAGE);
     }
     
     private boolean vazios_campos(){
@@ -394,12 +394,12 @@ public class RegimeTurnoVisao extends javax.swing.JFrame {
                             modalidadeDao.edit(modalidade);
                             actualizar();
                             limpar();
-                            JOptionPane.showMessageDialog(null, "Dados alterados com sucesso!...");  
+                            util.ui.Mensagem.showMessageDialog(null, "Dados alterados com sucesso!...");  
                             
                 } catch (Exception e) {
-                    JOptionPane.showMessageDialog(null, "Erro ao alterar a modalidade ", "ERRO", JOptionPane.ERROR_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Erro ao alterar a modalidade ", "ERRO", JOptionPane.ERROR_MESSAGE);
                 }
-       }else JOptionPane.showMessageDialog(null, "Pf. seleccione a modalidade para alterar");
+       }else util.ui.Mensagem.showMessageDialog(null, "Pf. seleccione a modalidade para alterar");
     
     }
     

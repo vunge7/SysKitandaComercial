@@ -235,7 +235,7 @@ public class DataAberturaPeriodoVisao extends javax.swing.JDialog
 
     private void confirmarData()
     {
-        int opcao = JOptionPane.showConfirmDialog(null ,"Caro usuário pretendes abrir mesmo este período?");
+        int opcao = util.ui.Mensagem.showConfirmDialog(null ,"Caro usuário pretendes abrir mesmo este período?");
 
         if ( opcao == JOptionPane.YES_OPTION )
         {

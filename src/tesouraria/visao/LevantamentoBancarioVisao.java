@@ -84,7 +84,7 @@ public class LevantamentoBancarioVisao extends javax.swing.JFrame
 
         if ( cmbBanco.getSelectedItem().equals( "--Seleccione--" ) )
         {
-            JOptionPane.showMessageDialog( null, "Atenção\nSeleccione o Banco!" );
+            util.ui.Mensagem.showMessageDialog( null, "Atenção\nSeleccione o Banco!" );
             return false;
         }
         return true;
@@ -126,14 +126,14 @@ public class LevantamentoBancarioVisao extends javax.swing.JFrame
 //                                MetodosUtil.subtrair_saldo_banco( levantamentoBancario.getValor(), levantamentoBancario.getFkBanco().getIdBanco(), conexao );
                                 //new MetodosUtil().adicionar_bancos(depositoBancario.getValor(), depositoBancario.getFkBanco().getIdBanco()  );
                                 // limpar();
-                                JOptionPane.showMessageDialog( null, "Valor levantado com sucesso!..." );
+                                util.ui.Mensagem.showMessageDialog( null, "Valor levantado com sucesso!..." );
                                 setDados();
                                 actualizar();
                                 limpar();
                             }
                             catch ( Exception e )
                             {
-                                JOptionPane.showMessageDialog( null, "Erro ao levantar valores ", "ERRO", JOptionPane.ERROR_MESSAGE );
+                                util.ui.Mensagem.showMessageDialog( null, "Erro ao levantar valores ", "ERRO", JOptionPane.ERROR_MESSAGE );
                             }
 
                         }
@@ -183,13 +183,13 @@ public class LevantamentoBancarioVisao extends javax.swing.JFrame
 //                            bancoDao.edit(banco);
 //                            actualizar();
 //                            limpar();
-//                            JOptionPane.showMessageDialog(null, "Dados alterados com sucesso!...");  
+//                            util.ui.Mensagem.showMessageDialog(null, "Dados alterados com sucesso!...");  
 //                            
 //                } catch (Exception e) {
-//                    JOptionPane.showMessageDialog(null, "Erro ao alterar o tipo de pagamento ", "ERRO", JOptionPane.ERROR_MESSAGE);
+//                    util.ui.Mensagem.showMessageDialog(null, "Erro ao alterar o tipo de pagamento ", "ERRO", JOptionPane.ERROR_MESSAGE);
 //                }
 //        
-//        }else  JOptionPane.showMessageDialog(null, "Este tipo de pagamento não ja existe ", "AVISO", JOptionPane.WARNING_MESSAGE);
+//        }else  util.ui.Mensagem.showMessageDialog(null, "Este tipo de pagamento não ja existe ", "AVISO", JOptionPane.WARNING_MESSAGE);
 //    
 //    }
 //     public void limpar() {
@@ -463,7 +463,7 @@ public class LevantamentoBancarioVisao extends javax.swing.JFrame
         //        if(txtValorTranferencia.getText() != null){
         if ( Double.parseDouble( txtValorLevantamento.getText().trim() ) == 0 )
         {
-            JOptionPane.showMessageDialog( null, "Atenção\nInsira o valor a levantar na Conta!" );
+            util.ui.Mensagem.showMessageDialog( null, "Atenção\nInsira o valor a levantar na Conta!" );
             txtValorLevantamento.requestFocus();
             return false;
         }
@@ -476,7 +476,7 @@ public class LevantamentoBancarioVisao extends javax.swing.JFrame
         //        if(txtValorTranferencia.getText() != null){
         if ( txtareaOBS.getText().equals( "" ) )
         {
-            JOptionPane.showMessageDialog( null, "Atenção\nDigite a descrição do levantamento do Valor!" );
+            util.ui.Mensagem.showMessageDialog( null, "Atenção\nDigite a descrição do levantamento do Valor!" );
             txtareaOBS.requestFocus();
             return false;
         }
@@ -489,7 +489,7 @@ public class LevantamentoBancarioVisao extends javax.swing.JFrame
         //        if(txtValorTranferencia.getText() != null){
         if ( txtNumeroBorderaux.getText().equals( "" ) )
         {
-            JOptionPane.showMessageDialog( null, "Atenção\nDigite o número do borderaux!" );
+            util.ui.Mensagem.showMessageDialog( null, "Atenção\nDigite o número do borderaux!" );
             txtNumeroBorderaux.requestFocus();
             return false;
         }
@@ -505,7 +505,7 @@ public class LevantamentoBancarioVisao extends javax.swing.JFrame
 //           valor = banco.getSaldoBanco() - valor;
 //        if ( ( Double.parseDouble( txtValorLevantamento.getText() ) ) > banco.getSaldoBanco() )
 //        {
-//            JOptionPane.showMessageDialog( null, "Atenção\nO valor a levantar não pode ser superior ao saldo do Banco!" );
+//            util.ui.Mensagem.showMessageDialog( null, "Atenção\nO valor a levantar não pode ser superior ao saldo do Banco!" );
 //            txtValorLevantamento.requestFocus();
 //            return false;
 //        }

@@ -56,15 +56,15 @@ public class ListaClientes {
 
                 jasperViewer.setVisible(true);
             } else {
-                JOptionPane.showMessageDialog(null, "Nao Existem clientes cadastrados!...");
+                util.ui.Mensagem.showMessageDialog(null, "Nao Existem clientes cadastrados!...");
             }
         } catch (JRException jex) {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR OS CLIENTES!...");
+            util.ui.Mensagem.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR OS CLIENTES!...");
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "ERRO AO TENTAR MOSTRAR OS CLIENTES!...");
+            util.ui.Mensagem.showMessageDialog(null, "ERRO AO TENTAR MOSTRAR OS CLIENTES!...");
         }
     }
  

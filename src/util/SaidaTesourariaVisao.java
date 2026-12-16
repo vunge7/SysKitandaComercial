@@ -241,7 +241,7 @@ public class SaidaTesourariaVisao extends javax.swing.JFrame {
         public boolean validar_numero_menor(){
     //        if(txtValorTranferencia.getText() != null){
             if(Double.parseDouble(txtValorSair.getText().trim() ) == 0){
-                JOptionPane.showMessageDialog(null, "Atenção\nInsira o valor a Saír do Caixa!");
+                util.ui.Mensagem.showMessageDialog(null, "Atenção\nInsira o valor a Saír do Caixa!");
                 txtValorSair.requestFocus();
                 return false;
             }return true;
@@ -251,7 +251,7 @@ public class SaidaTesourariaVisao extends javax.swing.JFrame {
         public boolean validar_descricao(){
     //        if(txtValorTranferencia.getText() != null){
             if(taDescricao.getText().equals("") ){
-                JOptionPane.showMessageDialog(null, "Atenção\nDigite a descrição da Saída do Valor!");
+                util.ui.Mensagem.showMessageDialog(null, "Atenção\nDigite a descrição da Saída do Valor!");
                 taDescricao.requestFocus();
                 return false;
             }return true;
@@ -265,7 +265,7 @@ public class SaidaTesourariaVisao extends javax.swing.JFrame {
 //           valor = banco.getSaldoBanco() - valor;
             
             if((Double.parseDouble(txtValorSair.getText())) > banco.getSaldoBanco()){
-                JOptionPane.showMessageDialog(null, "Atenção\nO valor a Sair não pode ser superior ao saldo do Caixa!");
+                util.ui.Mensagem.showMessageDialog(null, "Atenção\nO valor a Sair não pode ser superior ao saldo do Caixa!");
                 return false;
             }return true;
         }
@@ -283,10 +283,10 @@ public class SaidaTesourariaVisao extends javax.swing.JFrame {
                             setDadosSaidas();
                             saidaDao.create(saidasTesouraria);
                             MetodosUtil.subtrair_saldo_banco(saidasTesouraria.getValor(), DVML.COD_BANCO_CAIXA, conexao  );
-                            JOptionPane.showMessageDialog(null, "Saída efectuada com sucesso!...");
+                            util.ui.Mensagem.showMessageDialog(null, "Saída efectuada com sucesso!...");
                             limparDados();
                         } catch (Exception e) {
-                            JOptionPane.showMessageDialog(null, "Erro ao dar saída ", "ERRO", JOptionPane.ERROR_MESSAGE);
+                            util.ui.Mensagem.showMessageDialog(null, "Erro ao dar saída ", "ERRO", JOptionPane.ERROR_MESSAGE);
                         }
 
                     }

@@ -136,7 +136,7 @@ public class BDBackupJFrame extends javax.swing.JFrame
     private void bdBackupJButtonActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_bdBackupJButtonActionPerformed
     {//GEN-HEADEREND:event_bdBackupJButtonActionPerformed
         fazerBackupAgora ();
-        JOptionPane.showMessageDialog ( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
+        util.ui.Mensagem.showMessageDialog( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
     }//GEN-LAST:event_bdBackupJButtonActionPerformed
 
     /**

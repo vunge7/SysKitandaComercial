@@ -67,6 +67,8 @@ public class FornecedorRelatorioDiario extends javax.swing.JFrame {
         
       
        
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Relatório por Fornecedor", "Ver o que foi comprado a cada fornecedor" );
     }
 
     //SELECT distinct  SUM(total_venda) as soma FROM tb_venda WHERE codigo_usuario = 4;
@@ -128,7 +130,7 @@ public class FornecedorRelatorioDiario extends javax.swing.JFrame {
             if (jasperPrint.getPages().size() >= 1) 
             {
                 
-                 //int opcao = JOptionPane.showConfirmDialog(null, "Pretende Ver Os Dados Em Excel?");
+                 //int opcao = util.ui.Mensagem.showConfirmDialog(null, "Pretende Ver Os Dados Em Excel?");
                 
 //                if (opcao == JOptionPane.YES_OPTION)
 //                    XLSX(obterCaminho, hashMap, connection);
@@ -139,15 +141,15 @@ public class FornecedorRelatorioDiario extends javax.swing.JFrame {
                     
                 //}
             } else {
-                JOptionPane.showMessageDialog(null, "Nao existe registro para o intervalo de data!...");
+                util.ui.Mensagem.showMessageDialog(null, "Nao existe registro para o intervalo de data!...");
             }
         } catch (JRException jex) {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog(null, "O Produto pode nao estar no stock \n Pf Verifique!...");
+            util.ui.Mensagem.showMessageDialog(null, "O Produto pode nao estar no stock \n Pf Verifique!...");
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "O Produto pode nao estar no stock \n Pf Verifique!...");
+            util.ui.Mensagem.showMessageDialog(null, "O Produto pode nao estar no stock \n Pf Verifique!...");
         }
         
     }
@@ -183,15 +185,15 @@ public class FornecedorRelatorioDiario extends javax.swing.JFrame {
 
                 jasperViewer.setVisible(true);
             } else {
-                JOptionPane.showMessageDialog(null, "Nao Existem Usuarios Para essa Listagen!...");
+                util.ui.Mensagem.showMessageDialog(null, "Nao Existem Usuarios Para essa Listagen!...");
             }
         } catch (JRException jex) {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR OS USUARIOS!...");
+            util.ui.Mensagem.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR OS USUARIOS!...");
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "ERRO AO TENTAR OS USUARIOS!...");
+            util.ui.Mensagem.showMessageDialog(null, "ERRO AO TENTAR OS USUARIOS!...");
         }
     }
  

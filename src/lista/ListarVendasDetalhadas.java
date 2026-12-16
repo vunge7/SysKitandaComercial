@@ -49,6 +49,8 @@ public class ListarVendasDetalhadas extends javax.swing.JFrame
         
         
         cmbUsuario.setModel( new DefaultComboBoxModel( conexao.getElementos( "tb_usuario", "nome", false ) ) );
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Vendas Detalhadas por Utilizador", "Ver as vendas de cada utilizador, artigo a artigo" );
     }
 
     //SELECT distinct  SUM(total_venda) as soma FROM tb_venda WHERE codigo_usuario = 4;
@@ -186,18 +188,18 @@ public class ListarVendasDetalhadas extends javax.swing.JFrame
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Atenção: Não existem vendas deste usuário(a) para esta data!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Atenção: Não existem vendas deste usuário(a) para esta data!..." );
             }
         }
         catch ( JRException jex )
         {
             jex.printStackTrace();
-            JOptionPane.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR OS USUARIOS!..." );
+            util.ui.Mensagem.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR OS USUARIOS!..." );
         }
         catch ( Exception ex )
         {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog( null, "ERRO AO TENTAR OS USUARIOS!..." );
+            util.ui.Mensagem.showMessageDialog( null, "ERRO AO TENTAR OS USUARIOS!..." );
         }
     }
 

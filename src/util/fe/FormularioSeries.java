@@ -174,7 +174,7 @@ public class FormularioSeries extends JFrame {
         series.setFkAnoEconomico(7);
         series.setFkDocumento(getIdDocumento());
         if (seriesController.salvar(series)) {
-            JOptionPane.showMessageDialog(null, "Série adicionada com sucesso!..");
+            util.ui.Mensagem.showMessageDialog(null, "Série adicionada com sucesso!..");
 
             preencherSeriesTabela();
 
@@ -237,7 +237,8 @@ public class FormularioSeries extends JFrame {
         Map<String, Object> jsonPayload = PayloadFactory.criarPayloadCriarSerie(
                 taxRegistrationNumber, 
                 establishmentNumber, 
-                seriesYear, documentType);
+                seriesYear, 
+                documentType);
         String payLoad = JsonUtil.toJson(jsonPayload);
         System.out.println(payLoad);
         String basicAuth = BasicAuthUtil.gerarAuthorizationHeader(FEConfig.getUsername(), FEConfig.getPassword());
@@ -277,7 +278,7 @@ public class FormularioSeries extends JFrame {
 //        catch ( Exception e )
 //        {
 //            e.printStackTrace();
-//            JOptionPane.showMessageDialog( null, "Os dados constantes na assinatura da chamada do serviço “jwsSignature” "
+//            util.ui.Mensagem.showMessageDialog( null, "Os dados constantes na assinatura da chamada do serviço “jwsSignature” "
 //                    + " não estão de acordo com a informação constante na chamada do serviço." );
 //            return null;
 //        }
@@ -309,7 +310,7 @@ public class FormularioSeries extends JFrame {
                     }
 
                     if (erros.length() > 0) {
-                        JOptionPane.showMessageDialog(null, erros.toString());
+                        util.ui.Mensagem.showMessageDialog(null, erros.toString());
                         return null;
                     }
                 }
@@ -330,7 +331,7 @@ public class FormularioSeries extends JFrame {
         } catch (Exception e) {
             e.printStackTrace();
 
-            JOptionPane.showMessageDialog(null,
+            util.ui.Mensagem.showMessageDialog(null,
                     "Erro ao processar resposta do serviço (AGT).");
 
             return null;

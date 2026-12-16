@@ -52,6 +52,8 @@ public class ListarRelatorioEntradaByIntervalo extends javax.swing.JFrame
         dcDataFim.setDate( new Date() );
 //        cmbArmazem.setModel(new DefaultComboBoxModel(armazemDao.buscaTodos()));
 
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Relatório de Entradas", "Listar as entradas de produtos num período" );
     }
 
     @SuppressWarnings( "unchecked" )
@@ -319,7 +321,7 @@ public class ListarRelatorioEntradaByIntervalo extends javax.swing.JFrame
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Atenção\nO Documento não existe na base de dados. \nObs: Verifique a referência. " );
+            util.ui.Mensagem.showMessageDialog( null, "Atenção\nO Documento não existe na base de dados. \nObs: Verifique a referência. " );
         }
 
     }
@@ -432,7 +434,7 @@ public class ListarRelatorioEntradaByIntervalo extends javax.swing.JFrame
         }
         catch ( Exception e )
         {
-            JOptionPane.showMessageDialog( null, "Não há registro para este intervalo de datas", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Não há registro para este intervalo de datas", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
         }
 
     }

@@ -60,7 +60,7 @@ public class ProgressBar {
             //frame.setAlwaysOnTop(false);
             frame.dispose();
            
-            JOptionPane.showMessageDialog(null, "Done!...");
+            util.ui.Mensagem.showMessageDialog(null, "Done!...");
     }
     
     public static void main(String[] args) {

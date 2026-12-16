@@ -755,7 +755,7 @@ public class CardexVisao extends javax.swing.JFrame
         catch ( Exception e )
         {
             e.printStackTrace();
-            javax.swing.JOptionPane.showMessageDialog( null, "Erro ao carregar movimentações: " + e.getMessage() );
+            util.ui.Mensagem.showMessageDialog( null, "Erro ao carregar movimentações: " + e.getMessage() );
         }
     }
 
@@ -837,7 +837,7 @@ public class CardexVisao extends javax.swing.JFrame
 //        {
 //            ex.printStackTrace();
 //            Logger.getLogger( VendaUsuarioVisao.class.getName() ).log( Level.SEVERE, null, ex );
-//            JOptionPane.showMessageDialog( null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+//            util.ui.Mensagem.showMessageDialog( null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
 //        }
 //
 //    }

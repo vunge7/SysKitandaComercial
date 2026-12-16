@@ -1014,7 +1014,7 @@ public class ProdutoVisao1 extends javax.swing.JFrame
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Pf. Digite a designação do serviço", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. Digite a designação do serviço", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
         }
 
 
@@ -1464,7 +1464,7 @@ public class ProdutoVisao1 extends javax.swing.JFrame
             txtDesignacao.setBackground( backGround );
             txtDesignacao.setForeground( foreGround );
             txtDesignacao.setCaretColor( caretColor );
-            JOptionPane.showMessageDialog( null, "Pf. Preêncha o campo Produto: " );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. Preêncha o campo Produto: " );
             return true;
         }
 
@@ -1519,17 +1519,17 @@ public class ProdutoVisao1 extends javax.swing.JFrame
                     {
                         salvarProdutoSemStock();
                         limpar_and_reset();
-                        JOptionPane.showMessageDialog( null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!..." );
+                        util.ui.Mensagem.showMessageDialog( null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!..." );
                     }
                     else
                     {
-                        JOptionPane.showMessageDialog( null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE );
+                        util.ui.Mensagem.showMessageDialog( null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE );
                     }
 
                 }
                 else
                 {
-                    JOptionPane.showMessageDialog( null, "ERRO JA EXISTE ESTE PRODUTO", "ERRO", JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "ERRO JA EXISTE ESTE PRODUTO", "ERRO", JOptionPane.ERROR_MESSAGE );
                 }
 
             }
@@ -1537,12 +1537,12 @@ public class ProdutoVisao1 extends javax.swing.JFrame
             {
                 if ( produtoController.operacao( operacao, produtoModelo, this.stocavel ) )
                 {
-                    JOptionPane.showMessageDialog( null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!..." );
+                    util.ui.Mensagem.showMessageDialog( null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!..." );
                     //limpar();
                 }
                 else
                 {
-                    JOptionPane.showMessageDialog( null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE );
                 }
             }
 
@@ -1581,7 +1581,7 @@ public class ProdutoVisao1 extends javax.swing.JFrame
         {
             e.printStackTrace();
             procedimento_limpar();
-            JOptionPane.showMessageDialog( null, "Não existe produto com este código", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Não existe produto com este código", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -1808,7 +1808,7 @@ public class ProdutoVisao1 extends javax.swing.JFrame
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Este codigo de barra já existe!" );
+            util.ui.Mensagem.showMessageDialog( null, "Este codigo de barra já existe!" );
         }
     }
 
@@ -2014,7 +2014,7 @@ public class ProdutoVisao1 extends javax.swing.JFrame
                     preco.setPrecoVenda( new BigDecimal( MetodosUtil.convertToDouble( txtPrecoVenda.getText() ) ) );
                     precoDao.create( preco );
 
-                    JOptionPane.showMessageDialog( null, "Dados salvos com sucesso!", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Dados salvos com sucesso!", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
                     txtDesignacao.requestFocus();
                     detalhe_produto();
                     proximo_codigo();
@@ -2024,20 +2024,20 @@ public class ProdutoVisao1 extends javax.swing.JFrame
                 catch ( Exception e )
                 {
                     e.printStackTrace();
-                    JOptionPane.showMessageDialog( null, "Dados salvos com sucesso!", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
-//                    JOptionPane.showMessageDialog ( null, "Falha ao salvar os dados", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Dados salvos com sucesso!", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+//                    util.ui.Mensagem.showMessageDialog( null, "Falha ao salvar os dados", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
                 }
 
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "O " + designacao_produto + "  já se encontra no armazén " + cmbArmazem.getSelectedItem().toString(), DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "O " + designacao_produto + "  já se encontra no armazén " + cmbArmazem.getSelectedItem().toString(), DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
             }
 
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Atenção\nEste código de barra já consta na base de dados! ", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Atenção\nEste código de barra já consta na base de dados! ", "AVISO", JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -2096,13 +2096,13 @@ public class ProdutoVisao1 extends javax.swing.JFrame
                 preco.setPrecoVenda( new BigDecimal( MetodosUtil.convertToDouble( txtPrecoVenda.getText() ) ) );
                 precoDao.create( preco );
 
-                JOptionPane.showMessageDialog( null, "Dados alterados com sucesso!", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Dados alterados com sucesso!", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
 
             }
             catch ( Exception e )
             {
                 e.printStackTrace();
-                JOptionPane.showMessageDialog( null, "Falha ao alterar os dados", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao alterar os dados", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
             }
         }
 
@@ -2353,7 +2353,7 @@ public class ProdutoVisao1 extends javax.swing.JFrame
         else
         {
             limpar_direito();
-            JOptionPane.showMessageDialog( null, "O Produto ainda não se encontra no armazém " + cmbArmazem.getSelectedItem().toString(), DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "O Produto ainda não se encontra no armazém " + cmbArmazem.getSelectedItem().toString(), DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
 
         }
 
@@ -2396,19 +2396,19 @@ public class ProdutoVisao1 extends javax.swing.JFrame
         if ( txtDesignacao.getText().equals( "" ) )
         {
             txtDesignacao.requestFocus();
-            JOptionPane.showMessageDialog( null, "Pf Digite a designação do produto", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Pf Digite a designação do produto", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
             return false;
         }
         else if ( txtPrecoCompra.getText().equals( "" ) )
         {
             txtPrecoCompra.requestFocus();
-            JOptionPane.showMessageDialog( null, "Pf Digite o preço do produto", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Pf Digite o preço do produto", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
             return false;
         }
         else if ( txtPrecoVenda.getText().equals( "" ) )
         {
             txtPrecoVenda.requestFocus();
-            JOptionPane.showMessageDialog( null, "Pf Insira o preço unitário do produto", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Pf Insira o preço unitário do produto", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
             return false;
         }
         return true;
@@ -2465,7 +2465,7 @@ public class ProdutoVisao1 extends javax.swing.JFrame
         output += "Percentagem Ganho    : " + preco.getPercentagemGanho() + "  % \n";
         output += "Preço de Venda       : " + preco.getPrecoVenda() + "\n";
 
-        JOptionPane.showMessageDialog( null, output );
+        util.ui.Mensagem.showMessageDialog( null, output );
 
     }
 
@@ -2503,7 +2503,7 @@ public class ProdutoVisao1 extends javax.swing.JFrame
         if ( designacao_produto.equals( "" ) )
         {
 
-            JOptionPane.showMessageDialog( null, "Caro usuário " + usuarioDao.findTbUsuario( this.idUser ).getNome() + " " + usuarioDao.findTbUsuario( this.idUser ).getSobreNome() + " por favor digite a designação do produto" );
+            util.ui.Mensagem.showMessageDialog( null, "Caro usuário " + usuarioDao.findTbUsuario( this.idUser ).getNome() + " " + usuarioDao.findTbUsuario( this.idUser ).getSobreNome() + " por favor digite a designação do produto" );
             txtPrecoCompra.requestFocus();
             return false;
 
@@ -2511,45 +2511,45 @@ public class ProdutoVisao1 extends javax.swing.JFrame
         else if ( txtPrecoCompra.getText().equals( "" ) )
         {
 
-            JOptionPane.showMessageDialog( null, "Caro usuário " + usuarioDao.findTbUsuario( this.idUser ).getNome() + " " + usuarioDao.findTbUsuario( this.idUser ).getSobreNome() + " , insira o preço da compra do produto" );
+            util.ui.Mensagem.showMessageDialog( null, "Caro usuário " + usuarioDao.findTbUsuario( this.idUser ).getNome() + " " + usuarioDao.findTbUsuario( this.idUser ).getSobreNome() + " , insira o preço da compra do produto" );
             txtPrecoCompra.requestFocus();
             return false;
 
         }
         else if ( txtPrecoCompra.getText().equals( "0" ) )
         {
-            JOptionPane.showMessageDialog( null, "Caro usuário " + usuarioDao.findTbUsuario( this.idUser ).getNome() + " " + usuarioDao.findTbUsuario( this.idUser ).getSobreNome() + ", o preço da compra não pode ser igual a zero(0)." );
+            util.ui.Mensagem.showMessageDialog( null, "Caro usuário " + usuarioDao.findTbUsuario( this.idUser ).getNome() + " " + usuarioDao.findTbUsuario( this.idUser ).getSobreNome() + ", o preço da compra não pode ser igual a zero(0)." );
             txtPrecoCompra.requestFocus();
             return false;
         }
         else if ( txtPrecoVenda.getText().equals( "" ) )
         {
 
-            JOptionPane.showMessageDialog( null, "Caro usuário " + usuarioDao.findTbUsuario( this.idUser ).getNome() + " " + usuarioDao.findTbUsuario( this.idUser ).getSobreNome() + " , insira o preço da venda do produto" );
+            util.ui.Mensagem.showMessageDialog( null, "Caro usuário " + usuarioDao.findTbUsuario( this.idUser ).getNome() + " " + usuarioDao.findTbUsuario( this.idUser ).getSobreNome() + " , insira o preço da venda do produto" );
             txtPrecoVenda.requestFocus();
             return false;
 
         }
         else if ( txtPrecoVenda.getText().equals( "0" ) )
         {
-            JOptionPane.showMessageDialog( null, "Caro usuário " + usuarioDao.findTbUsuario( this.idUser ).getNome() + " " + usuarioDao.findTbUsuario( this.idUser ).getSobreNome() + ",  o preço da venda não pode ser igual a zero(0)." );
+            util.ui.Mensagem.showMessageDialog( null, "Caro usuário " + usuarioDao.findTbUsuario( this.idUser ).getNome() + " " + usuarioDao.findTbUsuario( this.idUser ).getSobreNome() + ",  o preço da venda não pode ser igual a zero(0)." );
             txtPrecoVenda.requestFocus();
             return false;
         }
 //        else if ( MetodosUtil.convertToDouble( txtPrecoVenda.getText() ) <= MetodosUtil.convertToDouble( txtPrecoCompra.getText() ) )
 //        {
 //
-//            JOptionPane.showMessageDialog( null, "Caro usuário " + usuarioDao.findTbUsuario( this.idUser ).getNome() + " " + usuarioDao.findTbUsuario( this.idUser ).getSobreNome() + ", o preço da venda não pode ser menor ou igual ao preço da compra." );
+//            util.ui.Mensagem.showMessageDialog( null, "Caro usuário " + usuarioDao.findTbUsuario( this.idUser ).getNome() + " " + usuarioDao.findTbUsuario( this.idUser ).getSobreNome() + ", o preço da venda não pode ser menor ou igual ao preço da compra." );
 //            txtPrecoVenda.requestFocus();
 //            return false;
 //
 //        } //        else if (cmbLocal.getSelectedItem().equals("--SELECIONE--")) {
-        //                     JOptionPane.showMessageDialog(null, "Pf. Selecione o local de armazenamento", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+        //                     util.ui.Mensagem.showMessageDialog(null, "Pf. Selecione o local de armazenamento", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
         //                     return false;
         //        }
         else if ( cmbUnidade.getSelectedItem().equals( "--SELECIONE--" ) )
         {
-            JOptionPane.showMessageDialog( null, "Pf. Selecione a unidade de medida do produto", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. Selecione a unidade de medida do produto", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
             return false;
         }
 
@@ -2769,7 +2769,7 @@ public class ProdutoVisao1 extends javax.swing.JFrame
                     preco.setPrecoVenda( new BigDecimal( MetodosUtil.convertToDouble( txtPrecoCompra.getText() ) ) );
                     precoDao.create( preco );
 
-                    JOptionPane.showMessageDialog( null, "Dados salvos com sucesso!", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Dados salvos com sucesso!", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
                     txtDesignacao.requestFocus();
                     detalhe_produto();
                     proximo_codigo();
@@ -2779,19 +2779,19 @@ public class ProdutoVisao1 extends javax.swing.JFrame
                 catch ( Exception e )
                 {
                     e.printStackTrace();
-                    JOptionPane.showMessageDialog( null, "Falha ao salvar os dados", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Falha ao salvar os dados", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
                 }
 
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "O " + designcao_produto + "  já se encontra no armazén " + cmbArmazem.getSelectedItem().toString(), DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "O " + designcao_produto + "  já se encontra no armazén " + cmbArmazem.getSelectedItem().toString(), DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
             }
 
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Atenção\nEste código de barra já consta na base de dados! ", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Atenção\nEste código de barra já consta na base de dados! ", "AVISO", JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -2838,13 +2838,13 @@ public class ProdutoVisao1 extends javax.swing.JFrame
                 preco.setPrecoVenda( new BigDecimal( MetodosUtil.convertToDouble( txtPrecoCompra.getText() ) ) );
                 precoDao.create( preco );
 
-                JOptionPane.showMessageDialog( null, "Dados alterados com sucesso!", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Dados alterados com sucesso!", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
 
             }
             catch ( Exception e )
             {
                 e.printStackTrace();
-                JOptionPane.showMessageDialog( null, "Falha ao alterar os dados", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao alterar os dados", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
             }
         }
 

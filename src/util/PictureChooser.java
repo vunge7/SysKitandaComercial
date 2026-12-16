@@ -55,7 +55,7 @@ public class PictureChooser {
             return byteArray;
 
         } catch (IOException ex) {
-            JOptionPane.showMessageDialog(null, "Arquivo vazio");
+            util.ui.Mensagem.showMessageDialog(null, "Arquivo vazio");
         
             System.out.println("Retornando Null..............");
             return null;
@@ -94,13 +94,18 @@ public class PictureChooser {
     }
 
     public void chooseImg(JLabel lblImgMostrar) {
+        chooseImg(lblImgMostrar, null);
+    }
 
-        JFileChooser fileChooser = new JFileChooser();
+    /** Escolher a foto a partir de uma pasta (null = a pasta habitual do Windows). */
+    public void chooseImg(JLabel lblImgMostrar, File pastaInicial) {
+        JFileChooser fileChooser = (pastaInicial != null && pastaInicial.isDirectory())
+                ? new JFileChooser(pastaInicial) : new JFileChooser();
 
         
         if(  lblImgMostrar == null || lblImgMostrar.equals(""))
         {
-                JOptionPane.showMessageDialog(null, "Teste Label");
+                util.ui.Mensagem.showMessageDialog(null, "Teste Label");
         
         }
         
@@ -111,7 +116,7 @@ public class PictureChooser {
         if (res == JFileChooser.APPROVE_OPTION)
         {
             arquivo = fileChooser.getSelectedFile();
-            JOptionPane.showMessageDialog(null, "Voce escolheu o arquivo: " + arquivo.getAbsolutePath());
+            util.ui.Mensagem.showMessageDialog(null, "Voce escolheu o arquivo: " + arquivo.getAbsolutePath());
             txtImg.setText("" + fileChooser.getSelectedFile().getAbsolutePath());
 
             caminhoImagem = "" + fileChooser.getSelectedFile().getAbsolutePath();
@@ -124,10 +129,10 @@ public class PictureChooser {
 
             lblImgMostrar.setIcon(imageIcon);
 
-            //JOptionPane.showMessageDialog(null, "Voce escolheu o arquivo: " + fileChooser.getSelectedFile().getAbsolutePath() );
+            //util.ui.Mensagem.showMessageDialog(null, "Voce escolheu o arquivo: " + fileChooser.getSelectedFile().getAbsolutePath() );
         }
                 //else
-        //JOptionPane.showMessageDialog(null, "Voce nao selecionou nenhum arquivo."); 
+        //util.ui.Mensagem.showMessageDialog(null, "Voce nao selecionou nenhum arquivo."); 
     }
 
     public Image getImage() {

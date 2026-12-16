@@ -69,7 +69,7 @@ private JPanel painelRestore;
     addWindowListener(new java.awt.event.WindowAdapter() {
         @Override
         public void windowClosing(java.awt.event.WindowEvent e) {
-            JOptionPane.showMessageDialog(null, "Use o botão 'Sair' para fechar o formulário.");
+            util.ui.Mensagem.showMessageDialog(null, "Use o botão 'Sair' para fechar o formulário.");
         }
     });
         setLocationRelativeTo( null );
@@ -105,7 +105,7 @@ painelBackup.add(btnSairBackup);
 
             if ( caminhoArquivo.isEmpty() )
             {
-                JOptionPane.showMessageDialog( this, "Escolha o diretório para salvar o backup." );
+                util.ui.Mensagem.showMessageDialog( this, "Escolha o diretório para salvar o backup." );
                 return;
             }
 
@@ -293,12 +293,12 @@ painelRestore.add(btnSairRestore);
             // Atualiza variável do último backup
             ultimoBackup = caminhoArquivo;
 
-            JOptionPane.showMessageDialog( null, "✅ Backup concluído com sucesso!" );
+            util.ui.Mensagem.showMessageDialog( null, "✅ Backup concluído com sucesso!" );
         }
         catch ( Exception e )
         {
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, "❌ Erro no backup: " + e.getMessage() );
+            util.ui.Mensagem.showMessageDialog( null, "❌ Erro no backup: " + e.getMessage() );
         }
     }
 
@@ -317,7 +317,7 @@ painelRestore.add(btnSairRestore);
         File pastaBackup = new File( "C:\\Kitanda\\Backups" ); // altere para a sua pasta
         if ( !pastaBackup.exists() || !pastaBackup.isDirectory() )
         {
-            JOptionPane.showMessageDialog( this, "A pasta de backups não existe: " + pastaBackup.getAbsolutePath() );
+            util.ui.Mensagem.showMessageDialog( this, "A pasta de backups não existe: " + pastaBackup.getAbsolutePath() );
             return;
         }
 
@@ -325,7 +325,7 @@ painelRestore.add(btnSairRestore);
         File[] arquivos = pastaBackup.listFiles( ( dir, name ) -> name.toLowerCase().endsWith( ".sql" ) );
         if ( arquivos == null || arquivos.length == 0 )
         {
-            JOptionPane.showMessageDialog( this, "Ainda não existe backup para restaurar!" );
+            util.ui.Mensagem.showMessageDialog( this, "Ainda não existe backup para restaurar!" );
             return;
         }
 
@@ -393,13 +393,13 @@ painelRestore.add(btnSairRestore);
             // 🔹 Reativa as foreign keys
             st.execute( "SET FOREIGN_KEY_CHECKS=1" );
 
-            JOptionPane.showMessageDialog( this, "✅ Restore concluído! " + count + " registros restaurados." );
+            util.ui.Mensagem.showMessageDialog( this, "✅ Restore concluído! " + count + " registros restaurados." );
 
         }
         catch ( Exception ex )
         {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog( this, "❌ Erro no restore: " + ex.getMessage() );
+            util.ui.Mensagem.showMessageDialog( this, "❌ Erro no restore: " + ex.getMessage() );
         }
     }
 

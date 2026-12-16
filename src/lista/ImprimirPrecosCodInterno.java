@@ -63,15 +63,15 @@ public class ImprimirPrecosCodInterno {
                 jasperViewer.setVisible(false);
                 JasperPrintManager.printReport(jasperPrint, false);                                      
             } else {
-                JOptionPane.showMessageDialog(null, "Nao Existe produto com este codigo!...");
+                util.ui.Mensagem.showMessageDialog(null, "Nao Existe produto com este codigo!...");
             }
         } catch (JRException jex) {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR O PREÇO!...");
+            util.ui.Mensagem.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR O PREÇO!...");
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "ERRO AO TENTAR MOSTRAR OS PREÇOS!...");
+            util.ui.Mensagem.showMessageDialog(null, "ERRO AO TENTAR MOSTRAR OS PREÇOS!...");
         }
     }
     

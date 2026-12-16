@@ -258,7 +258,7 @@ public class SobreAutorVisao extends javax.swing.JDialog {
 //              
 //              txtConfirSenha.setBackground(Color.YELLOW);
 //              txtConfirSenha.setForeground(Color.BLACK);
-//              JOptionPane.showMessageDialog(null, "Erro vereifca se escreveu bem a senha!...", "ERRO", JOptionPane.ERROR_MESSAGE);
+//              util.ui.Mensagem.showMessageDialog(null, "Erro vereifca se escreveu bem a senha!...", "ERRO", JOptionPane.ERROR_MESSAGE);
 //              return false;
 //         }
 //         return true;

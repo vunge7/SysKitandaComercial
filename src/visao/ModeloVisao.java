@@ -80,22 +80,22 @@ public class ModeloVisao extends javax.swing.JFrame
                     actualizar();
                     setComponentes();
                     limpar();
-                    JOptionPane.showMessageDialog( null, "Dados salvo com sucesso!..." );
+                    util.ui.Mensagem.showMessageDialog( null, "Dados salvo com sucesso!..." );
                 }
                 catch ( Exception e )
                 {
-                    JOptionPane.showMessageDialog( null, "Erro ao cadastrar o modelo ", "ERRO", JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Erro ao cadastrar o modelo ", "ERRO", JOptionPane.ERROR_MESSAGE );
                 }
 
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Este modelo ja existe ", "AVISO", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Este modelo ja existe ", "AVISO", JOptionPane.WARNING_MESSAGE );
             }
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Pf digita o modelo ", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Pf digita o modelo ", "AVISO", JOptionPane.WARNING_MESSAGE );
         }
     }
 
@@ -137,17 +137,17 @@ public class ModeloVisao extends javax.swing.JFrame
                 actualizar();
                 setComponentes();
                 limpar();
-                JOptionPane.showMessageDialog( null, "Dados alterados com sucesso!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Dados alterados com sucesso!..." );
 
             }
             catch ( Exception e )
             {
-                JOptionPane.showMessageDialog( null, "Erro ao alterar o modelo ", "ERRO", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Erro ao alterar o modelo ", "ERRO", JOptionPane.ERROR_MESSAGE );
             }
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Pf. seleccione o modelo para alterar" );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. seleccione o modelo para alterar" );
         }
 
     }

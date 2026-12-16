@@ -57,6 +57,8 @@ public class MapaExistenciaVisao extends javax.swing.JFrame
         cmbArmazem.setModel( new DefaultComboBoxModel( accessoArmazemDao.getAllArmazemByIdUSuario( idUser ) ) );
 //        cmbArmazem.setModel( new DefaultComboBoxModel( armazemDao.buscaTodos() ) );
 
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Mapa de Existência", "Ver as existências (stock) por armazém" );
     }
 
     @SuppressWarnings( "unchecked" )

@@ -120,7 +120,7 @@ public class DibalSenderForm extends JFrame
                 out.flush();
             }
 
-            JOptionPane.showMessageDialog( this,
+            util.ui.Mensagem.showMessageDialog( this,
                     "Comando enviado:\n" + comando,
                     "SUCESSO",
                     JOptionPane.INFORMATION_MESSAGE );
@@ -129,7 +129,7 @@ public class DibalSenderForm extends JFrame
         catch ( Exception ex )
         {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog( this,
+            util.ui.Mensagem.showMessageDialog( this,
                     "Erro: " + ex.getMessage(),
                     "ERRO AO ENVIAR",
                     JOptionPane.ERROR_MESSAGE );

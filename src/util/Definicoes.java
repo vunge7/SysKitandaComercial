@@ -71,7 +71,7 @@ public class Definicoes
         catch ( SQLException ex )
         {
             ex.printStackTrace();
-            //JOptionPane.showMessageDialog(null, "Error!");
+            //util.ui.Mensagem.showMessageDialog(null, "Error!");
             ex.printStackTrace();
             return "localhost";
         }

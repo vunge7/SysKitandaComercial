@@ -298,7 +298,7 @@ public class DetalheFacturaReciclagem extends javax.swing.JDialog {
         {
             procedimento_reciclar();
             
-        }else JOptionPane.showMessageDialog(null, "Factura não restaurada", "AVISO", JOptionPane.WARNING_MESSAGE );
+        }else util.ui.Mensagem.showMessageDialog(null, "Factura não restaurada", "AVISO", JOptionPane.WARNING_MESSAGE );
 
         
         
@@ -435,7 +435,7 @@ public class DetalheFacturaReciclagem extends javax.swing.JDialog {
             
         } catch (Exception e) {
             limpar_dados();
-             //JOptionPane.showMessageDialog(null, "Possivelmente esta factura nao existe!... Ou ja foi elimnada \n Convém ir à reciclagem!...", "DVML-COMERCIAL, Lda", JOptionPane.WARNING_MESSAGE);            
+             //util.ui.Mensagem.showMessageDialog(null, "Possivelmente esta factura nao existe!... Ou ja foi elimnada \n Convém ir à reciclagem!...", "DVML-COMERCIAL, Lda", JOptionPane.WARNING_MESSAGE);            
         }
              
     
@@ -487,7 +487,7 @@ public class DetalheFacturaReciclagem extends javax.swing.JDialog {
 //                 } catch (Exception e) {
 //                     e.printStackTrace();
 //                     restaurado = false;
-//                     JOptionPane.showMessageDialog(null, "Falha ao restaurar a factura", "DVML-COMERCIAL,Lda", JOptionPane.ERROR_MESSAGE );                     
+//                     util.ui.Mensagem.showMessageDialog(null, "Falha ao restaurar a factura", "DVML-COMERCIAL,Lda", JOptionPane.ERROR_MESSAGE );                     
 //                 }
 //                 
 //             }
@@ -499,7 +499,7 @@ public class DetalheFacturaReciclagem extends javax.swing.JDialog {
 //                   limpar_dados();
 //                   actualizar_tabela_reciclagem();
 //                   
-//                   JOptionPane.showMessageDialog(null, "Factura restaurada com sucesso!", "DVML-COMERCIAL,Lda", JOptionPane.INFORMATION_MESSAGE );
+//                   util.ui.Mensagem.showMessageDialog(null, "Factura restaurada com sucesso!", "DVML-COMERCIAL,Lda", JOptionPane.INFORMATION_MESSAGE );
 //             }
 //             
 //    }
@@ -530,7 +530,7 @@ public class DetalheFacturaReciclagem extends javax.swing.JDialog {
                  } catch (Exception e) {
                      e.printStackTrace();
                      restaurado = false;
-                     JOptionPane.showMessageDialog(null, "Falha ao restaurar a factura", "DVML-COMERCIAL,Lda", JOptionPane.ERROR_MESSAGE );                     
+                     util.ui.Mensagem.showMessageDialog(null, "Falha ao restaurar a factura", "DVML-COMERCIAL,Lda", JOptionPane.ERROR_MESSAGE );                     
                  }
                  
              }
@@ -543,7 +543,7 @@ public class DetalheFacturaReciclagem extends javax.swing.JDialog {
                    limpar_dados();
                    actualizar_tabela_reciclagem();
                    
-                   JOptionPane.showMessageDialog(null, "Factura restaurada com sucesso!", "DVML-COMERCIAL,Lda", JOptionPane.INFORMATION_MESSAGE );
+                   util.ui.Mensagem.showMessageDialog(null, "Factura restaurada com sucesso!", "DVML-COMERCIAL,Lda", JOptionPane.INFORMATION_MESSAGE );
              }
              
     }

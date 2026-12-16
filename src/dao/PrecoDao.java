@@ -93,7 +93,7 @@ public class PrecoDao extends TbPrecoJpaController
         try
         {
             create( preco );
-            //    JOptionPane.showMessageDialog(null, "Da");
+            //    util.ui.Mensagem.showMessageDialog(null, "Da");
         }
         catch ( Exception e )
         {

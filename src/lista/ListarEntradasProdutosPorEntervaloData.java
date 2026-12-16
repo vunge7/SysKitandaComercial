@@ -139,7 +139,7 @@ public class ListarEntradasProdutosPorEntervaloData extends javax.swing.JFrame
             if ( jasperPrint.getPages().size() >= 1 )
             {
 
-                //int opcao = JOptionPane.showConfirmDialog(null, "Pretende Ver Os Dados Em Excel?");
+                //int opcao = util.ui.Mensagem.showConfirmDialog(null, "Pretende Ver Os Dados Em Excel?");
 //                if (opcao == JOptionPane.YES_OPTION)
 //                    XLSX(obterCaminho, hashMap, connection);
 //                else
@@ -151,19 +151,19 @@ public class ListarEntradasProdutosPorEntervaloData extends javax.swing.JFrame
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Nao existe registro para o intervalo de data!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Nao existe registro para o intervalo de data!..." );
             }
         }
         catch ( JRException jex )
         {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog( null, "O Produto pode nao estar no stock \n Pf Verifique!..." );
+            util.ui.Mensagem.showMessageDialog( null, "O Produto pode nao estar no stock \n Pf Verifique!..." );
         }
         catch ( Exception ex )
         {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog( null, "O Produto pode nao estar no stock \n Pf Verifique!..." );
+            util.ui.Mensagem.showMessageDialog( null, "O Produto pode nao estar no stock \n Pf Verifique!..." );
         }
     }
 
@@ -203,19 +203,19 @@ public class ListarEntradasProdutosPorEntervaloData extends javax.swing.JFrame
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Nao existe registro para o intervalo de data!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Nao existe registro para o intervalo de data!..." );
             }
         }
         catch ( JRException jex )
         {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog( null, "O Produto pode nao estar no stock \n Pf Verifique!..." );
+            util.ui.Mensagem.showMessageDialog( null, "O Produto pode nao estar no stock \n Pf Verifique!..." );
         }
         catch ( Exception ex )
         {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog( null, "O Produto pode nao estar no stock \n Pf Verifique!..." );
+            util.ui.Mensagem.showMessageDialog( null, "O Produto pode nao estar no stock \n Pf Verifique!..." );
         }
     }
 
@@ -499,7 +499,7 @@ public class ListarEntradasProdutosPorEntervaloData extends javax.swing.JFrame
 
 //        if ( cmbArmazem.getSelectedIndex() == 0 )
 //        {
-//            JOptionPane.showMessageDialog( null, "Por favor\nSeleccione um armazém válido!" );
+//            util.ui.Mensagem.showMessageDialog( null, "Por favor\nSeleccione um armazém válido!" );
 //        }
 //        else
 //        {
@@ -669,7 +669,7 @@ public class ListarEntradasProdutosPorEntervaloData extends javax.swing.JFrame
         }
         catch ( Exception e )
         {
-            JOptionPane.showMessageDialog( null, "Erro ao eliminar a entrada", "ERRO", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Erro ao eliminar a entrada", "ERRO", JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -682,7 +682,7 @@ public class ListarEntradasProdutosPorEntervaloData extends javax.swing.JFrame
 
             DefaultTableModel modelo = (DefaultTableModel) jTable1.getModel();
             int idEntrada = Integer.parseInt( String.valueOf( modelo.getValueAt( jTable1.getSelectedRow(), 0 ) ) );
-            int opcao = JOptionPane.showConfirmDialog( null, "Tens a certeza que pretendes eliminar esta entrada " + idEntrada + " ? " );
+            int opcao = util.ui.Mensagem.showConfirmDialog( null, "Tens a certeza que pretendes eliminar esta entrada " + idEntrada + " ? " );
 
             if ( opcao == JOptionPane.YES_OPTION )
             {
@@ -694,11 +694,11 @@ public class ListarEntradasProdutosPorEntervaloData extends javax.swing.JFrame
                 adicionar_tabela( entradaDao.getAllEntradasByIdArmazem( id_armzem, dcDataInicio.getDate(), dcDataFim.getDate() ) );
 
                 //Emite a mensagemna tela
-                JOptionPane.showMessageDialog( null, "Entrada eliminada com sucesso!" );
+                util.ui.Mensagem.showMessageDialog( null, "Entrada eliminada com sucesso!" );
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Entrada não eliminada ", "AVISO", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Entrada não eliminada ", "AVISO", JOptionPane.WARNING_MESSAGE );
             }
 
         }

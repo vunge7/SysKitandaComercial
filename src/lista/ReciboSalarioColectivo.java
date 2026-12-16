@@ -65,19 +65,19 @@ public class ReciboSalarioColectivo
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Atenção\nNão existe recibo relacionado com este numero!" );
+                util.ui.Mensagem.showMessageDialog( null, "Atenção\nNão existe recibo relacionado com este numero!" );
             }
 
         }
         catch ( JRException jex )
         {
             jex.printStackTrace();
-            JOptionPane.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR O RECIBO!" );
+            util.ui.Mensagem.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR O RECIBO!" );
         }
         catch ( Exception ex )
         {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog( null, "ERRO AO TENTAR MOSTRAR O RECIBO!" );
+            util.ui.Mensagem.showMessageDialog( null, "ERRO AO TENTAR MOSTRAR O RECIBO!" );
         }
 
     }

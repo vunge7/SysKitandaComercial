@@ -55,15 +55,15 @@ public class ImprimirCredencial {
 
                 jasperViewer.setVisible(true);
             } else {
-                JOptionPane.showMessageDialog(null, "Nao Existem credencial!...");
+                util.ui.Mensagem.showMessageDialog(null, "Nao Existem credencial!...");
             }
         } catch (JRException jex) {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog(null, "FALHA AO IMPRIMIR A CREDENCIAL!...");
+            util.ui.Mensagem.showMessageDialog(null, "FALHA AO IMPRIMIR A CREDENCIAL!...");
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "FALHA AO IMPRIMIR A CREDENCIAL!...");
+            util.ui.Mensagem.showMessageDialog(null, "FALHA AO IMPRIMIR A CREDENCIAL!...");
         }
     }
     

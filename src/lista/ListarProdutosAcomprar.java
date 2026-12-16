@@ -47,6 +47,8 @@ public class ListarProdutosAcomprar extends javax.swing.JFrame {
 //        cmbArmazem.setModel(new DefaultComboBoxModel(armazemDao.buscaTodos()));
         cmbFornecedor.setModel(new DefaultComboBoxModel(fornecedorDao.buscaTodos()));
         id_armzem = getCodigoArmazem();
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Compras por Fazer", "Ver os produtos abaixo do stock mínimo (a comprar)" );
     }
  
    

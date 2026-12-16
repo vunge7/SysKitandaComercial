@@ -65,15 +65,15 @@ public class ReciboDesactivos {
                 JasperViewer jasperViewer = new JasperViewer(jasperPrint, false);
                 jasperViewer.setVisible(true);
             } else {
-                JOptionPane.showMessageDialog(null, "ATENÇÃO\nNão existem Funcionários desistentes!...", "Informação", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "ATENÇÃO\nNão existem Funcionários desistentes!...", "Informação", JOptionPane.WARNING_MESSAGE);
             }
             
         } catch (JRException jex) {
             jex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR A LISTA");
+            util.ui.Mensagem.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR A LISTA");
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "ERRO AO TENTAR MOSTRAR A LISTA");
+            util.ui.Mensagem.showMessageDialog(null, "ERRO AO TENTAR MOSTRAR A LISTA");
         }
 
         }

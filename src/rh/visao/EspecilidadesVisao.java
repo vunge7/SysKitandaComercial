@@ -340,23 +340,23 @@ public class EspecilidadesVisao extends javax.swing.JFrame
                     especialidadeDao.create( especialidade );
                     actualizar();
                     limpar();
-                    JOptionPane.showMessageDialog( null, "Dados salvo com sucesso!..." );
+                    util.ui.Mensagem.showMessageDialog( null, "Dados salvo com sucesso!..." );
 
                 }
                 catch ( Exception e )
                 {
-                    JOptionPane.showMessageDialog( null, "Erro ao cadastrar a especilaidade ", "ERRO", JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Erro ao cadastrar a especilaidade ", "ERRO", JOptionPane.ERROR_MESSAGE );
                 }
 
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Esta especialidade ja existe", "AVISO", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Esta especialidade ja existe", "AVISO", JOptionPane.WARNING_MESSAGE );
             }
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Pf digita a especialidade ", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Pf digita a especialidade ", "AVISO", JOptionPane.WARNING_MESSAGE );
         }
     }
 
@@ -382,17 +382,17 @@ public class EspecilidadesVisao extends javax.swing.JFrame
                 especialidadeDao.edit( especialidade );
                 actualizar();
                 limpar();
-                JOptionPane.showMessageDialog( null, "Dados alterados com sucesso!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Dados alterados com sucesso!..." );
 
             }
             catch ( Exception e )
             {
-                JOptionPane.showMessageDialog( null, "Erro ao alterar a especialidade ", "ERRO", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Erro ao alterar a especialidade ", "ERRO", JOptionPane.ERROR_MESSAGE );
             }
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Pf. seleccione a especialidade para alterar" );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. seleccione a especialidade para alterar" );
         }
 
     }

@@ -294,7 +294,7 @@ public class EntradaTesourariaVisao extends javax.swing.JFrame {
         public boolean validar_numero_menor(){
     //        if(txtValorTranferencia.getText() != null){
             if(Double.parseDouble(txtValorEntrar.getText().trim() ) == 0){
-                JOptionPane.showMessageDialog(null, "Atenção\nInsira o valor a Entrar no Caixa!");
+                util.ui.Mensagem.showMessageDialog(null, "Atenção\nInsira o valor a Entrar no Caixa!");
                 txtValorEntrar.requestFocus();
                 return false;
             }return true;
@@ -304,7 +304,7 @@ public class EntradaTesourariaVisao extends javax.swing.JFrame {
         public boolean validar_descricao(){
     //        if(txtValorTranferencia.getText() != null){
             if(taDescricao.getText().equals("") ){
-                JOptionPane.showMessageDialog(null, "Atenção\nDigite a descrição da Entrada do Valor!");
+                util.ui.Mensagem.showMessageDialog(null, "Atenção\nDigite a descrição da Entrada do Valor!");
                 taDescricao.requestFocus();
                 return false;
             }return true;
@@ -318,12 +318,12 @@ public class EntradaTesourariaVisao extends javax.swing.JFrame {
                 setDadosEntradas();
                 entradaTesourariaDao.create(entradaTesouraria);
                 new MetodosUtil().adicionar_saldo_banco(entradaTesouraria.getValor(), getIdBanco(), conexao  );
-                JOptionPane.showMessageDialog(null, "Entrada efectuada com sucesso!...");
+                util.ui.Mensagem.showMessageDialog(null, "Entrada efectuada com sucesso!...");
 //                new RelatorioSaidaCaixa(idRecibo);
                 limparDados();
     } catch (Exception e) {
         e.printStackTrace();
-        JOptionPane.showMessageDialog(null, "Erro ao dar entrada ", "ERRO", JOptionPane.ERROR_MESSAGE);
+        util.ui.Mensagem.showMessageDialog(null, "Erro ao dar entrada ", "ERRO", JOptionPane.ERROR_MESSAGE);
     } 
             
             
@@ -359,10 +359,10 @@ public class EntradaTesourariaVisao extends javax.swing.JFrame {
 //                                    setDadosEntradas();
 //                                    entradaDao.create(entradaTesouraria);
 //                                    new MetodosUtil().adicionar_banco_contas_banco_caixa(   entradaTesouraria.getValor()  );
-//                                    JOptionPane.showMessageDialog(null, "Entrada efectuada com sucesso!..."); 
+//                                    util.ui.Mensagem.showMessageDialog(null, "Entrada efectuada com sucesso!..."); 
 //                                    limparDados();
 //                        } catch (Exception e) {
-//                            JOptionPane.showMessageDialog(null, "Erro ao dar entrada ", "ERRO", JOptionPane.ERROR_MESSAGE);
+//                            util.ui.Mensagem.showMessageDialog(null, "Erro ao dar entrada ", "ERRO", JOptionPane.ERROR_MESSAGE);
 //                        
 //                        }    
 //                    }                               

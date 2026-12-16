@@ -197,7 +197,7 @@ public class SenhaMestreVisao extends javax.swing.JDialog
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Caro usuário digite a senha para concluir a operação." );
+            util.ui.Mensagem.showMessageDialog( null, "Caro usuário digite a senha para concluir a operação." );
         }
 
     }

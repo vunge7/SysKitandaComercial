@@ -961,7 +961,7 @@ public class JustificacaoFaltaVisao extends javax.swing.JFrame
 
         if ( camposValidos() )
         {
-            int opcao = JOptionPane.showConfirmDialog( null, "Este proccesso é irreversível caro usuário  deseja continuar?" );
+            int opcao = util.ui.Mensagem.showConfirmDialog( null, "Este proccesso é irreversível caro usuário  deseja continuar?" );
 
             if ( opcao == JOptionPane.YES_OPTION )
             {
@@ -1043,7 +1043,7 @@ public class JustificacaoFaltaVisao extends javax.swing.JFrame
         else
         {
             limpar_dados_formulario();
-            JOptionPane.showMessageDialog( null, "Não existe funcionário associado a este número de conta.", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Não existe funcionário associado a este número de conta.", "Aviso", JOptionPane.WARNING_MESSAGE );
         }
 
     }

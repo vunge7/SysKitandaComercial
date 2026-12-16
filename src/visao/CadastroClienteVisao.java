@@ -398,7 +398,7 @@ public final class CadastroClienteVisao extends javax.swing.JFrame {
                     if(status_mensagem)
                     {
                             txtNomeCliente.requestFocus();
-                            JOptionPane.showMessageDialog(null, "Pf. Digite o nome do cliente", "AVISO", JOptionPane.WARNING_MESSAGE); 
+                            util.ui.Mensagem.showMessageDialog(null, "Pf. Digite o nome do cliente", "AVISO", JOptionPane.WARNING_MESSAGE); 
                     }
                     return true;
 
@@ -408,7 +408,7 @@ public final class CadastroClienteVisao extends javax.swing.JFrame {
                     if(status_mensagem)
                     {
                             txtTelefone.requestFocus();
-                            JOptionPane.showMessageDialog(null, "Pf. Insira o telefone do cliente", "AVISO", JOptionPane.WARNING_MESSAGE);
+                            util.ui.Mensagem.showMessageDialog(null, "Pf. Insira o telefone do cliente", "AVISO", JOptionPane.WARNING_MESSAGE);
                     }
                     return true;
 
@@ -417,7 +417,7 @@ public final class CadastroClienteVisao extends javax.swing.JFrame {
                      if(status_mensagem)
                      {
                         txtEndereco.requestFocus();
-                        JOptionPane.showMessageDialog(null, "Pf. Insira o endereco do cliente", "AVISO", JOptionPane.WARNING_MESSAGE);
+                        util.ui.Mensagem.showMessageDialog(null, "Pf. Insira o endereco do cliente", "AVISO", JOptionPane.WARNING_MESSAGE);
                      }
                     return true;
 
@@ -448,11 +448,11 @@ public final class CadastroClienteVisao extends javax.swing.JFrame {
                     btnNovo.setEnabled(true);
                     statusField(false);
                     getClientes();
-                    JOptionPane.showMessageDialog(null, "Cliente adicionado com sucesso!...");
+                    util.ui.Mensagem.showMessageDialog(null, "Cliente adicionado com sucesso!...");
                 
-                }else  JOptionPane.showMessageDialog(null, "Erro: Ao inserir o cliente", "ERRO", JOptionPane.ERROR_MESSAGE);
+                }else  util.ui.Mensagem.showMessageDialog(null, "Erro: Ao inserir o cliente", "ERRO", JOptionPane.ERROR_MESSAGE);
                 
-            }else  JOptionPane.showMessageDialog(null, "Erro: ja existe um cliente com este nome!...", "ERRO", JOptionPane.ERROR_MESSAGE);
+            }else  util.ui.Mensagem.showMessageDialog(null, "Erro: ja existe um cliente com este nome!...", "ERRO", JOptionPane.ERROR_MESSAGE);
         }
         
     
@@ -479,9 +479,9 @@ public final class CadastroClienteVisao extends javax.swing.JFrame {
                 {
                    
                     getClientes();
-                    JOptionPane.showMessageDialog(null, "Cliente alterado com sucesso!...");
+                    util.ui.Mensagem.showMessageDialog(null, "Cliente alterado com sucesso!...");
                 
-                }else  JOptionPane.showMessageDialog(null, "Erro: Ao alterar o cliente", "ERRO", JOptionPane.ERROR_MESSAGE);
+                }else  util.ui.Mensagem.showMessageDialog(null, "Erro: Ao alterar o cliente", "ERRO", JOptionPane.ERROR_MESSAGE);
                 
                 
               

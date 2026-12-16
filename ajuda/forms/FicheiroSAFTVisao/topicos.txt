@@ -1,0 +1,3 @@
+Gerar SAFT de Vendas
+# Uma linha por vídeo: Pergunta | ficheiro.kvid
+Conhecer o formulário: para que serve cada campo e botão | 00_conhecer.kvid

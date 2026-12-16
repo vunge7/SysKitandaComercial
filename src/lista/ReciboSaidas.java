@@ -62,15 +62,15 @@ public class ReciboSaidas {
                 JasperViewer jasperViewer = new JasperViewer(jasperPrint, false);
                 jasperViewer.setVisible(true);
             } else {
-                JOptionPane.showMessageDialog(null, "Atenção\nNão existe recibo relacionado com este numero!");
+                util.ui.Mensagem.showMessageDialog(null, "Atenção\nNão existe recibo relacionado com este numero!");
             }
             
         } catch (JRException jex) {
             jex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR O RELATORIO!");
+            util.ui.Mensagem.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR O RELATORIO!");
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "ERRO AO TENTAR MOSTRAR O RELATORIO!");
+            util.ui.Mensagem.showMessageDialog(null, "ERRO AO TENTAR MOSTRAR O RELATORIO!");
         }
 
         }

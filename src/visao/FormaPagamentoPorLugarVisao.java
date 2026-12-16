@@ -67,6 +67,9 @@ public class FormaPagamentoPorLugarVisao extends javax.swing.JFrame
         this.formulario = formulario;
         this.totalFactura = totalFactura;
         inicializar_componentes();
+        // aspecto da Forma de Pagamento do SysKitandaHotel, sobre o initComponents
+        util.ui.LayoutSeguro.aplicar( this, "Forma de pagamento", () -> util.ui.FormaPagamentoWeb.montar( this, null,
+                lb_total_geral, lb_troco, tabela_forma_pagamento, jScrollPane2, jButton3, jButton6 ) );
     }
 
     /**
@@ -504,15 +507,13 @@ public class FormaPagamentoPorLugarVisao extends javax.swing.JFrame
 //                    int lugar = Integer.parseInt( JOptionPane.showInputDialog(null, "Por Favor\nQual lugar deseja pagar?"));
             TbVenda salvar_venda = NovaGestaoPedidosVisao.salvar_venda( lugar );
 
-            if ( salvar_venda != null )
-            {
-                NovaGestaoPedidosVisao.registrar_forma_pagamento_lugar( salvar_venda.getCodigo(), lugar );
-            }
-            NovaGestaoPedidosVisao.salvarItemvendaLugar( lugar );
+            // o pagamento só se regista se a AGT não der a factura como inválida
+            NovaGestaoPedidosVisao.salvarItemvendaLugar( lugar,
+                    () -> NovaGestaoPedidosVisao.registrar_forma_pagamento_lugar( salvar_venda.getCodigo(), lugar ) );
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Valor entregue inferior ao total geral.", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Valor entregue inferior ao total geral.", "Aviso", JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -532,12 +533,12 @@ public class FormaPagamentoPorLugarVisao extends javax.swing.JFrame
             {
                 if ( referencia.equals( "" ) )
                 {
-                    JOptionPane.showMessageDialog( null, "Caro usuário insira a referência da linha nº " + ( i + 1 ) );
+                    util.ui.Mensagem.showMessageDialog( null, "Caro usuário insira a referência da linha nº " + ( i + 1 ) );
                     return false;
                 }
                 else if ( FormaPagamentoItemDao.existe_referencia( referencia, id_forma_pagamento, conexao ) )
                 {
-                    JOptionPane.showMessageDialog( null, "já existe a referencia (" + referencia + ") no local " + forma.toUpperCase() + "\nna base de dados." );
+                    util.ui.Mensagem.showMessageDialog( null, "já existe a referencia (" + referencia + ") no local " + forma.toUpperCase() + "\nna base de dados." );
                     return false;
                 }
             }
@@ -560,7 +561,7 @@ public class FormaPagamentoPorLugarVisao extends javax.swing.JFrame
 ////            {
 ////                if ( referencia.equals( "" ) )
 ////                {
-////                    JOptionPane.showMessageDialog( null, "Caro usuário insira a referência da linha nº " + ( i + 1 ) );
+////                    util.ui.Mensagem.showMessageDialog( null, "Caro usuário insira a referência da linha nº " + ( i + 1 ) );
 ////                    return false;
 ////                }
 ////            }

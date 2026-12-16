@@ -602,12 +602,12 @@ public class EntradaPratosCompostosVisao extends javax.swing.JFrame
             }
             catch ( HeadlessException e )
             {
-                JOptionPane.showMessageDialog( null, "Falha ao criar a entrada", "Falha", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao criar a entrada", "Falha", JOptionPane.ERROR_MESSAGE );
             }
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Caro usuário adiciona item na tabela", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Caro usuário adiciona item na tabela", "Aviso", JOptionPane.WARNING_MESSAGE );
         }
     }
 
@@ -660,7 +660,7 @@ public class EntradaPratosCompostosVisao extends javax.swing.JFrame
             e.printStackTrace();
             System.err.println( "STATUS: falha ao actualizar a entrada" );
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Falha ao Processar a Entrada", "FALHA", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao Processar a Entrada", "FALHA", JOptionPane.ERROR_MESSAGE );
             DocumentosController.rollback( conexaoTransaction );
             conexaoTransaction.close();
 
@@ -725,7 +725,7 @@ public class EntradaPratosCompostosVisao extends javax.swing.JFrame
                 {
                     sucesso = false;
                     e.printStackTrace();
-                    JOptionPane.showMessageDialog( null, "Falha ao registrar a entrada", "Falha", JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar a entrada", "Falha", JOptionPane.ERROR_MESSAGE );
                     DocumentosController.rollback( conexaoTransaction );
                     conexaoTransaction.close();
                     return false;
@@ -737,7 +737,7 @@ public class EntradaPratosCompostosVisao extends javax.swing.JFrame
                 esvaziar_tabela();
                 esvaziar_tabela_ingrediente();
                 fichaTecnica = null;
-                JOptionPane.showMessageDialog( null, "Entrada efectuada com sucesso!.." );
+                util.ui.Mensagem.showMessageDialog( null, "Entrada efectuada com sucesso!.." );
                 // exibirRecibo();
                 conexaoTransaction.close();
                 return true;
@@ -745,7 +745,7 @@ public class EntradaPratosCompostosVisao extends javax.swing.JFrame
             else
             {
 
-                JOptionPane.showMessageDialog( null, "Impossivel registrar a entrada", "Falha", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Impossivel registrar a entrada", "Falha", JOptionPane.ERROR_MESSAGE );
                 DocumentosController.rollback( conexaoTransaction );
                 conexaoTransaction.close();
 
@@ -753,7 +753,7 @@ public class EntradaPratosCompostosVisao extends javax.swing.JFrame
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Adiciona itens na tabela caro usuário", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Adiciona itens na tabela caro usuário", "AVISO", JOptionPane.WARNING_MESSAGE );
         }
         return false;
     }
@@ -822,7 +822,7 @@ public class EntradaPratosCompostosVisao extends javax.swing.JFrame
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Nao existe produto/servico relacionado a esta referencia" );
+                util.ui.Mensagem.showMessageDialog( null, "Nao existe produto/servico relacionado a esta referencia" );
             }
 
         }
@@ -921,7 +921,7 @@ public class EntradaPratosCompostosVisao extends javax.swing.JFrame
         {
             ex.printStackTrace();
             Logger.getLogger( EntradaPratosCompostosVisao.class.getName() ).log( Level.SEVERE, null, ex );
-            JOptionPane.showMessageDialog( null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -1137,7 +1137,7 @@ public class EntradaPratosCompostosVisao extends javax.swing.JFrame
 
                 if ( qtdFinal <= 0 )
                 {
-                    int opcao = JOptionPane.showConfirmDialog( null, "Caro usuário o ingrediente " + ingredeinte + " não possui stock sufuente para dar entrada.\nAinda assim desejas continuar?Obs:O Stock estará negativo" );
+                    int opcao = util.ui.Mensagem.showConfirmDialog( null, "Caro usuário o ingrediente " + ingredeinte + " não possui stock sufuente para dar entrada.\nAinda assim desejas continuar?Obs:O Stock estará negativo" );
                     if ( opcao == JOptionPane.YES_OPTION )
                     {
                         sucesso = ( sucesso || true );

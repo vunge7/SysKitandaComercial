@@ -607,7 +607,7 @@ public class AmortizacaoVisao extends javax.swing.JFrame
 
         if ( txtValorEntregue.getText().equals( "" ) )
         {
-            JOptionPane.showMessageDialog( null, "Caro usuário insira o valor entregue", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Caro usuário insira o valor entregue", "Aviso", JOptionPane.WARNING_MESSAGE );
             return false;
         }
 
@@ -617,7 +617,7 @@ public class AmortizacaoVisao extends javax.swing.JFrame
     private void amortizar_por_parte()
     {
         TbVenda venda_local = getVenda();
-        int opcao = JOptionPane.showConfirmDialog( null, "Caro usuário deseja amortizar a factura ? " );
+        int opcao = util.ui.Mensagem.showConfirmDialog( null, "Caro usuário deseja amortizar a factura ? " );
 
         if ( opcao == JOptionPane.YES_OPTION )
         {
@@ -641,7 +641,7 @@ public class AmortizacaoVisao extends javax.swing.JFrame
             {
                 amortizacaoDao.create( amortizacao );
 
-                JOptionPane.showMessageDialog( null, "Amortização efectuada com sucesso!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Amortização efectuada com sucesso!..." );
 
                 mostarCamposArmortizacao();
                 mostrarValorPorPagar();
@@ -660,7 +660,7 @@ public class AmortizacaoVisao extends javax.swing.JFrame
             catch ( Exception e )
             {
                 e.printStackTrace();
-                JOptionPane.showMessageDialog( null, "Falha ao amortizar a factura", "Falha", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao amortizar a factura", "Falha", JOptionPane.ERROR_MESSAGE );
             }
         }
 
@@ -752,7 +752,7 @@ public class AmortizacaoVisao extends javax.swing.JFrame
     private void amortizar_completo()
     {
 
-        int opcao = JOptionPane.showConfirmDialog( null, "Caro usuário deseja liquidar por completo ? " );
+        int opcao = util.ui.Mensagem.showConfirmDialog( null, "Caro usuário deseja liquidar por completo ? " );
 
         if ( opcao == JOptionPane.YES_OPTION )
         {
@@ -773,7 +773,7 @@ public class AmortizacaoVisao extends javax.swing.JFrame
                 tbvendas.setDataVenda( new Date() );
                 vendaDao.edit( tbvendas );
 
-                JOptionPane.showMessageDialog( null, "Dívida liquida por completo." );
+                util.ui.Mensagem.showMessageDialog( null, "Dívida liquida por completo." );
                 GestaoCreditos.lista_vendas.clear();
                 procedimento_limpar_dados();
                 GestaoCreditos.adiciona_lista_clientes();
@@ -797,7 +797,7 @@ public class AmortizacaoVisao extends javax.swing.JFrame
             catch ( Exception e )
             {
                 e.printStackTrace();
-                JOptionPane.showMessageDialog( null, "Falha ao amortizar a factura", "Falha", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao amortizar a factura", "Falha", JOptionPane.ERROR_MESSAGE );
             }
         }
 

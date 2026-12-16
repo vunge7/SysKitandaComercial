@@ -89,19 +89,19 @@ public class ReciboAmortizacao
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "O relatório não tem páginas" );
+                util.ui.Mensagem.showMessageDialog( null, "O relatório não tem páginas" );
             }
         }
         catch ( JRException jex )
         {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR O RECIBO!..." );
+            util.ui.Mensagem.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR O RECIBO!..." );
         }
         catch ( Exception ex )
         {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog( null, "ERRO AO EFECTUAR O RECIBO!..." );
+            util.ui.Mensagem.showMessageDialog( null, "ERRO AO EFECTUAR O RECIBO!..." );
         }
     }
 

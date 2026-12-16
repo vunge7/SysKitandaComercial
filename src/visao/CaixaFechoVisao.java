@@ -354,7 +354,7 @@ public class CaixaFechoVisao extends javax.swing.JFrame
 //        TbUsuario usuario = (TbUsuario) usuariosController.findById( this.idUser );
 //        DefaultTableModel modelo = (DefaultTableModel) tabela_fecho_caixa.getModel();
 //
-//        int opcao = JOptionPane.showConfirmDialog( null, "Caro usuário deseja fechar realmente o caixa?" );
+//        int opcao = util.ui.Mensagem.showConfirmDialog( null, "Caro usuário deseja fechar realmente o caixa?" );
 //        if ( JOptionPane.YES_OPTION == opcao )
 //        {
 //            boolean sucesso = true;
@@ -432,7 +432,7 @@ public class CaixaFechoVisao extends javax.swing.JFrame
 //                if ( sucesso )
 //                {
 //                    modelo.setRowCount( 0 );
-//                    JOptionPane.showMessageDialog( null, "Fecho realizado com sucesso" );
+//                    util.ui.Mensagem.showMessageDialog( null, "Fecho realizado com sucesso" );
 //                    DocumentosController.commitTransaction( conexaoTransaction );
 //                    dispose();
 //
@@ -461,7 +461,7 @@ public class CaixaFechoVisao extends javax.swing.JFrame
 //                    catch ( Exception e )
 //                    {
 //
-//                        JOptionPane.showMessageDialog( null, "Falha ao processar os relatórios.\nFalha: " + e.getLocalizedMessage(),
+//                        util.ui.Mensagem.showMessageDialog( null, "Falha ao processar os relatórios.\nFalha: " + e.getLocalizedMessage(),
 //                                "Falha", JOptionPane.ERROR_MESSAGE );
 //                        DocumentosController.rollback( conexaoTransaction );
 //                        conexaoTransaction.close();
@@ -486,7 +486,7 @@ public class CaixaFechoVisao extends javax.swing.JFrame
     TbUsuario usuario = (TbUsuario) usuariosController.findById(this.idUser);
     DefaultTableModel modelo = (DefaultTableModel) tabela_fecho_caixa.getModel();
 
-    int opcao = JOptionPane.showConfirmDialog(null, "Caro usuário deseja fechar realmente o caixa?");
+    int opcao = util.ui.Mensagem.showConfirmDialog(null, "Caro usuário deseja fechar realmente o caixa?");
     if (JOptionPane.YES_OPTION == opcao)
     {
         boolean sucesso = true;
@@ -567,7 +567,7 @@ public class CaixaFechoVisao extends javax.swing.JFrame
             if (sucesso)
             {
                 modelo.setRowCount(0);
-                JOptionPane.showMessageDialog(null, "Fecho realizado com sucesso!");
+                util.ui.Mensagem.showMessageDialog(null, "Fecho realizado com sucesso!");
                 DocumentosController.commit(conexaoTransaction);
                 dispose();
 
@@ -587,7 +587,7 @@ public class CaixaFechoVisao extends javax.swing.JFrame
                 }
                 catch (Exception e)
                 {
-                    JOptionPane.showMessageDialog(null, "Falha ao processar os relatórios.\nFalha: " + e.getLocalizedMessage(),
+                    util.ui.Mensagem.showMessageDialog(null, "Falha ao processar os relatórios.\nFalha: " + e.getLocalizedMessage(),
                             "Falha", JOptionPane.ERROR_MESSAGE);
                     DocumentosController.rollback(conexaoTransaction);
                     conexaoTransaction.close();
@@ -597,7 +597,7 @@ public class CaixaFechoVisao extends javax.swing.JFrame
             else
             {
                 DocumentosController.rollback(conexaoTransaction);
-                JOptionPane.showMessageDialog(null, "Falha ao realizar o fecho de caixa!", "Erro", JOptionPane.ERROR_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Falha ao realizar o fecho de caixa!", "Erro", JOptionPane.ERROR_MESSAGE);
             }
         }
         else

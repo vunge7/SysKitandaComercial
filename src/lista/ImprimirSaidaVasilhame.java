@@ -61,15 +61,15 @@ public class ImprimirSaidaVasilhame {
                 jasperViewer.setVisible(true);
 
             } else {
-                JOptionPane.showMessageDialog(null, "Nao Existem registro para essa saida!...");
+                util.ui.Mensagem.showMessageDialog(null, "Nao Existem registro para essa saida!...");
             }
         } catch (JRException jex) {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR A FACTURA DA SAIDA DE VASILHAME!...");
+            util.ui.Mensagem.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR A FACTURA DA SAIDA DE VASILHAME!...");
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR A FACTURA DA SAIDA DE VASILHAME!...");
+            util.ui.Mensagem.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR A FACTURA DA SAIDA DE VASILHAME!...");
         }
     }
 

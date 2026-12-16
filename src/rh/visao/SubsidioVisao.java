@@ -531,16 +531,16 @@ public class SubsidioVisao extends javax.swing.JFrame {
                         try {
                             salvar_item_subsidio_professor();
                             busca_itemsubsidios_professores();
-                            JOptionPane.showMessageDialog(null, "Subdidio Salvo com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+                            util.ui.Mensagem.showMessageDialog(null, "Subdidio Salvo com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
                         } catch (Exception e) {
                             e.printStackTrace();
-                            JOptionPane.showMessageDialog(null, "Falha ao Registrar o Subsidio", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                            util.ui.Mensagem.showMessageDialog(null, "Falha ao Registrar o Subsidio", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
                         }
 
 
                     }else {
 
-                               JOptionPane.showMessageDialog( null, 
+                               util.ui.Mensagem.showMessageDialog( null, 
                                                               "Já Exite este Subsídio para O(A) Professor(a): " 
                                                               +professoresDao.findTbFuncionario(getIdFuncionario()).getNome(),
                                                               DVML_COMERCIAL,
@@ -549,7 +549,7 @@ public class SubsidioVisao extends javax.swing.JFrame {
             
           }else {
             
-                JOptionPane.showMessageDialog( null, 
+                util.ui.Mensagem.showMessageDialog( null, 
                                                       "Pf. Digite a quantia do subsidio para O(A) Professor(a)" 
                                                       +professoresDao.findTbFuncionario(getIdFuncionario()).getNome(),
                                                       DVML_COMERCIAL,
@@ -576,9 +576,9 @@ public class SubsidioVisao extends javax.swing.JFrame {
                             try {
                                 alterar_item_subsidio_professor();
                                 busca_itemsubsidios_professores();
-                                JOptionPane.showMessageDialog(null, "Subdidio Alterado com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+                                util.ui.Mensagem.showMessageDialog(null, "Subdidio Alterado com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
                             } catch (Exception e) {
-                                JOptionPane.showMessageDialog(null, "Falha ao Alterar o Subsidio do Professor", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                                util.ui.Mensagem.showMessageDialog(null, "Falha ao Alterar o Subsidio do Professor", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
                             }
 
                     }
@@ -589,14 +589,14 @@ public class SubsidioVisao extends javax.swing.JFrame {
 
     private void procedimento_elimniar()
     {                  
-            if( JOptionPane.YES_OPTION == JOptionPane.showConfirmDialog(null, "Tens a Plena certeza que pretendes eliminar este subsidio ?  ") ) 
+            if( JOptionPane.YES_OPTION == util.ui.Mensagem.showConfirmDialog(null, "Tens a Plena certeza que pretendes eliminar este subsidio ?  ") ) 
             {                        
                 try {
                     eliminar_item_subsidio_professor();
                     busca_itemsubsidios_professores();
-                    JOptionPane.showMessageDialog(null, "Registro Eliminado com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Registro Eliminado com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
                 } catch (Exception e) {
-                    JOptionPane.showMessageDialog(null, "Falha ao Eliminar o Subsídio", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Falha ao Eliminar o Subsídio", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
                 }
 
                     

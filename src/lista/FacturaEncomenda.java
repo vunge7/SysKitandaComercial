@@ -62,15 +62,15 @@ public class FacturaEncomenda {
 
                 jasperViewer.setVisible(true);
             } else {
-                JOptionPane.showMessageDialog(null, "NAO EXISTE FACTURA PRA ESSA ENCOMENDA!...");
+                util.ui.Mensagem.showMessageDialog(null, "NAO EXISTE FACTURA PRA ESSA ENCOMENDA!...");
             }
         } catch (JRException jex) {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR A FACTURA!...");
+            util.ui.Mensagem.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR A FACTURA!...");
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR A FACTURA!...");
+            util.ui.Mensagem.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR A FACTURA!...");
         }
     }
     

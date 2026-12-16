@@ -67,13 +67,13 @@ public class PaisVisao extends javax.swing.JFrame {
                                     paisDao.create(pais);
                                     actualizar();
                                     limpar();
-                                    JOptionPane.showMessageDialog(null, "Dados salvo com sucesso!...");   
+                                    util.ui.Mensagem.showMessageDialog(null, "Dados salvo com sucesso!...");   
                         } catch (Exception e) {
-                            JOptionPane.showMessageDialog(null, "Erro ao cadastrar o país ", "ERRO", JOptionPane.ERROR_MESSAGE);
+                            util.ui.Mensagem.showMessageDialog(null, "Erro ao cadastrar o país ", "ERRO", JOptionPane.ERROR_MESSAGE);
                         }
 
-                }else  JOptionPane.showMessageDialog(null, "Este país ja existe ", "AVISO", JOptionPane.WARNING_MESSAGE);
-        }else JOptionPane.showMessageDialog(null, "Pf digita o país ", "AVISO", JOptionPane.WARNING_MESSAGE);
+                }else  util.ui.Mensagem.showMessageDialog(null, "Este país ja existe ", "AVISO", JOptionPane.WARNING_MESSAGE);
+        }else util.ui.Mensagem.showMessageDialog(null, "Pf digita o país ", "AVISO", JOptionPane.WARNING_MESSAGE);
     }
     
     
@@ -112,12 +112,12 @@ public class PaisVisao extends javax.swing.JFrame {
                             paisDao.edit(pais);
                             actualizar();
                             limpar();
-                            JOptionPane.showMessageDialog(null, "Dados alterados com sucesso!...");  
+                            util.ui.Mensagem.showMessageDialog(null, "Dados alterados com sucesso!...");  
                             
                 } catch (Exception e) {
-                    JOptionPane.showMessageDialog(null, "Erro ao alterar a pais ", "ERRO", JOptionPane.ERROR_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Erro ao alterar a pais ", "ERRO", JOptionPane.ERROR_MESSAGE);
                 }
-       }else JOptionPane.showMessageDialog(null, "Pf. seleccione a pais para alterar");
+       }else util.ui.Mensagem.showMessageDialog(null, "Pf. seleccione a pais para alterar");
         
     
     }

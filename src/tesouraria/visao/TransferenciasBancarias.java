@@ -91,7 +91,7 @@ public class TransferenciasBancarias extends javax.swing.JFrame
 
         if ( cmbBancoOrigem.getSelectedItem().toString().equals( cmbBancoDestino.getSelectedItem().toString() ) )
         {
-            JOptionPane.showMessageDialog( null, "Atenção\nImpossivel transferir valores monetários no mesmo banco da Empresa!" );
+            util.ui.Mensagem.showMessageDialog( null, "Atenção\nImpossivel transferir valores monetários no mesmo banco da Empresa!" );
             return false;
         }
         return true;
@@ -104,7 +104,7 @@ public class TransferenciasBancarias extends javax.swing.JFrame
 //        if(Double.parseDouble(lb1.getText() ) < ( Double.parseDouble(lb2.getText()))){
         if ( Double.parseDouble( txtValorTranferencia.getText() ) > ( Double.parseDouble( lb1.getText() ) ) )
         {
-            JOptionPane.showMessageDialog( null, "Atenção\nO valor a transferir não pode ser superior ao saldo do banco de origem!" );
+            util.ui.Mensagem.showMessageDialog( null, "Atenção\nO valor a transferir não pode ser superior ao saldo do banco de origem!" );
             return false;
         }
         return true;
@@ -116,7 +116,7 @@ public class TransferenciasBancarias extends javax.swing.JFrame
 //        if(txtValorTranferencia.getText() != null){
         if ( Double.parseDouble( txtValorTranferencia.getText().trim() ) == 0 )
         {
-            JOptionPane.showMessageDialog( null, "Atenção\nInsira o valor a transferir!" );
+            util.ui.Mensagem.showMessageDialog( null, "Atenção\nInsira o valor a transferir!" );
             txtValorTranferencia.requestFocus();
             return false;
         }
@@ -129,7 +129,7 @@ public class TransferenciasBancarias extends javax.swing.JFrame
 
         if ( cmbBancoOrigem.getSelectedItem().equals( "--Seleccione--" ) || cmbBancoDestino.getSelectedItem().equals( "--Seleccione--" ) )
         {
-            JOptionPane.showMessageDialog( null, "Atenção\nSeleccione o Banco!" );
+            util.ui.Mensagem.showMessageDialog( null, "Atenção\nSeleccione o Banco!" );
             return false;
         }
         return true;
@@ -140,7 +140,7 @@ public class TransferenciasBancarias extends javax.swing.JFrame
     {
         if ( taDescricao.getText().equals( "" ) )
         {
-            JOptionPane.showMessageDialog( null, "Atenção\nDigite a descrição da transferência do Valor!" );
+            util.ui.Mensagem.showMessageDialog( null, "Atenção\nDigite a descrição da transferência do Valor!" );
             taDescricao.requestFocus();
             return false;
         }
@@ -152,7 +152,7 @@ public class TransferenciasBancarias extends javax.swing.JFrame
     {
         if ( txtNumeroBorderaux.getText().equals( "" ) )
         {
-            JOptionPane.showMessageDialog( null, "Atenção\nDigite o número do borderaux!" );
+            util.ui.Mensagem.showMessageDialog( null, "Atenção\nDigite o número do borderaux!" );
             txtNumeroBorderaux.requestFocus();
             return false;
         }
@@ -195,7 +195,7 @@ public class TransferenciasBancarias extends javax.swing.JFrame
 //                            MetodosUtil.adicionar_saldo_banco( transferenciaBancaria.getValor(), transferenciaBancaria.getFkBancoDestino().getIdBanco(), conexao  );
 
 //                            limpar();
-                                    JOptionPane.showMessageDialog( null, "Valor transferido com sucesso!..." );
+                                    util.ui.Mensagem.showMessageDialog( null, "Valor transferido com sucesso!..." );
 
                                     setDados1();
                                     setDados2();
@@ -204,7 +204,7 @@ public class TransferenciasBancarias extends javax.swing.JFrame
                                 }
                                 catch ( Exception e )
                                 {
-                                    JOptionPane.showMessageDialog( null, "Erro ao transferir valores ", "ERRO", JOptionPane.ERROR_MESSAGE );
+                                    util.ui.Mensagem.showMessageDialog( null, "Erro ao transferir valores ", "ERRO", JOptionPane.ERROR_MESSAGE );
                                 }
 
                             }
@@ -255,13 +255,13 @@ public class TransferenciasBancarias extends javax.swing.JFrame
 //                            bancoDao.edit(banco);
 //                            actualizar();
 //                            limpar();
-//                            JOptionPane.showMessageDialog(null, "Dados alterados com sucesso!...");  
+//                            util.ui.Mensagem.showMessageDialog(null, "Dados alterados com sucesso!...");  
 //                            
 //                } catch (Exception e) {
-//                    JOptionPane.showMessageDialog(null, "Erro ao alterar o tipo de pagamento ", "ERRO", JOptionPane.ERROR_MESSAGE);
+//                    util.ui.Mensagem.showMessageDialog(null, "Erro ao alterar o tipo de pagamento ", "ERRO", JOptionPane.ERROR_MESSAGE);
 //                }
 //        
-//        }else  JOptionPane.showMessageDialog(null, "Este tipo de pagamento não ja existe ", "AVISO", JOptionPane.WARNING_MESSAGE);
+//        }else  util.ui.Mensagem.showMessageDialog(null, "Este tipo de pagamento não ja existe ", "AVISO", JOptionPane.WARNING_MESSAGE);
 //    
 //    }
 //     public void limpar() {

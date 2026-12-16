@@ -40,6 +40,8 @@ public class ListarVasilhamesStock extends javax.swing.JFrame {
         conexao = BDConexao.getInstancia();
         cmbArmazem.setModel( new DefaultComboBoxModel( conexao.getElementos("tb_armazem", "designacao", false)   ) );
         //cmbArmazem.setSelectedItem("AR");
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Listar Vasilhames", "Ver o stock de vasilhame" );
     }
 
     
@@ -221,15 +223,15 @@ public class ListarVasilhamesStock extends javax.swing.JFrame {
 
                 jasperViewer.setVisible(true);
             } else {
-                JOptionPane.showMessageDialog(null, "Nao Existem Vasilhames Para essa Listagen!...");
+                util.ui.Mensagem.showMessageDialog(null, "Nao Existem Vasilhames Para essa Listagen!...");
             }
         } catch (JRException jex) {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR OS VASILHAMES!...");
+            util.ui.Mensagem.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR OS VASILHAMES!...");
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "ERRO AO TENTAR OS VASILHAMES!...");
+            util.ui.Mensagem.showMessageDialog(null, "ERRO AO TENTAR OS VASILHAMES!...");
         }
     }
 

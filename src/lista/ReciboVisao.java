@@ -717,19 +717,19 @@ public class ReciboVisao extends javax.swing.JFrame
 //            }
 //            else
 //            {
-//                JOptionPane.showMessageDialog ( null, "Não existe registro para esse intervalo de data!...", "ERROR", JOptionPane.ERROR_MESSAGE );
+//                util.ui.Mensagem.showMessageDialog( null, "Não existe registro para esse intervalo de data!...", "ERROR", JOptionPane.ERROR_MESSAGE );
 //            }
 //
 //        }
 //        catch ( JRException jex )
 //        {
 //            jex.printStackTrace ();
-//            JOptionPane.showMessageDialog ( null, "Falha ao mostrar o relatorio", "DVML-COMERCIAL, LDA", JOptionPane.ERROR );
+//            util.ui.Mensagem.showMessageDialog( null, "Falha ao mostrar o relatorio", "DVML-COMERCIAL, LDA", JOptionPane.ERROR );
 //        }
 //        catch ( Exception ex )
 //        {
 //            ex.printStackTrace ();
-//            JOptionPane.showMessageDialog ( null, "Erro ao tentar mostrar o relatorio", "DVML-COMERCIAL, LDA", JOptionPane.ERROR_MESSAGE );
+//            util.ui.Mensagem.showMessageDialog( null, "Erro ao tentar mostrar o relatorio", "DVML-COMERCIAL, LDA", JOptionPane.ERROR_MESSAGE );
 //        }
     }
 
@@ -864,7 +864,7 @@ public class ReciboVisao extends javax.swing.JFrame
         {
             if ( MetodosUtil.menor_data_1_data_2( data_actual, documento_ref_data ) )
             {
-                JOptionPane.showMessageDialog( null, "Caro usário verifique a data do sistema", "AVISO", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Caro usário verifique a data do sistema", "AVISO", JOptionPane.WARNING_MESSAGE );
             }
             else
             {
@@ -1095,7 +1095,7 @@ public class ReciboVisao extends javax.swing.JFrame
         {
             System.err.println( "STATUS: falha ao actualizar a factura" );
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
             DocumentoDao.rollBackTransaction( conexao );
 
             return false;
@@ -1303,7 +1303,7 @@ public class ReciboVisao extends javax.swing.JFrame
             {
                 e.printStackTrace();
                 efectuada = false;
-                JOptionPane.showMessageDialog( null, "Falha ao registrar o produto: " + itemVenda.getCodigoProduto().getCodigo() + " na Factura" );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar o produto: " + itemVenda.getCodigoProduto().getCodigo() + " na Factura" );
                 DocumentoDao.rollBackTransaction( conexao );
                 break;
             }
@@ -1430,7 +1430,7 @@ public class ReciboVisao extends javax.swing.JFrame
 
     private void finalizar_recibo()
     {
-        if ( JOptionPane.showConfirmDialog( null, "Caro usuario este processo e irreversivel, deseja continuar?" ) == JOptionPane.YES_OPTION )
+        if ( util.ui.Mensagem.showConfirmDialog( null, "Caro usuario este processo e irreversivel, deseja continuar?" ) == JOptionPane.YES_OPTION )
         {
             new FormaPagamentoVisao( this, rootPaneCheckingEnabled, emf, DVML.EMISSAO_RECIBOS, BDConexao.getInstancia()).setVisible(true);
 

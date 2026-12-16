@@ -116,7 +116,7 @@ public class BDNoticialConexao {
     
     public static void showMessage(String mensagen) 
     {
-            JOptionPane.showMessageDialog(null, mensagen);
+            util.ui.Mensagem.showMessageDialog(null, mensagen);
     
     }
     
@@ -187,7 +187,7 @@ public class BDNoticialConexao {
             
         } catch (SQLException ex) {
             ex.printStackTrace();
-                JOptionPane.showMessageDialog(null, "Erro ao tentar fazer a transferencia");
+                util.ui.Mensagem.showMessageDialog(null, "Erro ao tentar fazer a transferencia");
         }
 
      }
@@ -224,7 +224,7 @@ public class BDNoticialConexao {
             
         } catch (SQLException ex) {
             ex.printStackTrace();
-                JOptionPane.showMessageDialog(null, "Erro ao tentar fazer a transferencia");
+                util.ui.Mensagem.showMessageDialog(null, "Erro ao tentar fazer a transferencia");
         }
 
      }

@@ -36,6 +36,8 @@ public class RelatorioMensal extends javax.swing.JFrame
         this.conexao = conexao;
         dadosInstituicaoController = new DadosInstituicaoController( conexao );
         adicionar_tabela();
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Relatório Mensal", "Resumo das vendas do mês" );
     }
 
     //SELECT distinct  SUM(total_venda) as soma FROM tb_venda WHERE codigo_usuario = 4;

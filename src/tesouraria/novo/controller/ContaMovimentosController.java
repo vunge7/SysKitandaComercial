@@ -237,7 +237,7 @@ public class ContaMovimentosController implements EntidadeFactory
         else
         {
             DocumentosController.rollback( conexao );
-            JOptionPane.showMessageDialog( null, "Falha ao registrar a operacao.", "Falha", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar a operacao.", "Falha", JOptionPane.ERROR_MESSAGE );
         }
 
         return sucesso;
@@ -260,7 +260,7 @@ public class ContaMovimentosController implements EntidadeFactory
         else
         {
             DocumentosController.rollback( conexao );
-            JOptionPane.showMessageDialog( null, "Falha ao registrar a operacao.", "Falha", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar a operacao.", "Falha", JOptionPane.ERROR_MESSAGE );
         }
         return false;
     }
@@ -279,7 +279,7 @@ public class ContaMovimentosController implements EntidadeFactory
         else
         {
             DocumentosController.rollback( conexao );
-            JOptionPane.showMessageDialog( null, "Falha ao registrar a operacao.", "Falha", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar a operacao.", "Falha", JOptionPane.ERROR_MESSAGE );
         }
         return false;
     }
@@ -312,7 +312,7 @@ public class ContaMovimentosController implements EntidadeFactory
         else
         {
             DocumentosController.rollback( conexao );
-            JOptionPane.showMessageDialog( null, "Falha ao registrar a entrada.", "Falha", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar a entrada.", "Falha", JOptionPane.ERROR_MESSAGE );
         }
         return false;
 
@@ -343,7 +343,7 @@ public class ContaMovimentosController implements EntidadeFactory
         else
         {
             DocumentosController.rollback( conexao );
-            JOptionPane.showMessageDialog( null, "Falha ao registrar a saida.", "Falha", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar a saida.", "Falha", JOptionPane.ERROR_MESSAGE );
         }
         return false;
     }

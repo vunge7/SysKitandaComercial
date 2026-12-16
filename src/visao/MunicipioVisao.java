@@ -81,13 +81,13 @@ public class MunicipioVisao extends javax.swing.JFrame {
                                     actualizar();
                                     setComponentes();
                                     limpar();
-                                    JOptionPane.showMessageDialog(null, "Dados salvo com sucesso!...");   
+                                    util.ui.Mensagem.showMessageDialog(null, "Dados salvo com sucesso!...");   
                         } catch (Exception e) {
-                            JOptionPane.showMessageDialog(null, "Erro ao cadastrar a municipio ", "ERRO", JOptionPane.ERROR_MESSAGE);
+                            util.ui.Mensagem.showMessageDialog(null, "Erro ao cadastrar a municipio ", "ERRO", JOptionPane.ERROR_MESSAGE);
                         }
 
-                }else  JOptionPane.showMessageDialog(null, "Esta a municipio ja existe ", "AVISO", JOptionPane.WARNING_MESSAGE);
-        }else JOptionPane.showMessageDialog(null, "Pf digita a municipio ", "AVISO", JOptionPane.WARNING_MESSAGE);
+                }else  util.ui.Mensagem.showMessageDialog(null, "Esta a municipio ja existe ", "AVISO", JOptionPane.WARNING_MESSAGE);
+        }else util.ui.Mensagem.showMessageDialog(null, "Pf digita a municipio ", "AVISO", JOptionPane.WARNING_MESSAGE);
     }
     
     
@@ -127,15 +127,15 @@ public class MunicipioVisao extends javax.swing.JFrame {
                             actualizar();
                             setComponentes();
                             limpar();
-                            JOptionPane.showMessageDialog(null, "Dados alterados com sucesso!...");  
+                            util.ui.Mensagem.showMessageDialog(null, "Dados alterados com sucesso!...");  
                             
                 } catch (Exception e) {
-                    JOptionPane.showMessageDialog(null, "Erro ao alterar a municipio ", "ERRO", JOptionPane.ERROR_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Erro ao alterar a municipio ", "ERRO", JOptionPane.ERROR_MESSAGE);
                 }
                 
           
             
-       }else JOptionPane.showMessageDialog(null, "Pf. seleccione a municipio para alterar");
+       }else util.ui.Mensagem.showMessageDialog(null, "Pf. seleccione a municipio para alterar");
         
     
     }

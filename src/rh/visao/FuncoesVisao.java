@@ -340,22 +340,22 @@ public class FuncoesVisao extends javax.swing.JFrame
                     funcaoDao.create( funcao );
                     actualizar();
                     limpar();
-                    JOptionPane.showMessageDialog( null, "Dados salvo com sucesso!..." );
+                    util.ui.Mensagem.showMessageDialog( null, "Dados salvo com sucesso!..." );
                 }
                 catch ( Exception e )
                 {
-                    JOptionPane.showMessageDialog( null, "Erro ao cadastrar a função ", "ERRO", JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Erro ao cadastrar a função ", "ERRO", JOptionPane.ERROR_MESSAGE );
                 }
 
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Esta funcao ja existe", "AVISO", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Esta funcao ja existe", "AVISO", JOptionPane.WARNING_MESSAGE );
             }
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Pf digita a funcao ", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Pf digita a funcao ", "AVISO", JOptionPane.WARNING_MESSAGE );
         }
     }
 
@@ -381,17 +381,17 @@ public class FuncoesVisao extends javax.swing.JFrame
                 funcaoDao.edit( funcao );
                 actualizar();
                 limpar();
-                JOptionPane.showMessageDialog( null, "Dados alterados com sucesso!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Dados alterados com sucesso!..." );
 
             }
             catch ( Exception e )
             {
-                JOptionPane.showMessageDialog( null, "Erro ao alterar a funcao ", "ERRO", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Erro ao alterar a funcao ", "ERRO", JOptionPane.ERROR_MESSAGE );
             }
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Pf. seleccione a funcao para alterar" );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. seleccione a funcao para alterar" );
         }
 
     }

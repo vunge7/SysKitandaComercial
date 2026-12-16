@@ -735,18 +735,18 @@ public class EncomendaVisao extends javax.swing.JFrame implements Runnable
                 esvaziar_tabela();
                 adicionar_documentos_apurados();
                 lista_compras_apuradas.clearSelection();
-                JOptionPane.showMessageDialog( null, "Documemto Criado com sucesso!.." );
+                util.ui.Mensagem.showMessageDialog( null, "Documemto Criado com sucesso!.." );
                 ListaCompras listaCompras = new ListaCompras( encomendaDao.getLastCompra(), Abreviacao.NE, false, false, "Original", getMotivoIsento() );
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Falha ao criar o documento", "Falha", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao criar o documento", "Falha", JOptionPane.ERROR_MESSAGE );
             }
             
         }
         catch ( HeadlessException e )
         {
-            JOptionPane.showMessageDialog( null, "Falha ao criar o documento", "Falha", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao criar o documento", "Falha", JOptionPane.ERROR_MESSAGE );
         }
     }
     

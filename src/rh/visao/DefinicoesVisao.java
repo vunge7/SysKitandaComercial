@@ -1671,7 +1671,7 @@ public final class DefinicoesVisao extends javax.swing.JFrame implements Runnabl
     public static void procedimentoFechar( int idPeriodo )
     {
 
-        int opcao = JOptionPane.showConfirmDialog( null, "Caro usuário tens a plena certeza fechar este período?\nObs:Uma vez fechado não voltarás a abrir." );
+        int opcao = util.ui.Mensagem.showConfirmDialog( null, "Caro usuário tens a plena certeza fechar este período?\nObs:Uma vez fechado não voltarás a abrir." );
 
         if ( opcao == JOptionPane.YES_OPTION )
         {
@@ -1690,7 +1690,7 @@ public final class DefinicoesVisao extends javax.swing.JFrame implements Runnabl
                     }
                     else
                     {
-                        JOptionPane.showMessageDialog( null, "Caro usuário verifique a data do sistema" );
+                        util.ui.Mensagem.showMessageDialog( null, "Caro usuário verifique a data do sistema" );
                     }
                 }
                 else
@@ -1801,7 +1801,7 @@ public final class DefinicoesVisao extends javax.swing.JFrame implements Runnabl
 
     private void procedimentoEliminar( int idPeriodo )
     {
-        int opcao = JOptionPane.showConfirmDialog( null, "Caro usuário deseja realmente cancelar o período?" );
+        int opcao = util.ui.Mensagem.showConfirmDialog( null, "Caro usuário deseja realmente cancelar o período?" );
         if ( opcao == JOptionPane.YES_OPTION )
         {
             try

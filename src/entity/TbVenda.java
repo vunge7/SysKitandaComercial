@@ -118,6 +118,13 @@ public class TbVenda implements Serializable
     @Column(name = "nome_cliente")
     private String nomeCliente;
     @Basic(optional = false)
+    // consulta de mesa (doc. 13) já convertida em factura
+    @Column(name = "status_convertido_consulta")
+    private Boolean statusConvertidoConsulta;
+    // momento real em que o documento foi gravado (systemEntryDate na AGT/SAF-T)
+    @Column(name = "data_registo")
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date dataRegisto;
     @Column(name = "status_eliminado")
     private String statusEliminado;
     @Column(name = "desconto_total")
@@ -881,4 +888,30 @@ public class TbVenda implements Serializable
         return "entity.TbVenda[ codigo=" + codigo + " ]";
     }
     
+
+    public Boolean getStatusConvertidoConsulta() {
+        return statusConvertidoConsulta;
+    }
+
+    public void setStatusConvertidoConsulta(Boolean statusConvertidoConsulta) {
+        this.statusConvertidoConsulta = statusConvertidoConsulta;
+    }
+
+    public Date getDataRegisto() {
+        return dataRegisto;
+    }
+
+    public void setDataRegisto(Date dataRegisto) {
+        this.dataRegisto = dataRegisto;
+    }
+
+    /**
+     * systemEntryDate (hash, FE e SAF-T): o momento real da gravação. Nos
+     * documentos gravados antes da coluna data_registo vale a dataVenda, que
+     * era o valor usado até aqui.
+     */
+    public Date getDataEntradaSistema() {
+        return dataRegisto != null ? dataRegisto : dataVenda;
+    }
+
 }

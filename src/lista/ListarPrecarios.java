@@ -54,15 +54,15 @@ public class ListarPrecarios {
                 jasperViewer.setVisible(true);
                 
             } else {
-                JOptionPane.showMessageDialog(null, "Nao há produtos!...", "AVISO", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Nao há produtos!...", "AVISO", JOptionPane.WARNING_MESSAGE);
             }
         } catch (JRException jex) {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR!...");
+            util.ui.Mensagem.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR!...");
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "ERRO AO TENTAR MOSTRAT!...");
+            util.ui.Mensagem.showMessageDialog(null, "ERRO AO TENTAR MOSTRAT!...");
         }
         
         

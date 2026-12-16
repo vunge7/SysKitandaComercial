@@ -401,8 +401,8 @@ public class PagamentoCreditoVisao extends javax.swing.JDialog {
     
     
                         if( new VendaController(conexao).update_credito(codigo_venda, "false")  )
-                                        JOptionPane.showMessageDialog(null, "Credito pago com sucesso!..");
-                        else JOptionPane.showMessageDialog(null, "Erro ao efectuar o pagamento credito!..", "EROR", JOptionPane.ERROR);
+                                        util.ui.Mensagem.showMessageDialog(null, "Credito pago com sucesso!..");
+                        else util.ui.Mensagem.showMessageDialog(null, "Erro ao efectuar o pagamento credito!..", "EROR", JOptionPane.ERROR);
   
     }
     
@@ -410,8 +410,8 @@ public class PagamentoCreditoVisao extends javax.swing.JDialog {
     
     
                         if( new VendaController(conexao).update_credito(codigo_venda, "true")  )
-                                        JOptionPane.showMessageDialog(null, "Credito alterado com sucesso!..");
-                        else JOptionPane.showMessageDialog(null, "Erro ao alterar o pagamento credito!..", "EROR", JOptionPane.ERROR);
+                                        util.ui.Mensagem.showMessageDialog(null, "Credito alterado com sucesso!..");
+                        else util.ui.Mensagem.showMessageDialog(null, "Erro ao alterar o pagamento credito!..", "EROR", JOptionPane.ERROR);
   
     }
      
@@ -435,7 +435,7 @@ public class PagamentoCreditoVisao extends javax.swing.JDialog {
             txtTotalVenda.setBackground(backGround);
             txtTotalVenda.setForeground(foreGround);
             txtTotalVenda.setCaretColor(caretColor);
-            JOptionPane.showMessageDialog(null, "Pf. Preêncha o campo Nome: ");
+            util.ui.Mensagem.showMessageDialog(null, "Pf. Preêncha o campo Nome: ");
             return true;
         }
        
@@ -471,9 +471,9 @@ public class PagamentoCreditoVisao extends javax.swing.JDialog {
                 
             if(  new PagamentoVendaCreditoController().salvar(pagamentoVendaCreditoModelo)){
                             
-                JOptionPane.showMessageDialog(null, "CREDITO PAGO COM SUCESSO!...");
+                util.ui.Mensagem.showMessageDialog(null, "CREDITO PAGO COM SUCESSO!...");
             
-            }else  JOptionPane.showMessageDialog(null, "CREDITO PAGO COM SUCESSO!...", "DM_SOFT", JOptionPane.ERROR);
+            }else  util.ui.Mensagem.showMessageDialog(null, "CREDITO PAGO COM SUCESSO!...", "DM_SOFT", JOptionPane.ERROR);
             
                 
             

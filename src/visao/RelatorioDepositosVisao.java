@@ -351,7 +351,7 @@ public class RelatorioDepositosVisao extends javax.swing.JFrame {
             
             
 //        } else {
-//            JOptionPane.showMessageDialog(null, "Pf seleccione o banco", DVML.DVML_COMECIAL_LDA, JOptionPane.WARNING_MESSAGE);
+//            util.ui.Mensagem.showMessageDialog(null, "Pf seleccione o banco", DVML.DVML_COMECIAL_LDA, JOptionPane.WARNING_MESSAGE);
 //        }
     
     }
@@ -360,7 +360,7 @@ public class RelatorioDepositosVisao extends javax.swing.JFrame {
     {
 //              if(cmbBanco.getSelectedIndex() == 0)
 //              {
-//                    JOptionPane.showMessageDialog(null, "Pf Seleccione o banco", DVML.DVML_COMECIAL_LDA, JOptionPane.WARNING_MESSAGE);
+//                    util.ui.Mensagem.showMessageDialog(null, "Pf Seleccione o banco", DVML.DVML_COMECIAL_LDA, JOptionPane.WARNING_MESSAGE);
 //              }else  if(cmbBanco.getSelectedIndex() == 1)
 //              {
                       new RelGeralDepositos( dcDataInicio.getDate() , dcDataFim.getDate() );

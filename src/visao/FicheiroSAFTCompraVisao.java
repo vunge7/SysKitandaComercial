@@ -419,17 +419,17 @@ public class FicheiroSAFTCompraVisao extends javax.swing.JFrame
 
         if ( saftDataMinimaJDateChoose.getCalendar() == null )
         {
-            JOptionPane.showMessageDialog( null, "Por favor seleccione a data do inicio", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Por favor seleccione a data do inicio", "Aviso", JOptionPane.WARNING_MESSAGE );
             return false;
         }
         else if ( saftDataMaximaJDateChooser.getCalendar() == null )
         {
-            JOptionPane.showMessageDialog( null, "Por favor seleccione a data do fim", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Por favor seleccione a data do fim", "Aviso", JOptionPane.WARNING_MESSAGE );
             return false;
         }
 //        else if ( vendaDao.getAllVendaExceptoFacturaProformaAndReciboAlterado( data_inicio, data_fim ) == ( null ) )
 //        {
-//            JOptionPane.showMessageDialog( null, "Não existe registro de documentos, impossivel gerar o SAFT.", "Erro", JOptionPane.WARNING_MESSAGE );
+//            util.ui.Mensagem.showMessageDialog( null, "Não existe registro de documentos, impossivel gerar o SAFT.", "Erro", JOptionPane.WARNING_MESSAGE );
 //            return false;
 //        }
         return true;

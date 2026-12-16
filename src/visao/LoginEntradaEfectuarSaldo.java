@@ -153,7 +153,7 @@ public class LoginEntradaEfectuarSaldo extends javax.swing.JFrame {
             dispose();
             new AdicionarSaldoVisao(idUusario).setVisible(true);
        }
-       else JOptionPane.showMessageDialog(null, "Codigo Errado!..");
+       else util.ui.Mensagem.showMessageDialog(null, "Codigo Errado!..");
 
     }
     

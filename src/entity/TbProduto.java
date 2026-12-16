@@ -97,6 +97,21 @@ public class TbProduto implements Serializable
     @Basic(optional = false)
     @Column(name = "stocavel")
     private String stocavel;
+    // unidades por embalagem (farmácia: produtos repetidos / conversão); a coluna já existe nas bases FE
+    @Column(name = "factor_conversao")
+    private Double factorConversao;
+    // farmácia: o produto é vendido/recebido por lote
+    @Column(name = "controla_lote")
+    private Boolean controlaLote;
+    // quem criou / alterou o produto (ecrã de produtos novo)
+    @Column(name = "cod_user_create")
+    private Integer codUserCreate;
+    @Column(name = "user_create")
+    private String userCreate;
+    @Column(name = "cod_user_update")
+    private Integer codUserUpdate;
+    @Column(name = "user_update")
+    private String userUpdate;
     @Column(name = "preco_venda")
     private Double precoVenda;
     @Column(name = "percentagem_desconto")
@@ -307,6 +322,66 @@ public class TbProduto implements Serializable
     public void setStocavel( String stocavel )
     {
         this.stocavel = stocavel;
+    }
+
+    public Double getFactorConversao()
+    {
+        return factorConversao;
+    }
+
+    public void setFactorConversao( Double factorConversao )
+    {
+        this.factorConversao = factorConversao;
+    }
+
+    public Boolean getControlaLote()
+    {
+        return controlaLote;
+    }
+
+    public void setControlaLote( Boolean controlaLote )
+    {
+        this.controlaLote = controlaLote;
+    }
+
+    public int getCodUserCreate()
+    {
+        return codUserCreate == null ? 0 : codUserCreate;
+    }
+
+    public void setCodUserCreate( int codUserCreate )
+    {
+        this.codUserCreate = codUserCreate;
+    }
+
+    public String getUserCreate()
+    {
+        return userCreate;
+    }
+
+    public void setUserCreate( String userCreate )
+    {
+        this.userCreate = userCreate;
+    }
+
+    public int getCodUserUpdate()
+    {
+        return codUserUpdate == null ? 0 : codUserUpdate;
+    }
+
+    public void setCodUserUpdate( int codUserUpdate )
+    {
+        this.codUserUpdate = codUserUpdate;
+    }
+
+    public String getUserUpdate()
+    {
+        return userUpdate;
+    }
+
+    public void setUserUpdate( String userUpdate )
+    {
+        this.userUpdate = userUpdate;
     }
 
     public Double getPrecoVenda()

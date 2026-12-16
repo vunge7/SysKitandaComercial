@@ -501,7 +501,7 @@ public class AcertoStockVisao extends javax.swing.JFrame
         catch ( Exception ex )
         {
             Logger.getLogger(AcertoStockVisao.class.getName() ).log( Level.SEVERE, null, ex );
-            JOptionPane.showMessageDialog( null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -510,6 +510,13 @@ public class AcertoStockVisao extends javax.swing.JFrame
     {
 
         produto = ( TbProduto ) produtosController.findById( codProduto );
+        if ( produto == null || util.ProdutoEstado.bloquear( null, produto ) )
+        {
+            produto = null;   // não existe ou está desactivado (já avisado)
+            txt_cod_barra.setText( "" );
+            txt_cod.setText( "" );
+            return;
+        }
 
 //        produtosController produto = produtoDao.getProdutoByCodigoProduto( codProduto );
         if ( produto.getCodigo() != 0 )
@@ -535,6 +542,13 @@ public class AcertoStockVisao extends javax.swing.JFrame
     {
 
         produto = ( TbProduto ) produtosController.findById( codProduto );
+        if ( produto == null || util.ProdutoEstado.bloquear( null, produto ) )
+        {
+            produto = null;   // não existe ou está desactivado (já avisado)
+            txt_cod_barra.setText( "" );
+            txt_cod.setText( "" );
+            return;
+        }
 
 //        produtosController produto = produtoDao.getProdutoByCodigoProduto( codProduto );
         if ( produto.getCodigo() != 0 )

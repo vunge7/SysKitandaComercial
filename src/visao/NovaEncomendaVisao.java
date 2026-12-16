@@ -1360,7 +1360,7 @@ public class NovaEncomendaVisao extends javax.swing.JFrame implements Runnable
                 {
                     sucesso = false;
                     e.printStackTrace();
-                    JOptionPane.showMessageDialog( null, "Falha ao registrar a compra", "Falha", JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar a compra", "Falha", JOptionPane.ERROR_MESSAGE );
                     DocumentosController.rollback( conexaoTransaction );
                     conexaoTransaction.close();
                     return false;
@@ -1378,14 +1378,14 @@ public class NovaEncomendaVisao extends javax.swing.JFrame implements Runnable
                 esvaziar_tabela();
                 compra = null;
                 fornecedor = null;
-//                JOptionPane.showMessageDialog( null, "Compra efectuada com sucesso!.." );
+//                util.ui.Mensagem.showMessageDialog( null, "Compra efectuada com sucesso!.." );
 //                exibirReciboDeCompras();
                 conexaoTransaction.close();
                 return true;
 
             }
         }
-        JOptionPane.showMessageDialog( null, "Adiciona itens na tabela caro usuário", "AVISO", JOptionPane.WARNING_MESSAGE );
+        util.ui.Mensagem.showMessageDialog( null, "Adiciona itens na tabela caro usuário", "AVISO", JOptionPane.WARNING_MESSAGE );
         return false;
 
     }
@@ -1700,7 +1700,7 @@ public class NovaEncomendaVisao extends javax.swing.JFrame implements Runnable
             }
 //            else
 //            {
-//                // JOptionPane.showMessageDialog ( null, "Atenção\nA quantidade a sair não pode ser igual a zero!" );
+//                // util.ui.Mensagem.showMessageDialog( null, "Atenção\nA quantidade a sair não pode ser igual a zero!" );
 //            }
 
         }
@@ -1740,7 +1740,7 @@ public class NovaEncomendaVisao extends javax.swing.JFrame implements Runnable
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Atenção\nA quantidade a sair não pode ser igual a zero!" );
+                util.ui.Mensagem.showMessageDialog( null, "Atenção\nA quantidade a sair não pode ser igual a zero!" );
             }
 
         }
@@ -1759,7 +1759,7 @@ public class NovaEncomendaVisao extends javax.swing.JFrame implements Runnable
     {
         if ( Double.parseDouble( spQtd.getValue().toString() ) == 0 )
         {
-            JOptionPane.showMessageDialog( null, "Atenção\nA quantidade a sair não pode ser igual a zero!" );
+            util.ui.Mensagem.showMessageDialog( null, "Atenção\nA quantidade a sair não pode ser igual a zero!" );
 
             return false;
         }
@@ -1770,7 +1770,7 @@ public class NovaEncomendaVisao extends javax.swing.JFrame implements Runnable
     {
         if ( Double.parseDouble( spPrecoCompra.getValue().toString() ) == 0 )
         {
-            JOptionPane.showMessageDialog( null, "Atenção\nO preço não pode ser igual a zero!" );
+            util.ui.Mensagem.showMessageDialog( null, "Atenção\nO preço não pode ser igual a zero!" );
 
             return false;
         }
@@ -1782,14 +1782,14 @@ public class NovaEncomendaVisao extends javax.swing.JFrame implements Runnable
     {
         if ( Double.parseDouble( spQtd.getValue().toString() ) == 0 )
         {
-            JOptionPane.showMessageDialog( null, "Atenção\nA quantidade a entrar não pode ser igual a zero!" );
+            util.ui.Mensagem.showMessageDialog( null, "Atenção\nA quantidade a entrar não pode ser igual a zero!" );
 
             return false;
         }
 
         else if ( Double.parseDouble( spPrecoCompra.getValue().toString() ) == 0 )
         {
-            JOptionPane.showMessageDialog( null, "Atenção\nO preço não pode ser igual a zero!" );
+            util.ui.Mensagem.showMessageDialog( null, "Atenção\nO preço não pode ser igual a zero!" );
 
             return false;
         }
@@ -1869,7 +1869,7 @@ public class NovaEncomendaVisao extends javax.swing.JFrame implements Runnable
 
     private void procedimento_salvar_compra()
     {
-        int opcao = JOptionPane.showConfirmDialog( null, "Deseja mesmo realizar a encomenda?" );
+        int opcao = util.ui.Mensagem.showConfirmDialog( null, "Deseja mesmo realizar a encomenda?" );
 
         if ( opcao != JOptionPane.YES_OPTION )
         {
@@ -1899,7 +1899,7 @@ public class NovaEncomendaVisao extends javax.swing.JFrame implements Runnable
                         }
                         else
                         {
-                            JOptionPane.showMessageDialog( null, "Falha ao criar o documento", "Falha", JOptionPane.ERROR_MESSAGE );
+                            util.ui.Mensagem.showMessageDialog( null, "Falha ao criar o documento", "Falha", JOptionPane.ERROR_MESSAGE );
                         }
                         procedimento_actualizar_quantidade();
                     }
@@ -1907,18 +1907,18 @@ public class NovaEncomendaVisao extends javax.swing.JFrame implements Runnable
                 }
                 catch ( HeadlessException e )
                 {
-                    JOptionPane.showMessageDialog( null, "Falha ao criar o documento", "Falha", JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Falha ao criar o documento", "Falha", JOptionPane.ERROR_MESSAGE );
                 }
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Caro usuário seleccione o fornecedor", "Aviso", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Caro usuário seleccione o fornecedor", "Aviso", JOptionPane.WARNING_MESSAGE );
             }
 
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Caro usuário adiciona item na tabela", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Caro usuário adiciona item na tabela", "Aviso", JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -2013,7 +2013,7 @@ public class NovaEncomendaVisao extends javax.swing.JFrame implements Runnable
             e.printStackTrace();
             System.err.println( "STATUS: falha ao actualizar a factura" );
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
             DocumentosController.rollback( conexaoTransaction );
             conexaoTransaction.close();
 
@@ -2181,7 +2181,7 @@ public class NovaEncomendaVisao extends javax.swing.JFrame implements Runnable
             else
             {
                 modelo.setValueAt( 0.0, linha_actual, 5 );
-                JOptionPane.showMessageDialog( null, "Caro usuário o desconto não pode ser maior que 100%", "AVISO", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Caro usuário o desconto não pode ser maior que 100%", "AVISO", JOptionPane.WARNING_MESSAGE );
             }
 
         }
@@ -2294,19 +2294,19 @@ public class NovaEncomendaVisao extends javax.swing.JFrame implements Runnable
                 }
                 else
                 {
-                    JOptionPane.showMessageDialog( null, "Nao Existem Operações!..." );
+                    util.ui.Mensagem.showMessageDialog( null, "Nao Existem Operações!..." );
                 }
             }
             catch ( JRException jex )
             {
                 jex.printStackTrace();
                 //System.out.println("aqui");
-                JOptionPane.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR A FACTURA!..." );
+                util.ui.Mensagem.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR A FACTURA!..." );
             }
             catch ( Exception ex )
             {
                 ex.printStackTrace();
-                JOptionPane.showMessageDialog( null, "ERRO AO EFECTUAR A FACTURA!..." );
+                util.ui.Mensagem.showMessageDialog( null, "ERRO AO EFECTUAR A FACTURA!..." );
             }
         }
         catch ( SQLException ex )
@@ -2414,7 +2414,7 @@ public class NovaEncomendaVisao extends javax.swing.JFrame implements Runnable
         {
             //  ex.printStackTrace();
             Logger.getLogger(NovaEncomendaVisao.class.getName() ).log( Level.SEVERE, null, ex );
-//            JOptionPane.showMessageDialog( null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+//            util.ui.Mensagem.showMessageDialog( null, "Este produto não existe no armazém " + cmbArmazem.getSelectedItem(), DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
         }
 
     }

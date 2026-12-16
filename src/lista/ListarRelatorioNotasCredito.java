@@ -64,6 +64,8 @@ public class ListarRelatorioNotasCredito extends javax.swing.JFrame
         configurar_clientes();
         metodo_radio();
 
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Relatório de Notas de Crédito", "Listar as notas de crédito emitidas" );
     }
 
     @SuppressWarnings( "unchecked" )
@@ -669,7 +671,7 @@ public class ListarRelatorioNotasCredito extends javax.swing.JFrame
         {
             e.printStackTrace();
             lb_total.setText( "" );
-            JOptionPane.showMessageDialog( null, "Não há registro para esse armazém", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Não há registro para esse armazém", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
         }
 
     }

@@ -114,6 +114,9 @@ public class NotasCreditoRetificacaoVisao extends javax.swing.JFrame implements 
     {
 
         initComponents();
+        // nº do documento como na Nota de Crédito do hotel: escreve-se a sigla e a série
+        // aparece sozinha; com o número completo a factura é procurada sem Enter
+        util.ui.NumeroDocumentoAutomatico.instalar( txtRefDoc, txtRefDoc::postActionEvent, "FR", "FT" );
 
         setLocationRelativeTo( null );
         setResizable( false );
@@ -525,7 +528,7 @@ public class NotasCreditoRetificacaoVisao extends javax.swing.JFrame implements 
 
         if ( cambio == null )
         {
-            JOptionPane.showMessageDialog( null, "Por favor seleccione a moeda", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Por favor seleccione a moeda", "AVISO", JOptionPane.WARNING_MESSAGE );
             return true;
         }
 
@@ -752,7 +755,7 @@ public class NotasCreditoRetificacaoVisao extends javax.swing.JFrame implements 
         else
         {
             sql = "SELECT preco FROM tb_produto WHERE( codigo = " + codProduto + ")";
-            JOptionPane.showMessageDialog( null, "O produto provavelmente nap estocavel!..." );
+            util.ui.Mensagem.showMessageDialog( null, "O produto provavelmente nap estocavel!..." );
         }
         ResultSet rs = conexao.executeQuery( sql );
 
@@ -946,7 +949,7 @@ public class NotasCreditoRetificacaoVisao extends javax.swing.JFrame implements 
                 {
                     if ( MetodosUtil.menor_data_1_data_2( data_actual, documento_ref_data ) )
                     {
-                        JOptionPane.showMessageDialog( null, "Caro usuário verifique a data do sistema", "AVISO", JOptionPane.WARNING_MESSAGE );
+                        util.ui.Mensagem.showMessageDialog( null, "Caro usuário verifique a data do sistema", "AVISO", JOptionPane.WARNING_MESSAGE );
                     }
                     else
                     {
@@ -961,7 +964,7 @@ public class NotasCreditoRetificacaoVisao extends javax.swing.JFrame implements 
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Não existe documento com esta referência ou já foi rectificado.", "Aviso", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Não existe documento com esta referência ou já foi rectificado.", "Aviso", JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -1122,14 +1125,14 @@ public class NotasCreditoRetificacaoVisao extends javax.swing.JFrame implements 
                 {
                     System.err.println( "STATUS: falha ao actualizar a factura" );
                     e.printStackTrace();
-                    JOptionPane.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
                 }
 
                 atualizarFormulario();
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Erro: Não é permitido processar um documento com data anterior a factura.", "FALHA", JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Erro: Não é permitido processar um documento com data anterior a factura.", "FALHA", JOptionPane.ERROR_MESSAGE );
             }
         }
     }
@@ -1266,7 +1269,7 @@ public class NotasCreditoRetificacaoVisao extends javax.swing.JFrame implements 
 
     public static void exibirMensagemErro( Component rootPane, String tituloJanela, String menssagem )
     {
-        JOptionPane.showMessageDialog( rootPane, menssagem, tituloJanela, JOptionPane.ERROR_MESSAGE );
+        util.ui.Mensagem.showMessageDialog( rootPane, menssagem, tituloJanela, JOptionPane.ERROR_MESSAGE );
     }
 
     public static int exibirMensagemConfirmacao( Component rootPane, String tituloJanela, String menssagem )
@@ -1526,6 +1529,9 @@ public class NotasCreditoRetificacaoVisao extends javax.swing.JFrame implements 
 
     private void procedimento_busca()
     {
+        // o nº como está gravado (sem a sigla repetida, minúsculas ou espaços também serve):
+        // o resto do ecrã volta a ler o campo ao gravar a nota
+        txtRefDoc.setText( util.ui.NumeroDocumentoAutomatico.codFactGravado( txtRefDoc.getText() ) );
 
         //@1. Inserir a referência
         String ref_doc = txtRefDoc.getText();
@@ -1596,7 +1602,7 @@ public class NotasCreditoRetificacaoVisao extends javax.swing.JFrame implements 
                 else
                 {
                     procedimento_limpar_dados();
-                    JOptionPane.showMessageDialog( null, "Não existe factura com esta referência", "AVISO", JOptionPane.WARNING_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Não existe factura com esta referência", "AVISO", JOptionPane.WARNING_MESSAGE );
                 }
 
             }
@@ -1606,13 +1612,13 @@ public class NotasCreditoRetificacaoVisao extends javax.swing.JFrame implements 
                 txtRefDoc.setText( "" );
                 txtRefDoc.requestFocus();
                 procedimento_limpar_dados();
-                JOptionPane.showMessageDialog( null, "Atenção: não existe factura relacionada a esta referência.", "AVISO", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Atenção: não existe factura relacionada a esta referência.", "AVISO", JOptionPane.WARNING_MESSAGE );
             }
 
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Por favor insira a refrência da factura ", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Por favor insira a refrência da factura ", "AVISO", JOptionPane.WARNING_MESSAGE );
         }
     }
 

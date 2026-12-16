@@ -62,6 +62,8 @@ public class ReemprimirCompraVisao extends javax.swing.JFrame
 //        rb_A6.setVisible( false );
         txtFactura.requestFocus();
 
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Reimprimir Compra", "Imprimir de novo um documento de compra" );
     }
 
     public void confLabel()
@@ -252,7 +254,7 @@ public class ReemprimirCompraVisao extends javax.swing.JFrame
         else
         {
             compras = null;
-            JOptionPane.showMessageDialog( null, "Documento não existente na base de dados. \nObs:Verique a referência. " );
+            util.ui.Mensagem.showMessageDialog( null, "Documento não existente na base de dados. \nObs:Verique a referência. " );
         }
 
     }
@@ -290,19 +292,19 @@ public class ReemprimirCompraVisao extends javax.swing.JFrame
                 }
                 else
                 {
-                    JOptionPane.showMessageDialog( null, "Nao Existem Operações!..." );
+                    util.ui.Mensagem.showMessageDialog( null, "Nao Existem Operações!..." );
                 }
             }
             catch ( JRException jex )
             {
                 jex.printStackTrace();
                 //System.out.println("aqui");
-                JOptionPane.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR A COMPRA!..." );
+                util.ui.Mensagem.showMessageDialog( null, "FALHA AO TENTAR MOSTRAR A COMPRA!..." );
             }
             catch ( Exception ex )
             {
                 ex.printStackTrace();
-                JOptionPane.showMessageDialog( null, "ERRO AO EFECTUAR A COMPRA!..." );
+                util.ui.Mensagem.showMessageDialog( null, "ERRO AO EFECTUAR A COMPRA!..." );
             }
         }
         catch ( SQLException ex )

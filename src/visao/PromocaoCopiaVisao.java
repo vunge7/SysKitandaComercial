@@ -456,7 +456,7 @@ public class PromocaoCopiaVisao extends javax.swing.JDialog
     private void procedimento_activar()
     {
 
-        int opcao = JOptionPane.showConfirmDialog( null, "Atenção!...\nEsta operação será aplicada à todos os produtos.\nDeseja Continuar?" );
+        int opcao = util.ui.Mensagem.showConfirmDialog( null, "Atenção!...\nEsta operação será aplicada à todos os produtos.\nDeseja Continuar?" );
 
         if ( opcao == JOptionPane.YES_OPTION )
         {
@@ -478,7 +478,7 @@ public class PromocaoCopiaVisao extends javax.swing.JDialog
                     distruir();
                     //promocaoDao.getEntityManager().getTransaction().rollback();
                     e.printStackTrace();
-                    JOptionPane.showMessageDialog( null, "Falha ao activar a promoção", "FALHA", JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Falha ao activar a promoção", "FALHA", JOptionPane.ERROR_MESSAGE );
                 }
 
             }
@@ -489,7 +489,7 @@ public class PromocaoCopiaVisao extends javax.swing.JDialog
     private void procedimento_desactivar()
     {
 
-        int opcao = JOptionPane.showConfirmDialog( null, "Atenção!...\nEsta operação será aplicada à todos os produtos.\nDeseja Continuar?" );
+        int opcao = util.ui.Mensagem.showConfirmDialog( null, "Atenção!...\nEsta operação será aplicada à todos os produtos.\nDeseja Continuar?" );
 
         if ( opcao == JOptionPane.YES_OPTION )
         {
@@ -508,7 +508,7 @@ public class PromocaoCopiaVisao extends javax.swing.JDialog
                     distruir();
                     //promocaoDao.getEntityManager().getTransaction().rollback();
                     e.printStackTrace();
-                    JOptionPane.showMessageDialog( null, "Falha ao activar a promoção", "FALHA", JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Falha ao activar a promoção", "FALHA", JOptionPane.ERROR_MESSAGE );
                 }
 
             }
@@ -541,7 +541,7 @@ public class PromocaoCopiaVisao extends javax.swing.JDialog
     {
         if ( txt_percentagem.getText().equals( "" ) )
         {
-            JOptionPane.showMessageDialog( null,
+            util.ui.Mensagem.showMessageDialog( null,
                     "Caro usuário, insira a percentagem a promover",
                     "AVISO",
                     JOptionPane.WARNING_MESSAGE );
@@ -774,7 +774,7 @@ public class PromocaoCopiaVisao extends javax.swing.JDialog
 
                         e.printStackTrace();
                         sucesso = false;
-                        JOptionPane.showMessageDialog( null, "Erro ao actualizar o preço",
+                        util.ui.Mensagem.showMessageDialog( null, "Erro ao actualizar o preço",
                                 DVML.DVML_COMERCIAL,
                                 JOptionPane.ERROR_MESSAGE );
                         break;
@@ -802,7 +802,7 @@ public class PromocaoCopiaVisao extends javax.swing.JDialog
 
                     //activa o botão
                     //mostra a mensagem na tela
-                    //JOptionPane.showMessageDialog(null, "Preço actualizado com sucesso!...");
+                    //util.ui.Mensagem.showMessageDialog(null, "Preço actualizado com sucesso!...");
                 }
             }
         } ).start();
@@ -873,7 +873,7 @@ public class PromocaoCopiaVisao extends javax.swing.JDialog
 
                         e.printStackTrace();
                         sucesso = false;
-                        JOptionPane.showMessageDialog( null, "Erro ao actualizar o preço",
+                        util.ui.Mensagem.showMessageDialog( null, "Erro ao actualizar o preço",
                                 DVML.DVML_COMERCIAL,
                                 JOptionPane.ERROR_MESSAGE );
                         break;
@@ -911,7 +911,7 @@ public class PromocaoCopiaVisao extends javax.swing.JDialog
                     procedimento_enable_buttons();
 
                     //mostra a mensagem na tela
-                    //JOptionPane.showMessageDialog(null, "Preço actualizado com sucesso!...");
+                    //util.ui.Mensagem.showMessageDialog(null, "Preço actualizado com sucesso!...");
                 }
             }
         } ).start();
@@ -1007,7 +1007,7 @@ public class PromocaoCopiaVisao extends javax.swing.JDialog
                 }
                 procedimento_enable_buttons();
                 lb_status.setText( "Promoção activa com sucesso!..." );
-                JOptionPane.showMessageDialog( null, "Dados actualizados com sucesso!.." );
+                util.ui.Mensagem.showMessageDialog( null, "Dados actualizados com sucesso!.." );
                 lb_status.setText( "" );
 
             }
@@ -1022,7 +1022,7 @@ public class PromocaoCopiaVisao extends javax.swing.JDialog
 
         if ( !txt_percentagem.getText().equals( "" ) )
         {
-            int opcao = JOptionPane.showConfirmDialog( null, "Atenção!...\nEsta operação será aplicada à todos os produtos. E pode demorar alguns minutos\nDeseja Continuar?" );
+            int opcao = util.ui.Mensagem.showConfirmDialog( null, "Atenção!...\nEsta operação será aplicada à todos os produtos. E pode demorar alguns minutos\nDeseja Continuar?" );
 
             if ( opcao == JOptionPane.YES_OPTION )
             {
@@ -1033,7 +1033,7 @@ public class PromocaoCopiaVisao extends javax.swing.JDialog
         else
         {
             txt_percentagem.requestFocus();
-            JOptionPane.showMessageDialog( null, "Pf. Insira a percetagem", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. Insira a percetagem", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
 
         }
 
@@ -1097,7 +1097,7 @@ public class PromocaoCopiaVisao extends javax.swing.JDialog
 
                         e.printStackTrace();
                         sucesso = false;
-                        JOptionPane.showMessageDialog( null, "Erro ao actualizar o preço",
+                        util.ui.Mensagem.showMessageDialog( null, "Erro ao actualizar o preço",
                                 DVML.DVML_COMERCIAL,
                                 JOptionPane.ERROR_MESSAGE );
                         break;
@@ -1125,7 +1125,7 @@ public class PromocaoCopiaVisao extends javax.swing.JDialog
                     //activa o botão
 
                     //mostra a mensagem na tela
-                    //JOptionPane.showMessageDialog(null, "Preço actualizado com sucesso!...");
+                    //util.ui.Mensagem.showMessageDialog(null, "Preço actualizado com sucesso!...");
                 }
             }
         } ).start();

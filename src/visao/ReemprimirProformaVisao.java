@@ -214,7 +214,7 @@ public class ReemprimirProformaVisao extends javax.swing.JFrame {
                 
               }catch (Exception e){
                   eliminar = false;
-                  JOptionPane.showMessageDialog(null, "Esta pró-forma nao existe!... Ou ja foi elimnada!...", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+                  util.ui.Mensagem.showMessageDialog(null, "Esta pró-forma nao existe!... Ou ja foi elimnada!...", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
               }
               finally{
                    eliminar = true;

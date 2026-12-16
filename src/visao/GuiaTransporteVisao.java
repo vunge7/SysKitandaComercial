@@ -831,25 +831,25 @@ public class GuiaTransporteVisao extends javax.swing.JFrame implements Runnable
         if ( txtClienteNome.getText().equals( "" ) || txtClienteNome.getText() == null )
         {
             txtClienteNome.requestFocus();
-            JOptionPane.showMessageDialog( null, "Por favor digite o nome do cliente", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Por favor digite o nome do cliente", "AVISO", JOptionPane.WARNING_MESSAGE );
             return true;
         }
         if ( txtLocalCarga.getText().equals( "" ) || txtLocalCarga.getText() == null )
         {
             txtLocalCarga.requestFocus();
-            JOptionPane.showMessageDialog( null, "Por favor digite o local de carga", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Por favor digite o local de carga", "AVISO", JOptionPane.WARNING_MESSAGE );
             return true;
         }
         if ( txtLocalDescarga.getText().equals( "" ) || txtLocalDescarga.getText() == null )
         {
             txtLocalDescarga.requestFocus();
-            JOptionPane.showMessageDialog( null, "Por favor digite o local de descarga", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Por favor digite o local de descarga", "AVISO", JOptionPane.WARNING_MESSAGE );
             return true;
         }
 //
 //
 //        if (cmbTipoDocumento == null) {
-//            JOptionPane.showMessageDialog(null, "Por favor seleccione o Tipo de Documento", "AVISO", JOptionPane.WARNING_MESSAGE);
+//            util.ui.Mensagem.showMessageDialog(null, "Por favor seleccione o Tipo de Documento", "AVISO", JOptionPane.WARNING_MESSAGE);
 //            return true;
 //        }
 
@@ -905,7 +905,7 @@ public class GuiaTransporteVisao extends javax.swing.JFrame implements Runnable
             else
             {
                 txtClienteNome.requestFocus();
-                JOptionPane.showMessageDialog( null, "Pf. Digite o Nome do Cliente!...", "AVISO", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Pf. Digite o Nome do Cliente!...", "AVISO", JOptionPane.WARNING_MESSAGE );
             }
         }
     }
@@ -1005,13 +1005,13 @@ public class GuiaTransporteVisao extends javax.swing.JFrame implements Runnable
             else
             {
                 procedimento_limpar_dados();
-                JOptionPane.showMessageDialog( null, "Não existe documento com esta referência", "AVISO", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Não existe documento com esta referência", "AVISO", JOptionPane.WARNING_MESSAGE );
             }
 
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "por favor insira a refrência do documento", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "por favor insira a refrência do documento", "AVISO", JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -1112,14 +1112,14 @@ public class GuiaTransporteVisao extends javax.swing.JFrame implements Runnable
                 e.printStackTrace();
                 efectuada = false;
                 transaction.rollback();
-                JOptionPane.showMessageDialog( null, "Falha ao registrar o produto: " + itemVenda.getCodigoProduto().getCodigo() + " na guia de transporte" );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar o produto: " + itemVenda.getCodigoProduto().getCodigo() + " na guia de transporte" );
                 break;
             }
         }
 
         if ( efectuada )
         {
-            JOptionPane.showMessageDialog( null, "Guia de Transporte efectuada com sucesso!.." );
+            util.ui.Mensagem.showMessageDialog( null, "Guia de Transporte efectuada com sucesso!.." );
             try
             {
 
@@ -1190,7 +1190,7 @@ public class GuiaTransporteVisao extends javax.swing.JFrame implements Runnable
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Impossivel Remover Produtos na Tabela!...." );
+            util.ui.Mensagem.showMessageDialog( null, "Impossivel Remover Produtos na Tabela!...." );
         }
 
     }
@@ -1312,7 +1312,7 @@ public class GuiaTransporteVisao extends javax.swing.JFrame implements Runnable
             System.err.println( "STATUS: falha ao actualizar a Guia de Transporte" );
             e.printStackTrace();
             transaction.rollback();
-            JOptionPane.showMessageDialog( null, "Falha ao Processar a Guia de Transporte", "FALHA", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao Processar a Guia de Transporte", "FALHA", JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -1351,7 +1351,7 @@ public class GuiaTransporteVisao extends javax.swing.JFrame implements Runnable
         else
         {
             sql = "SELECT preco FROM tb_produto WHERE( codigo = " + codProduto + ")";
-            JOptionPane.showMessageDialog( null, "O produto provavelmente nap estocavel!..." );
+            util.ui.Mensagem.showMessageDialog( null, "O produto provavelmente nap estocavel!..." );
         }
         ResultSet rs = conexao.executeQuery( sql );
 

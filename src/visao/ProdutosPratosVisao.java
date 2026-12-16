@@ -1024,7 +1024,7 @@ public class ProdutosPratosVisao extends javax.swing.JFrame
 
         jLabel2.setFont(new java.awt.Font("Segoe UI", 1, 36)); // NOI18N
         jLabel2.setForeground(new java.awt.Color(0, 51, 102));
-        jLabel2.setText("KITANDA 1.2");
+        jLabel2.setText("KITANDA " + util.DVML.VERSION_SOFTWARE);
         jPanel3.add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(890, 20, 239, 39));
 
         painel_stock.setBorder(javax.swing.BorderFactory.createTitledBorder(""));
@@ -2069,7 +2069,7 @@ public class ProdutosPratosVisao extends javax.swing.JFrame
             txtDesignacao.setBackground( backGround );
             txtDesignacao.setForeground( foreGround );
             txtDesignacao.setCaretColor( caretColor );
-            JOptionPane.showMessageDialog( null, "Pf. Preêncha o campo Produto: " );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. Preêncha o campo Produto: " );
             return true;
         }
 
@@ -2093,7 +2093,7 @@ public class ProdutosPratosVisao extends javax.swing.JFrame
             else
             {
                 procedimento_limpar();
-                JOptionPane.showMessageDialog( null, "Não existe prato com este código", "Alerta", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Não existe prato com este código", "Alerta", JOptionPane.WARNING_MESSAGE );
             }
 
         }
@@ -2101,7 +2101,7 @@ public class ProdutosPratosVisao extends javax.swing.JFrame
         {
             e.printStackTrace();
             procedimento_limpar();
-            JOptionPane.showMessageDialog( null, e.getMessage(), "Falha na busca do prato\n"
+            util.ui.Mensagem.showMessageDialog( null, e.getMessage(), "Falha na busca do prato\n"
                     + "ou prato desactivado.", JOptionPane.WARNING_MESSAGE );
         }
 
@@ -2234,13 +2234,13 @@ public class ProdutosPratosVisao extends javax.swing.JFrame
 
         if ( produtosController.existProdutoByCodigoBarraExcepto( produto.getCodigo(), codigoBarraText ) && isProduto )
         {
-            JOptionPane.showMessageDialog( null, "Já existe um prato com este codigo de barra." );
+            util.ui.Mensagem.showMessageDialog( null, "Já existe um prato com este codigo de barra." );
             txtCodigoBarra.requestFocus();
             return false;
         }
         else if ( produtosController.existProdutoByDesignacaoExcepto( produto.getCodigo(), getDesignacaoText() ) )
         {
-            JOptionPane.showMessageDialog( null, "Já existe um prato na base de dados com esta designacao!" );
+            util.ui.Mensagem.showMessageDialog( null, "Já existe um prato na base de dados com esta designacao!" );
             txtDesignacao.requestFocus();
             return false;
         }
@@ -2272,7 +2272,7 @@ public class ProdutosPratosVisao extends javax.swing.JFrame
         {
             produto.setStatus( "Desactivo" );
             produtosController.desactivar( conexao, produto );
-            JOptionPane.showMessageDialog( null, "Prato desactivado com sucesso!", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Prato desactivado com sucesso!", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
             procedimento_limpar_campos();
         }
         catch ( Exception e )
@@ -2325,14 +2325,14 @@ public class ProdutosPratosVisao extends javax.swing.JFrame
                     DocumentoDao.commitTransaction( conexaoTransaction );
                     proximo_codigo( produtosControllerLocal );
                     conexaoTransaction.close();
-                    JOptionPane.showMessageDialog( null, "Produto actualizado com sucesso!" );
+                    util.ui.Mensagem.showMessageDialog( null, "Produto actualizado com sucesso!" );
 //                    procedimento_limpar();
                 }
                 catch ( Exception e )
                 {
                     DocumentoDao.rollBackTransaction( conexaoTransaction );
                     conexaoTransaction.close();
-                    JOptionPane.showMessageDialog( null, "Falha ao actualizar o prato", "Falha", JOptionPane.WARNING_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Falha ao actualizar o prato", "Falha", JOptionPane.WARNING_MESSAGE );
                     return;
                 }
 
@@ -2363,7 +2363,7 @@ public class ProdutosPratosVisao extends javax.swing.JFrame
                             {
                                 DocumentoDao.rollBackTransaction( conexaoTransaction );
                                 conexaoTransaction.close();
-                                JOptionPane.showMessageDialog( null, "Falha ao registrar o prato", "Falha", JOptionPane.WARNING_MESSAGE );
+                                util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar o prato", "Falha", JOptionPane.WARNING_MESSAGE );
                                 return;
 
                             }
@@ -2382,7 +2382,7 @@ public class ProdutosPratosVisao extends javax.swing.JFrame
                         {
                             DocumentoDao.rollBackTransaction( conexaoTransaction );
                             conexaoTransaction.close();
-                            JOptionPane.showMessageDialog( null, "Falha ao registrar o prato", "Falha", JOptionPane.WARNING_MESSAGE );
+                            util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar o prato", "Falha", JOptionPane.WARNING_MESSAGE );
                             return;
                         }
 
@@ -2399,7 +2399,7 @@ public class ProdutosPratosVisao extends javax.swing.JFrame
                         {
                             DocumentoDao.rollBackTransaction( conexaoTransaction );
                             conexaoTransaction.close();
-                            JOptionPane.showMessageDialog( null, "Falha ao registrar o prato", "Falha", JOptionPane.WARNING_MESSAGE );
+                            util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar o prato", "Falha", JOptionPane.WARNING_MESSAGE );
                             return;
 
                         }
@@ -2413,7 +2413,7 @@ public class ProdutosPratosVisao extends javax.swing.JFrame
                         proximo_codigo( produtosControllerLocal );
 
                         conexaoTransaction.close();
-                        JOptionPane.showMessageDialog( null, "Dados salvos com sucesso!", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                        util.ui.Mensagem.showMessageDialog( null, "Dados salvos com sucesso!", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
                         setActivarNegocio( dadosInstituicao.getNegocio() );
                         if ( rbJanelaServico.isSelected() )
                         {
@@ -2437,7 +2437,7 @@ public class ProdutosPratosVisao extends javax.swing.JFrame
                 else
                 {
                     DocumentoDao.rollBackTransaction( conexaoTransaction );
-                    JOptionPane.showMessageDialog( null, "Falha ao registrar o prato", "Falha", JOptionPane.WARNING_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar o prato", "Falha", JOptionPane.WARNING_MESSAGE );
                     return;
 
                 }
@@ -2474,7 +2474,7 @@ public class ProdutosPratosVisao extends javax.swing.JFrame
                     if ( registrar_preco( precosControllerLocal ) )
                     {
                         DocumentoDao.commitTransaction( conexaoTransaction );
-                        JOptionPane.showMessageDialog( null, "Dados alterados com sucesso!", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                        util.ui.Mensagem.showMessageDialog( null, "Dados alterados com sucesso!", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
                         proximo_codigo( produtosControllerLocal );
                         conexaoTransaction.close();
                     }
@@ -2482,7 +2482,7 @@ public class ProdutosPratosVisao extends javax.swing.JFrame
                     {
                         DocumentoDao.rollBackTransaction( conexaoTransaction );
                         conexaoTransaction.close();
-                        JOptionPane.showMessageDialog( null, "Falha ao actualizar o prato", "Falha", JOptionPane.WARNING_MESSAGE );
+                        util.ui.Mensagem.showMessageDialog( null, "Falha ao actualizar o prato", "Falha", JOptionPane.WARNING_MESSAGE );
                         return;
 
                     }
@@ -2493,7 +2493,7 @@ public class ProdutosPratosVisao extends javax.swing.JFrame
                     e.printStackTrace();
 
                     DocumentoDao.rollBackTransaction( conexaoTransaction );
-                    JOptionPane.showMessageDialog( null, "Falha ao actualizar o prato", "Falha", JOptionPane.WARNING_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Falha ao actualizar o prato", "Falha", JOptionPane.WARNING_MESSAGE );
                     return;
                 }
 
@@ -2514,7 +2514,7 @@ public class ProdutosPratosVisao extends javax.swing.JFrame
         catch ( Exception e )
         {
             e.printStackTrace();
-            JOptionPane.showMessageDialog( null, e.getMessage(), "Falha ao desactivar prato", JOptionPane.ERROR_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, e.getMessage(), "Falha ao desactivar prato", JOptionPane.ERROR_MESSAGE );
         }
 
     }
@@ -2854,7 +2854,7 @@ public class ProdutosPratosVisao extends javax.swing.JFrame
         else
         {
             limpar_direito();
-            JOptionPane.showMessageDialog( null, "O Prato ainda não existe. ", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "O Prato ainda não existe. ", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
 
         }
 
@@ -3015,7 +3015,7 @@ public class ProdutosPratosVisao extends javax.swing.JFrame
             output += "Preço do Serviço      : " + preco_local.getPrecoCompra() + "\n";
         }
 
-        JOptionPane.showMessageDialog( null, output );
+        util.ui.Mensagem.showMessageDialog( null, output );
 
     }
 
@@ -3058,27 +3058,27 @@ public class ProdutosPratosVisao extends javax.swing.JFrame
         if ( designacao_produto.equals( "" ) )
         {
 
-            JOptionPane.showMessageDialog( null, "Caro usuário " + usuarioLocal.getNome() + " por favor digite a designação do produto" );
+            util.ui.Mensagem.showMessageDialog( null, "Caro usuário " + usuarioLocal.getNome() + " por favor digite a designação do produto" );
             txtDesignacao.requestFocus();
             return false;
 
         }
         else if ( produtosController.exist_designacao_produto( conexao, getDesignacaoText() ) )
         {
-            JOptionPane.showMessageDialog( null, "Já existe um produto com esta designação!!!", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Já existe um produto com esta designação!!!", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
             txtDesignacao.requestFocus();
             return false;
         }
         else if ( produtosController.existProdutoByCodigoBarra( txtCodigoBarra.getText() ) && isProduto )
         {
-            JOptionPane.showMessageDialog( null, "Este codigo de barra já existe!!!", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Este codigo de barra já existe!!!", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
             txtCodigoBarra.requestFocus();
             txtCodigoBarra.setBackground( Color.YELLOW );
             return false;
         }
         else if ( produtosController.existProdutoByCodigoManual( txtCodigoManual.getText() ) && isProduto )
         {
-            JOptionPane.showMessageDialog( null, "Este codigo Manual já existe!!!", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Este codigo Manual já existe!!!", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
             txtCodigoManual.requestFocus();
             txtCodigoManual.setBackground( Color.YELLOW );
             return false;
@@ -3086,44 +3086,44 @@ public class ProdutosPratosVisao extends javax.swing.JFrame
 //        else if ( txtPrecoCompra.getText().equals( "" ) )
 //        {
 //
-//            JOptionPane.showMessageDialog( null, "Caro usuário " + usuarioLocal.getNome() + " " + usuarioLocal.getSobreNome() + " , insira o preço da compra do produto" );
+//            util.ui.Mensagem.showMessageDialog( null, "Caro usuário " + usuarioLocal.getNome() + " " + usuarioLocal.getSobreNome() + " , insira o preço da compra do produto" );
 //            txtPrecoCompra.requestFocus();
 //            return false;
 //
 //        }
 //        else if ( txtPrecoCompra.getText().equals( "0" ) )
 //        {
-//            JOptionPane.showMessageDialog( null, "Caro usuário " + usuarioLocal.getNome() + " " + usuarioLocal.getSobreNome() + ", o preço da compra não pode ser igual a zero(0)." );
+//            util.ui.Mensagem.showMessageDialog( null, "Caro usuário " + usuarioLocal.getNome() + " " + usuarioLocal.getSobreNome() + ", o preço da compra não pode ser igual a zero(0)." );
 //            txtPrecoCompra.requestFocus();
 //            return false;
 //        }
 //        else if ( txtPrecoVendaRetalho.getText().equals( "" ) && isProduto )
 //        {
 //
-//            JOptionPane.showMessageDialog( null, "Caro usuário " + usuarioLocal.getNome() + " " + usuarioLocal.getSobreNome() + " , insira o preço da venda do produto" );
+//            util.ui.Mensagem.showMessageDialog( null, "Caro usuário " + usuarioLocal.getNome() + " " + usuarioLocal.getSobreNome() + " , insira o preço da venda do produto" );
 //            txtPrecoVendaRetalho.requestFocus();
 //            return false;
 //
 //        }
 //        else if ( txtPrecoVendaRetalho.getText().equals( "0" ) && isProduto )
 //        {
-//            JOptionPane.showMessageDialog( null, "Caro usuário " + usuarioLocal.getNome() + " " + usuarioLocal.getSobreNome() + ",  o preço da venda não pode ser igual a zero(0)." );
+//            util.ui.Mensagem.showMessageDialog( null, "Caro usuário " + usuarioLocal.getNome() + " " + usuarioLocal.getSobreNome() + ",  o preço da venda não pode ser igual a zero(0)." );
 //            txtPrecoVendaRetalho.requestFocus();
 //            return false;
 //        }
         else if ( cmbUnidade.getSelectedItem().equals( "--SELECIONE--" ) )
         {
-            JOptionPane.showMessageDialog( null, "Pf. Selecione a unidade de medida do prato", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. Selecione a unidade de medida do prato", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
             return false;
         }
         else if ( ivaAplicarJRadioButton.isSelected() && cmbImposto.getSelectedItem().equals( "--SELECIONE--" ) )
         {
-            JOptionPane.showMessageDialog( null, "Pf. Selecione a taxa do IVA", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. Selecione a taxa do IVA", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
             return false;
         }
         else if ( cmbImposto.getSelectedItem().equals( "--SELECIONE--" ) && ivaAplicarJRadioButton.isSelected() )
         {
-            JOptionPane.showMessageDialog( null, "Pf. Selecione a taxa do IVA do prato recomendado pela AGT", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. Selecione a taxa do IVA do prato recomendado pela AGT", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
             return false;
         }
 
@@ -3144,33 +3144,33 @@ public class ProdutosPratosVisao extends javax.swing.JFrame
         if ( txtQtdGrosso.getText().equals( "" ) )
         {
             txtQtdGrosso.requestFocus();
-            JOptionPane.showMessageDialog( null, "Pf. digite a quantidade grosso.", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. digite a quantidade grosso.", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
             return false;
         }
         else if ( Double.parseDouble( txtQtdGrosso.getText() ) <= 1 )
         {
             txtQtdGrosso.requestFocus();
-            JOptionPane.showMessageDialog( null, "A quantidade grosso, não pode ser menor do que 2.", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "A quantidade grosso, não pode ser menor do que 2.", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
             return false;
 
         }
         else if ( txtPrecoVendaGrosso.getText().equals( "" ) )
         {
             txtPrecoVendaGrosso.requestFocus();
-            JOptionPane.showMessageDialog( null, "Pf. Seleccione o preco de venda a grosso.", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. Seleccione o preco de venda a grosso.", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
             return false;
         }
         else if ( MetodosUtil.convertToDouble( txtPrecoVendaGrosso.getText() ) == 0 )
         {
             txtPrecoVendaGrosso.requestFocus();
-            JOptionPane.showMessageDialog( null, "O preco grosso nao pode ser zero..", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "O preco grosso nao pode ser zero..", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
             return false;
         }
 
         if ( MetodosUtil.convertToDouble( txtPrecoVendaGrosso.getText() ) < MetodosUtil.convertToDouble( txtPrecoCompra.getText() ) )
         {
             txtPrecoVendaGrosso.requestFocus();
-            int opcao = JOptionPane.showConfirmDialog( null, "O preco grosso e menor que o preco de compra .." );
+            int opcao = util.ui.Mensagem.showConfirmDialog( null, "O preco grosso e menor que o preco de compra .." );
 
             if ( opcao == JOptionPane.YES_OPTION )
             {
@@ -3782,7 +3782,7 @@ public class ProdutosPratosVisao extends javax.swing.JFrame
 //String rodar_camando = "cmd /c mysqldump --single-transaction=TRUE -uroot -pDoV90x?# --dump-date --triggers --add-drop-database  --routines --skip-quote-names --compact --skip-opt --skip-set-charset --hex-blob --add-locks --disable-keys --lock-tables  --databases kitanda_db > \"..\\BD_BACKUP\\_database_backup_" + data + ".sql\"";
         Process rodarComandoWindows = rodarComandoWindows( rodar_camando, true );
 
-//        JOptionPane.showMessageDialog ( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
+//        util.ui.Mensagem.showMessageDialog( null, "Backup realizado com sucesso! ", "Notificação", JOptionPane.INFORMATION_MESSAGE );
         System.err.println( "Backup realizado com sucesso! " );
 
     }

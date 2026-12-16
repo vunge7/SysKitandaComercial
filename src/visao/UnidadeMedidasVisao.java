@@ -400,7 +400,7 @@ public class UnidadeMedidasVisao extends javax.swing.JDialog
             txtUnidade.setBackground( backGround );
             txtUnidade.setForeground( foreGround );
             txtUnidade.setCaretColor( caretColor );
-            JOptionPane.showMessageDialog( null, "Pf. Preêncha a Unidadew: " );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. Preêncha a Unidadew: " );
             return true;
         }
         else if ( getLocal().equals( "" ) )
@@ -408,7 +408,7 @@ public class UnidadeMedidasVisao extends javax.swing.JDialog
             txtAbreviacao.setBackground( backGround );
             txtAbreviacao.setForeground( foreGround );
             txtAbreviacao.setCaretColor( caretColor );
-            JOptionPane.showMessageDialog( null, "Pf. Preêncha a Abreviação da Unidade: " );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. Preêncha a Abreviação da Unidade: " );
             return true;
         }
 
@@ -424,21 +424,21 @@ public class UnidadeMedidasVisao extends javax.swing.JDialog
 //                 
 //                           if(tipoProdutoController.operacao(operacao, tipoProdutoModelo))
 //                           {
-//                                JOptionPane.showMessageDialog(null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!...");
+//                                util.ui.Mensagem.showMessageDialog(null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!...");
 //                                limpar();
 //                                adicionar();
 //                           }
-//                           else JOptionPane.showMessageDialog(null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE);
+//                           else util.ui.Mensagem.showMessageDialog(null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE);
 //                     
 //                 
 //           }else{
 //                 if(tipoProdutoController.operacao(operacao, tipoProdutoModelo))
 //                           {
-//                                JOptionPane.showMessageDialog(null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!...");
+//                                util.ui.Mensagem.showMessageDialog(null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!...");
 //                                limpar();
 //                                adicionar();
 //                           }
-//                           else JOptionPane.showMessageDialog(null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE);
+//                           else util.ui.Mensagem.showMessageDialog(null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE);
 //           }
 //
 //    }
@@ -504,17 +504,17 @@ public class UnidadeMedidasVisao extends javax.swing.JDialog
                     unidadeDao.create( unidade );
                     limpar();
                     adicionar();
-                    JOptionPane.showMessageDialog( null, "Unidade salva com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Unidade salva com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
                 }
                 catch ( Exception e )
                 {
-                    JOptionPane.showMessageDialog( null, "Erro ao salvar a Unidade", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Erro ao salvar a Unidade", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
                 }
 
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Já existe uma unidade com esta designação", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Já existe uma unidade com esta designação", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
             }
 
         }
@@ -534,11 +534,11 @@ public class UnidadeMedidasVisao extends javax.swing.JDialog
                 unidadeDao.edit( unidade );
                 limpar();
                 adicionar();
-                JOptionPane.showMessageDialog( null, "Unidade alterada com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Unidade alterada com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
             }
             catch ( Exception e )
             {
-                JOptionPane.showMessageDialog( null, "Erro ao alterar a unidade", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Erro ao alterar a unidade", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
             }
 
         }
@@ -547,7 +547,7 @@ public class UnidadeMedidasVisao extends javax.swing.JDialog
 
     private void procedimento_eliminar()
     {
-        int opcao = JOptionPane.showConfirmDialog( null, "Tens a plena certeza que pretendes eliminar essa unidade?" );
+        int opcao = util.ui.Mensagem.showConfirmDialog( null, "Tens a plena certeza que pretendes eliminar essa unidade?" );
 
         if ( opcao == JOptionPane.YES_OPTION )
         {
@@ -558,20 +558,20 @@ public class UnidadeMedidasVisao extends javax.swing.JDialog
                 unidadeDao.destroy( this.codigo );
                 adicionar();
                 limpar();
-                JOptionPane.showMessageDialog( null, "Unidade eliminada com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Unidade eliminada com sucesso!...", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
 
             }
             catch ( Exception e )
             {
 
                 e.printStackTrace();
-                JOptionPane.showMessageDialog( null, "Erro ao eliminar essa unidade.\nPossivelmente já está realcionado com alguns produtos", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Erro ao eliminar essa unidade.\nPossivelmente já está realcionado com alguns produtos", DVML.DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE );
             }
 
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "Unidade não eliminada", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Unidade não eliminada", DVML.DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE );
         }
 
     }
@@ -583,7 +583,7 @@ public class UnidadeMedidasVisao extends javax.swing.JDialog
         {
 
             txtUnidade.requestFocus();
-            JOptionPane.showMessageDialog( null, "Pf. digite a unidade", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Pf. digite a unidade", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
             return false;
 
         }

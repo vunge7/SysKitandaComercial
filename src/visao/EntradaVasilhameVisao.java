@@ -523,7 +523,7 @@ public class EntradaVasilhameVisao extends javax.swing.JDialog {
             
         } catch (Exception ex) {
            //Logger.getLogger(VendaUsuarioVisao.class.getName()).log(Level.SEVERE, null, ex);
-            JOptionPane.showMessageDialog(null, "Possivelmente não selecionaste \n nenhuma linha ou não existe dados na tabela","AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog(null, "Possivelmente não selecionaste \n nenhuma linha ou não existe dados na tabela","AVISO", JOptionPane.WARNING_MESSAGE );
         }
         
 
@@ -673,7 +673,7 @@ public class EntradaVasilhameVisao extends javax.swing.JDialog {
                            
                             //limpar();
                        }
-                       else JOptionPane.showMessageDialog(null, "ERRO AO " + descricaoErro + "A ENTRADA!...", "ERRO", JOptionPane.ERROR_MESSAGE);
+                       else util.ui.Mensagem.showMessageDialog(null, "ERRO AO " + descricaoErro + "A ENTRADA!...", "ERRO", JOptionPane.ERROR_MESSAGE);
          }
           
     }
@@ -728,7 +728,7 @@ public class EntradaVasilhameVisao extends javax.swing.JDialog {
                 }
                 catch(Exception ex)
                 {
-                           JOptionPane.showMessageDialog(null, "Impossivel dar saida , porque este vasilhame não esta cadastrado neste armzem.", "AVISO", JOptionPane.WARNING_MESSAGE);
+                           util.ui.Mensagem.showMessageDialog(null, "Impossivel dar saida , porque este vasilhame não esta cadastrado neste armzem.", "AVISO", JOptionPane.WARNING_MESSAGE);
                 }
                
                
@@ -838,7 +838,7 @@ public class EntradaVasilhameVisao extends javax.swing.JDialog {
                     actuazlizar_quantidade(txtQuantidadeEntrar.getText());
                 }
             } else {
-                JOptionPane.showMessageDialog(null, "Impossivel dar entrada , porque este vasilhame não esta cadastrado neste armzem.", "AVISO", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Impossivel dar entrada , porque este vasilhame não esta cadastrado neste armzem.", "AVISO", JOptionPane.WARNING_MESSAGE);
             }
 
         } catch (SQLException e) {
@@ -895,7 +895,7 @@ public class EntradaVasilhameVisao extends javax.swing.JDialog {
         try {
             entradaVasilhameDao.create(entradaVasilhame);
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(null, "Erro  ao registrar a entrada de vasilhame", "ERRO", JOptionPane.ERROR);
+            util.ui.Mensagem.showMessageDialog(null, "Erro  ao registrar a entrada de vasilhame", "ERRO", JOptionPane.ERROR);
         }
     
     }
@@ -928,7 +928,7 @@ public class EntradaVasilhameVisao extends javax.swing.JDialog {
                                      itemEntradaVasilhameDao.create(itemEntradaVasilhame);
                                      actualizar_vasilhame(idVasilhame, Integer.parseInt(   String.valueOf(  modelo.getValueAt( i , 4  )  ) ) );
                                  } catch (Exception e) {
-                                     JOptionPane.showMessageDialog(null, "Erro ao registrar a entrada de vasilhames", "ERRO", JOptionPane.ERROR);
+                                     util.ui.Mensagem.showMessageDialog(null, "Erro ao registrar a entrada de vasilhames", "ERRO", JOptionPane.ERROR);
                                      break;
                                  }
                              
@@ -937,7 +937,7 @@ public class EntradaVasilhameVisao extends javax.swing.JDialog {
                             
 
                      } else {
-                         JOptionPane.showMessageDialog(null, "Pf! adicina os campos na tabela", "AVISO", JOptionPane.WARNING_MESSAGE);
+                         util.ui.Mensagem.showMessageDialog(null, "Pf! adicina os campos na tabela", "AVISO", JOptionPane.WARNING_MESSAGE);
                      }
 
              } catch (Exception ex) {
@@ -945,7 +945,7 @@ public class EntradaVasilhameVisao extends javax.swing.JDialog {
              }
         }
         remover_all_item_carrinho();
-        JOptionPane.showMessageDialog(null,  "ENTRADA DE VASILHAMES EFECTUADA COM SUCESSO!...");
+        util.ui.Mensagem.showMessageDialog(null,  "ENTRADA DE VASILHAMES EFECTUADA COM SUCESSO!...");
     
     }
     
@@ -995,7 +995,7 @@ public class EntradaVasilhameVisao extends javax.swing.JDialog {
             vasilhameDao.edit(vasilhame);
 
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(null, "Erro ao actualizar a quantidade de entrada deste vasilhame", "ERRO", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "Erro ao actualizar a quantidade de entrada deste vasilhame", "ERRO", JOptionPane.ERROR_MESSAGE);
         }
 
     }

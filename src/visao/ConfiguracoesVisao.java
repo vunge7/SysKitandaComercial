@@ -44,6 +44,7 @@ public class ConfiguracoesVisao extends javax.swing.JDialog
         cmbHoraComeco.setVisible( false );
         cmbMinutoComeco.setVisible( false );
         lbSeparadorAbertura.setVisible( false );
+        montarOpcoesTabelaVendas();
 
         try
         {
@@ -53,6 +54,71 @@ public class ConfiguracoesVisao extends javax.swing.JDialog
         {
             e.printStackTrace();
         }
+        // impressoras: escolher da lista das instaladas (talão da cozinha / bar)
+        util.ui.EscolhaImpressora.ligar( txtImpressoraCozinha, txtImpressoraSala, txtImpressoraCaixa );
+        // aspecto web e responsivo, sobre o initComponents (os campos e a lógica não mudam)
+        util.ui.LayoutSeguro.aplicar( this, "Configurações", this::montarLayoutResponsivo );
+    }
+
+    /**
+     * As duas secções ("Configurações" e "Outras Configurações") ficam lado a
+     * lado em ecrãs largos e uma por baixo da outra em ecrãs estreitos; o
+     * conteúdo desliza na vertical e os botões ficam sempre visíveis em baixo.
+     * A janela é redimensionável e ajusta-se à área útil do ecrã.
+     */
+    private void montarLayoutResponsivo()
+    {
+        // acabamento: sem as linhas "-------" do .form e com a letra do resto do sistema
+        uniformizarAspecto( jPanel3 );
+        uniformizarAspecto( jPanel4 );
+        for ( javax.swing.JPanel p : new javax.swing.JPanel[]
+        {
+            jPanel3, jPanel4
+        } )
+        {
+            // o título passa para o cartão (ao entrar no cartão o painel sai do jPanel1)
+            p.setBorder( javax.swing.BorderFactory.createEmptyBorder() );
+            p.setOpaque( false );
+        }
+        int largura3 = jPanel3.getPreferredSize().width + 32;
+        int largura4 = jPanel4.getPreferredSize().width + 32;
+        util.ui.ComponentesWeb.Cartao gerais = util.ui.FormularioWeb.cartao( "Configurações",
+                util.ui.ComponentesWeb.AZUL_VIVO, jPanel3 );
+        configurarLotes();
+        javax.swing.JPanel outrasConteudo = util.ui.ComponentesWeb.transparente( new java.awt.BorderLayout( 0, 8 ) );
+        outrasConteudo.add( jPanel4, java.awt.BorderLayout.CENTER );
+        outrasConteudo.add( ckUsaLotes, java.awt.BorderLayout.SOUTH );
+        util.ui.ComponentesWeb.Cartao outras = util.ui.FormularioWeb.cartao( "Outras Configurações",
+                util.ui.ComponentesWeb.VERDE, outrasConteudo );
+        javax.swing.JPanel colunas = util.ui.ComponentesWeb.transparente( new util.ui.ComponentesWeb.ColunasResponsivas(
+                new double[]
+                {
+                    largura3, largura4
+                }, new int[]
+                {
+                    largura3, largura4
+                }, 10 ) );
+        colunas.add( gerais );
+        colunas.add( outras );
+
+        okButton.setText( "Actualizar" );
+        util.ui.FormularioWeb.botaoSalvar( okButton, "Gravar as configurações" );
+        cancelButton.setText( "Sair" );
+        util.ui.FormularioWeb.botaoSair( cancelButton, "Fechar sem gravar (Esc)" );
+
+        util.ui.FormularioWeb.montar( this,
+                util.ui.FormularioWeb.cabecalho( "Configurações",
+                        "Documentos, regras de venda e permissões da tabela de vendas", null ),
+                colunas,
+                util.ui.FormularioWeb.barraAccoes(
+                        util.ui.FormularioWeb.dica( "As alterações ficam gravadas ao carregar em Actualizar" ),
+                        okButton, cancelButton ),
+                "Configurações" );
+        getRootPane().registerKeyboardAction( e -> cancelButton.doClick(),
+                javax.swing.KeyStroke.getKeyStroke( java.awt.event.KeyEvent.VK_ESCAPE, 0 ),
+                javax.swing.JComponent.WHEN_IN_FOCUSED_WINDOW );
+        util.ui.FormularioWeb.ajustar( this, largura3 + largura4 + 60, 780,
+                Math.min( largura3, largura4 ) + 40, 480 );
     }
 
     /**
@@ -1064,7 +1130,44 @@ public class ConfiguracoesVisao extends javax.swing.JDialog
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    /** Farmácia / Bens Alimentares: trabalhar ou não com lotes e validades (tb_dados_instituicao.usa_lotes). */
+    private final javax.swing.JCheckBox ckUsaLotes = new javax.swing.JCheckBox( "Trabalhar com lotes e validades" );
+
+    private void configurarLotes()
+    {
+        util.ui.Tema.Negocio n = util.ui.Tema.actual();
+        String negocio = n == util.ui.Tema.Negocio.FARMACIA ? "Farmacia"
+                : n == util.ui.Tema.Negocio.BENS_ALIMENTARES ? "Bens Alimentares" : "";
+        boolean permite = comercial.controller.LoteProdutoUtil.negocioPermiteLotes( negocio );
+        ckUsaLotes.setVisible( permite );
+        ckUsaLotes.setOpaque( false );
+        ckUsaLotes.setFont( new java.awt.Font( "Segoe UI", java.awt.Font.BOLD, 13 ) );
+        ckUsaLotes.setToolTipText( "Sim: compras e vendas com número de lote e validade (FEFO). Não: o stock é só por quantidade." );
+        if ( permite )
+        {
+            ckUsaLotes.setSelected( comercial.controller.LoteProdutoUtil.lotesActivos() );
+        }
+    }
+
+    private void gravarLotes()
+    {
+        if ( !ckUsaLotes.isVisible() )
+        {
+            return;
+        }
+        try
+        {
+            comercial.controller.LoteProdutoUtil.definirLotesActivos( ckUsaLotes.isSelected() );
+        }
+        catch ( Exception e )
+        {
+            e.printStackTrace();
+            util.ui.Mensagem.showMessageDialog( this, "Não foi possível gravar a opção dos lotes: " + e.getMessage() );
+        }
+    }
+
     private void okButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_okButtonActionPerformed
+        gravarLotes();
         actulizar_dados();
     }//GEN-LAST:event_okButtonActionPerformed
 
@@ -1314,6 +1417,19 @@ public class ConfiguracoesVisao extends javax.swing.JDialog
         setTranstorno( dadoIntituicao.getTranstorno() );
         setActivarDesconto( dadoIntituicao.getDescontoFinanceiro() );
         setAnoEconomico( dadoIntituicao.getAnoEconomico() );
+        setPermissao( dadoIntituicao.getAlterarPreco(), rbPermitirPreco, rbBloquearPreco );
+        setPermissao( dadoIntituicao.getAlterarIva(), rbPermitirIva, rbBloquearIva );
+        setPermissao( dadoIntituicao.getAlterarDescricao(), rbPermitirDescricao, rbBloquearDescricao );
+        setPermissao( dadoIntituicao.getAlterarDesconto(), rbPermitirDesconto, rbBloquearDesconto );
+        if ( "Abrir".equalsIgnoreCase( dadoIntituicao.getSegundoMonitor() == null ? "" : dadoIntituicao.getSegundoMonitor().trim() ) )
+        {
+            rbAbrirMonitor.setSelected( true );
+        }
+        else
+        {
+            rbEsconderMonitor.setSelected( true );
+        }
+        txtImpressoraCaixa.setText( dadoIntituicao.getImpressoraCaixa() == null ? "" : dadoIntituicao.getImpressoraCaixa() );
         setVizualisarStock( dadoIntituicao.getVizualisarStock() );
         setTipoFechoCaixa( dadoIntituicao.getTipoFechoCaixa() );
         setEnviarEmail( dadoIntituicao.getEnviarEmail() );
@@ -1387,6 +1503,12 @@ public class ConfiguracoesVisao extends javax.swing.JDialog
         dadoIntituicao.setUsarDoisPrecos( getUsarDoisPrecos() );
         dadoIntituicao.setNumeroVias( (int) Double.parseDouble( spnCopia.getValue().toString() ) );
         dadoIntituicao.setLocalCarregamento( txtProveniencia.getText() );
+        dadoIntituicao.setAlterarPreco( getPermissao( rbBloquearPreco ) );
+        dadoIntituicao.setAlterarIva( getPermissao( rbBloquearIva ) );
+        dadoIntituicao.setAlterarDescricao( getPermissao( rbBloquearDescricao ) );
+        dadoIntituicao.setAlterarDesconto( getPermissao( rbBloquearDesconto ) );
+        dadoIntituicao.setSegundoMonitor( rbAbrirMonitor.isSelected() ? "Abrir" : "Esconder" );
+        dadoIntituicao.setImpressoraCaixa( txtImpressoraCaixa.getText().trim() );
 
         if ( dadoIntituicao.getNegocio().equals( "Lavandaria" ) )
         {
@@ -1413,11 +1535,11 @@ public class ConfiguracoesVisao extends javax.swing.JDialog
         try
         {
             dadoIntituicaoDao.edit( dadoIntituicao );
-            JOptionPane.showMessageDialog( null, "Dados configurados com sucesso!...." );
+            util.ui.Mensagem.showMessageDialog( null, "Dados configurados com sucesso!...." );
         }
         catch ( Exception e )
         {
-            JOptionPane.showMessageDialog( null, "Falha ao tentar configurar os dados", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao tentar configurar os dados", "AVISO", JOptionPane.WARNING_MESSAGE );
         }
 
     }
@@ -1811,6 +1933,145 @@ public class ConfiguracoesVisao extends javax.swing.JDialog
         }
     }
 
+    // ------------------------------------------------------------------
+    // Permissões da tabela de vendas (tb_dados_instituicao):
+    // alterar_preco, alterar_iva e alterar_descricao -> 'Permitir' / 'Bloquear'
+    // ------------------------------------------------------------------
+    private final javax.swing.JRadioButton rbPermitirPreco = new javax.swing.JRadioButton( "Permitir" );
+    private final javax.swing.JRadioButton rbBloquearPreco = new javax.swing.JRadioButton( "Bloquear" );
+    private final javax.swing.JRadioButton rbPermitirIva = new javax.swing.JRadioButton( "Permitir" );
+    private final javax.swing.JRadioButton rbBloquearIva = new javax.swing.JRadioButton( "Bloquear" );
+    private final javax.swing.JRadioButton rbPermitirDescricao = new javax.swing.JRadioButton( "Permitir" );
+    private final javax.swing.JRadioButton rbBloquearDescricao = new javax.swing.JRadioButton( "Bloquear" );
+    private final javax.swing.JRadioButton rbPermitirDesconto = new javax.swing.JRadioButton( "Permitir" );
+    private final javax.swing.JRadioButton rbBloquearDesconto = new javax.swing.JRadioButton( "Bloquear" );
+    // restaurante: ecrã do cliente no segundo monitor e impressora da gaveta
+    private final javax.swing.JRadioButton rbAbrirMonitor = new javax.swing.JRadioButton( "Abrir" );
+    private final javax.swing.JRadioButton rbEsconderMonitor = new javax.swing.JRadioButton( "Esconder" );
+    private final javax.swing.JTextField txtImpressoraCaixa = new javax.swing.JTextField();
+
+    /**
+     * Acrescenta as linhas "Alterar Preço / IVA / Descrição / Desconto:
+     * Permitir / Bloquear" no painel "Outras Configurações", no lugar da
+     * etiqueta lbHoraComecoVendas (sempre escondida). Feito aqui e não no
+     * initComponents para não mexer no código gerado pelo editor visual.
+     */
+    private void montarOpcoesTabelaVendas()
+    {
+        javax.swing.JPanel painel = new javax.swing.JPanel( new java.awt.GridLayout( 0, 1, 0, 2 ) );
+        painel.setOpaque( false );
+        painel.add( criarLinhaPermissao( "Alterar Preço:", rbPermitirPreco, rbBloquearPreco ) );
+        painel.add( criarLinhaPermissao( "Alterar IVA:", rbPermitirIva, rbBloquearIva ) );
+        painel.add( criarLinhaPermissao( "Alterar Descrição:", rbPermitirDescricao, rbBloquearDescricao ) );
+        painel.add( criarLinhaPermissao( "Alterar Desconto:", rbPermitirDesconto, rbBloquearDesconto ) );
+        painel.add( criarLinhaPermissao( "Segundo monitor:", rbAbrirMonitor, rbEsconderMonitor ) );
+        rbEsconderMonitor.setSelected( true );
+        rbAbrirMonitor.setToolTipText( "Gestão de mesas: mostra ao cliente os pratos e o total num segundo monitor" );
+        painel.add( criarLinhaCampo( "Impressora caixa:", txtImpressoraCaixa,
+                "Impressora de talões ligada à gaveta do dinheiro (vazio: a predefinida do Windows)" ) );
+
+        ( (javax.swing.GroupLayout) jPanel4.getLayout() ).replace( lbHoraComecoVendas, painel );
+        // o tamanho da janela é dado por montarLayoutResponsivo (FormularioWeb.ajustar)
+    }
+
+    /**
+     * Esconde os separadores feitos de traços e põe opções, títulos e caixas de
+     * escolha com a mesma letra (o .form misturava Lucida, Tahoma e letra de
+     * máquina). Os componentes, eventos e regras não mudam.
+     */
+    private static void uniformizarAspecto( java.awt.Container raiz )
+    {
+        for ( java.awt.Component c : raiz.getComponents() )
+        {
+            if ( c instanceof javax.swing.JLabel )
+            {
+                javax.swing.JLabel l = ( javax.swing.JLabel ) c;
+                String t = l.getText() == null ? "" : l.getText().trim();
+                if ( !t.isEmpty() && t.matches( "[-_=\\s]+" ) )
+                {
+                    l.setVisible( false );
+                }
+                else if ( !t.isEmpty() )
+                {
+                    l.setFont( util.ui.EstiloUI.FONTE_NEGRITO.deriveFont( 12.5f ) );
+                    l.setForeground( util.ui.ComponentesWeb.TEXTO );
+                }
+            }
+            else if ( c instanceof javax.swing.JRadioButton || c instanceof javax.swing.JCheckBox )
+            {
+                c.setFont( util.ui.EstiloUI.FONTE.deriveFont( 12.5f ) );
+                ( ( javax.swing.JComponent ) c ).setOpaque( false );
+            }
+            else if ( c instanceof javax.swing.JComboBox )
+            {
+                c.setFont( util.ui.EstiloUI.FONTE.deriveFont( 12.5f ) );
+            }
+            if ( c instanceof java.awt.Container && !( c instanceof javax.swing.JComboBox )
+                    && !( c instanceof javax.swing.JSpinner ) )
+            {
+                uniformizarAspecto( ( java.awt.Container ) c );
+            }
+        }
+    }
+
+    private javax.swing.JPanel criarLinhaCampo( String titulo, javax.swing.JTextField campo, String dica )
+    {
+        javax.swing.JLabel etiqueta = new javax.swing.JLabel( titulo );
+        etiqueta.setFont( lbClienteConsumidorFinal3.getFont() );
+        etiqueta.setPreferredSize( new java.awt.Dimension( 158, etiqueta.getPreferredSize().height ) );
+        campo.setFont( txtImpressoraSala.getFont() );
+        campo.setPreferredSize( new java.awt.Dimension( 177, txtImpressoraSala.getPreferredSize().height ) );
+        campo.setToolTipText( dica );
+        javax.swing.JPanel linha = new javax.swing.JPanel( new java.awt.FlowLayout( java.awt.FlowLayout.LEFT, 0, 0 ) );
+        linha.setOpaque( false );
+        linha.add( etiqueta );
+        linha.add( campo );
+        return linha;
+    }
+
+    private javax.swing.JPanel criarLinhaPermissao( String titulo,
+            javax.swing.JRadioButton rbPermitir, javax.swing.JRadioButton rbBloquear )
+    {
+        javax.swing.ButtonGroup grupo = new javax.swing.ButtonGroup();
+        grupo.add( rbPermitir );
+        grupo.add( rbBloquear );
+        java.awt.Font fonteOpcao = rbOcultar.getFont();
+        rbPermitir.setFont( fonteOpcao );
+        rbBloquear.setFont( fonteOpcao );
+        rbPermitir.setSelected( true );
+
+        javax.swing.JLabel etiqueta = new javax.swing.JLabel( titulo );
+        etiqueta.setFont( lbClienteConsumidorFinal3.getFont() );
+        etiqueta.setPreferredSize( new java.awt.Dimension( 158, etiqueta.getPreferredSize().height ) );
+
+        javax.swing.JPanel linha = new javax.swing.JPanel( new java.awt.FlowLayout( java.awt.FlowLayout.LEFT, 0, 0 ) );
+        linha.setOpaque( false );
+        linha.add( etiqueta );
+        linha.add( rbPermitir );
+        linha.add( javax.swing.Box.createHorizontalStrut( 18 ) );
+        linha.add( rbBloquear );
+        return linha;
+    }
+
+    private static String getPermissao( javax.swing.JRadioButton rbBloquear )
+    {
+        return rbBloquear.isSelected() ? "Bloquear" : "Permitir";
+    }
+
+    /** Só "Bloquear" tranca; NULL/vazio (base antiga) fica "Permitir". */
+    private static void setPermissao( String valor,
+            javax.swing.JRadioButton rbPermitir, javax.swing.JRadioButton rbBloquear )
+    {
+        if ( "Bloquear".equalsIgnoreCase( valor == null ? "" : valor.trim() ) )
+        {
+            rbBloquear.setSelected( true );
+        }
+        else
+        {
+            rbPermitir.setSelected( true );
+        }
+    }
+
     private void setAnoEconomico( String ano_economico )
     {
         if ( ano_economico.equalsIgnoreCase( "Ocultar" ) )
@@ -1902,7 +2163,7 @@ public class ConfiguracoesVisao extends javax.swing.JDialog
 
         if ( horaComeco >= horaTermino )
         {
-            JOptionPane.showMessageDialog( null, "A hora do começo não pode ser maior ou igual que a hora do término." );
+            util.ui.Mensagem.showMessageDialog( null, "A hora do começo não pode ser maior ou igual que a hora do término." );
             return false;
         }
 

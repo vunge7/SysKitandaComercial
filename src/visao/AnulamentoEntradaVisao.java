@@ -299,7 +299,7 @@ public class AnulamentoEntradaVisao extends javax.swing.JDialog {
         {
                 procedimento_eliminar();
             
-        }else JOptionPane.showMessageDialog(null, "Entrada não eliminada", "AVISO", JOptionPane.WARNING_MESSAGE );
+        }else util.ui.Mensagem.showMessageDialog(null, "Entrada não eliminada", "AVISO", JOptionPane.WARNING_MESSAGE );
 
         
     }//GEN-LAST:event_btn_eliminarActionPerformed
@@ -391,7 +391,7 @@ public class AnulamentoEntradaVisao extends javax.swing.JDialog {
                        //Actualiza a tabela
                        limpar();
                        //Emite a mensagemna tela
-                       JOptionPane.showMessageDialog(null, "Entrada eliminada com sucesso!");
+                       util.ui.Mensagem.showMessageDialog(null, "Entrada eliminada com sucesso!");
               
             } catch (Exception e) {
                 e.printStackTrace();
@@ -418,7 +418,7 @@ public class AnulamentoEntradaVisao extends javax.swing.JDialog {
             new EntradaController(conexao).operacao(3, entradaModelo, false);
            
        } catch (Exception e) {
-           JOptionPane.showMessageDialog(null, "Erro ao eliminar a entrada", "ERRO", JOptionPane.ERROR_MESSAGE);
+           util.ui.Mensagem.showMessageDialog(null, "Erro ao eliminar a entrada", "ERRO", JOptionPane.ERROR_MESSAGE);
        }
        
    }
@@ -477,7 +477,7 @@ public class AnulamentoEntradaVisao extends javax.swing.JDialog {
               }catch (Exception e){
                   limpar();
                   eliminar = false;
-                  JOptionPane.showMessageDialog(null, "Esta entrada nao existe!... Ou ja foi elimnada!...", "DVML-COMERCIAL, Lda", JOptionPane.WARNING_MESSAGE);
+                  util.ui.Mensagem.showMessageDialog(null, "Esta entrada nao existe!... Ou ja foi elimnada!...", "DVML-COMERCIAL, Lda", JOptionPane.WARNING_MESSAGE);
               }
               finally{
                   

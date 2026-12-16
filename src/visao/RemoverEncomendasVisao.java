@@ -318,11 +318,11 @@ public class RemoverEncomendasVisao extends javax.swing.JFrame {
 
 
                  remover_items();
-                 JOptionPane.showMessageDialog(null, "Encomenda eliminada com sucesso!...");
+                 util.ui.Mensagem.showMessageDialog(null, "Encomenda eliminada com sucesso!...");
 
-            }//else {JOptionPane.showMessageDialog(null, "Erro ao eliminar a encomenda" , "ERRO", JOptionPane.ERROR);  }
+            }//else {util.ui.Mensagem.showMessageDialog(null, "Erro ao eliminar a encomenda" , "ERRO", JOptionPane.ERROR);  }
 
-        }//else JOptionPane.showMessageDialog(null, "Encomenda nao eliminda");
+        }//else util.ui.Mensagem.showMessageDialog(null, "Encomenda nao eliminda");
     
     }
    
@@ -409,9 +409,9 @@ public class RemoverEncomendasVisao extends javax.swing.JFrame {
 
 
         if (conexao.executeUpdate(sql)) {
-            JOptionPane.showMessageDialog(null, "Saldo adicionado na conta do cliente !..");
+            util.ui.Mensagem.showMessageDialog(null, "Saldo adicionado na conta do cliente !..");
         } else {
-            JOptionPane.showMessageDialog(null, "ERRO AO ADICONAR O SALDO!..", "ERROR", JOptionPane.ERROR_MESSAGE);
+            util.ui.Mensagem.showMessageDialog(null, "ERRO AO ADICONAR O SALDO!..", "ERROR", JOptionPane.ERROR_MESSAGE);
         }
 
 
@@ -451,7 +451,7 @@ public class RemoverEncomendasVisao extends javax.swing.JFrame {
                     ex.printStackTrace();
                 }catch(Exception e)
                 {
-                    JOptionPane.showMessageDialog(null, "FATURA NAO EXISTENTE", "ERROR", JOptionPane.ERROR_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "FATURA NAO EXISTENTE", "ERROR", JOptionPane.ERROR_MESSAGE);
                 }
 
             }

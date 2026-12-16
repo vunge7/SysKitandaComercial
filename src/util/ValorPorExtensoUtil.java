@@ -29,7 +29,7 @@ public class ValorPorExtensoUtil {
 //            
             vlr = Double.parseDouble(    JOptionPane.showInputDialog("Valor por extenso:") );
             
-            JOptionPane.showMessageDialog(null, "Por extennso:  "  +valorPorExtenso(vlr));
+            util.ui.Mensagem.showMessageDialog(null, "Por extennso:  "  +valorPorExtenso(vlr));
             
         } catch (InputMismatchException e) {
             System.out.printf("\nErro: valor informado incompatível.\n");

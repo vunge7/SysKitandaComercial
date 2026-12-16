@@ -358,7 +358,7 @@ public final class AdicionarSaldoVisao extends javax.swing.JFrame {
            System.out.println("SALDO ADICIONAR " +saldo_adicionar);
            
            
-           int opcao = JOptionPane.showConfirmDialog(null, "Tens a certeza que pretendes adicionar o saldo do cliente " + saldo_adicionar +" kz");
+           int opcao = util.ui.Mensagem.showConfirmDialog(null, "Tens a certeza que pretendes adicionar o saldo do cliente " + saldo_adicionar +" kz");
            
            if(opcao == JOptionPane.YES_OPTION)
            {
@@ -377,16 +377,16 @@ public final class AdicionarSaldoVisao extends javax.swing.JFrame {
          
                  if( conexao.executeUpdate( sql ) )
                  {
-                             JOptionPane.showMessageDialog(null, "Saldo adicionado com sucesso!..");
+                             util.ui.Mensagem.showMessageDialog(null, "Saldo adicionado com sucesso!..");
                              txtQuantiaAdicionar.setText("");
                              preencher_dados(    new ClienteEncomendaController().getClienteByCodigo(   getCodigo(  String.valueOf(  cmbClientes.getSelectedItem() ) ) ) );
                  }
-                 else JOptionPane.showMessageDialog(null, "ERRO AO ADICONAR O SALDO!..", "ERROR",JOptionPane.ERROR_MESSAGE );
+                 else util.ui.Mensagem.showMessageDialog(null, "ERRO AO ADICONAR O SALDO!..", "ERROR",JOptionPane.ERROR_MESSAGE );
            
            } else {
                
                 txtQuantiaAdicionar.setText("");
-                JOptionPane.showMessageDialog(null, "SALDO NAO ADICIONADO!..", "AVISO", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "SALDO NAO ADICIONADO!..", "AVISO", JOptionPane.WARNING_MESSAGE);
                 
            }
            
@@ -407,7 +407,7 @@ public final class AdicionarSaldoVisao extends javax.swing.JFrame {
 //                    if(status_mensagem)
 //                    {
 //                            txtNomeCliente.requestFocus();
-//                            JOptionPane.showMessageDialog(null, "Pf. Digite o nome do cliente", "AVISO", JOptionPane.WARNING_MESSAGE); 
+//                            util.ui.Mensagem.showMessageDialog(null, "Pf. Digite o nome do cliente", "AVISO", JOptionPane.WARNING_MESSAGE); 
 //                    }
 //                    return true;
 //
@@ -417,7 +417,7 @@ public final class AdicionarSaldoVisao extends javax.swing.JFrame {
 //                    if(status_mensagem)
 //                    {
 //                            txtTelefone.requestFocus();
-//                            JOptionPane.showMessageDialog(null, "Pf. Insira o telefone do cliente", "AVISO", JOptionPane.WARNING_MESSAGE);
+//                            util.ui.Mensagem.showMessageDialog(null, "Pf. Insira o telefone do cliente", "AVISO", JOptionPane.WARNING_MESSAGE);
 //                    }
 //                    return true;
 //
@@ -426,7 +426,7 @@ public final class AdicionarSaldoVisao extends javax.swing.JFrame {
 //                     if(status_mensagem)
 //                     {
 //                        txtEndereco.requestFocus();
-//                        JOptionPane.showMessageDialog(null, "Pf. Insira o endereco do cliente", "AVISO", JOptionPane.WARNING_MESSAGE);
+//                        util.ui.Mensagem.showMessageDialog(null, "Pf. Insira o endereco do cliente", "AVISO", JOptionPane.WARNING_MESSAGE);
 //                     }
 //                    return true;
 //
@@ -435,7 +435,7 @@ public final class AdicionarSaldoVisao extends javax.swing.JFrame {
 //                        if(status_mensagem)
 //                        {
 //                            txtSaldoCliente.requestFocus();
-//                            JOptionPane.showMessageDialog(null, "Pf. Digite o saldo do cliente", "AVISO", JOptionPane.WARNING_MESSAGE);
+//                            util.ui.Mensagem.showMessageDialog(null, "Pf. Digite o saldo do cliente", "AVISO", JOptionPane.WARNING_MESSAGE);
 //                        }
 //                    return true;
 //            }
@@ -466,11 +466,11 @@ public final class AdicionarSaldoVisao extends javax.swing.JFrame {
 //                    btnNovo.setEnabled(true);
 //                    statusField(false);
 //                    getClientes();
-//                    JOptionPane.showMessageDialog(null, "Cliente adicionado com sucesso!...");
+//                    util.ui.Mensagem.showMessageDialog(null, "Cliente adicionado com sucesso!...");
 //                
-//                }else  JOptionPane.showMessageDialog(null, "Erro: Ao inserir o cliente", "ERRO", JOptionPane.ERROR_MESSAGE);
+//                }else  util.ui.Mensagem.showMessageDialog(null, "Erro: Ao inserir o cliente", "ERRO", JOptionPane.ERROR_MESSAGE);
 //                
-//            }else  JOptionPane.showMessageDialog(null, "Erro: ja existe um cliente com este nome!...", "ERRO", JOptionPane.ERROR_MESSAGE);
+//            }else  util.ui.Mensagem.showMessageDialog(null, "Erro: ja existe um cliente com este nome!...", "ERRO", JOptionPane.ERROR_MESSAGE);
 //        }
 //        
 //    

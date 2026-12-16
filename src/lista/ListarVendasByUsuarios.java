@@ -77,6 +77,8 @@ public class ListarVendasByUsuarios extends javax.swing.JFrame
 //        cmbArmazem.setModel( new DefaultComboBoxModel( armazemDao.buscaTodos() ) );
 //        tabela.setVisible( false );
 //        bt_pesquisa.setVisible( false );
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Vendas por Utilizador e Data", "Ver as vendas de um utilizador num período" );
     }
 
     //SELECT distinct  SUM(total_venda) as soma FROM tb_venda WHERE codigo_usuario = 4;
@@ -264,19 +266,19 @@ public class ListarVendasByUsuarios extends javax.swing.JFrame
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Nao existe venda para essa data!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Nao existe venda para essa data!..." );
             }
         }
         catch ( JRException jex )
         {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog( null, "Falha ao tentar mostrar o relatório de vendas do usuário!..." );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao tentar mostrar o relatório de vendas do usuário!..." );
         }
         catch ( Exception ex )
         {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Erro ao tentar mostrar o relatório!..." );
+            util.ui.Mensagem.showMessageDialog( null, "Erro ao tentar mostrar o relatório!..." );
         }
     }
 
@@ -317,19 +319,19 @@ public class ListarVendasByUsuarios extends javax.swing.JFrame
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Nao existe venda para essa data!..." );
+                util.ui.Mensagem.showMessageDialog( null, "Nao existe venda para essa data!..." );
             }
         }
         catch ( JRException jex )
         {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog( null, "Falha ao tentar mostrar o relatório de vendas do usuário!..." );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao tentar mostrar o relatório de vendas do usuário!..." );
         }
         catch ( Exception ex )
         {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog( null, "Erro ao tentar mostrar o relatório!..." );
+            util.ui.Mensagem.showMessageDialog( null, "Erro ao tentar mostrar o relatório!..." );
         }
     }
 
@@ -786,7 +788,7 @@ public class ListarVendasByUsuarios extends javax.swing.JFrame
 //        {
 //            e.printStackTrace();
 //            lb_total.setText( "" );
-//            JOptionPane.showMessageDialog( null, "Não há registro para esse armazém", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+//            util.ui.Mensagem.showMessageDialog( null, "Não há registro para esse armazém", DVML.DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
 //        }
 //        
     }

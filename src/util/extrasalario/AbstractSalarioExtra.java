@@ -156,7 +156,7 @@ public abstract class AbstractSalarioExtra implements ExtraSalarioInteface
 
         if ( linha_selecionada >= 0 )
         {
-            int opcao = JOptionPane.showConfirmDialog( null, "Caro usuário tens a certeza que pretendes eliminar este item?" );
+            int opcao = util.ui.Mensagem.showConfirmDialog( null, "Caro usuário tens a certeza que pretendes eliminar este item?" );
             if ( JOptionPane.YES_OPTION == opcao )
             {
                 DefaultTableModel modelo = ( DefaultTableModel ) tabela.getModel();

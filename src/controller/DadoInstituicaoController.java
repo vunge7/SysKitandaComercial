@@ -238,9 +238,9 @@ public class DadoInstituicaoController {
 //        DadoInstituicaoController dadoInstituicaoController = new DadoInstituicaoController();
 //        
 //         if (dadoInstituicaoController.guardar(dadosInstituicaoModelo)) {
-//             JOptionPane.showMessageDialog(null, "Dados salvos com sucesso");
+//             util.ui.Mensagem.showMessageDialog(null, "Dados salvos com sucesso");
 //         } else {
-//             JOptionPane.showMessageDialog(null, "erro ao salvar os dados");
+//             util.ui.Mensagem.showMessageDialog(null, "erro ao salvar os dados");
 //         }
 //    }
 //     

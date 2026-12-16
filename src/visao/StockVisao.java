@@ -922,7 +922,7 @@ public class StockVisao extends javax.swing.JDialog {
             txtQuantidade.setBackground(backGround);
             txtQuantidade.setForeground(foreGround);
             txtQuantidade.setCaretColor(caretColor);
-            JOptionPane.showMessageDialog(null, "Pf. Insira a quantidade: ");
+            util.ui.Mensagem.showMessageDialog(null, "Pf. Insira a quantidade: ");
             return true;
         }
         
@@ -947,26 +947,26 @@ public class StockVisao extends javax.swing.JDialog {
                            if(stockController.operacao(operacao, stockModelo))
                            {
 
-                                JOptionPane.showMessageDialog(null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!...");
+                                util.ui.Mensagem.showMessageDialog(null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!...");
                                 limpar();
                                 limpar_stock();
                                 
                            }
-                          else JOptionPane.showMessageDialog(null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE);   
+                          else util.ui.Mensagem.showMessageDialog(null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE);   
                            
-                     }else JOptionPane.showMessageDialog(null, "ERRO ESTE PRODUTO JA SE ENCONTRA NESTE ARMAZEM","ERRO" , JOptionPane.ERROR_MESSAGE );   
+                     }else util.ui.Mensagem.showMessageDialog(null, "ERRO ESTE PRODUTO JA SE ENCONTRA NESTE ARMAZEM","ERRO" , JOptionPane.ERROR_MESSAGE );   
                      
-              //  }else JOptionPane.showMessageDialog(null, "IMPOSSIVEL ADICIONAR: O PRODUTO JA SE ENCONTRA NO STOCK!...", "ERRO", JOptionPane.ERROR_MESSAGE);      
+              //  }else util.ui.Mensagem.showMessageDialog(null, "IMPOSSIVEL ADICIONAR: O PRODUTO JA SE ENCONTRA NO STOCK!...", "ERRO", JOptionPane.ERROR_MESSAGE);      
                  
              }else{
              
                        if(stockController.operacao(operacao, stockModelo))
                        {
-                            JOptionPane.showMessageDialog(null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!...");
+                            util.ui.Mensagem.showMessageDialog(null, "DADOS   " + descricaoCerto + " COM SUCESSO NA BD!...");
                             limpar();
                             limpar_stock();
                        }
-                       else JOptionPane.showMessageDialog(null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE);   
+                       else util.ui.Mensagem.showMessageDialog(null, "ERRO AO " + descricaoErro + "NA BD!...", "ERRO", JOptionPane.ERROR_MESSAGE);   
           
              }
          }

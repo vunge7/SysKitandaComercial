@@ -507,19 +507,19 @@ public class SalarioVisao extends javax.swing.JFrame {
                         salvar_salario();
                         limpar();
                         busca_salario();
-                        JOptionPane.showMessageDialog(null, "Salario Efectuado Com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+                        util.ui.Mensagem.showMessageDialog(null, "Salario Efectuado Com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
                     } catch (Exception e) {
-                        JOptionPane.showMessageDialog(null, "Falha ao Registrar o Subsidio do Professor", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                        util.ui.Mensagem.showMessageDialog(null, "Falha ao Registrar o Subsidio do Professor", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
                     }
 
             } else {
-                JOptionPane.showMessageDialog(null, "Já Esta Definido a quantia de Salario para esse Professor!...", DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Já Esta Definido a quantia de Salario para esse Professor!...", DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
             }
             
               
           }else {
             
-                JOptionPane.showMessageDialog( null, 
+                util.ui.Mensagem.showMessageDialog( null, 
                                                       "Pf. Digite a quantia!",
                                                       DVML_COMERCIAL,
                                                       JOptionPane.WARNING_MESSAGE);               
@@ -538,9 +538,9 @@ public class SalarioVisao extends javax.swing.JFrame {
                 try {
                     alterar_salario();
                     busca_salario();
-                    JOptionPane.showMessageDialog(null, "Salario Alterado com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Salario Alterado com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
                 } catch (Exception e) {
-                    JOptionPane.showMessageDialog(null, "Falha ao Alterar o Salario do Professor", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Falha ao Alterar o Salario do Professor", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
                 }
 
        }
@@ -549,15 +549,15 @@ public class SalarioVisao extends javax.swing.JFrame {
 
     private void procedimento_elimniar()
     {                  
-            if( JOptionPane.YES_OPTION == JOptionPane.showConfirmDialog(null, "Tens a Plena Certeza que Pretendes Eliminar Salario ?  ") ) 
+            if( JOptionPane.YES_OPTION == util.ui.Mensagem.showConfirmDialog(null, "Tens a Plena Certeza que Pretendes Eliminar Salario ?  ") ) 
             {                        
                 try {
                     eliminar_salario();
                     busca_salario();
                     limpar();
-                    JOptionPane.showMessageDialog(null, "Registro Eliminado com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Registro Eliminado com Sucesso!...", DVML_COMERCIAL, JOptionPane.INFORMATION_MESSAGE);
                 } catch (Exception e) {
-                    JOptionPane.showMessageDialog(null, "Falha ao Eliminar o Salario", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "Falha ao Eliminar o Salario", DVML_COMERCIAL, JOptionPane.ERROR_MESSAGE);
                 }
 
            }

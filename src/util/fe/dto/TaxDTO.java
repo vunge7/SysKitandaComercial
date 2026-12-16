@@ -18,6 +18,18 @@ public class TaxDTO
     private String taxCode;
     private String taxPercentage;
     private double taxContribution;
+    /** Código de isenção da AGT (M00..M99), obrigatório quando taxCode = ISE. */
+    private String taxExemptionCode;
+
+    public String getTaxExemptionCode()
+    {
+        return taxExemptionCode;
+    }
+
+    public void setTaxExemptionCode( String taxExemptionCode )
+    {
+        this.taxExemptionCode = taxExemptionCode;
+    }
 
     // getters & setters
     public String getTaxType()

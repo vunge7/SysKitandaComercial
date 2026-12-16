@@ -716,14 +716,14 @@ public class PermissaoRH_TesourariaVisao extends javax.swing.JFrame {
                 e.printStackTrace();
                
                 salvou = false;
-                JOptionPane.showMessageDialog(null, "Falha ao dar algumas permissões ao utilizador!...", "ERROR", JOptionPane.ERROR_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Falha ao dar algumas permissões ao utilizador!...", "ERROR", JOptionPane.ERROR_MESSAGE);
                 break;
             }
 
         }
 
         if (salvou) {
-            JOptionPane.showMessageDialog(null, "Operação efectuada com sucesso!...");
+            util.ui.Mensagem.showMessageDialog(null, "Operação efectuada com sucesso!...");
         }
 
     

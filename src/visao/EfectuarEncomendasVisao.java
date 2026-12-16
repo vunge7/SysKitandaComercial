@@ -388,17 +388,17 @@ public class EfectuarEncomendasVisao extends javax.swing.JFrame {
                           if( getStatusEntregue() )
                                actualizar_quantidade_produto();
 
-                           JOptionPane.showMessageDialog(null, "Encomenda actualizada com sucesso!...");
+                           util.ui.Mensagem.showMessageDialog(null, "Encomenda actualizada com sucesso!...");
 
                            jCBEntregue.setSelected(false);
                            new FacturaEncomenda( idEncomenda );
 
 
-                      }else JOptionPane.showMessageDialog(null, "Erro ao actualzar a encomenda", "ERROR", JOptionPane.ERROR);
+                      }else util.ui.Mensagem.showMessageDialog(null, "Erro ao actualzar a encomenda", "ERROR", JOptionPane.ERROR);
 
-           }else JOptionPane.showMessageDialog(null, "Lamentamos a encomenda nao pode ser actualizada!..", "ERROR", JOptionPane.ERROR_MESSAGE);
+           }else util.ui.Mensagem.showMessageDialog(null, "Lamentamos a encomenda nao pode ser actualizada!..", "ERROR", JOptionPane.ERROR_MESSAGE);
 
-       }else JOptionPane.showMessageDialog(null, "A encomenda ja foi entregue!..", "AVISO", JOptionPane.WARNING_MESSAGE);
+       }else util.ui.Mensagem.showMessageDialog(null, "A encomenda ja foi entregue!..", "AVISO", JOptionPane.WARNING_MESSAGE);
         
     }
    
@@ -550,12 +550,12 @@ public class EfectuarEncomendasVisao extends javax.swing.JFrame {
                 if( possivel_quantidade(codigo ,quantidade ) )
                 { 
                                 if(estado_critico())
-                                           JOptionPane.showMessageDialog(null, "O produto: "  +new ProdutoController(conexao).getProduto( codigo ).getDesignacao() +" precisa de ser actualizado no stock", "DM_SOFT", JOptionPane.WARNING_MESSAGE  );
+                                           util.ui.Mensagem.showMessageDialog(null, "O produto: "  +new ProdutoController(conexao).getProduto( codigo ).getDesignacao() +" precisa de ser actualizado no stock", "DM_SOFT", JOptionPane.WARNING_MESSAGE  );
                                 //adicionar_no_carrinho();
                 }else {
                     
                     System.err.println("QUANTIDADE A RETIRAR " +quantidade  );
-                    JOptionPane.showMessageDialog(null, "O produto: "  +new ProdutoController(conexao).getProduto( codigo ).getDesignacao() +" nao pode ser entregue para esta quantidade", "DM_SOFT", JOptionPane.ERROR_MESSAGE  );
+                    util.ui.Mensagem.showMessageDialog(null, "O produto: "  +new ProdutoController(conexao).getProduto( codigo ).getDesignacao() +" nao pode ser entregue para esta quantidade", "DM_SOFT", JOptionPane.ERROR_MESSAGE  );
                     return false;
      
                  }
@@ -770,13 +770,13 @@ public class EfectuarEncomendasVisao extends javax.swing.JFrame {
                         txtQuantidadeEncomendar.requestFocus();
 
                     } else {
-                        JOptionPane.showMessageDialog(null, "Este codigo nao pertence a nenhum produto ");
+                        util.ui.Mensagem.showMessageDialog(null, "Este codigo nao pertence a nenhum produto ");
                     }
 
                 } catch (Exception ex) {
 
                     ex.printStackTrace();
-                    JOptionPane.showMessageDialog(null, "Provavelmente o codigo inserido nao \n pertence a nenhum produto");
+                    util.ui.Mensagem.showMessageDialog(null, "Provavelmente o codigo inserido nao \n pertence a nenhum produto");
                     // Logger.getLogger(EfectuarEncomendasVisao.class.getName()).log(Level.SEVERE, null, ex);
                 }
 
@@ -832,7 +832,7 @@ public class EfectuarEncomendasVisao extends javax.swing.JFrame {
                 }catch(Exception e)
                 {
                     e.printStackTrace();
-                    JOptionPane.showMessageDialog(null, "FATURA NAO EXISTENTE", "ERROR", JOptionPane.ERROR_MESSAGE);
+                    util.ui.Mensagem.showMessageDialog(null, "FATURA NAO EXISTENTE", "ERROR", JOptionPane.ERROR_MESSAGE);
                 }
 
             }
@@ -1281,7 +1281,7 @@ public class EfectuarEncomendasVisao extends javax.swing.JFrame {
             actualizar_saldo_credito( getSaldo_Restar_Cliente(), getCredito_Cliente() );
             
            
-           JOptionPane.showMessageDialog(null, "Encomenda efectuada com sucesso!...");
+           util.ui.Mensagem.showMessageDialog(null, "Encomenda efectuada com sucesso!...");
            
            remover_items();
            jCBEntregue.setSelected (false );
@@ -1314,7 +1314,7 @@ public class EfectuarEncomendasVisao extends javax.swing.JFrame {
                     jCBEntregue.setSelected(true);
                     jpfConfirmar.setText("");
             }else{
-                JOptionPane.showMessageDialog(null, "Lamentamos!... O codigo na corresponde!.. ", "AVISO", JOptionPane.WARNING_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Lamentamos!... O codigo na corresponde!.. ", "AVISO", JOptionPane.WARNING_MESSAGE);
                 jCBEntregue.setSelected(false);
             }
         }
@@ -1359,7 +1359,7 @@ public class EfectuarEncomendasVisao extends javax.swing.JFrame {
             remover_item_carrinho();
 
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(null, "Se existe produto na tabela seleccione para remover.\n"
+            util.ui.Mensagem.showMessageDialog(null, "Se existe produto na tabela seleccione para remover.\n"
                     + "senao ímpossivel remover!...", "AVISO", JOptionPane.WARNING_MESSAGE);
         }
 

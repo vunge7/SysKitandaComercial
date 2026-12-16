@@ -66,14 +66,14 @@ public class ListaSaidaProdutos {
 //                    JasperPrintManager.printReport(jasperPrint, false);       
 //                
 //            } else {
-//                JOptionPane.showMessageDialog(null, "Nao Existem Saidas!...");
+//                util.ui.Mensagem.showMessageDialog(null, "Nao Existem Saidas!...");
 //            }
 //        } catch (JRException jex) {
 //            jex.printStackTrace();
-//            JOptionPane.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR o COMPROVATIVO DE SAIDA!...");
+//            util.ui.Mensagem.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR o COMPROVATIVO DE SAIDA!...");
 //        } catch (Exception ex) {
 //            ex.printStackTrace();
-//            JOptionPane.showMessageDialog(null, "ERRO AO EFECTUAR A SAIDA!...");
+//            util.ui.Mensagem.showMessageDialog(null, "ERRO AO EFECTUAR A SAIDA!...");
 //        }
 
         try {
@@ -86,15 +86,15 @@ public class ListaSaidaProdutos {
                 JasperViewer jasperViewer = new JasperViewer(jasperPrint, false);
                 jasperViewer.setVisible(true);
             } else {
-                JOptionPane.showMessageDialog(null, "ERRO AO TENTAR MOSTRAR O COMPROVATIVO!...", "ERROR", JOptionPane.ERROR_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "ERRO AO TENTAR MOSTRAR O COMPROVATIVO!...", "ERROR", JOptionPane.ERROR_MESSAGE);
             }
             
         } catch (JRException jex) {
             jex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR O COMPROVATIVO");
+            util.ui.Mensagem.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR O COMPROVATIVO");
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "ERRO AO TENTAR MOSTRAR O COMPROVATIVO");
+            util.ui.Mensagem.showMessageDialog(null, "ERRO AO TENTAR MOSTRAR O COMPROVATIVO");
         }
     }
 

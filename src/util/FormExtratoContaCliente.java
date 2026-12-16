@@ -116,7 +116,7 @@ public class FormExtratoContaCliente extends JFrame {
 
         // Validação de intervalo de datas
         if (dataFim.before(dataInicio)) {
-            JOptionPane.showMessageDialog(
+            util.ui.Mensagem.showMessageDialog(
                     this,
                     "A 'Data Fim' não pode ser anterior à 'Data Início'.",
                     "Aviso",

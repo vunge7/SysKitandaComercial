@@ -71,15 +71,15 @@ public class ProfromaRelatorio {
 //                    JasperPrintManager.printReport(jasperPrint, false);       
                 
             } else {
-                JOptionPane.showMessageDialog(null, "Nao Existem Proforma!...");
+                util.ui.Mensagem.showMessageDialog(null, "Nao Existem Proforma!...");
             }
         } catch (JRException jex) {
             jex.printStackTrace();
             //System.out.println("aqui");
-            JOptionPane.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR A PROFORMA!...");
+            util.ui.Mensagem.showMessageDialog(null, "FALHA AO TENTAR MOSTRAR A PROFORMA!...");
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "ERRO AO EFECTUAR A PROFORMA...");
+            util.ui.Mensagem.showMessageDialog(null, "ERRO AO EFECTUAR A PROFORMA...");
         }
     }
     

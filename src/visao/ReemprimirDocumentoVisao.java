@@ -73,6 +73,8 @@ public class ReemprimirDocumentoVisao extends javax.swing.JFrame
 //        rb_A6.setVisible( false );
         txtFactura.requestFocus();
 
+        // aspecto web e responsivo (padrão dos relatórios)
+        util.ui.RelatorioWeb.aplicar( this, "Reimprimir Factura", "Imprimir de novo (2.ª via) um documento de venda" );
     }
 
     public void confLabel()
@@ -365,7 +367,7 @@ public class ReemprimirDocumentoVisao extends javax.swing.JFrame
         }
         else
         {
-            JOptionPane.showMessageDialog( null, "O Documento não existente na base de dados. \nObs:Verifique a referência. " );
+            util.ui.Mensagem.showMessageDialog( null, "O Documento não existente na base de dados. \nObs:Verifique a referência. " );
         }
 
     }

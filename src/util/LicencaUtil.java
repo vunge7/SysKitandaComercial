@@ -45,7 +45,7 @@ public class LicencaUtil {
                     exibirDiasEmFalta(diferenca, data_licenca, conexao);
                     return true;
                 } else {
-                    JOptionPane.showMessageDialog(null, "Licenca expirada. Contacte o seu fornecedor.");
+                    util.ui.Mensagem.showMessageDialog(null, "Licenca expirada. Contacte o seu fornecedor.");
                 }
             }
             else return true;
@@ -83,7 +83,7 @@ public class LicencaUtil {
 
         System.out.println("Dias Em Falta: " + dias_em_falta);
         if (dias_em_falta <= 30) {
-            JOptionPane.showMessageDialog(null, "Faltam " + dias_em_falta + " para a sua licenca expirar.");
+            util.ui.Mensagem.showMessageDialog(null, "Faltam " + dias_em_falta + " para a sua licenca expirar.");
         }
 
     }

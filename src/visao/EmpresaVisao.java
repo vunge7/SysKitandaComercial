@@ -397,7 +397,7 @@ public class EmpresaVisao extends javax.swing.JDialog {
             txtNome.setBackground(backGround);
             txtNome.setForeground(foreGround);
             txtNome.setCaretColor(caretColor);
-            JOptionPane.showMessageDialog(null, "Pf. Preêncha o campo Nome: ");
+            util.ui.Mensagem.showMessageDialog(null, "Pf. Preêncha o campo Nome: ");
             return true;
         }
         else if (getTelefone().equals("")){
@@ -405,7 +405,7 @@ public class EmpresaVisao extends javax.swing.JDialog {
             txtTelefone.setBackground(backGround);
             txtTelefone.setForeground(foreGround);
             txtTelefone.setCaretColor(caretColor);
-            JOptionPane.showMessageDialog(null, "Pf. Preêncha o Campo Sobre Telefone: "); 
+            util.ui.Mensagem.showMessageDialog(null, "Pf. Preêncha o Campo Sobre Telefone: "); 
             return true;    
         }   
         else if (getEmail().equals("")){
@@ -413,7 +413,7 @@ public class EmpresaVisao extends javax.swing.JDialog {
             txtEmail.setBackground(backGround);
             txtEmail.setForeground(foreGround);
             txtEmail.setCaretColor(caretColor);
-            JOptionPane.showMessageDialog(null, "Pf. Preêncha o Campo Sobre Email: "); 
+            util.ui.Mensagem.showMessageDialog(null, "Pf. Preêncha o Campo Sobre Email: "); 
             return true;
             
         }
@@ -491,8 +491,8 @@ public class EmpresaVisao extends javax.swing.JDialog {
         
         
         if( new DadoInstituicaoController().alterar(empresa)){
-                JOptionPane.showMessageDialog(null, "Dados Actualizados com Sucesso!...");
-        }else   JOptionPane.showMessageDialog(null, "Falha ao actualizar os dados!..."  , "ERRO", JOptionPane.ERROR_MESSAGE);
+                util.ui.Mensagem.showMessageDialog(null, "Dados Actualizados com Sucesso!...");
+        }else   util.ui.Mensagem.showMessageDialog(null, "Falha ao actualizar os dados!..."  , "ERRO", JOptionPane.ERROR_MESSAGE);
         
         
       

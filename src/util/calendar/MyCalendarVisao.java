@@ -2018,14 +2018,14 @@ public class MyCalendarVisao extends javax.swing.JDialog implements Runnable
 //            MaskFormatter form = new MaskFormatter("(+244)###-##-##-##");
 //            ft_telefone1.setFormatterFactory(new DefaultFormatterFactory(form));
 //        } catch (ParseException ex) {
-//            JOptionPane.showMessageDialog(rootPane, "Campo Telefone");
+//            util.ui.Mensagem.showMessageDialog(rootPane, "Campo Telefone");
 //        }
 //
 //        try {
 //            MaskFormatter form = new MaskFormatter("(+244)###-##-##-##");
 //            ft_telefone2.setFormatterFactory(new DefaultFormatterFactory(form));
 //        } catch (ParseException ex) {
-//            JOptionPane.showMessageDialog(rootPane, "Campo Telefone");
+//            util.ui.Mensagem.showMessageDialog(rootPane, "Campo Telefone");
 //        }
         try
         {
@@ -2040,7 +2040,7 @@ public class MyCalendarVisao extends javax.swing.JDialog implements Runnable
         }
         catch ( Exception ex )
         {
-            JOptionPane.showMessageDialog( rootPane, "salario" + ex );
+            util.ui.Mensagem.showMessageDialog( rootPane, "salario" + ex );
         }
 
     }
@@ -3967,7 +3967,7 @@ public class MyCalendarVisao extends javax.swing.JDialog implements Runnable
 //                int data_evento_inteira =  dia_evento +  ( getCodMes() + 1 )  + Integer.parseInt( getAno()  );
 //                
 //                 if (data_evento_inteira < data_actual_inteira ) {
-//                     JOptionPane.showMessageDialog(null, "É impossivel agendar nesta data", DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+//                     util.ui.Mensagem.showMessageDialog(null, "É impossivel agendar nesta data", DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
 //                 } else {
 //                      txtDataEvento.setText(data_evento);
 //                
@@ -3989,7 +3989,7 @@ public class MyCalendarVisao extends javax.swing.JDialog implements Runnable
 //                int ano_evento_inteira =  Integer.parseInt(getAno()  );
 //                
 //                 if ((dia_actual_inteira > dia_evento_inteira  )&&(dia_evento_inteira <= mes_evento_inteira  )&&(dia_evento_inteira <= mes_actual_inteira  )&&(dia_evento_inteira <= mes_actual_inteira  )&&(mes_actual_inteira >= mes_evento_inteira  )&&(ano_actual_inteira >= ano_evento_inteira  )) {
-//                     JOptionPane.showMessageDialog(null, "É impossivel agendar nesta data", DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
+//                     util.ui.Mensagem.showMessageDialog(null, "É impossivel agendar nesta data", DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE);
 //                 } else {
 //                      txtDataEvento.setText(data_evento);
 //                
@@ -4015,11 +4015,11 @@ public class MyCalendarVisao extends javax.swing.JDialog implements Runnable
 
                 if ( ( mes_actual > mes_evento ) || ( ano_actual > ano_evento ) )
                 {
-                    JOptionPane.showMessageDialog( null, "É impossivel agendar para esta Data!", DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "É impossivel agendar para esta Data!", DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
                 }
                 else if ( ( dia_actual > dia_evento ) && ( mes_actual == mes_evento ) )
                 {
-                    JOptionPane.showMessageDialog( null, "É impossivel agendar para esta Data!", DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "É impossivel agendar para esta Data!", DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
                 }
 
                 else
@@ -4051,7 +4051,7 @@ public class MyCalendarVisao extends javax.swing.JDialog implements Runnable
                     String data_evento = button.getText() + "/" + avaliar_mes( ( getCodMes() + 1 ) ) + "/" + getAno();
 //                    txtDataEvento.setText( data_evento );
 //                    txtNumeroPessoais.requestFocus();
-                    JOptionPane.showMessageDialog( null, "Reserva Autorizada", DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+                    util.ui.Mensagem.showMessageDialog( null, "Reserva Autorizada", DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
 
                 }
                 else
@@ -4062,7 +4062,7 @@ public class MyCalendarVisao extends javax.swing.JDialog implements Runnable
             }
             else
             {
-                JOptionPane.showMessageDialog( null, "Senha ínvalida", DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Senha ínvalida", DVML_COMERCIAL, JOptionPane.WARNING_MESSAGE );
             }
 
         }

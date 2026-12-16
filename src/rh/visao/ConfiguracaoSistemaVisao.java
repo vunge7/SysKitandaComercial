@@ -759,11 +759,11 @@ public class ConfiguracaoSistemaVisao extends javax.swing.JDialog
         try
         {
             dadoIntituicaoDao.edit( dadoIntituicao );
-            JOptionPane.showMessageDialog( null, "Modulos configurados com sucesso!...." );
+            util.ui.Mensagem.showMessageDialog( null, "Modulos configurados com sucesso!...." );
         }
         catch ( Exception e )
         {
-            JOptionPane.showMessageDialog( null, "Falha ao tentar configurar os modulos", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Falha ao tentar configurar os modulos", "AVISO", JOptionPane.WARNING_MESSAGE );
 
         }
 

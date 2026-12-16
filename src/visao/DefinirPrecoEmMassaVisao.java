@@ -450,7 +450,7 @@ public class DefinirPrecoEmMassaVisao extends javax.swing.JFrame
             String codigoManual = txtCodigoManual.getText().trim();
 
             if (codigoManual.isEmpty()) {
-                JOptionPane.showMessageDialog(null, "Digite o código manual do produto!",
+                util.ui.Mensagem.showMessageDialog(null, "Digite o código manual do produto!",
                                               "Aviso", JOptionPane.WARNING_MESSAGE);
                 return;
             }
@@ -461,7 +461,7 @@ public class DefinirPrecoEmMassaVisao extends javax.swing.JFrame
             carregarProdutos(listaPorCodigo); // reutiliza o mesmo método
         } catch (Exception ex) {
             ex.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Erro ao pesquisar produto: " + ex.getMessage(),
+            util.ui.Mensagem.showMessageDialog(null, "Erro ao pesquisar produto: " + ex.getMessage(),
                                           "Erro", JOptionPane.ERROR_MESSAGE);
         }
     
@@ -622,13 +622,13 @@ public class DefinirPrecoEmMassaVisao extends javax.swing.JFrame
 
             if ( !produtosImpostoController.salvar( produtoImposto ) )
             {
-                JOptionPane.showMessageDialog( null, "Falha ao registrar o produto", "Falha", JOptionPane.WARNING_MESSAGE );
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar o produto", "Falha", JOptionPane.WARNING_MESSAGE );
                 return;
             }
         }
         catch ( Exception e )
         {
-            JOptionPane.showMessageDialog( null, "Taxa inexistente", "AVISO", JOptionPane.WARNING_MESSAGE );
+            util.ui.Mensagem.showMessageDialog( null, "Taxa inexistente", "AVISO", JOptionPane.WARNING_MESSAGE );
             return;
         }
 
@@ -663,7 +663,7 @@ public class DefinirPrecoEmMassaVisao extends javax.swing.JFrame
         }
 
         listaFonte = produtosController.listarProdutos( conexao.getConnectionAtiva() );
-        JOptionPane.showMessageDialog( null, "Operação efectuada com sucesso!..." );
+        util.ui.Mensagem.showMessageDialog( null, "Operação efectuada com sucesso!..." );
     }
 
 // Método usando Java 8+ streams

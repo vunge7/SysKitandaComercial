@@ -447,7 +447,7 @@ public class TecladoNumeroPOSVisao extends javax.swing.JDialog
                     {
                         if ( VendaPOSVisao.estado_critico( cod_produto ) )
                         {
-                            JOptionPane.showMessageDialog( null, "O Produto precisa ser actualizado no stock." );
+                            util.ui.Mensagem.showMessageDialog( null, "O Produto precisa ser actualizado no stock." );
                         }
 
                         double desconto = Double.parseDouble( tabela.getValueAt( linha, 6 ).toString() );
@@ -457,13 +457,13 @@ public class TecladoNumeroPOSVisao extends javax.swing.JDialog
                     }
                     else
                     {
-                        JOptionPane.showMessageDialog( null, "O produto nao pode ser vendido para esta quantidade." );
+                        util.ui.Mensagem.showMessageDialog( null, "O produto nao pode ser vendido para esta quantidade." );
                     }
 
                 }
                 else
                 {
-                    JOptionPane.showMessageDialog( null, "A quatidade nao pode ser zero(0)." );
+                    util.ui.Mensagem.showMessageDialog( null, "A quatidade nao pode ser zero(0)." );
                 }
 
             }
@@ -475,7 +475,7 @@ public class TecladoNumeroPOSVisao extends javax.swing.JDialog
                 double desconto = Double.parseDouble( txtVisor.getText() );
                 if ( desconto > preco_linha )
                 {
-                    JOptionPane.showMessageDialog( null, "O Desconto nao pode ser superior ao preco unitario." );
+                    util.ui.Mensagem.showMessageDialog( null, "O Desconto nao pode ser superior ao preco unitario." );
                 }
                 else
                 {
@@ -511,7 +511,7 @@ public class TecladoNumeroPOSVisao extends javax.swing.JDialog
 //
 //                            if ( GestaoPedidosVisao.estado_critico(cod_produto) )
 //                            {
-//                                JOptionPane.showMessageDialog( null, "O Produto precisa ser actualizado no stock." );
+//                                util.ui.Mensagem.showMessageDialog( null, "O Produto precisa ser actualizado no stock." );
 //                            }
 //
 //                        }
@@ -526,13 +526,13 @@ public class TecladoNumeroPOSVisao extends javax.swing.JDialog
 //                    }
 //                    else
 //                    {
-//                        JOptionPane.showMessageDialog( null, "O produto nao pode ser vendido para esta quantidade." );
+//                        util.ui.Mensagem.showMessageDialog( null, "O produto nao pode ser vendido para esta quantidade." );
 //                    }
 //
 //                }
 //                else
 //                {
-//                    JOptionPane.showMessageDialog( null, "A quatidade nao pode ser zero(0)." );
+//                    util.ui.Mensagem.showMessageDialog( null, "A quatidade nao pode ser zero(0)." );
 //                }
 //
 //            }
@@ -544,7 +544,7 @@ public class TecladoNumeroPOSVisao extends javax.swing.JDialog
 //                double desconto = Double.parseDouble( txtVisor.getText() );
 //                if ( desconto > preco_linha )
 //                {
-//                    JOptionPane.showMessageDialog( null, "O Desconto nao pode ser superior ao preco unitario." );
+//                    util.ui.Mensagem.showMessageDialog( null, "O Desconto nao pode ser superior ao preco unitario." );
 //                }
 //                else
 //                {
