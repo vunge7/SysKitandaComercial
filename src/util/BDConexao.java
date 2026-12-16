@@ -106,7 +106,7 @@ public class BDConexao
 
 
 
-            String url = "jdbc:mysql://" + ip + ":" + porta + "/kitanda_db_fe_dori_2026_12_16"
+            String url = "jdbc:mysql://" + ip + ":" + porta + "/kitanda_db_fe"
 
                     + "?zeroDateTimeBehavior=convertToNull"
                     + "&useSSL=false"

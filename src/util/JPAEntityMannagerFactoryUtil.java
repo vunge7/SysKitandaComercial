@@ -60,7 +60,7 @@ public class JPAEntityMannagerFactoryUtil {
 
 
 
-                    String url = "jdbc:mysql://" + ip + ":" + porta + "/kitanda_db_fe_dori_2026_12_16?zeroDateTimeBehavior=convertToNull";
+                    String url = "jdbc:mysql://" + ip + ":" + porta + "/kitanda_db_fe?zeroDateTimeBehavior=convertToNull";
 
 
                     String user = "root";
