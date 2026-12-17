@@ -93,7 +93,7 @@ public class BDConexao {
             String porta = (info.size() > 1 ? info.get(1).trim() : "3306");
 
 
-            String url = "jdbc:mysql://" + ip + ":" + porta + "/kitanda_db"
+            String url = "jdbc:mysql://" + ip + ":" + porta + "/kitanda_db_humpata"
                     + "?zeroDateTimeBehavior=convertToNull"
                     + "&useSSL=false"
                     + "&allowPublicKeyRetrieval=true"
@@ -123,7 +123,7 @@ public class BDConexao {
         }
         String ip = info.get(0).trim();
         String porta = (info.size() > 1 ? info.get(1).trim() : "3306");
-        String url = "jdbc:mysql://" + ip + ":" + porta + "/kitanda_db"
+        String url = "jdbc:mysql://" + ip + ":" + porta + "/kitanda_db_humpata"
                 + "?zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true"
                 + "&connectTimeout=5000&socketTimeout=120000";
         // o proxy regista em log_actividade os INSERT/UPDATE/DELETE, como na ligação principal

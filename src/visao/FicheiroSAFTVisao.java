@@ -1,12 +1,9 @@
 /*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
-
- /*
- * ProvinciaVisao.java
+ * FicheiroSAFTVisao.java
  *
- * Created on 27/12/2013, 12:24:14
+ * Gera o ficheiro SAF-T (AO) de vendas de um mês. A janela é montada em
+ * código (padrão web: util.ui.FormularioWeb); o período é sempre um mês
+ * inteiro, escolhido por mês e ano.
  */
 package visao;
 
@@ -25,19 +22,32 @@ import entity.TbProduto;
 import entity.TbVenda;
 import comercial.controller.VendasController;
 import comercial.controller.AmortizacaoDividasController;
+import java.awt.BorderLayout;
 import java.awt.Desktop;
-import java.beans.PropertyChangeEvent;
-import java.beans.PropertyChangeListener;
+import java.awt.Dimension;
 import java.io.*;
 import java.math.BigDecimal;
 import java.text.Normalizer;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 import java.util.regex.Pattern;
 import javax.persistence.EntityManagerFactory;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JProgressBar;
+import javax.swing.JScrollPane;
+import javax.swing.JSpinner;
+import javax.swing.JTextArea;
+import javax.swing.SpinnerNumberModel;
+import javax.swing.SwingUtilities;
 import static kitanda.util.CfConstantes.YYYY_MM_DD;
 import static kitanda.util.CfConstantes.YYYY_MM_DD_T_HH_MM_SS;
 import util.BDConexao;
@@ -47,6 +57,9 @@ import util.DefinicoesUtil;
 import util.JPAEntityMannagerFactoryUtil;
 import util.MetodosUtil;
 import static util.MetodosUtil.*;
+import util.ui.ComponentesWeb;
+import util.ui.FormularioWeb;
+import util.ui.LayoutSeguro;
 
 /**
  *
@@ -54,9 +67,11 @@ import static util.MetodosUtil.*;
  */
 public class FicheiroSAFTVisao extends javax.swing.JFrame {
 
-    /**
-     * Creates new form ProvinciaVisao
-     */
+    private static final String[] MESES = {"Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+        "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"};
+    private static final String[] MESES_FICHEIRO = {"JANEIRO", "FEVEREIRO", "MARCO", "ABRIL", "MAIO", "JUNHO",
+        "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO", "NOVEMBRO", "DEZEMBRO"};
+
     private static EntityManagerFactory emf = JPAEntityMannagerFactoryUtil.em;
     private static DadosInstituicaoDao dadosInstituicaoDao = new DadosInstituicaoDao(emf);
     private static AnoEconomicoDao anoEconomicoDao = new AnoEconomicoDao(emf);
@@ -77,311 +92,190 @@ public class FicheiroSAFTVisao extends javax.swing.JFrame {
     private static AmortizacaoDividasController amortizacaoDividasController;
     private static int line_number = 0;
 
-    public FicheiroSAFTVisao(BDConexao conexao) {
+    // componentes (os três públicos são usados por VendasController / AmortizacaoDividaController)
+    public static JButton btnSalvar;
+    public static JProgressBar jProgressBar1;
+    public static JTextArea txtStatus;
+    private static JComboBox<String> cbMes;
+    private static JSpinner spAno;
+    private JLabel lbPeriodo;
+    private JButton btnAbrirPasta;
+    private JButton btnCancelar;
 
-        initComponents();
-        setLocationRelativeTo(null);
-        this.conexao = conexao;
+    public FicheiroSAFTVisao(BDConexao conexao) {
+        FicheiroSAFTVisao.conexao = conexao;
         amortizacaoDividasController = new AmortizacaoDividasController(conexao);
 
-        popularComponentes();
-
-        saftDataMinimaJDateChoose.setDate(new Date());
-        saftDataMaximaJDateChooser.setDate(new Date());
-
-        btnSalvar.addActionListener(e
-                -> {
-            DefinicoesUtil.executarComBotao(btnSalvar, () -> procedimentoGerarSaft());
-
-        });
-
+        initComponents();
+        LayoutSeguro.aplicar(this, "Ficheiro SAF-T", this::montarLayoutWeb);
+        actualizarPeriodo();
     }
 
-    @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
-    {
-
-        jPanel2 = new javax.swing.JPanel();
-        btnCancelar = new javax.swing.JButton();
-        jPanel1 = new javax.swing.JPanel();
-        saftBannerJLabel = new javax.swing.JLabel();
-        saftDataMinimaJLabel = new javax.swing.JLabel();
-        saftDataMinimaJDateChoose = new com.toedter.calendar.JDateChooser();
-        saftDataMaximaJLabel = new javax.swing.JLabel();
-        saftDataMaximaJDateChooser = new com.toedter.calendar.JDateChooser();
-        btnSalvar = new javax.swing.JButton();
-        jScrollPane1 = new javax.swing.JScrollPane();
-        txtStatus = new javax.swing.JTextArea();
-        jProgressBar1 = new javax.swing.JProgressBar();
-        jPanel7 = new javax.swing.JPanel();
-        jLabel19 = new javax.swing.JLabel();
-
+    private void initComponents() {
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
-        setTitle("Gerar ficheiro SAFT");
+        setTitle("Gerar ficheiro SAF-T");
 
-        jPanel2.setBorder(javax.swing.BorderFactory.createTitledBorder(""));
+        // por omissão o mês anterior: é o que normalmente se entrega
+        Calendar anterior = Calendar.getInstance();
+        anterior.add(Calendar.MONTH, -1);
+        int anoActual = Calendar.getInstance().get(Calendar.YEAR);
 
-        btnCancelar.setBackground(new java.awt.Color(255, 0, 51));
-        btnCancelar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagens/Logout 32x32.png"))); // NOI18N
-        btnCancelar.setText("Sair");
-        btnCancelar.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                btnCancelarActionPerformed(evt);
-            }
-        });
+        cbMes = new JComboBox<>(MESES);
+        cbMes.setSelectedIndex(anterior.get(Calendar.MONTH));
+        cbMes.addActionListener(e -> actualizarPeriodo());
 
-        jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder(""));
+        spAno = new JSpinner(new SpinnerNumberModel(anterior.get(Calendar.YEAR), 2019, anoActual + 1, 1));
+        spAno.setEditor(new JSpinner.NumberEditor(spAno, "0"));
+        spAno.addChangeListener(e -> actualizarPeriodo());
 
-        saftBannerJLabel.setFont(new java.awt.Font("Tw Cen MT Condensed Extra Bold", 0, 16)); // NOI18N
-        saftBannerJLabel.setText("Incluir todos os documentos no seguinte intervalo de datas");
+        lbPeriodo = FormularioWeb.dica("");
 
-        saftDataMinimaJLabel.setFont(new java.awt.Font("Tw Cen MT Condensed Extra Bold", 0, 16)); // NOI18N
-        saftDataMinimaJLabel.setText("Até");
+        btnSalvar = new JButton("Gerar SAF-T");
+        btnSalvar.addActionListener(e -> DefinicoesUtil.executarComBotao(btnSalvar, () -> procedimentoGerarSaft()));
 
-        saftDataMinimaJDateChoose.setFont(new java.awt.Font("Tahoma", 1, 14)); // NOI18N
+        btnAbrirPasta = new JButton("Abrir pasta");
+        btnAbrirPasta.addActionListener(e -> abrirPasta());
 
-        saftDataMaximaJLabel.setFont(new java.awt.Font("Tw Cen MT Condensed Extra Bold", 0, 16)); // NOI18N
-        saftDataMaximaJLabel.setText("De:");
+        btnCancelar = new JButton("Sair");
+        btnCancelar.addActionListener(e -> dispose());
 
-        saftDataMaximaJDateChooser.setFont(new java.awt.Font("Tahoma", 1, 14)); // NOI18N
-
-        btnSalvar.setIcon(new javax.swing.ImageIcon(getClass().getResource("/imagens/salvar_16x16.png"))); // NOI18N
-        btnSalvar.setText("Gerar");
-        btnSalvar.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                btnSalvarActionPerformed(evt);
-            }
-        });
-
-        txtStatus.setEditable(false);
-        txtStatus.setColumns(20);
-        txtStatus.setRows(5);
-        jScrollPane1.setViewportView(txtStatus);
-
+        jProgressBar1 = new JProgressBar();
         jProgressBar1.setStringPainted(true);
 
-        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
-        jPanel1.setLayout(jPanel1Layout);
-        jPanel1Layout.setHorizontalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(saftBannerJLabel)
-                            .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                                    .addComponent(saftDataMinimaJLabel, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                    .addComponent(saftDataMaximaJLabel, javax.swing.GroupLayout.Alignment.LEADING))
-                                .addGap(18, 18, 18)
-                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                    .addComponent(saftDataMinimaJDateChoose, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                    .addComponent(saftDataMaximaJDateChooser, javax.swing.GroupLayout.PREFERRED_SIZE, 265, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(btnSalvar, javax.swing.GroupLayout.PREFERRED_SIZE, 129, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                        .addGap(0, 277, Short.MAX_VALUE))
-                    .addComponent(jScrollPane1)
-                    .addComponent(jProgressBar1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addContainerGap())
-        );
-        jPanel1Layout.setVerticalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(saftBannerJLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 20, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(saftDataMaximaJLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(saftDataMinimaJDateChoose, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                    .addComponent(saftDataMinimaJLabel, javax.swing.GroupLayout.DEFAULT_SIZE, 30, Short.MAX_VALUE)
-                    .addComponent(saftDataMaximaJDateChooser, javax.swing.GroupLayout.DEFAULT_SIZE, 30, Short.MAX_VALUE)
-                    .addComponent(btnSalvar, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jProgressBar1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 306, Short.MAX_VALUE)
-                .addContainerGap())
-        );
+        txtStatus = new JTextArea(5, 40);
+        txtStatus.setEditable(false);
+        txtStatus.setLineWrap(true);
+        txtStatus.setWrapStyleWord(true);
 
-        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
-        jPanel2.setLayout(jPanel2Layout);
-        jPanel2Layout.setHorizontalGroup(
-            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel2Layout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
-                        .addGap(0, 0, Short.MAX_VALUE)
-                        .addComponent(btnCancelar)))
-                .addContainerGap())
-        );
-        jPanel2Layout.setVerticalGroup(
-            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel2Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnCancelar, javax.swing.GroupLayout.DEFAULT_SIZE, 47, Short.MAX_VALUE)
-                .addContainerGap())
-        );
-
-        jPanel7.setBackground(new java.awt.Color(0, 102, 102));
-
-        jLabel19.setFont(new java.awt.Font("Tahoma", 1, 20)); // NOI18N
-        jLabel19.setForeground(new java.awt.Color(204, 204, 204));
-        jLabel19.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel19.setText("GERAR FICHEIRO SAFT DE VENDAS - AO");
-
-        javax.swing.GroupLayout jPanel7Layout = new javax.swing.GroupLayout(jPanel7);
-        jPanel7.setLayout(jPanel7Layout);
-        jPanel7Layout.setHorizontalGroup(
-            jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel7Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jLabel19, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addContainerGap())
-        );
-        jPanel7Layout.setVerticalGroup(
-            jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel7Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jLabel19, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addContainerGap())
-        );
-
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel7, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addGroup(layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addContainerGap())
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jPanel7, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-
+        // disposição simples (só se vê se o padrão web falhar a montar)
+        JPanel topo = new JPanel();
+        topo.add(new JLabel("Mês"));
+        topo.add(cbMes);
+        topo.add(new JLabel("Ano"));
+        topo.add(spAno);
+        topo.add(btnSalvar);
+        topo.add(btnCancelar);
+        JPanel raiz = new JPanel(new BorderLayout(0, 8));
+        raiz.add(topo, BorderLayout.NORTH);
+        raiz.add(new JScrollPane(txtStatus), BorderLayout.CENTER);
+        raiz.add(jProgressBar1, BorderLayout.SOUTH);
+        getContentPane().add(raiz);
         pack();
-    }// </editor-fold>//GEN-END:initComponents
+        setLocationRelativeTo(null);
+    }
 
-    private void btnCancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarActionPerformed
-        dispose();
-    }//GEN-LAST:event_btnCancelarActionPerformed
+    private void montarLayoutWeb() {
+        FormularioWeb.combo(cbMes);
+        FormularioWeb.spinner(spAno);
+        FormularioWeb.botaoSalvar(btnSalvar, "Gera o ficheiro SAF-T do mês escolhido");
+        ComponentesWeb.botao(btnAbrirPasta, ComponentesWeb.Variante.SECUNDARIO, null, "Abre a pasta onde ficam os ficheiros SAF-T");
+        FormularioWeb.botaoSair(btnCancelar, "Fechar a janela");
 
-    private void btnSalvarActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_btnSalvarActionPerformed
-    {//GEN-HEADEREND:event_btnSalvarActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_btnSalvarActionPerformed
+        JPanel campos = FormularioWeb.grelha(180, 2, campo("Mês", cbMes), campo("Ano", spAno));
+        JPanel periodo = ComponentesWeb.transparente(new BorderLayout(0, 8));
+        periodo.add(campos, BorderLayout.NORTH);
+        periodo.add(lbPeriodo, BorderLayout.SOUTH);
+
+        jProgressBar1.setPreferredSize(new Dimension(100, 22));
+        txtStatus.setFont(util.ui.EstiloUI.FONTE.deriveFont(13f));
+        txtStatus.setBorder(BorderFactory.createEmptyBorder(6, 8, 6, 8));
+        JScrollPane rolagemEstado = new JScrollPane(txtStatus);
+        rolagemEstado.setBorder(BorderFactory.createLineBorder(ComponentesWeb.LINHA));
+        rolagemEstado.setPreferredSize(new Dimension(100, 120));
+        JPanel progresso = ComponentesWeb.transparente(new BorderLayout(0, 10));
+        progresso.add(jProgressBar1, BorderLayout.NORTH);
+        progresso.add(rolagemEstado, BorderLayout.CENTER);
+
+        FormularioWeb.montar(this,
+                FormularioWeb.cabecalho("Ficheiro SAF-T de vendas (AO)", "Escolha o mês e gere o ficheiro para a AGT", null),
+                FormularioWeb.pilha(12,
+                        FormularioWeb.cartao("Período", ComponentesWeb.AZUL_VIVO, periodo),
+                        FormularioWeb.cartao("Progresso", ComponentesWeb.VERDE, progresso)),
+                FormularioWeb.barraAccoes(FormularioWeb.dica("O ficheiro inclui todos os documentos do mês"),
+                        btnSalvar, btnAbrirPasta, btnCancelar),
+                "Ficheiro SAF-T");
+        FormularioWeb.ajustar(this, 720, 620, 560, 420);
+    }
+
+    private static JPanel campo(String rotulo, java.awt.Component componente) {
+        JLabel l = new JLabel(rotulo);
+        l.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(12.5f));
+        l.setForeground(ComponentesWeb.TEXTO_SUAVE);
+        l.setLabelFor(componente);
+        JPanel p = ComponentesWeb.transparente(new BorderLayout(0, 4));
+        p.add(l, BorderLayout.NORTH);
+        p.add(componente, BorderLayout.CENTER);
+        return p;
+    }
+
+    private void actualizarPeriodo() {
+        SimpleDateFormat f = new SimpleDateFormat("dd/MM/yyyy");
+        lbPeriodo.setText("Período: de " + f.format(dataInicio()) + " a " + f.format(dataFim()));
+    }
+
+    /** Primeiro dia do mês escolhido, 00:00:00. */
+    private static Date dataInicio() {
+        Calendar c = Calendar.getInstance();
+        c.clear();
+        c.set(((Number) spAno.getValue()).intValue(), cbMes.getSelectedIndex(), 1);
+        return c.getTime();
+    }
+
+    /** Último dia do mês escolhido, 23:59:59. */
+    private static Date dataFim() {
+        Calendar c = Calendar.getInstance();
+        c.setTime(dataInicio());
+        c.set(Calendar.DAY_OF_MONTH, c.getActualMaximum(Calendar.DAY_OF_MONTH));
+        c.set(Calendar.HOUR_OF_DAY, 23);
+        c.set(Calendar.MINUTE, 59);
+        c.set(Calendar.SECOND, 59);
+        return c.getTime();
+    }
+
+    private void abrirPasta() {
+        try {
+            File pasta = new File(CAMINHO_SAFT);
+            pasta.mkdirs();
+            Desktop.getDesktop().open(pasta);
+        } catch (IOException | RuntimeException e) {
+            util.ui.Mensagem.showMessageDialog(this, "Não foi possível abrir a pasta: " + e.getMessage(), "Aviso", JOptionPane.WARNING_MESSAGE);
+        }
+    }
 
     /**
      * @param args the command line arguments
      */
     public static void main(String args[]) {
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                new FicheiroSAFTVisao(BDConexao.getInstancia()).setVisible(true);
-            }
-        });
-    }
-
-    // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnCancelar;
-    public static javax.swing.JButton btnSalvar;
-    private javax.swing.JLabel jLabel19;
-    private javax.swing.JPanel jPanel1;
-    private javax.swing.JPanel jPanel2;
-    private javax.swing.JPanel jPanel7;
-    public static javax.swing.JProgressBar jProgressBar1;
-    private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JLabel saftBannerJLabel;
-    public static com.toedter.calendar.JDateChooser saftDataMaximaJDateChooser;
-    private javax.swing.JLabel saftDataMaximaJLabel;
-    public static com.toedter.calendar.JDateChooser saftDataMinimaJDateChoose;
-    private javax.swing.JLabel saftDataMinimaJLabel;
-    public static javax.swing.JTextArea txtStatus;
-    // End of variables declaration//GEN-END:variables
-
-    private void popularComponentes() {
-//        saftDataMinimaJDateChoose.getDate ();
-        saftDataMinimaJDateChoose.addPropertyChangeListener("date", new PropertyChangeListener() {
-            @Override
-            public void propertyChange(PropertyChangeEvent evt) {
-                System.err.println("Data mudou");
-            }
-        });
+        java.awt.EventQueue.invokeLater(() -> new FicheiroSAFTVisao(BDConexao.getInstancia()).setVisible(true));
     }
 
     public void actualizar_hash() {
-        list_venda = vendaDao.getAllVendaForUpdateHash(saftDataMinimaJDateChoose.getDate(), saftDataMaximaJDateChooser.getDate());
+        list_venda = vendaDao.getAllVendaForUpdateHash(dataInicio(), dataFim());
         VendasController.actualizar_hash(list_venda, vendaDao, conexao);
     }
 
     private static String getNomeFicheiro() {
-        int mes = saftDataMinimaJDateChoose.getDate().getMonth();
-        String FICHEIRO = "SAFT_";
-        String MES_PERIODO;
-        switch (mes) {
-            case 0:
-                MES_PERIODO = "JANEIRO";
-                break;
-            case 1:
-                MES_PERIODO = "FEVEREIRO";
-                break;
-            case 2:
-                MES_PERIODO = "MARCO";
-                break;
-            case 3:
-                MES_PERIODO = "ABRIL";
-                break;
-            case 4:
-                MES_PERIODO = "MAIO";
-                break;
-            case 5:
-                MES_PERIODO = "JUNHO";
-                break;
-            case 6:
-                MES_PERIODO = "JULHO";
-                break;
-            case 7:
-                MES_PERIODO = "AGOSTO";
-                break;
-            case 8:
-                MES_PERIODO = "SETEMBRO";
-                break;
-            case 9:
-                MES_PERIODO = "OUTUBRO";
-                break;
-            case 10:
-                MES_PERIODO = "NOVEMBRO";
-                break;
-            case 11:
-                MES_PERIODO = "DEZEMBRO";
-                break;
-            default:
-                throw new AssertionError();
-        }
-
-        return FICHEIRO + MES_PERIODO + ".xml";
+        return "SAFT_" + MESES_FICHEIRO[cbMes.getSelectedIndex()] + "_" + spAno.getValue() + ".xml";
     }
 
+    /** Chamado no fim da actualização dos hashes (VendasController / AmortizacaoDividaController). */
     public static void gerarFcheiroSAFT() {
+        try {
+            File ficheiro = gerarFicheiroSAFTInterno();
+            estado("Ficheiro gerado: " + ficheiro.getCanonicalPath());
+        } catch (Throwable e) {
+            e.printStackTrace();
+            estado("Falha ao gerar o ficheiro SAF-T: " + e);
+        } finally {
+            SwingUtilities.invokeLater(() -> btnSalvar.setEnabled(true));
+        }
+    }
+
+    private static void estado(String texto) {
+        SwingUtilities.invokeLater(() -> txtStatus.setText(texto));
+    }
+
+    private static File gerarFicheiroSAFTInterno() throws IOException {
         //#TOP
         int numero_linha;
         List<AmortizacaoDivida> linhas_amortizacao;
@@ -389,11 +283,11 @@ public class FicheiroSAFTVisao extends javax.swing.JFrame {
 //        File ficheiroSAFT = new File( CAMINHO_SAFT + "/" + FICHEIRO_SAFT );
         File ficheiroSAFT = new File(CAMINHO_SAFT + "/" + getNomeFicheiro());
 
-        List<TbVenda> list_venda = vendaDao.getAllVendaExceptoFacturaProformaAndReciboAlterado(saftDataMinimaJDateChoose.getDate(), saftDataMaximaJDateChooser.getDate());
-        list_cliente_venda = vendaDao.getAllClienteVenda(saftDataMinimaJDateChoose.getDate(), saftDataMaximaJDateChooser.getDate());
-        list_recibo = vendaDao.getAllRecibo(saftDataMinimaJDateChoose.getDate(), saftDataMaximaJDateChooser.getDate());
-        list_proforma = vendaDao.getAllFacturaProforma(saftDataMinimaJDateChoose.getDate(), saftDataMaximaJDateChooser.getDate());
-        list_produto_venda = vendaDao.getAllProdutosVenda(saftDataMinimaJDateChoose.getDate(), saftDataMaximaJDateChooser.getDate());
+        List<TbVenda> list_venda = vendaDao.getAllVendaExceptoFacturaProformaAndReciboAlterado(dataInicio(), dataFim());
+        list_cliente_venda = vendaDao.getAllClienteVenda(dataInicio(), dataFim());
+        list_recibo = vendaDao.getAllRecibo(dataInicio(), dataFim());
+        list_proforma = vendaDao.getAllFacturaProforma(dataInicio(), dataFim());
+        list_produto_venda = vendaDao.getAllProdutosVenda(dataInicio(), dataFim());
 
         //CRIAR CAMINHO DO DIRECTORIO DO FICHEIRO SAFT CASO NÃO EXISTAM
         directorio.mkdirs();
@@ -414,8 +308,8 @@ public class FicheiroSAFTVisao extends javax.swing.JFrame {
         AGT_SAFT_CITY = getStringValida("Luanda");
         AGT_SAFT_COUNTRY = "AO";
         AGT_SAFT_FISCAL_YEAR = anoEconomicoDao.getLastObject().getDesignacao();
-        AGT_SAFT_START_DATE = formateDate(YYYY_MM_DD, saftDataMinimaJDateChoose.getDate());
-        AGT_SAFT_END_DATE = formateDate(YYYY_MM_DD, saftDataMaximaJDateChooser.getDate());
+        AGT_SAFT_START_DATE = formateDate(YYYY_MM_DD, dataInicio());
+        AGT_SAFT_END_DATE = formateDate(YYYY_MM_DD, dataFim());
         AGT_SAFT_CURRENCY_CODE = "AOA";
         AGT_SAFT_DATE_CREATED = formateDate(YYYY_MM_DD, new Date());
         AGT_SAFT_TAX_ENTITY = getStringValida(dadosDadosInstituicao.getPosto());
@@ -1380,7 +1274,7 @@ public class FicheiroSAFTVisao extends javax.swing.JFrame {
             Desktop.getDesktop().open(new File(CAMINHO_SAFT));
         } catch (IOException e) {
         }
-
+        return ficheiroSAFT;
     }
 
     private List<NotasItem> getConvertVendasToNotas(TbVenda documentoOrigem) {
@@ -1408,21 +1302,22 @@ public class FicheiroSAFTVisao extends javax.swing.JFrame {
 
     }
 
-    private boolean existe_registro() {
-        Date data_inicio = saftDataMinimaJDateChoose.getDate();
-        Date data_fim = saftDataMaximaJDateChooser.getDate();
-
-        if (saftDataMinimaJDateChoose.getCalendar() == null) {
-            util.ui.Mensagem.showMessageDialog(null, "Por favor seleccione a data do inicio", "Aviso", JOptionPane.WARNING_MESSAGE);
-            return false;
-        } else if (saftDataMaximaJDateChooser.getCalendar() == null) {
-            util.ui.Mensagem.showMessageDialog(null, "Por favor seleccione a data do fim", "Aviso", JOptionPane.WARNING_MESSAGE);
-            return false;
-        } else if (vendaDao.getAllVendaExceptoFacturaProformaAndReciboAlterado(data_inicio, data_fim) == (null)) {
-            util.ui.Mensagem.showMessageDialog(null, "Não existe registro de documentos, impossivel gerar o SAFT.", "Erro", JOptionPane.WARNING_MESSAGE);
-            return false;
+    /**
+     * Problema que impede o SAF-T do mês (null se estiver tudo bem): mês sem
+     * documentos, ou documentos sem linhas (a AGT recusa-os).
+     */
+    private static String validarPeriodo(Date data_inicio, Date data_fim) {
+        if (vendaDao.getAllVendaForUpdateHash(data_inicio, data_fim) == null) {
+            return "Não existem documentos em " + MESES[cbMes.getSelectedIndex()] + " de " + spAno.getValue()
+                    + ": não é possível gerar o SAF-T.";
         }
-        return true;
+        List<String> semLinhas = vendaDao.getDocumentosSemLinhas(data_inicio, data_fim);
+        if (!semLinhas.isEmpty()) {
+            return "Os seguintes documentos não têm linhas e a AGT recusaria o ficheiro:\n\n"
+                    + String.join("\n", semLinhas)
+                    + "\n\nCorrija-os (cada documento precisa de pelo menos uma linha) e gere de novo.";
+        }
+        return null;
 
     }
 
@@ -1539,13 +1434,32 @@ public class FicheiroSAFTVisao extends javax.swing.JFrame {
 //        txtStatus.scrollRectToVisible( txtStatus.getCellRect( table.getRowCount() - 1, table.getColumnCount(), true ) );
     }
 
+    /** Valida o mês em segundo plano; se estiver bem, actualiza os hashes e no fim gera o ficheiro (gerarFcheiroSAFT). */
     private void procedimentoGerarSaft() {
-//        if ( existe_registro() )
-        if (true) {
-            btnSalvar.setEnabled(false);
-            actualizar_hash();
-//            gerarFcheiroSAFT();
-        }
+        btnSalvar.setEnabled(false);
+        jProgressBar1.setValue(0);
+        txtStatus.setText("A verificar os documentos de " + MESES[cbMes.getSelectedIndex()] + " de " + spAno.getValue() + "...");
+        Date inicio = dataInicio();
+        Date fim = dataFim();
+        new Thread(() -> {
+            try {
+                String problema = validarPeriodo(inicio, fim);
+                if (problema != null) {
+                    estado(problema);
+                    SwingUtilities.invokeLater(() -> {
+                        btnSalvar.setEnabled(true);
+                        util.ui.Mensagem.showMessageDialog(this, problema, "SAF-T", JOptionPane.WARNING_MESSAGE);
+                    });
+                    return;
+                }
+                estado("A actualizar os hashes dos documentos, aguarde...");
+                actualizar_hash(); // segue numa thread própria e termina em gerarFcheiroSAFT()
+            } catch (RuntimeException e) {
+                e.printStackTrace();
+                estado("Falha ao preparar o SAF-T: " + e);
+                SwingUtilities.invokeLater(() -> btnSalvar.setEnabled(true));
+            }
+        }, "saft-validacao").start();
     }
 
 }

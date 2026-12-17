@@ -1751,6 +1751,27 @@ public class VendaDao extends TbVendaJpaController {
         return null;
     }
 
+    /**
+     * Documentos do SAF-T (FT, FR, NC, ND) do período sem nenhuma linha em
+     * tb_item_venda: o validador da AGT recusa-os ("Invoice.Line é um campo de
+     * preenchimento obrigatório").
+     */
+    public List<String> getDocumentosSemLinhas(Date data_inicio, Date data_fim) {
+        EntityManager em = getEntityManager();
+        try {
+            String sql = "SELECT v.cod_fact FROM tb_venda v WHERE DATE(v.dataVenda) BETWEEN '" + MetodosUtil.getDataBanco(data_inicio)
+                    + "' AND '" + MetodosUtil.getDataBanco(data_fim) + "' AND v.fk_documento IN(1,2,4,5)"
+                    + " AND NOT EXISTS (SELECT 1 FROM tb_item_venda i WHERE i.codigo_venda = v.codigo) ORDER BY v.codigo";
+            List<String> lista = new ArrayList<>();
+            for (Object o : em.createNativeQuery(sql).getResultList()) {
+                lista.add(String.valueOf(o));
+            }
+            return lista;
+        } finally {
+            em.close();
+        }
+    }
+
     public static int getLastVendaByTipoDocumento(int pk_documento, BDConexao conexao) {
 
         String sql = "SELECT MAX(codigo) AS MAXIMO FROM tb_venda WHERE fk_documento = " + pk_documento;
