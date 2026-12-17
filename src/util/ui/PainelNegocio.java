@@ -37,6 +37,11 @@ import javax.swing.Timer;
  * Conta as vendas FR e FT não eliminadas, pelo valor pago (total_venda, com IVA) (como o histórico das mesas). Lê a
  * base numa thread à parte e actualiza-se sozinho a cada 2 minutos enquanto o
  * menu está aberto. 2026-11-17.
+ *
+ * <p>
+ * Só conta as vendas do utilizador em sessão (tb_venda.codigo_usuario): cada
+ * utilizador vê apenas as suas vendas, mesmo havendo outros com caixa aberta.
+ * 2026-12-06.
  */
 public final class PainelNegocio extends JPanel {
 
@@ -55,6 +60,7 @@ public final class PainelNegocio extends JPanel {
     }
 
     private final boolean restaurante;
+    private final int idUsuario;
     private final ComponentesWeb.CartaoKpi kpiHoje;
     private final ComponentesWeb.CartaoKpi kpiMedio;
     private final ComponentesWeb.CartaoKpi kpiMes;
@@ -63,23 +69,27 @@ public final class PainelNegocio extends JPanel {
     private final TopProdutos top = new TopProdutos();
     private final ComponentesWeb.Cartao cartaoTop;
 
-    /** @param restaurante mostra as contas de mesa em aberto no 4.º indicador */
-    public PainelNegocio(boolean restaurante) {
+    /**
+     * @param restaurante mostra as contas de mesa em aberto no 4.º indicador
+     * @param idUsuario utilizador em sessão: só as vendas dele entram nos indicadores
+     */
+    public PainelNegocio(boolean restaurante, int idUsuario) {
         super(new BorderLayout(0, 14));
         this.restaurante = restaurante;
+        this.idUsuario = idUsuario;
         setOpaque(false);
         setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 18, 0));
 
-        kpiHoje = new ComponentesWeb.CartaoKpi("Kz", "Vendas de hoje", ComponentesWeb.VERDE).compacto();
+        kpiHoje = new ComponentesWeb.CartaoKpi("Kz", "As minhas vendas de hoje", ComponentesWeb.VERDE).compacto();
         kpiMedio = new ComponentesWeb.CartaoKpi("Ø", "Talão médio de hoje", ComponentesWeb.AZUL_VIVO).compacto();
-        kpiMes = new ComponentesWeb.CartaoKpi("#", "Vendas do mês", ComponentesWeb.ROXO).compacto();
+        kpiMes = new ComponentesWeb.CartaoKpi("#", "As minhas vendas do mês", ComponentesWeb.ROXO).compacto();
         kpiQuarto = restaurante
                 ? new ComponentesWeb.CartaoKpi(ComponentesWeb.CartaoKpi.PESSOA, "Contas de mesa abertas", ComponentesWeb.LARANJA).compacto()
                 : new ComponentesWeb.CartaoKpi(ComponentesWeb.CartaoKpi.VISTO, "Documentos emitidos hoje", ComponentesWeb.CIANO).compacto();
         JPanel kpis = FormularioWeb.grelha(200, 4, kpiHoje, kpiMedio, kpiMes, kpiQuarto);
         add(kpis, BorderLayout.NORTH);
 
-        ComponentesWeb.Cartao cartaoGrafico = new ComponentesWeb.Cartao("Vendas dos últimos 7 dias", SERIE, new BorderLayout());
+        ComponentesWeb.Cartao cartaoGrafico = new ComponentesWeb.Cartao("As minhas vendas · últimos 7 dias", SERIE, new BorderLayout());
         cartaoGrafico.getCorpo().add(grafico, BorderLayout.CENTER);
         cartaoTop = new ComponentesWeb.Cartao("Mais vendidos hoje", ComponentesWeb.VERDE, new BorderLayout());
         cartaoTop.getCorpo().add(top, BorderLayout.CENTER);
@@ -130,13 +140,15 @@ public final class PainelNegocio extends JPanel {
         boolean topSeteDias;
     }
 
-    private static final String VENDA_VALIDA = " v.fk_documento IN (1, 2) AND (v.status_eliminado IS NULL OR v.status_eliminado = 'false') ";
+    /** FR e FT não eliminadas, só do utilizador em sessão (1.º parâmetro de cada consulta). */
+    private static final String VENDA_VALIDA = " v.codigo_usuario = ? AND v.fk_documento IN (1, 2)"
+            + " AND (v.status_eliminado IS NULL OR v.status_eliminado = 'false') ";
 
     public void actualizar() {
         new SwingWorker<Dados, Void>() {
             @Override
             protected Dados doInBackground() throws Exception {
-                return ler(restaurante);
+                return ler(restaurante, idUsuario);
             }
 
             @Override
@@ -150,7 +162,7 @@ public final class PainelNegocio extends JPanel {
         }.execute();
     }
 
-    static Dados ler(boolean restaurante) throws Exception {
+    static Dados ler(boolean restaurante, int idUsuario) throws Exception {
         Dados d = new Dados();
         Calendar c = Calendar.getInstance();
         zerar(c);
@@ -167,11 +179,11 @@ public final class PainelNegocio extends JPanel {
         Date seteDias = c.getTime();
 
         Connection cn = util.BDConexao.getConexao(); // partilhada: só leitura, não se fecha
-        double[] r = soma(cn, hoje, amanha);
+        double[] r = soma(cn, idUsuario, hoje, amanha);
         d.hoje = r[0];
         d.docsHoje = (int) r[1];
-        d.ontem = soma(cn, ontem, hoje)[0];
-        r = soma(cn, inicioMes, amanha);
+        d.ontem = soma(cn, idUsuario, ontem, hoje)[0];
+        r = soma(cn, idUsuario, inicioMes, amanha);
         d.mes = r[0];
         d.docsMes = (int) r[1];
 
@@ -179,8 +191,9 @@ public final class PainelNegocio extends JPanel {
         double[] porDia = new double[7];
         try (PreparedStatement ps = cn.prepareStatement("SELECT DATE(v.dataVenda), COALESCE(SUM(v.total_venda), 0) FROM tb_venda v"
                 + " WHERE" + VENDA_VALIDA + " AND v.dataVenda >= ? AND v.dataVenda < ? GROUP BY DATE(v.dataVenda)")) {
-            ps.setTimestamp(1, new Timestamp(seteDias.getTime()));
-            ps.setTimestamp(2, new Timestamp(amanha.getTime()));
+            ps.setInt(1, idUsuario);
+            ps.setTimestamp(2, new Timestamp(seteDias.getTime()));
+            ps.setTimestamp(3, new Timestamp(amanha.getTime()));
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     if (rs.getDate(1) == null) {
@@ -201,13 +214,13 @@ public final class PainelNegocio extends JPanel {
             c.add(Calendar.DAY_OF_MONTH, 1);
         }
 
-        topProdutos(cn, d, hoje, amanha);
+        topProdutos(cn, idUsuario, d, hoje, amanha);
         if (d.produtos.size() < 3) { // pouco movimento hoje: mostra a semana
             d.produtos.clear();
             d.qtds.clear();
             d.totais.clear();
             d.topSeteDias = true;
-            topProdutos(cn, d, seteDias, amanha);
+            topProdutos(cn, idUsuario, d, seteDias, amanha);
         }
 
         if (restaurante) {
@@ -223,26 +236,28 @@ public final class PainelNegocio extends JPanel {
         return d;
     }
 
-    private static double[] soma(Connection cn, Date de, Date ate) throws Exception {
+    private static double[] soma(Connection cn, int idUsuario, Date de, Date ate) throws Exception {
         try (PreparedStatement ps = cn.prepareStatement("SELECT COALESCE(SUM(v.total_venda), 0), COUNT(*) FROM tb_venda v"
                 + " WHERE" + VENDA_VALIDA + " AND v.dataVenda >= ? AND v.dataVenda < ?")) {
-            ps.setTimestamp(1, new Timestamp(de.getTime()));
-            ps.setTimestamp(2, new Timestamp(ate.getTime()));
+            ps.setInt(1, idUsuario);
+            ps.setTimestamp(2, new Timestamp(de.getTime()));
+            ps.setTimestamp(3, new Timestamp(ate.getTime()));
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? new double[]{rs.getDouble(1), rs.getDouble(2)} : new double[2];
             }
         }
     }
 
-    private static void topProdutos(Connection cn, Dados d, Date de, Date ate) throws Exception {
+    private static void topProdutos(Connection cn, int idUsuario, Dados d, Date de, Date ate) throws Exception {
         try (PreparedStatement ps = cn.prepareStatement("SELECT COALESCE(NULLIF(TRIM(p.designacao), ''), iv.designacao_item, '?') AS nome,"
                 + " SUM(iv.quantidade), SUM(iv.total) FROM tb_item_venda iv"
                 + " INNER JOIN tb_venda v ON v.codigo = iv.codigo_venda"
                 + " LEFT JOIN tb_produto p ON p.codigo = iv.codigo_produto"
                 + " WHERE" + VENDA_VALIDA + " AND v.dataVenda >= ? AND v.dataVenda < ?"
                 + " GROUP BY nome ORDER BY SUM(iv.total) DESC LIMIT 5")) {
-            ps.setTimestamp(1, new Timestamp(de.getTime()));
-            ps.setTimestamp(2, new Timestamp(ate.getTime()));
+            ps.setInt(1, idUsuario);
+            ps.setTimestamp(2, new Timestamp(de.getTime()));
+            ps.setTimestamp(3, new Timestamp(ate.getTime()));
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     d.produtos.add(rs.getString(1));

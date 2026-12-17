@@ -4933,6 +4933,17 @@ public class MetodosUtil {
     }
 
     public static void actualizarPrecoVendaManual(int idProduto, Double precoVenda, PrecosController precosControllerLocal, BDConexao conexao) {
+        actualizarPrecoVendaManual(idProduto, precoVenda, precosControllerLocal, conexao, 0);
+    }
+
+    /**
+     * Igual ao anterior, mas o novo preço fica em nome de quem o altera (idUsuario).
+     * Antes copiava o utilizador do preço antigo: numa base com utilizadores
+     * apagados (ex.: kitanda_db_valoris, preços do utilizador 16) o INSERT em
+     * tb_preco falhava na FK_tb_preco_usuario ("Erro ao atualizar dados") e as
+     * taxas Urgente/Expresso da recolha não eram lançadas. 2026-12-07.
+     */
+    public static void actualizarPrecoVendaManual(int idProduto, Double precoVenda, PrecosController precosControllerLocal, BDConexao conexao, int idUsuario) {
         BDConexao conexaoTransaction = BDConexao.getInstancia();
         DocumentosController.start(conexaoTransaction);
 
@@ -4955,7 +4966,7 @@ public class MetodosUtil {
         preco_novo_retalho.setPercentagemGanho(precoAntigoRetalho.getPercentagemGanho());
 
         preco_novo_retalho.setFkProduto(precoAntigoRetalho.getFkProduto());
-        preco_novo_retalho.setFkUsuario(precoAntigoRetalho.getFkUsuario());
+        preco_novo_retalho.setFkUsuario(usuarioDoPreco(precoAntigoRetalho.getFkUsuario(), idUsuario));
         preco_novo_retalho.setPrecoCompra(precoAntigoRetalho.getPrecoCompra());
         preco_novo_retalho.setPrecoVenda(new BigDecimal(precoVenda));
         preco_novo_retalho.setQtdBaixo(precoAntigoRetalho.getQtdBaixo());
@@ -4989,7 +5000,7 @@ public class MetodosUtil {
             preco_novo_grosso.setPercentagemGanho(precoAntigoGrosso.getPercentagemGanho());
 
             preco_novo_grosso.setFkProduto(precoAntigoGrosso.getFkProduto());
-            preco_novo_grosso.setFkUsuario(precoAntigoGrosso.getFkUsuario());
+            preco_novo_grosso.setFkUsuario(usuarioDoPreco(precoAntigoGrosso.getFkUsuario(), idUsuario));
             preco_novo_grosso.setPrecoCompra(precoAntigoGrosso.getPrecoCompra());
             preco_novo_grosso.setPrecoVenda(new BigDecimal(precoVenda));
             preco_novo_grosso.setQtdBaixo(precoAntigoGrosso.getQtdBaixo());
@@ -5012,6 +5023,31 @@ public class MetodosUtil {
             System.err.println("Falha ao actualizar o preço grosso na compra");
         }
 
+    }
+
+    /** Quem altera o preço; sem ele, o do preço antigo se ainda existir; senão o primeiro utilizador da base. */
+    private static TbUsuario usuarioDoPreco(TbUsuario antigo, int idUsuario) {
+        if (idUsuario > 0) {
+            return new TbUsuario(idUsuario);
+        }
+        try (java.sql.Connection c = BDConexao.novaLigacao();
+                java.sql.Statement st = c.createStatement()) {
+            if (antigo != null && antigo.getCodigo() != null) {
+                try (ResultSet rs = st.executeQuery("SELECT 1 FROM tb_usuario WHERE codigo = " + antigo.getCodigo())) {
+                    if (rs.next()) {
+                        return antigo;
+                    }
+                }
+            }
+            try (ResultSet rs = st.executeQuery("SELECT codigo FROM tb_usuario ORDER BY codigo LIMIT 1")) {
+                if (rs.next()) {
+                    return new TbUsuario(rs.getInt(1));
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return antigo;
     }
 
     public static int getIdArmazemByCampoConfigArmazem(String designacao) {

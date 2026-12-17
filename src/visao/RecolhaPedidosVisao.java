@@ -264,6 +264,8 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 
         jPanel1.setLayout(new AbsoluteLayout());
         comercial.lavandaria.PecasServico.garantir(); // tabela das peças por serviço (etiquetas e "Inclui:" na factura)
+        comercial.descontos.DescontosQuantidade.garantir(); // regras de desconto por quantidade (menu Sistema)
+        comercial.descontos.DescontosQuantidade.invalidar(); // lê já as regras gravadas entretanto
         comercial.lavandaria.TaxasLavandaria.prepararCategoria(); // taxas automáticas: a categoria existe sempre e fica fora do catálogo
         adicionar_catgorias();
         setSalvarPedidos();
@@ -608,7 +610,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 
         final util.ui.ComponentesWeb.Etiqueta etiquetaPecas = new util.ui.ComponentesWeb.Etiqueta("0 peças", util.ui.ComponentesWeb.VERDE);
         final Runnable contarPecas = () -> {
-            int n = table.getRowCount();
+            int n = contarPecas(); // sem as taxas; quantidades somadas
             String t = n + (n == 1 ? " peça" : " peças");
             etiquetaPecas.setText(t);
             lbPecasVisor.setText(t.toUpperCase());
@@ -643,10 +645,20 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
         }
         // avisos (ex.: "Abra o caixa para poder cobrar") por cima dos botões de cobrança
         status_mensagem_primaria.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        javax.swing.JPanel rodapePecas = util.ui.FormularioWeb.pilha(8, totais, visor, status_mensagem_primaria, cobrar);
+        lbDescontoQuantidade.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(12.5f));
+        lbDescontoQuantidade.setForeground(new java.awt.Color(194, 65, 12));
+        lbDescontoQuantidade.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lbDescontoQuantidade.setVisible(false);
+        javax.swing.JPanel rodapePecas = util.ui.FormularioWeb.pilha(8, totais, visor, lbDescontoQuantidade, status_mensagem_primaria, cobrar);
 
         util.ui.ComponentesWeb.Cartao cartaoPecas = new util.ui.ComponentesWeb.Cartao("Peças da recolha",
                 util.ui.ComponentesWeb.VERDE, new java.awt.BorderLayout(0, 10));
+        // retirar todas as peças de uma vez (pede a chave mestre, como o duplo clique numa linha)
+        javax.swing.JButton btLimparTudo = new javax.swing.JButton("Retirar todas");
+        util.ui.ComponentesWeb.botao(btLimparTudo, util.ui.ComponentesWeb.Variante.PERIGO, null,
+                "Retirar todas as linhas da recolha (pede a chave mestre)");
+        btLimparTudo.addActionListener(e -> procedimento_eliminar_todos_itens());
+        cartaoPecas.adicionarAccao(btLimparTudo);
         cartaoPecas.adicionarAccao(etiquetaPecas);
         cartaoPecas.getCorpo().add(jScrollPane2, java.awt.BorderLayout.CENTER);
         cartaoPecas.getCorpo().add(rodapePecas, java.awt.BorderLayout.SOUTH);
@@ -3160,6 +3172,8 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
     // totais e desconto do cliente (mostrados no painel de totais do layout web)
     public static final javax.swing.JTextField txtTotalGeral = new javax.swing.JTextField( "0,00" );
     public static final javax.swing.JTextField txtDesconto = new javax.swing.JTextField( "0,00" );
+    /** "Desconto por quantidade: 10% (12 peças)" ou "Faltam 3 peças para ..." (vazio = escondido). */
+    public static final javax.swing.JLabel lbDescontoQuantidade = new javax.swing.JLabel(" ");
     private final javax.swing.JLabel lbDesconto = new javax.swing.JLabel();
 
     private void adicionar_lugares() {
@@ -3597,13 +3611,15 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
                 e.printStackTrace();
             }
 
-            setTotalPagar();
-            setTotalQTD();
-            valor_por_extenco();
             txtObs.setText("");
             txtObs.requestFocus();
 
         }
+        // sempre, também quando se retirou a última linha (a lista vem null):
+        // antes o desconto, o total e as peças ficavam com os valores antigos
+        setTotalPagar();
+        setTotalQTD();
+        valor_por_extenco();
 //        }
 //        else
 //        {
@@ -4400,6 +4416,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 //                preco_unitario = precoDao.findTbPreco( precoDao.getUltimoIdPrecoByIdProduto( idProduto, qtd ) ).getPrecoVenda().doubleValue();
                 // a taxa do próprio produto primeiro (antes ficava a do item anterior: o 1º ia sem IVA)
                 taxa = MetodosUtil.getTaxaPercantagem(idProduto);
+                desconto = percentagemLinha(i, idProduto, qtd); // % por quantidade (0 se não houver)
                 sub_total_iliquido = FinanceUtils.getValorComIVA(qtd, taxa, preco_unitario, desconto);
 
                 itemVenda.setCodigoProduto(produtosController.findByCod(idProduto));
@@ -4619,12 +4636,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
     }
 
     public static void setTotalPecas() {
-        DefaultTableModel modelo = (DefaultTableModel) table.getModel();
-        double total_geral = 0;
-        for (int i = 0; i <= modelo.getRowCount() - 1; i++) {
-            total_geral += Double.parseDouble(modelo.getValueAt(i, 3).toString());
-        }
-        txtTotalQTD.setText(String.valueOf(total_geral));
+        txtTotalQTD.setText(String.valueOf(contarPecas()));
     }
 
     public boolean campos_invalido_imprimir() {
@@ -4846,9 +4858,11 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
             totalGeral += CfMethods.parseMoedaFormatada(modelo.getValueAt(i, 4).toString());
         }
 
-        double desconto = getDescontoFinanceiro();
+        // desconto por quantidade (por linha, já com o IVA que deixa de se cobrar) + desconto da ficha
+        double desconto = getDescontoQuantidadeComIva() + getDescontoFinanceiro();
 
         total_pagar = totalGeral - desconto;
+        mostrarDescontoQuantidade();
 
         txtTotalGeral.setText(CfMethods.formatarComoMoeda(totalGeral));
         txtDesconto.setText(CfMethods.formatarComoMoeda(desconto));
@@ -4860,14 +4874,38 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 
     public static void setTotalQTD() {
 
-        DefaultTableModel modelo = (DefaultTableModel) table.getModel();
-        int total_qtd = 0;
-        for (int i = 0; i < modelo.getRowCount(); i++) {
-            total_qtd += Double.parseDouble(modelo.getValueAt(i, 3).toString());
-        }
-//        txtTotalQTD.setText( String.valueOf( total_qtd ) );
-        txtTotalQTD.setText(String.valueOf(modelo.getRowCount()));
+        txtTotalQTD.setText(String.valueOf(contarPecas()));
 
+    }
+
+    /**
+     * Peças da recolha = soma das quantidades das linhas, SEM as taxas
+     * (Urgente +50% / Expresso +100% são serviços, não peças). Uma linha com
+     * quantidade não inteira (medida em metros, ex.: tapetes) conta como 1 peça.
+     */
+    public static int contarPecas() {
+        if (table == null) {
+            return 0;
+        }
+        javax.swing.table.TableModel modelo = table.getModel();
+        int pecas = 0;
+        for (int i = 0; i < modelo.getRowCount(); i++) {
+            Object designacao = modelo.getColumnCount() > 2 ? modelo.getValueAt(i, 2) : null;
+            if (comercial.lavandaria.TaxasLavandaria.eTaxa(designacao == null ? null : designacao.toString())) {
+                continue;
+            }
+            double qtd;
+            try {
+                qtd = Double.parseDouble(String.valueOf(modelo.getValueAt(i, 3)).replace(',', '.'));
+            } catch (Exception e) {
+                qtd = 1;
+            }
+            if (qtd <= 0) {
+                continue;
+            }
+            pecas += qtd == Math.rint(qtd) ? (int) qtd : 1;
+        }
+        return pecas;
     }
 
     public static void setTotalPagarByLugar(int lugar) {
@@ -5628,6 +5666,64 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 
     }
 
+    /** Botão "Retirar todas": confirma e pede a chave mestre. */
+    public void procedimento_eliminar_todos_itens() {
+        if (table.getModel().getRowCount() == 0) {
+            util.ui.Mensagem.showMessageDialog(null, "Não há peças na recolha para retirar.");
+            return;
+        }
+        int n = table.getModel().getRowCount();
+        int opcao = util.ui.Mensagem.showConfirmDialog(null, "Retirar as " + n + (n == 1 ? " linha" : " linhas")
+                + " da recolha?", "Retirar todas", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+        if (opcao != JOptionPane.YES_OPTION) {
+            return;
+        }
+        new SenhaMestreVisao(this, rootPaneCheckingEnabled, DVML.FORMULARIO_RECOLHA_LAVANDARIA_TUDO).setVisible(true);
+    }
+
+    /** Depois da chave mestre: apaga todas as linhas e regista cada uma como eliminada (como uma a uma). */
+    public static void procedimento_eliminar_todos_itens(String chave_mestre) {
+        String chave_mestre_local = dadosInstituicaoController.findByCodigo(1).getChaveMestre();
+        if (!chave_mestre.equals(chave_mestre_local)) {
+            util.ui.Mensagem.showMessageDialog(null, "Accesso negado.");
+            return;
+        }
+        DefaultTableModel modelo = (DefaultTableModel) table.getModel();
+        String usuario = usuariosController.getUsuarioByCodigo(idUser).getNome();
+        int falhas = 0;
+        for (int i = 0; i < modelo.getRowCount(); i++) {
+            try {
+                int idItem = Integer.parseInt(modelo.getValueAt(i, 0).toString());
+                String consumo = modelo.getValueAt(i, 2).toString().split("-")[0];
+                double qtd = Double.parseDouble(modelo.getValueAt(i, 3).toString());
+                int idProduto = produtosController.getIdProduto(consumo);
+                double preco = precosController.getLastIdPrecoByIdProduto(idProduto, qtd).getPrecoVenda().doubleValue();
+
+                itemPedidosDao.destroy(idItem);
+
+                Productos p = new Productos();
+                p.setConsumo(consumo);
+                p.setLugar(String.valueOf(modelo.getValueAt(i, 1)));
+                p.setMesa(mesa);
+                p.setQtd(qtd);
+                p.setPreco(preco);
+                p.setUsuario(usuario);
+                p.setDataHora(new Date());
+                if (!ProductoDao.insert(p, conexao)) {
+                    System.err.println("Falha ao registrar os dados eliminados");
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+                falhas++;
+            }
+        }
+        actualizar(); // recarrega a tabela e recalcula desconto, total e peças
+        if (falhas > 0) {
+            util.ui.Mensagem.showMessageDialog(null, falhas + (falhas == 1 ? " linha não foi retirada." : " linhas não foram retiradas."),
+                    "Retirar todas", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
     public static void procedimento_eliminar_item_pedido(String chave_mestre) {
         linha_actual = table.getSelectedRow();
         DefaultTableModel modelo = (DefaultTableModel) table.getModel();
@@ -6192,8 +6288,143 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
         return total_iliquido;
     }
 
+    /** Desconto por linha (regras por quantidade), sobre o valor sem IVA. */
     private static double getDescontoComercial() {
-        return 0d;
+        DefaultTableModel modelo = (DefaultTableModel) table.getModel();
+        double desconto = 0d;
+        for (int i = 0; i < modelo.getRowCount(); i++) {
+            int idProduto = idProdutoDaLinha(i);
+            double qtd = quantidadeDaLinha(i);
+            double pct = percentagemLinha(i, idProduto, qtd);
+            if (pct > 0) {
+                desconto += precosController.getLastIdPrecoByIdProduto(idProduto, qtd).getPrecoVenda().doubleValue() * qtd * pct / 100d;
+            }
+        }
+        return desconto;
+    }
+
+    /** O mesmo desconto por linha, mas com o IVA (o que o cliente deixa de pagar), arredondado como as linhas. */
+    private static double getDescontoQuantidadeComIva() {
+        DefaultTableModel modelo = (DefaultTableModel) table.getModel();
+        double desconto = 0d;
+        for (int i = 0; i < modelo.getRowCount(); i++) {
+            int idProduto = idProdutoDaLinha(i);
+            double qtd = quantidadeDaLinha(i);
+            double pct = percentagemLinha(i, idProduto, qtd);
+            if (pct > 0) {
+                double preco = precosController.getLastIdPrecoByIdProduto(idProduto, qtd).getPrecoVenda().doubleValue();
+                double taxa = MetodosUtil.getTaxaPercantagem(idProduto);
+                desconto += FinanceUtils.getValorComIVA(qtd, taxa, preco, 0) - FinanceUtils.getValorComIVA(qtd, taxa, preco, pct);
+            }
+        }
+        return desconto;
+    }
+
+    /**
+     * Desconto (%) de uma linha pelas regras por quantidade (menu Sistema ->
+     * Descontos por Quantidade) ou pelo desconto específico cliente+serviço.
+     * Vale o MAIOR: se a ficha do cliente der tanto ou mais, a linha fica a 0 aqui
+     * e entra no desconto da ficha (financeiro). As taxas Urgente/Expresso não levam.
+     */
+    private static double percentagemLinha(int i, int idProduto, double qtd) {
+        Object designacao = table.getModel().getValueAt(i, 2);
+        if (comercial.lavandaria.TaxasLavandaria.eTaxa(designacao == null ? null : designacao.toString())) {
+            return 0d;
+        }
+        double pct = comercial.descontos.DescontosQuantidade.percentagem(idClienteMemo(), idProduto, qtd, contarPecas());
+        return pct > fichaMemo() ? pct : 0d;
+    }
+
+    private static int idProdutoDaLinha(int i) {
+        try {
+            String servico = table.getModel().getValueAt(i, 2).toString().split("-")[0];
+            return produtosController.findByDesignacao(servico).getCodigo();
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    private static double quantidadeDaLinha(int i) {
+        try {
+            return Double.parseDouble(table.getModel().getValueAt(i, 3).toString());
+        } catch (Exception e) {
+            return 0d;
+        }
+    }
+
+    // cliente e desconto da ficha, lidos uma vez por cálculo (cada total percorre todas as linhas)
+    private static String memoNomeCliente;
+    private static long memoEm;
+    private static int memoIdCliente;
+    private static double memoFicha;
+
+    private static void lerMemoCliente() {
+        String nome = cmbCliente == null || cmbCliente.getSelectedItem() == null ? "" : cmbCliente.getSelectedItem().toString();
+        if (nome.equals(memoNomeCliente) && System.currentTimeMillis() - memoEm < 1500) {
+            return;
+        }
+        memoNomeCliente = nome;
+        memoIdCliente = getIdCliente();
+        memoFicha = getPercentagemDescontoCliente();
+        memoEm = System.currentTimeMillis();
+    }
+
+    private static int idClienteMemo() {
+        lerMemoCliente();
+        return memoIdCliente;
+    }
+
+    private static double fichaMemo() {
+        lerMemoCliente();
+        return memoFicha;
+    }
+
+    /** Linha por baixo do visor: o desconto por quantidade aplicado, ou quantas peças faltam. */
+    private static void mostrarDescontoQuantidade() {
+        String texto = "";
+        try {
+            DefaultTableModel modelo = (DefaultTableModel) table.getModel();
+            int pecas = contarPecas();
+            double maior = 0, menor = 0;
+            int linhas = 0;
+            for (int i = 0; i < modelo.getRowCount(); i++) {
+                double pct = percentagemLinha(i, idProdutoDaLinha(i), quantidadeDaLinha(i));
+                if (pct > 0) {
+                    linhas++;
+                    maior = Math.max(maior, pct);
+                    menor = menor == 0 ? pct : Math.min(menor, pct);
+                }
+            }
+            if (linhas > 0) {
+                texto = "Desconto por quantidade: " + (menor < maior ? comercial.descontos.DescontosQuantidade.numero(menor) + "% a " : "")
+                        + comercial.descontos.DescontosQuantidade.numero(maior) + "% ("
+                        + pecas + (pecas == 1 ? " peça" : " peças") + (linhas < modelo.getRowCount() ? ", " + linhas
+                        + (linhas == 1 ? " serviço" : " serviços") : "") + ")";
+            } else if (pecas > 0) {
+                double prox = comercial.descontos.DescontosQuantidade.proximoMinimo(idClienteMemo(), pecas);
+                if (prox > 0) {
+                    int faltam = (int) Math.ceil(prox - pecas);
+                    texto = "Faltam " + faltam + (faltam == 1 ? " peça" : " peças") + " para o desconto por quantidade";
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        lbDescontoQuantidade.setText(texto.isEmpty() ? " " : texto);
+        lbDescontoQuantidade.setVisible(!texto.isEmpty());
+    }
+
+    /** Para o ecrã de pagamento: de onde vem o desconto ("Desconto por quantidade", "Desconto 70%"...). */
+    public static String textoDesconto() {
+        boolean quantidade = getDescontoComercial() > 0.004;
+        boolean ficha = getDescontoFinanceiro() > 0.004;
+        if (quantidade && ficha) {
+            return "Desconto por quantidade e da ficha";
+        }
+        if (quantidade) {
+            return "Desconto por quantidade";
+        }
+        return "Desconto " + new java.text.DecimalFormat("#,##0.##").format(getPercentagemDescontoCliente()) + "%";
     }
 
     private static double getDescontoComercial(int lugar) {
@@ -6203,9 +6434,20 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
     private static double getDescontoFinanceiro() {
 
         DefaultTableModel modelo = (DefaultTableModel) table.getModel();
-        double valorPercentual = (getDescontoClientePercentagem() / 100);
-        double desconto = (getTotalIliquido() * valorPercentual);
-        return desconto;
+        double valorPercentual = (fichaMemo() / 100);
+        if (valorPercentual <= 0) {
+            return 0d;
+        }
+        // vale o maior: as linhas com desconto por quantidade maior que a ficha já o têm na linha
+        double base = 0d;
+        for (int i = 0; i < modelo.getRowCount(); i++) {
+            int idProduto = idProdutoDaLinha(i);
+            double qtd = quantidadeDaLinha(i);
+            if (percentagemLinha(i, idProduto, qtd) <= 0) {
+                base += precosController.getLastIdPrecoByIdProduto(idProduto, qtd).getPrecoVenda().doubleValue() * qtd;
+            }
+        }
+        return base * valorPercentual;
     }
 
     private static double getDescontoFinanceiro(int lugar) {
@@ -6223,7 +6465,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
             idProduto = produtosController.findByDesignacao(servico).getCodigo();
             qtd = Double.parseDouble(modelo.getValueAt(i, 3).toString());
             preco_unitario = precosController.getLastIdPrecoByIdProduto(idProduto, qtd).getPrecoVenda().doubleValue();
-            double valor_percentagem = 0d;
+            double valor_percentagem = percentagemLinha(i, idProduto, qtd);
             double taxa = MetodosUtil.getTaxaPercantagem(idProduto);
             // a incidência só é aplicável ao produtos sujeitos a iva 
             if (taxa != 0) {
@@ -6303,7 +6545,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
             qtd = Double.parseDouble(modelo.getValueAt(i, 3).toString());
             preco_unitario = precosController.getLastIdPrecoByIdProduto(idProduto, qtd).getPrecoVenda().doubleValue();
 
-            double valor_percentagem = 0d;
+            double valor_percentagem = percentagemLinha(i, idProduto, qtd);
             taxa = MetodosUtil.getTaxaPercantagem(idProduto);
             // a incidência só é aplicável ao produtos sujeitos a iva 
             if (taxa != 0) {
@@ -6361,7 +6603,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
             qtd = Double.parseDouble(modelo.getValueAt(i, 3).toString());
             preco_unitario = precosController.getLastIdPrecoByIdProduto(idProduto, qtd).getPrecoVenda().doubleValue();
 
-            double valor_percentagem = 0d;
+            double valor_percentagem = percentagemLinha(i, idProduto, qtd);
             taxa = MetodosUtil.getTaxaPercantagem(idProduto);
             // a incidência também é aplicável à produtos isentos do iva 
             if (taxa == 0) {
@@ -7514,7 +7756,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
         double precoSemIva = iva > 0 ? valorTaxa / (1 + iva / 100d) : valorTaxa;
 
         try {
-            MetodosUtil.actualizarPrecoVendaManual(codigo, precoSemIva, precosController, conexao);
+            MetodosUtil.actualizarPrecoVendaManual(codigo, precoSemIva, precosController, conexao, idUser);
         } catch (Exception e) {
             e.printStackTrace();
             util.ui.Mensagem.showMessageDialog(null, "Não foi possível actualizar o preço do serviço '" + nomeServico + "'.",

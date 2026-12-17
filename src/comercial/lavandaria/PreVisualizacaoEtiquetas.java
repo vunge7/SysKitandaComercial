@@ -118,9 +118,9 @@ public final class PreVisualizacaoEtiquetas
                     y += ( dados[ i + 2 ] & 0xff ) * 25.4 / unidade;
                     i += 2;
                 }
-                else if ( cmd == 't' )
+                else if ( cmd == 't' || cmd == 'M' || cmd == 'G' || cmd == 'E' )
                 {
-                    i += 2;
+                    i += 2;   // comandos com 1 parâmetro: tabela, fonte, impressão dupla, negrito
                 }
                 else
                 {

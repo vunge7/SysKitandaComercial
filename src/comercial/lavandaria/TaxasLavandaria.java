@@ -33,6 +33,21 @@ public final class TaxasLavandaria
     }
 
     /**
+     * true se a designação (ou "designação-obs" da tabela da recolha) é um dos
+     * serviços de taxa (Urgente +50% / Expresso +100%). As taxas não são peças:
+     * não contam no total de peças nem dão etiqueta.
+     */
+    public static boolean eTaxa( String designacao )
+    {
+        if ( designacao == null )
+        {
+            return false;
+        }
+        String d = designacao.trim().toLowerCase();
+        return d.matches( "^taxa de urg.ncia 50(\\D.*)?$" ) || d.matches( "^taxa expresso 100(\\D.*)?$" );
+    }
+
+    /**
      * Acerta DVML.COD_CATEGORIA_URGENCIA com a categoria "Urgencia" da base de
      * dados (criando-a se não existir), para o catálogo da recolha a esconder.
      */

@@ -91,6 +91,8 @@ public class MenuPrincipalRestauranteVisao extends javax.swing.JFrame
         boas_vinda();
         busca_permissao();
         visao.espelho.EspelhoBDVisao.adicionarAoMenu(jMenu6, cod, conexao);
+        // descontos em massa por quantidade, logo a seguir a "Percentagem de Desconto" (mesma permissão)
+        comercial.descontos.DescontosQuantidadeVisao.adicionarAoMenu(jMenu3, jPercentagemDesconto, this, cod);
         // opções que antes ficavam sempre livres (Inventário, Consultas, Validade, SAFT de inventário...)
         util.PermissoesMenu.aplicar( cod, jMenuBar1 );
         mostrarNumeroDeprodutosExpirados();

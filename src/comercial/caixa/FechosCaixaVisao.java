@@ -353,7 +353,7 @@ public final class FechosCaixaVisao extends JFrame {
             escolha = new java.util.HashSet<>();
         }
         for (RelatorioDiario.Anexo a : RelatorioDiario.ANEXOS) {
-            JCheckBox c = new JCheckBox(a.nome, escolha.contains(a.chave));
+            JCheckBox c = new JCheckBox(a.rotulo(), escolha.contains(a.chave)); // com o nome do ficheiro que chega no e-mail
             c.setOpaque(false);
             c.setFont(EstiloUI.FONTE.deriveFont(13f));
             c.putClientProperty("chave", a.chave);

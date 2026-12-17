@@ -926,7 +926,7 @@ public class RootVisao extends javax.swing.JFrame {
         comercial.caixa.MenuFechos.adicionarAPagina(pagina, this, idUser);
         // indicadores do negócio (vendas, gráfico, mais vendidos): só administradores
         if (util.ui.PainelNegocio.podeVer(idUser)) {
-            pagina.painel(new util.ui.PainelNegocio(false));
+            pagina.painel(new util.ui.PainelNegocio(false, idUser));
         }
 
         pagina.grupo("Sistema");

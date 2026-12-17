@@ -314,6 +314,8 @@ public class DVML
     public static final String FORMULARIO_PEDIDO_RESTAURANTE = "Formulario Pedido Restaurante";
     public static final String FORMULARIO_VENDA_EXPRESSO = "Formulario Venda Expresso";
     public static final String FORMULARIO_RECOLHA_LAVANDARIA = "Formulario Recolha Lavandaria";
+    /** Recolha: retirar TODAS as linhas de uma vez (também pede a chave mestre). */
+    public static final String FORMULARIO_RECOLHA_LAVANDARIA_TUDO = "Formulario Recolha Lavandaria Tudo";
     public static final String UNI_ARMAZEM = "Uni_armazem";
 
     public static enum ESTADO_NOTA

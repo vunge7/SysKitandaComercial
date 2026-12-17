@@ -138,15 +138,38 @@ public class LoginVisao extends javax.swing.JFrame {
         dadosInstituicaoController = new DadosInstituicaoController(conexao);
 
 // Busca os dados da instituição (id = 1)
-        d = (TbDadosInstituicao) dadosInstituicaoController.findById(1);
-
-        mostrar_empresas();
-
-        prazo();
-
+        // Numa base de uma versão anterior (colunas novas em falta) isto falha: o login
+        // fica aberto na mesma, para o técnico poder usar o «Reajuste BD». 2026-12-14
+        // Cada passo à parte: o que falhar lê-se por SQL simples (nome, NIF, contrato e
+        // empresas aparecem na mesma).
+        boolean bdDesactualizada = false;
+        try {
+            d = (TbDadosInstituicao) dadosInstituicaoController.findById(1);
+        } catch (RuntimeException ex) {
+            ex.printStackTrace();
+            bdDesactualizada = true;
+        }
+        try {
+            mostrar_empresas();
+        } catch (RuntimeException ex) {
+            ex.printStackTrace();
+            bdDesactualizada = true;
+            mostrarEmpresasPorSql();
+        }
+        try {
+            prazo();
+        } catch (RuntimeException ex) {
+            ex.printStackTrace();
+            bdDesactualizada = true;
+            prazoPorSql();
+        }
+        try {
 // Produtos a expirar: só farmácias e minimercados com bens alimentares
-        if (mostrarPainelExpirar(d)) {
-            criarPainelExpirar();
+            if (!bdDesactualizada && mostrarPainelExpirar(d)) {
+                criarPainelExpirar();
+            }
+        } catch (RuntimeException ex) {
+            ex.printStackTrace();
         }
 
 //        boolean ehFarmacia = d != null
@@ -165,7 +188,55 @@ public class LoginVisao extends javax.swing.JFrame {
         }
         iniciarMonitoramento();
         iniciarPiscarLabelJLDataFecho();
+        if (bdDesactualizada) {
+            BTnSair.setVisible(true);
+            SwingUtilities.invokeLater(this::avisarBDDesactualizada);
+        }
 
+    }
+
+    /** Empresas lidas sem JPA (base de uma versão anterior). */
+    private void mostrarEmpresasPorSql() {
+        Vector<String> nomes = new Vector<>();
+        try (java.sql.Connection cn = BDConexao.novaLigacao();
+                java.sql.Statement st = cn.createStatement();
+                java.sql.ResultSet rs = st.executeQuery("SELECT nome FROM empresa")) {
+            while (rs.next()) {
+                nomes.add(rs.getString(1));
+            }
+            cmbEmpresa.setModel(new DefaultComboBoxModel(nomes));
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    /** Nome, NIF e validade do contrato lidos sem JPA (base de uma versão anterior). */
+    private void prazoPorSql() {
+        try (java.sql.Connection cn = BDConexao.novaLigacao();
+                java.sql.Statement st = cn.createStatement();
+                java.sql.ResultSet rs = st.executeQuery("SELECT nome, nif, data_fecho FROM tb_dados_instituicao WHERE idDadosInsitiuicao = 1")) {
+            if (rs.next()) {
+                nomeEmpresaWeb = "Empresa " + rs.getString(1);
+                actualizarNomeEmpresaWeb();
+                JLNif.setText("NIF " + rs.getString(2));
+                java.sql.Date f = rs.getDate(3);
+                if (f != null) {
+                    JLDataFecho.setText("Contrato válido até " + new java.text.SimpleDateFormat("d / M / yyyy").format(f));
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    /** Base de dados de uma versão anterior: explica o que fazer, sem fechar o login. */
+    private void avisarBDDesactualizada() {
+        util.ui.Mensagem.showMessageDialog(this,
+                "A base de dados é de uma versão anterior do programa\n"
+                + "e ainda não tem a estrutura nova.\n\n"
+                + "Chame o técnico: no campo Utilizador ele escreve o seu nome,\n"
+                + "a senha, e carrega em «Reajuste BD».",
+                "Base de dados por acertar", javax.swing.JOptionPane.WARNING_MESSAGE);
     }
 
     // =====================================================================

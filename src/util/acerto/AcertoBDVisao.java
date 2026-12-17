@@ -241,7 +241,7 @@ public final class AcertoBDVisao extends JDialog {
                     if (r.falhas.isEmpty()) {
                         Mensagem.showMessageDialog(AcertoBDVisao.this, "Base de dados \"" + bd + "\" acertada com sucesso.\n\n"
                                 + r.executados + " alterações feitas" + (r.avisos.isEmpty() ? "." : "; " + r.avisos.size()
-                                + " avisos no registo.") + "\nO cliente já pode usar a nova versão.",
+                                + " avisos no registo.") + "\n\nFeche o programa e volte a abri-lo: o cliente já pode usar a nova versão.",
                                 "Reajuste BD", javax.swing.JOptionPane.INFORMATION_MESSAGE);
                     } else {
                         Mensagem.showMessageDialog(AcertoBDVisao.this, "O acerto terminou com " + r.falhas.size()

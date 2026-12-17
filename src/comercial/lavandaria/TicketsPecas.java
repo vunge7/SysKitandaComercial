@@ -155,6 +155,10 @@ public final class TicketsPecas
                     java.sql.Date entrega = data( rs.getObject( 7 ) );
                     String obs = rs.getString( 8 );
                     int quantidade = unidades( rs.getDouble( 9 ) );
+                    if ( TaxasLavandaria.eTaxa( designacao ) )
+                    {
+                        continue; // Urgente/Expresso é um serviço, não uma peça: sem etiqueta
+                    }
 
                     List<String> filhos = new ArrayList<String>();
                     for ( PecasServico.Peca peca : PecasServico.listar( c, codProduto ) )

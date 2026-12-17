@@ -250,7 +250,7 @@ public final class EtiquetasTexto
             }
             if ( !detalhe.isEmpty() )
             {
-                l.add( new Linha( NORMAL, corta( detalhe, colunas ) ) );
+                l.add( new Linha( NEGRITO, corta( detalhe, colunas ) ) );   // tudo a negrito: a etiqueta vai à máquina de lavar
             }
         }
 
@@ -336,6 +336,7 @@ public final class EtiquetasTexto
             ESC, '@',            // inicializar
             ESC, 't', 3          // tabela PC860 (português)
         } );
+        letraForte( out );
         int u = unidade( c ), passo = passoCompacto( c );
         int lamina = ( int ) Math.round( c.linhasLamina * u / 6.0 );
         List<Integer> alvos = new ArrayList<Integer>();   // posição (unidades avançadas) de cada corte
@@ -380,7 +381,7 @@ public final class EtiquetasTexto
         }
         out.write( new byte[]
         {
-            ESC, '!', 0, ESC, '2'
+            ESC, '!', 0, ESC, 'G', 0, ESC, '2'
         } );
         return out.toByteArray();
     }
@@ -433,6 +434,7 @@ public final class EtiquetasTexto
             ESC, 't', 3,         // tabela PC860 (português)
             ESC, '2'             // espaçamento de linha normal (1/6")
         } );
+        letraForte( out );
         int ultimo = 0;
         for ( int corte : cortes )
         {
@@ -469,9 +471,26 @@ public final class EtiquetasTexto
         }
         out.write( new byte[]
         {
-            ESC, '!', 0
+            ESC, '!', 0, ESC, 'G', 0
         } );
         return out.toByteArray();
+    }
+
+    /**
+     * Letra mais visível (2026-12-15: as etiquetas vão à máquina de lavar e
+     * saíam fuscas): ESC M 0 = fonte A, a maior e mais cheia (não a B,
+     * estreita), e ESC G 1 = impressão dupla — na matricial cada ponto é
+     * batido duas vezes na fita, fica bem mais escuro; na térmica equivale a
+     * negrito. Junta-se ao negrito (ESC ! 8) de cada linha. O ESC ! não
+     * desliga a impressão dupla; no fim do trabalho volta-se a ESC G 0.
+     */
+    private static void letraForte( ByteArrayOutputStream out )
+    {
+        out.write( new byte[]
+        {
+            ESC, 'M', 0,
+            ESC, 'G', 1
+        }, 0, 6 );
     }
 
     /** GS V 1: corte parcial SEM avançar o papel. */

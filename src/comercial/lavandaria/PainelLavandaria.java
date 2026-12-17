@@ -39,6 +39,11 @@ import util.ui.FormularioWeb;
  *
  * Peças da lavandaria = linhas de FR / FT com data de entrega (as vendas da
  * loja não a têm); a entrega é a nota EL (documento 14).
+ *
+ * Recolhas, peças e facturado de hoje são só do utilizador em sessão
+ * (tb_venda.codigo_usuario): cada utilizador vê apenas as suas vendas. As peças
+ * por entregar continuam a ser de todos (qualquer um pode fazer a entrega).
+ * As taxas Urgente / Expresso não contam como peças. 2026-12-06.
  */
 public class PainelLavandaria extends JPanel {
 
@@ -46,12 +51,12 @@ public class PainelLavandaria extends JPanel {
             + " AND COALESCE(v.status_eliminado, 'false') <> 'true' ";
     private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-    private final ComponentesWeb.CartaoKpi kRecolhas = new ComponentesWeb.CartaoKpi(ComponentesWeb.CartaoKpi.ENTRADA, "Recolhas hoje", ComponentesWeb.AZUL_VIVO).compacto();
+    private final ComponentesWeb.CartaoKpi kRecolhas = new ComponentesWeb.CartaoKpi(ComponentesWeb.CartaoKpi.ENTRADA, "As minhas recolhas hoje", ComponentesWeb.AZUL_VIVO).compacto();
     private final ComponentesWeb.CartaoKpi kPorEntregar = new ComponentesWeb.CartaoKpi("P", "Peças por entregar", ComponentesWeb.ROXO).compacto();
     private final ComponentesWeb.CartaoKpi kHoje = new ComponentesWeb.CartaoKpi(ComponentesWeb.CartaoKpi.VISTO, "Para entregar hoje", ComponentesWeb.CIANO).compacto();
     private final ComponentesWeb.CartaoKpi kAtraso = new ComponentesWeb.CartaoKpi("!", "Em atraso", ComponentesWeb.VERMELHO).compacto();
     private final ComponentesWeb.CartaoKpi kEntregas = new ComponentesWeb.CartaoKpi(ComponentesWeb.CartaoKpi.SAIDA, "Entregas hoje", ComponentesWeb.VERDE).compacto();
-    private final ComponentesWeb.CartaoKpi kFacturado = new ComponentesWeb.CartaoKpi("Kz", "Facturado hoje", ComponentesWeb.LARANJA).compacto();
+    private final ComponentesWeb.CartaoKpi kFacturado = new ComponentesWeb.CartaoKpi("Kz", "O meu facturado hoje", ComponentesWeb.LARANJA).compacto();
 
     private final DefaultTableModel modelo = new DefaultTableModel(new String[]{"Recolha", "Cliente", "Telefone", "Peças", "Entrega", "Situação", "Valor"}, 0) {
         @Override
@@ -65,12 +70,17 @@ public class PainelLavandaria extends JPanel {
     private final JLabel lbEstado = FormularioWeb.dica(" ");
     private final List<Object[]> linhas = new ArrayList<>();
     private final Consumer<String> abrirEntrega;
+    private final int idUsuario;
     private long ultimaLeitura;
 
-    /** abrirEntrega recebe o nº da recolha (FR / FT) a entregar. */
-    public PainelLavandaria(Consumer<String> abrirEntrega) {
+    /**
+     * abrirEntrega recebe o nº da recolha (FR / FT) a entregar; idUsuario = utilizador
+     * em sessão (as recolhas e o facturado de hoje são só os dele).
+     */
+    public PainelLavandaria(int idUsuario, Consumer<String> abrirEntrega) {
         super(new BorderLayout(0, 12));
         this.abrirEntrega = abrirEntrega;
+        this.idUsuario = idUsuario;
         setOpaque(false);
 
         JPanel kpis = FormularioWeb.grelha(150, 6, kRecolhas, kPorEntregar, kHoje, kAtraso, kEntregas, kFacturado);
@@ -143,7 +153,7 @@ public class PainelLavandaria extends JPanel {
             @Override
             protected Dados doInBackground() throws Exception {
                 try (Connection cn = BDConexao.novaLigacao()) {
-                    return ler(cn);
+                    return ler(cn, idUsuario);
                 }
             }
 
@@ -195,11 +205,19 @@ public class PainelLavandaria extends JPanel {
         public final List<Object[]> lista = new ArrayList<>();
     }
 
-    public static Dados ler(Connection cn) throws Exception {
+    /** idUsuario = utilizador em sessão: recolhas, peças e facturado de hoje são só os dele. */
+    public static Dados ler(Connection cn, int idUsuario) throws Exception {
         Dados d = new Dados();
         String base = " FROM tb_item_venda i JOIN tb_venda v ON v.codigo = i.codigo_venda WHERE" + LAVANDARIA;
+        String doUtilizador = " AND v.codigo_usuario = " + idUsuario;
+        // peças = quantidades (medidas em metros contam 1), sem as taxas Urgente / Expresso
+        String pecas = "COALESCE(SUM(CASE WHEN p.designacao LIKE 'Taxa de Urg%ncia 50' OR p.designacao = 'Taxa Expresso 100' THEN 0"
+                + " WHEN i.quantidade <= 0 THEN 0 WHEN i.quantidade = FLOOR(i.quantidade) THEN i.quantidade ELSE 1 END), 0)";
         try (Statement st = cn.createStatement()) {
-            try (ResultSet r = st.executeQuery("SELECT COUNT(DISTINCT v.codigo), COUNT(*)" + base + " AND DATE(v.dataVenda) = CURDATE()")) {
+            try (ResultSet r = st.executeQuery("SELECT COUNT(DISTINCT v.codigo), " + pecas
+                    + " FROM tb_item_venda i JOIN tb_venda v ON v.codigo = i.codigo_venda"
+                    + " LEFT JOIN tb_produto p ON p.codigo = i.codigo_produto WHERE" + LAVANDARIA
+                    + doUtilizador + " AND DATE(v.dataVenda) = CURDATE()")) {
                 r.next();
                 d.recolhasHoje = r.getInt(1);
                 d.pecasHoje = r.getInt(2);
@@ -219,7 +237,7 @@ public class PainelLavandaria extends JPanel {
                 d.entregasHoje = r.getInt(1);
             }
             try (ResultSet r = st.executeQuery("SELECT COALESCE(SUM(v.total_venda), 0) FROM tb_venda v WHERE DATE(v.dataVenda) = CURDATE()"
-                    + " AND v.fk_documento IN (1, 2) AND COALESCE(v.status_eliminado, 'false') <> 'true'"
+                    + " AND v.fk_documento IN (1, 2) AND COALESCE(v.status_eliminado, 'false') <> 'true'" + doUtilizador
                     + " AND EXISTS (SELECT 1 FROM tb_item_venda i WHERE i.codigo_venda = v.codigo AND i.data_entrega IS NOT NULL)")) {
                 r.next();
                 d.facturadoHoje = r.getDouble(1);

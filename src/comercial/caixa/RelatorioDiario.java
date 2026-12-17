@@ -44,6 +44,15 @@ public final class RelatorioDiario {
             this.nome = nome;
             this.omissao = omissao;
         }
+
+        /**
+         * O nome e o ficheiro, como chega no e-mail: "Relatório diário do mês
+         * (relatorio_diario_mes_caixa.pdf)" — o cliente reconhece o anexo pelo
+         * nome do ficheiro (pedido de 2026-12-15).
+         */
+        public String rotulo() {
+            return nome + " (" + ficheiro + ")";
+        }
     }
 
     /** Os PDF que o fecho automático gera (lista.NLExporToPdfForSandEmailReport) e o relatório mensal. */
@@ -101,6 +110,26 @@ public final class RelatorioDiario {
         new lista.NLExporToPdfForSandEmailReport(util.BDConexao.getInstancia());
     }
 
+    /**
+     * A reconciliação de caixa do dia (2026-12-15): o fecho geral de hoje — os
+     * fechos de todos os utilizadores, as caixas por fechar e os pagamentos
+     * fora de caixa. Antes era o reconciliacao_caixa_lavandaria.jasper, que
+     * precisa do utilizador e da caixa e no relatório diário saía vazio.
+     * Só lê: não grava nada. null se falhar.
+     */
+    static File gerarReconciliacao(Connection cn, File destino) {
+        try {
+            FechoGeral.Resultado g = FechoGeral.doDia(cn, new Date());
+            net.sf.jasperreports.engine.JasperPrint jp = FechoGeral.gerar(cn, g);
+            destino.getParentFile().mkdirs();
+            net.sf.jasperreports.engine.JasperExportManager.exportReportToPdfFile(jp, destino.getPath());
+            return destino;
+        } catch (Throwable e) {
+            log("reconciliação de caixa não gerada: " + e);
+            return null;
+        }
+    }
+
     /** Desligar o computador depois do envio automático (por omissão: sim; pedido de 2026-12-14). */
     public static boolean desligarDepois(Connection cn) {
         String v = EmailDados.lerConfig(cn).get(CHAVE_DESLIGAR);
@@ -137,7 +166,9 @@ public final class RelatorioDiario {
             if (!escolha.contains(a.chave)) {
                 continue;
             }
-            File f = "mensal".equals(a.chave) ? EnvioFechoCaixa.gerarMensal(cn) : new File(PASTA, a.ficheiro);
+            File f = "mensal".equals(a.chave) ? EnvioFechoCaixa.gerarMensal(cn)
+                    : "reconciliacao".equals(a.chave) ? gerarReconciliacao(cn, new File(PASTA, a.ficheiro))
+                    : new File(PASTA, a.ficheiro);
             if (f != null && f.exists() && System.currentTimeMillis() - f.lastModified() < VALIDADE_MS) {
                 pdfs.add(f);
             } else {
@@ -156,7 +187,7 @@ public final class RelatorioDiario {
         List<RelatorioWhatsApp.Resultado> docs = new ArrayList<>();
         for (File f : pdfs) {
             String nome = nomeDoAnexo(f);
-            corpo.append("\n- ").append(nome);
+            corpo.append("\n- ").append(nome).append(" (").append(f.getName()).append(")");
             docs.add(RelatorioWhatsApp.documento(RelatorioWhatsApp.RESUMO_DIA, f, nome + " · " + dia, nome + " · " + dia));
         }
         int ok = 0;

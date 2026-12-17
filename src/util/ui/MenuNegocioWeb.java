@@ -97,7 +97,7 @@ public final class MenuNegocioWeb {
 
         // ---- indicadores do negócio (vendas, gráfico, mais vendidos): só administradores
         if (PainelNegocio.podeVer(idUsuario)) {
-            pagina.painel(new PainelNegocio(area != null && area.toLowerCase().startsWith("restaura")));
+            pagina.painel(new PainelNegocio(area != null && area.toLowerCase().startsWith("restaura"), idUsuario));
         }
 
         // ---- cartões dos módulos principais
