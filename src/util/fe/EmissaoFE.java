@@ -3,6 +3,7 @@ package util.fe;
 import entity.TbVenda;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -103,6 +104,59 @@ public final class EmissaoFE {
                     "Facturação Electrónica", JOptionPane.INFORMATION_MESSAGE);
         }
         return resposta;
+    }
+
+    /** Quanto um posto espera por outro que está a emitir na mesma série. */
+    private static final int ESPERA_RESERVA_S = 45;
+
+    /**
+     * Reserva a numeração de uma série para este posto, desde que o número é
+     * gerado até a venda ficar gravada. Sem ela, dois postos a finalizar ao mesmo
+     * tempo geram o mesmo número: um deles é validado na AGT e depois não se
+     * consegue gravar (tb_venda.cod_fact é único).
+     * <p>
+     * É um GET_LOCK do MySQL numa ligação própria: liberta-se ao fechar e também
+     * se o posto cair. Fechar logo a seguir ao commit, antes de mensagens e
+     * impressões, para não deixar os outros postos à espera do operador.
+     */
+    public static Reserva reservarSerie(int idSerie) throws Exception {
+        Connection cn = util.BDConexao.novaLigacao();
+        try {
+            String nome = "kitanda.fe." + cn.getCatalog() + "." + idSerie;
+            try (PreparedStatement ps = cn.prepareStatement("SELECT GET_LOCK(?, ?)")) {
+                ps.setString(1, nome);
+                ps.setInt(2, ESPERA_RESERVA_S);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next() && rs.getInt(1) == 1) {
+                        return new Reserva(cn);
+                    }
+                }
+            }
+            throw new Exception("Outro posto está a emitir um documento nesta série.\n"
+                    + "Aguarde um momento e finalize de novo.");
+        } catch (Exception e) {
+            cn.close();
+            throw e;
+        }
+    }
+
+    /** Ver {@link #reservarSerie}. Fechar mais do que uma vez não faz mal. */
+    public static final class Reserva implements AutoCloseable {
+
+        private final Connection ligacao;
+
+        private Reserva(Connection ligacao) {
+            this.ligacao = ligacao;
+        }
+
+        @Override
+        public void close() {
+            try {
+                ligacao.close(); // o MySQL liberta o GET_LOCK com a ligação
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        }
     }
 
     /** A AGT recebeu o documento e deu-o como inválido ("I"). */

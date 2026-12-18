@@ -2310,61 +2310,36 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
         stocksController = new StoksController(conexaoLocal);
         precosController = new PrecosController(conexaoLocal);
 
+        util.fe.EmissaoFE.Reserva reserva = null;
+
         try {
 
-            Connection conn = conexaoLocal.getConnectionAtiva();
-
-            DocumentosController.startTransaction(conn);
+            // outro posto a emitir nesta série: espera que grave, para não repetir o número
+            reserva = util.fe.EmissaoFE.reservarSerie(getIdSerie());
 
             //==================================================
-            // 1 - Criar e salvar venda FE
+            // 1 - Construir a venda e os itens (ainda sem gravar)
             //==================================================
-            TbVenda venda_local = salvar_venda_fe(conexaoLocal);
-
-            if (venda_local == null || venda_local.getCodigo() == null) {
-                throw new Exception("Venda não foi criada.");
-            }
+            // Como no FormVendaResponsivaVisaoTop: primeiro a AGT, depois a base de dados.
+            TbVenda venda_local = construir_venda_fe();
 
             TbDadosInstituicao dadosInstituicao
                     = dadosInstituicaoController.findByCodigo(1);
 
             Documento documento = documentosController.findByIdDocumento(getIdDocumento());
-//            Documento documento_ = documentosController.getDocumentoByDesignacao("Factura/Recibo");
 
             TbCliente cliente
                     = clientesController.findByCodigo(getIdCliente());
 
-            System.out.println("VENDA CRIADA ID: "
-                    + venda_local.getCodigo());
+            List<TbItemVenda> itensVenda = construirItens(venda_local);
 
-            //==================================================
-            // 2 - Salvar itens da venda
-            //==================================================
-            boolean itensOk
-                    = salvarItemvenda(venda_local, conexaoLocal);
-
-            if (!itensOk) {
-                throw new Exception("Erro ao salvar itens da venda.");
+            if (itensVenda.isEmpty()) {
+                throw new Exception("Nenhum item encontrado para enviar a FE.");
             }
 
             //==================================================
-            // 3 - Buscar itens salvos
+            // 2 - Comunicação AGT
             //==================================================
-            List<TbItemVenda> itensVenda
-                    = itemVendasController.findByVenda(
-                            venda_local.getCodigo()
-                    );
-
-            if (itensVenda == null || itensVenda.isEmpty()) {
-
-                throw new Exception(
-                        "Nenhum item encontrado para enviar a FE."
-                );
-            }
-
-//==================================================
-// 4 - Comunicação AGT
-//==================================================
             boolean respostaAGT
                     = util.fe.EmissaoFE.enviar(venda_local,
                             () -> FacturaElectronicaUtil.criarFEGenerico(
@@ -2375,86 +2350,49 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
                                     itensVenda,
                                     conexaoLocal
                             ),
-                            // a venda já está gravada: o número novo também (o hash é refeito no passo 6)
-                            () -> {
-                                util.fe.EmissaoFE.gravarNumero(conn, venda_local);
-                                prox_doc = venda_local.getCodFact();
-                                lb_proximo_documento.setText(prox_doc);
-                            }
+                            null // ainda nada está gravado: o número novo vai no INSERT
                     );
 
             if (util.fe.EmissaoFE.recusada(venda_local)) {
-                // a AGT não recebeu o documento: nada fica gravado e os itens continuam no ecrã
-                DocumentosController.rollBackTransaction();
+                // a AGT não recebeu o documento: nada se grava e os itens continuam no ecrã
+                reserva.close();
                 util.fe.EmissaoFE.avisarInvalida(venda_local, "Factura");
                 return;
             }
             final boolean invalida = util.fe.EmissaoFE.invalida(venda_local);
 
-//if (!respostaAGT) {
-//
-//    throw new Exception(
-//            "Falha na comunicação com a AGT."
-//    );
-//}
             // Modo contingência: sem ligação, fica 'P' sem requestID (por comunicar)
             final boolean emitidaOffline = FacturaElectronicaUtil.isUltimoEnvioOffline();
-            if (!respostaAGT && (venda_local.getEstado() == null
-                    || venda_local.getEstado().trim().isEmpty())) {
+            if (!respostaAGT && !invalida) {
                 venda_local.setEstado(DVML.ESTADO_PENDENTE);
             }
             if (emitidaOffline) {
                 venda_local.setRequestID(null);
             }
-            System.out.println(
-                    "AGT ESTADO: "
-                    + venda_local.getEstado()
-            );
-
-            System.out.println(
-                    "AGT REQUEST ID: "
-                    + venda_local.getRequestID()
-            );
-
-            System.out.println(
-                    "AGT SUBMISSION UUID: "
-                    + venda_local.getSubmissionUUID()
-            );
-
-//==================================================
-// 5 - Atualizar resposta AGT na venda
-//==================================================
-//            boolean vendaAtualizada
-//                    = vendasController.actualizarEstadoFE(
-//                            venda_local,
-//                            conn
-//                    );
-//
-//            if (!vendaAtualizada) {
-//
-//                throw new Exception(
-//                        "Falha ao actualizar dados da AGT na venda."
-//                );
-//            }
-//==================================================
-// 5 - Atualizar resposta AGT na venda
-//==================================================
-            boolean vendaAtualizada
-                    = vendasController.actualizarEstadoFE(
-                            venda_local,
-                            conn
-                    );
-
-            if (!vendaAtualizada) {
-
-                throw new Exception(
-                        "Falha ao actualizar dados da AGT na venda."
-                );
+            if (venda_local.getRequestID() == null || venda_local.getRequestID().trim().isEmpty()) {
+                // a AGT não confirmou o número: outro posto pode tê-lo usado entretanto
+                actualizarNumeroPorComunicar(venda_local);
             }
+            // o número pode ter mudado; é este que vai para a tesouraria
+            prox_doc = venda_local.getCodFact();
+            lb_proximo_documento.setText(prox_doc);
 
-//==================================================
-// 5.1 - Actualizar stock somente se a venda for VÁLIDA
-//==================================================
+            System.out.println("AGT ESTADO: " + venda_local.getEstado());
+            System.out.println("AGT REQUEST ID: " + venda_local.getRequestID());
+            System.out.println("AGT SUBMISSION UUID: " + venda_local.getSubmissionUUID());
+
+            //==================================================
+            // 3 - Gravar a venda (já com a resposta da AGT) e os itens
+            //==================================================
+            DocumentosController.start(conexaoLocal);
+
+            Integer idVenda = vendasController.salvar1(venda_local, conexaoLocal.getConnectionAtiva());
+            if (idVenda == null || idVenda == 0) {
+                throw new Exception("Venda não criada (documento " + venda_local.getCodFact() + ").");
+            }
+            venda_local.setCodigo(idVenda);
+            gravarItens(itensVenda);
+
 //==================================================
 // 5.1 - Actualizar stock somente se a venda for VÁLIDA
 //==================================================
@@ -2524,7 +2462,8 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
             if (invalida) {
                 // inválida na AGT: fica gravada para histórico, sem stock, pagamento nem impressão;
                 // os itens e os totais continuam no ecrã para corrigir e voltar a tentar
-                DocumentosController.commitTransaction();
+                DocumentosController.commit(conexaoLocal);
+                reserva.close();
                 util.fe.EmissaoFE.avisarInvalida(venda_local, "Factura");
                 return;
             }
@@ -2590,7 +2529,8 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 //==================================================
 // 10 - Commit
 //==================================================
-            DocumentosController.commitTransaction();
+            DocumentosController.commit(conexaoLocal);
+            reserva.close(); // antes das mensagens e da impressão: os outros postos estão à espera
 
 //==================================================
 // 11 - Mensagem conforme estado AGT
@@ -2646,7 +2586,10 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 //            }
         } catch (Exception e) {
 
-            DocumentosController.rollBackTransaction();
+            DocumentosController.rollback(conexaoLocal);
+            if (reserva != null) {
+                reserva.close();
+            }
 
             util.ui.Mensagem.showMessageDialog(
                     null,
@@ -2659,6 +2602,9 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 
         } finally {
 
+            if (reserva != null) {
+                reserva.close();
+            }
             conexaoLocal.close();
         }
 
@@ -2786,16 +2732,15 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 //        return true;
 //
 //    }
-    public static boolean salvarItemvenda(TbVenda venda, BDConexao conexaoParm) throws Exception {
+    /** Os itens da recolha, por gravar (o código da venda só existe depois do INSERT). */
+    private static List<TbItemVenda> construirItens(TbVenda venda) throws Exception {
+
+        List<TbItemVenda> itens = new ArrayList<>();
 
         DefaultTableModel modelo = (DefaultTableModel) table.getModel();
-        boolean efectuada = true;
         int idProduto = 0;
         double qtd = 0d;
-        String lugar = "1";
         TbItemVenda itemVenda = null;
-        TbProduto produto;
-//        TbStock stock_local;
         double sub_total_iliquido = 0, preco_unitario = 0d, taxa = 0d, desconto = 0d, valor_iva = 0d;
 
         for (int i = 0; i < table.getRowCount(); i++) {
@@ -2857,90 +2802,48 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 
                 itemVenda.setFkMesas((TbMesas) mesasController.findByDesignacao(mesa));
 
-                if (!itemVendasController.salvarLavandaria(itemVenda)) {
-                    throw new Exception("Falha ao salvar item de venda");
-//                    DocumentosController.rollback( conexaoTransaction );
-//                    conexaoTransaction.close();
-//                    return;
-                }
-
-//                boolean isStocavel = produto_local.getStocavel().equals( "true" );
-//
-//                if ( isStocavel )
-//                {
-//                    stock_local = stocksController.getStockByIdProdutoAndIdArmazem( itemVenda.getCodigoProduto().getCodigo(), getCodigoArmazem() );
-//                }
-//
-//                if ( !Objects.isNull( stock_local ) )
-//                {
-//                    if ( getIdDocumento() == DOC_FACTURA_RECIBO_FR || getIdDocumento() == DOC_FACTURA_FT )
-//                    {
-//                        System.out.println( "passei quando é FR ou FT" );
-//                        //so retirar caso existir mesmo no armazém em questão.
-//                        if ( stock_local.getCodigo() != 0 && itemVenda.getCodigoProduto().getStocavel().equals( "true" ) )
-//                        {
-//                            actualizar_quantidade( itemVenda.getCodigoProduto().getCodigo(), itemVenda.getQuantidade() );
-//                        }
-//                    }
-//
-//                }
-//
-//            }
-//            catch ( Exception e )
-//            {
-//                e.printStackTrace();
-//                efectuada = false;
-//                util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar o produto: " + itemVenda.getCodigoProduto().getCodigo() + " na Factura" );
-//                break;
-//            }
-//        }
-//        if ( efectuada )
-//        {
-//            cmbCliente.setModel( new DefaultComboBoxModel( clientesController.getVectorExcetoConsumidorFinal() ) );
-             ////            cmbCliente.setSelectedIndex( 0 );
-//
-//            registrar_forma_pagamento( venda.getCodigo() );
-//
-//            util.ui.Mensagem.showMessageDialog( null, "Factura efectuada com sucesso!.." );
-//            limpar();
-//            txtObs.setText( "" );
-//            txtTotalApagar.setText( "" );
-//            txtTotalQTD.setText( "" );
-//            TbPedido pedido = pedidoDao.findTbPedido( pedidoDao.getLastPedidoByDefignacaoMesaFALSE( mesa ) );
-//            PedidoDao.eliminarPedido( pedido, conexaoTransaction ); // Elimina o pedido
-//            setSalvarPedidoPosVenda( conexaoTransaction );
-//
-//            DocumentoDao.commitTransaction( conexaoTransaction );
-//            gorjeta = 0;
-//
-//            ListaVendaRecolhas listaVendaCliente = new ListaVendaRecolhas( venda.getCodigo(),
-//                    abreviacao, false, true, "Original" );
-////
-////            if ( false )
-////            {
-////                procedimentoImprimirTicket();
-////            }
-////            else
-////            {
-////                procedimentoImprimirTicketCada();
-////            }
-//
-//            procedimentoImprimirTicketCada();
-//        }
+                itens.add(itemVenda);
 
             } catch (Exception e) {
 
-                throw new Exception("Erro ao salvar item da venda: " + e.getMessage(), e);
+                throw new Exception("Erro ao preparar o item " + (i + 1) + " da venda: " + e.getMessage(), e);
 
             }
 
         }
 
-        return true;
+        return itens;
 
     }
 
-    public static TbVenda salvar_venda_fe(BDConexao conexaoParm) throws Exception {
+    private static void gravarItens(List<TbItemVenda> itens) throws Exception {
+        for (TbItemVenda item : itens) {
+            if (!itemVendasController.salvarLavandaria(item)) {
+                throw new Exception("Falha ao salvar item de venda: " + item.getDesignacaoItem());
+            }
+        }
+    }
+
+    /**
+     * Documento que a AGT ainda não recebeu: se outra janela (as vendas não usam a
+     * reserva da série) gravou entretanto o mesmo número, passa ao seguinte. Nunca recua (a AGT pode ter recusado os
+     * números anteriores).
+     */
+    private static void actualizarNumeroPorComunicar(TbVenda venda) throws Exception {
+        String actual = venda.getCodFact();
+        String gerado = vendasController.gerarCodFact(getIdSerie());
+        if (numeroDe(gerado) > numeroDe(actual)) {
+            venda.setCodFact(gerado);
+        }
+    }
+
+    /** "FR FR3726S8725N/9" → 9. */
+    private static int numeroDe(String codFact) {
+        return Integer.parseInt(codFact.substring(codFact.lastIndexOf('/') + 1).trim());
+    }
+
+    /** A venda da recolha, com o próximo número, por gravar. */
+    private static TbVenda construir_venda_fe() throws Exception {
 
         TbVenda venda_local = new TbVenda();
         Documento documentoVenda
@@ -2985,6 +2888,9 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
         venda_local.setFkAnoEconomico(anoEconomico);
         venda_local.setFkDocumento(documentoVenda);
         mostrar_proximo_codigo_documento();
+        if (prox_doc == null || prox_doc.trim().isEmpty()) {
+            throw new Exception("Não foi possível gerar o número do documento.\nVerifique a série seleccionada.");
+        }
         venda_local.setCodFact(prox_doc);
         System.out.println("COD FACT GERADO: " + venda_local.getCodFact());
         venda_local.setRefDataFact(data_documento);
@@ -2997,70 +2903,19 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
         venda_local.setCredito("false");
         venda_local.setGorjeta(new BigDecimal(gorjeta));
 
-        try {
-
-            System.out.println("=========== VALIDAR VENDA ANTES SALVAR ===========");
-
-            if (venda_local.getCodigoCliente() == null) {
-                throw new Exception("ERRO: Cliente está null");
-            }
-
-            if (venda_local.getCodigoUsuario() == null) {
-                throw new Exception("ERRO: Usuário está null");
-            }
-
-            if (venda_local.getIdArmazemFK() == null) {
-                throw new Exception("ERRO: Armazém está null");
-            }
-
-            if (venda_local.getFkDocumento() == null) {
-                throw new Exception("ERRO: Documento está null");
-            }
-
-            if (venda_local.getFkAnoEconomico() == null) {
-                throw new Exception("ERRO: Ano económico está null");
-            }
-
-            if (venda_local.getFkCambio() == null) {
-                throw new Exception("ERRO: Câmbio está null");
-            }
-            System.out.println("Cliente OK");
-            System.out.println("Documento OK");
-            System.out.println("Ano OK");
-            System.out.println("Cambio OK");
-            System.out.println("=================================================");
-            System.out.println("===== DEBUG VENDA =====");
-            System.out.println("Codigo Usuario: " + venda_local.getCodigoUsuario());
-            System.out.println("Codigo Cliente: " + venda_local.getCodigoCliente());
-            System.out.println("Armazem: " + venda_local.getIdArmazemFK());
-            System.out.println("Documento: " + venda_local.getFkDocumento());
-            System.out.println("Ano Economico: " + venda_local.getFkAnoEconomico());
-            System.out.println("Cambio: " + venda_local.getFkCambio());
-            System.out.println("=======================");
-            Integer idVenda = vendasController.salvar1(
-                    venda_local,
-                    conexaoParm.getConnectionAtiva()
-            );
-
-            if (idVenda == null || idVenda == 0) {
-                throw new Exception("Venda não criada");
-            }
-            venda_local.setCodigo(idVenda);
-            return venda_local;
-        } catch (Exception e) {
-            e.printStackTrace();
-            throw new Exception(
-                    "Erro ao salvar venda: "
-                    + e.getClass().getName()
-                    + " - "
-                    + e.getMessage(),
-                    e
-            );
+        if (venda_local.getCodigoCliente() == null) {
+            throw new Exception("ERRO: Cliente está null");
         }
+        if (venda_local.getFkAnoEconomico() == null) {
+            throw new Exception("ERRO: Ano económico está null");
+        }
+        if (venda_local.getFkCambio() == null) {
+            throw new Exception("ERRO: Câmbio está null");
+        }
+        return venda_local;
     }
 
-    
-        private static void mostrar_proximo_codigo_documento() {
+    private static void mostrar_proximo_codigo_documento() {
         try {
             prox_doc = vendasController.gerarCodFact(getIdSerie());
             lb_proximo_documento.setText(prox_doc);
@@ -3068,6 +2923,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
         } catch (Exception e) {
             e.printStackTrace();
             documento = null;
+            prox_doc = null; // senão a factura seguinte repetia o número da anterior
             lb_proximo_documento.setText("");
         }
     }
