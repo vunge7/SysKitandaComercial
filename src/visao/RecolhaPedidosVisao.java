@@ -2531,6 +2531,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 //==================================================
             DocumentosController.commit(conexaoLocal);
             reserva.close(); // antes das mensagens e da impressão: os outros postos estão à espera
+            util.fe.EmissaoFE.mostrarAvisos();
 
 //==================================================
 // 11 - Mensagem conforme estado AGT

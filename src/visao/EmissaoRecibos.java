@@ -1839,6 +1839,18 @@ public class EmissaoRecibos extends javax.swing.JFrame {
     }
 
     public static boolean salvar_venda(double valor_entregue) throws SQLException {
+        // outro posto a emitir nesta série: espera que grave, para não repetir o número.
+        // Antes de abrir a transacção, para ela já ver o recibo desse posto.
+        try (util.fe.EmissaoFE.Reserva reserva = util.fe.EmissaoFE.reservarSerie(getIdSerie())) {
+            return salvar_venda(valor_entregue, reserva);
+        } catch (Exception e) {
+            e.printStackTrace();
+            util.ui.Mensagem.showMessageDialog(null, e.getMessage(), "Aviso", JOptionPane.WARNING_MESSAGE);
+            return false;
+        }
+    }
+
+    private static boolean salvar_venda(double valor_entregue, util.fe.EmissaoFE.Reserva reserva) throws SQLException {
 
         BDConexao conexaoTransation = new BDConexao();
         vendasController = new VendasController(conexaoTransation);
@@ -1863,6 +1875,8 @@ public class EmissaoRecibos extends javax.swing.JFrame {
 
                     salvarAmortizacaoDivida(last_venda, recibo, conexaoTransation);
                     DocumentosController.commit(conexaoTransation);
+                    reserva.close(); // antes das mensagens e da impressão: os outros postos estão à espera
+                    util.fe.EmissaoFE.mostrarAvisos();
                     ListaVenda1 listaVenda = new ListaVenda1(
                             last_venda,
                             DVML.Abreviacao.RC,
@@ -1875,6 +1889,7 @@ public class EmissaoRecibos extends javax.swing.JFrame {
                 System.out.println("STATUS:itens adicionado na facrtura com sucesso.");
             } else {
                 DocumentosController.rollback(conexaoTransation);
+                reserva.close();
                 if (util.fe.EmissaoFE.invalida(recibo) || util.fe.EmissaoFE.recusada(recibo)) {
                     util.fe.EmissaoFE.avisarInvalida(recibo, "Recibo");
                 } else {
@@ -1886,6 +1901,7 @@ public class EmissaoRecibos extends javax.swing.JFrame {
         } catch (Exception e) {
             DocumentosController.rollback(conexaoTransation);
             conexaoTransation.close();
+            reserva.close();
             System.err.println("STATUS: falha ao actualizar a factura");
             e.printStackTrace();
             util.ui.Mensagem.showMessageDialog(null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE);

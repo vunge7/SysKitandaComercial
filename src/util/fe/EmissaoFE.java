@@ -54,7 +54,23 @@ public final class EmissaoFE {
         void aplicar() throws Exception;
     }
 
+    /** Janelas do último envio, por mostrar (ver {@link #mostrarAvisos}). */
+    private static final ThreadLocal<List<Runnable>> AVISOS = ThreadLocal.withInitial(ArrayList::new);
+
     /**
+     * Mostra o que o último envio tem a dizer ao operador ("Factura Válida", número
+     * trocado...). Chamar depois do commit e de fechar a {@link Reserva}: uma janela
+     * aberta antes disso deixava os outros postos à espera do operador.
+     */
+    public static void mostrarAvisos() {
+        List<Runnable> avisos = new ArrayList<>(AVISOS.get());
+        AVISOS.get().clear();
+        avisos.forEach(Runnable::run);
+    }
+
+    /**
+     * Não abre janelas: depois de gravar, quem chama usa {@link #mostrarAvisos}.
+     *
      * @param aoRenumerar o que fazer quando o número muda (ex.: gravá-lo na venda
      * já inserida); null se a venda só for gravada depois do envio
      * @return o resultado do último envio; false também quando a AGT recusou
@@ -63,6 +79,8 @@ public final class EmissaoFE {
     public static boolean enviar(TbVenda venda, Envio envio, Renumeracao aoRenumerar) throws Exception {
         String numeroInicial = venda.getCodFact();
         boolean resposta = false;
+        AVISOS.get().clear();
+        PayloadFactory.adiarJanelas(AVISOS.get());
         PayloadFactory.setAvisoInvalidaAdiado(true);
         try {
             for (int tentativa = 1; tentativa <= MAX_TENTATIVAS; tentativa++) {
@@ -95,13 +113,14 @@ public final class EmissaoFE {
             }
         } finally {
             PayloadFactory.setAvisoInvalidaAdiado(false);
+            PayloadFactory.adiarJanelas(null);
         }
         if (numeroInicial != null && !numeroInicial.equals(venda.getCodFact())
                 && !invalida(venda) && !recusada(venda)) {
-            util.ui.Mensagem.showMessageDialog(null,
-                    "O número " + numeroInicial + " já tinha sido usado num envio anterior à AGT.\n\n"
-                    + "O documento foi emitido com o número " + venda.getCodFact() + ".",
-                    "Facturação Electrónica", JOptionPane.INFORMATION_MESSAGE);
+            String trocado = "O número " + numeroInicial + " já tinha sido usado num envio anterior à AGT.\n\n"
+                    + "O documento foi emitido com o número " + venda.getCodFact() + ".";
+            AVISOS.get().add(() -> util.ui.Mensagem.showMessageDialog(null, trocado,
+                    "Facturação Electrónica", JOptionPane.INFORMATION_MESSAGE));
         }
         return resposta;
     }
@@ -120,9 +139,38 @@ public final class EmissaoFE {
      * impressões, para não deixar os outros postos à espera do operador.
      */
     public static Reserva reservarSerie(int idSerie) throws Exception {
+        return reservar(cn -> String.valueOf(idSerie));
+    }
+
+    /**
+     * O mesmo, para as Mesas, que numeram pelo documento e pela série do ano
+     * económico. Se essa série estiver registada em "series", a reserva é a mesma
+     * das outras janelas que a usam.
+     */
+    public static Reserva reservarDocumentoEAno(int idDocumento, int idAnoEconomico) throws Exception {
+        return reservar(cn -> {
+            try (PreparedStatement ps = cn.prepareStatement("SELECT s.id FROM series s"
+                    + " JOIN ano_economico a ON a.serie = s.designacao"
+                    + " WHERE a.pk_ano_economico = ? AND s.fk_documento = ? ORDER BY s.id LIMIT 1")) {
+                ps.setInt(1, idAnoEconomico);
+                ps.setInt(2, idDocumento);
+                try (ResultSet rs = ps.executeQuery()) {
+                    return rs.next() ? String.valueOf(rs.getInt(1)) : "d" + idDocumento + "a" + idAnoEconomico;
+                }
+            }
+        });
+    }
+
+    private interface Chave {
+
+        String de(Connection cn) throws SQLException;
+    }
+
+    private static Reserva reservar(Chave chave) throws Exception {
+        AVISOS.get().clear(); // os de um envio que não chegou a ser gravado não valem para este
         Connection cn = util.BDConexao.novaLigacao();
         try {
-            String nome = "kitanda.fe." + cn.getCatalog() + "." + idSerie;
+            String nome = "kitanda.fe." + cn.getCatalog() + "." + chave.de(cn);
             try (PreparedStatement ps = cn.prepareStatement("SELECT GET_LOCK(?, ?)")) {
                 ps.setString(1, nome);
                 ps.setInt(2, ESPERA_RESERVA_S);

@@ -1079,6 +1079,18 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
 
     }
 
+    /** Numeração da série reservada para a nota que está a ser emitida. */
+    private util.fe.EmissaoFE.Reserva reserva;
+
+    private void libertarReserva()
+    {
+        if ( reserva != null )
+        {
+            reserva.close();
+            reserva = null;
+        }
+    }
+
     private void procedimento_anular_nota() throws Exception
     {
         TbVenda venda = getVenda();
@@ -1097,7 +1109,21 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
                     }
                     else
                     {
-                        anularFaturaNota();
+                        try
+                        {
+                            anularFaturaNota();
+                        }
+                        catch ( Exception e )
+                        {
+                            // ex.: outro posto a emitir na série, ou série por seleccionar; nada foi gravado
+                            libertarReserva();
+                            e.printStackTrace();
+                            util.ui.Mensagem.showMessageDialog( this, e.getMessage(), "Aviso", JOptionPane.WARNING_MESSAGE );
+                        }
+                        finally
+                        {
+                            libertarReserva();
+                        }
                     }
                 }
             }
@@ -1201,6 +1227,8 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
                         orginDoc.getCodigoCliente().getCodigo()
                 );
                 TbVenda localNote = new TbVenda();
+                // outro posto a emitir nesta série: espera que grave, para não repetir o número
+                reserva = util.fe.EmissaoFE.reservarSerie( getIdSerie() );
                 constructCreditNote( localNote, orginDoc );
                 Log.info( "##builder credit note sucessful" );
 
@@ -1241,6 +1269,7 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
 
                 if ( !podeGravar )
                 {
+                    reserva.close();
                     util.fe.EmissaoFE.avisarInvalida( localNote, "Nota de Crédito" );
                 }
                 else
@@ -1250,6 +1279,9 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
                     {
 //                        Integer last_nota = VendaDao.criarVendaComProcedu( nota_local, conexao );
                         Integer lastNoteId = vendasController.salvarRetornaID( localNote );
+                        // gravada (esta janela não usa transacção): o número já é visível para os outros postos
+                        reserva.close();
+                        util.fe.EmissaoFE.mostrarAvisos();
 
                         System.out.println( "STATUS:factura criada com sucesso." );
                         boolean documentosalvoComSucesso = salvarItemNotaAnulamento( lastNoteId, orginDoc );
@@ -1335,6 +1367,7 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
                     }
                     catch ( Exception e )
                     {
+                        reserva.close();
                         System.err.println( "STATUS: falha ao actualizar a factura" );
                         e.printStackTrace();
                         util.ui.Mensagem.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );

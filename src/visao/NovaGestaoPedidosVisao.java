@@ -2632,30 +2632,72 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
 
     }
 
+    /** Numeração reservada para a factura que está a ser emitida. */
+    private static util.fe.EmissaoFE.Reserva reserva;
+
+    /**
+     * Espera por outro posto que esteja a emitir com a mesma numeração. Chamar antes
+     * de {@link #salvar_venda()} e fechar com {@link #libertarNumeracao()} num finally.
+     *
+     * @return false = não conseguiu (já avisou o operador); não emitir
+     */
+    public static boolean reservarNumeracao()
+    {
+        libertarNumeracao();
+        try
+        {
+            reserva = util.fe.EmissaoFE.reservarDocumentoEAno( getIdDocumento(), getIdAnoEconomico() );
+            return true;
+        }
+        catch ( Exception e )
+        {
+            e.printStackTrace();
+            util.ui.Mensagem.showMessageDialog( null, e.getMessage(), "Aviso", JOptionPane.WARNING_MESSAGE );
+            return false;
+        }
+    }
+
+    /** Chamar também logo a seguir ao commit/rollback, antes de mensagens e impressões. */
+    public static void libertarNumeracao()
+    {
+        if ( reserva != null )
+        {
+            reserva.close();
+            reserva = null;
+        }
+    }
+
     public static void procedimento_converter_factura() throws SQLException
     {
 
-        if ( true )
+        if ( reservarNumeracao() )
         {
-            TbVenda salvar_venda = salvar_venda();
-
-            if ( salvar_venda != null )
+            try
             {
-                vendasController.actualizar_hash_and_assinatura( salvar_venda.getCodigo(), getGrossTotal() );
-                System.err.println( "VENDA AQUI " + salvar_venda.getCodigo() );
-                if ( salvarItemvenda( salvar_venda, () -> registrar_forma_pagamento( salvar_venda.getCodigo() ) ) ) // false: nada foi gravado (ex.: a AGT não recebeu) e a mesa fica como estava
+                TbVenda salvar_venda = salvar_venda();
+
+                if ( salvar_venda != null )
                 {
-                    remover_dados_tabela();
+                    vendasController.actualizar_hash_and_assinatura( salvar_venda.getCodigo(), getGrossTotal() );
+                    System.err.println( "VENDA AQUI " + salvar_venda.getCodigo() );
+                    if ( salvarItemvenda( salvar_venda, () -> registrar_forma_pagamento( salvar_venda.getCodigo() ) ) ) // false: nada foi gravado (ex.: a AGT não recebeu) e a mesa fica como estava
+                    {
+                        remover_dados_tabela();
+                    }
+                    else
+                    {
+                        actualizar();
+                    }
+
                 }
                 else
                 {
-                    actualizar();
+                    System.err.println( "  erro ao salvar venda!!!" );
                 }
-
             }
-            else
+            finally
             {
-                System.err.println( "  erro ao salvar venda!!!" );
+                libertarNumeracao();
             }
         }
 
@@ -2664,27 +2706,34 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
     public static void procedimento_converter_factura_FT()
     {
 
-        if ( true )
+        if ( reservarNumeracao() )
         {
-            TbVenda salvar_venda = salvar_venda();
-
-            if ( salvar_venda != null )
+            try
             {
-                System.err.println( "VENDA AQUI " + salvar_venda.getCodigo() );
-//                registrar_forma_pagamento( salvar_venda.getCodigo() );
-                if ( salvarItemvenda( salvar_venda ) ) // false: nada foi gravado (ex.: a AGT não recebeu) e a mesa fica como estava
+                TbVenda salvar_venda = salvar_venda();
+
+                if ( salvar_venda != null )
                 {
-                    remover_dados_tabela();
+                    System.err.println( "VENDA AQUI " + salvar_venda.getCodigo() );
+//                registrar_forma_pagamento( salvar_venda.getCodigo() );
+                    if ( salvarItemvenda( salvar_venda ) ) // false: nada foi gravado (ex.: a AGT não recebeu) e a mesa fica como estava
+                    {
+                        remover_dados_tabela();
+                    }
+                    else
+                    {
+                        actualizar();
+                    }
+
                 }
                 else
                 {
-                    actualizar();
+                    System.err.println( "  erro ao salvar venda!!!" );
                 }
-
             }
-            else
+            finally
             {
-                System.err.println( "  erro ao salvar venda!!!" );
+                libertarNumeracao();
             }
         }
 
@@ -2692,23 +2741,31 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
 
     public static void procedimento_processar_factura_consulta() {
 
-        if (true) {
-            TbVenda salvar_venda = salvar_venda();
-
-            if ( salvar_venda != null )
+        if ( reservarNumeracao() )
+        {
+            try
             {
-                System.err.println( "VENDA AQUI " + salvar_venda.getCodigo() );
-                if ( salvarItemvenda( salvar_venda ) )
-                {
-                    remover_dados_tabela();
-                }
-                else
-                {
-                    actualizar();
-                }
+                TbVenda salvar_venda = salvar_venda();
 
-            } else {
-                System.err.println("  erro ao salvar venda!!!");
+                if ( salvar_venda != null )
+                {
+                    System.err.println( "VENDA AQUI " + salvar_venda.getCodigo() );
+                    if ( salvarItemvenda( salvar_venda ) )
+                    {
+                        remover_dados_tabela();
+                    }
+                    else
+                    {
+                        actualizar();
+                    }
+
+                } else {
+                    System.err.println("  erro ao salvar venda!!!");
+                }
+            }
+            finally
+            {
+                libertarNumeracao();
             }
         }
 
@@ -4626,6 +4683,8 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
         } catch (Exception e) {
             System.err.println("STATUS: falha ao actualizar a factura");
             e.printStackTrace();
+            DocumentosController.rollback(conexaoTransaction);
+            libertarNumeracao();
             util.ui.Mensagem.showMessageDialog(null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE);
             DocumentosController.rollback(conexao);
 //            conexaoTransaction.close();
@@ -4737,6 +4796,8 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
         } catch (Exception e) {
             System.err.println("STATUS: falha ao actualizar a factura");
             e.printStackTrace();
+            DocumentosController.rollback(conexaoTransaction);
+            libertarNumeracao();
             util.ui.Mensagem.showMessageDialog(null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE);
             DocumentosController.rollback(conexao);
 //            conexaoTransaction.close();
@@ -4948,6 +5009,8 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
             {
                 e.printStackTrace();
                 efectuada = false;
+                DocumentosController.rollback( conexaoTransaction );
+                libertarNumeracao();
                 util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar o produto: " + itemVenda.getCodigoProduto().getCodigo() + " na Factura" );
                 break;
             }
@@ -4965,6 +5028,7 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
             {
                 ex.printStackTrace();
                 DocumentosController.rollback( conexaoTransaction );
+                libertarNumeracao();
                 util.ui.Mensagem.showMessageDialog( null, ex.getMessage(), "Facturação Electrónica", JOptionPane.ERROR_MESSAGE );
                 return false;
             }
@@ -4988,6 +5052,7 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
             gorjeta = 0;
 
             DocumentosController.commit( conexaoTransaction );
+            libertarNumeracao(); // antes das mensagens e da impressão: os outros postos estão à espera
             if ( invalida )
             {
                 // a mesa fica com o pedido para se corrigir e facturar de novo
@@ -5034,6 +5099,7 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
     /** Depois do commit: aviso de offline, ou o polegar verde (a AGT "V" já teve o seu). */
     private static void avisoDepoisDeGravar( TbVenda venda, boolean offline )
     {
+        util.fe.EmissaoFE.mostrarAvisos();
         if ( offline )
         {
             util.ui.Mensagem.showMessageDialog( null,
@@ -5216,6 +5282,8 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
             {
                 e.printStackTrace();
                 efectuada = false;
+                DocumentosController.rollback( conexaoTransaction );
+                libertarNumeracao();
                 util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar o produto: " + itemVenda.getCodigoProduto().getCodigo() + " na Factura" );
                 break;
             }
@@ -5236,6 +5304,7 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
         {
             ex.printStackTrace();
             DocumentosController.rollback( conexaoTransaction );
+            libertarNumeracao();
             util.ui.Mensagem.showMessageDialog( null, ex.getMessage(), "Facturação Electrónica", JOptionPane.ERROR_MESSAGE );
             return;
         }
@@ -5243,6 +5312,7 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
         {
             // inválida na AGT: não abate stock e o lugar continua com o pedido (para se corrigir)
             DocumentosController.commit( conexaoTransaction );
+            libertarNumeracao();
             util.fe.EmissaoFE.avisarInvalida( venda, "Factura" );
             return;
         }
@@ -5271,6 +5341,7 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
 
             // antes esta factura ficava sem commit (só entrava na BD com a transacção seguinte)
             DocumentosController.commit( conexaoTransaction );
+            libertarNumeracao();
             avisoDepoisDeGravar( venda, offline );
 
 //            int numeroVias = 1;
@@ -5837,9 +5908,10 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
             {
                 e.printStackTrace();
                 efectuada = false;
-                util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar o produto: " + itemVenda.getCodigoProduto().getCodigo() + " na Factura" );
                 DocumentosController.rollback( conexaoTransaction );
                 conexaoTransaction.close();
+                libertarNumeracao();
+                util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar o produto: " + itemVenda.getCodigoProduto().getCodigo() + " na Factura" );
                 return;
             }
         }
@@ -5854,6 +5926,7 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
         {
             ex.printStackTrace();
             DocumentosController.rollback( conexaoTransaction );
+            libertarNumeracao();
             util.ui.Mensagem.showMessageDialog( null, ex.getMessage(), "Facturação Electrónica", JOptionPane.ERROR_MESSAGE );
             return;
         }
@@ -5861,6 +5934,7 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
         {
             // inválida na AGT: não abate stock e o lugar continua com o pedido
             DocumentosController.commit( conexaoTransaction );
+            libertarNumeracao();
             util.fe.EmissaoFE.avisarInvalida( venda_local, "Factura" );
             return;
         }
@@ -5880,6 +5954,7 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
 //          act actualizar_cod_doc ( venda_local.getDataVenda () );
             alterar_status_pedido_lugar( lugar );
             DocumentosController.commit( conexaoTransaction );
+            libertarNumeracao();
             avisoDepoisDeGravar( venda_local, offline );
             actualizar_lugar( lugar );
             procedimento_mesas_livre();

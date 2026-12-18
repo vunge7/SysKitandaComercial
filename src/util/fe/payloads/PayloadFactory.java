@@ -71,9 +71,30 @@ public class PayloadFactory {
         AVISO_INVALIDA_ADIADO.set(adiado);
     }
 
+    /**
+     * Lista para onde vão as janelas (confirmação "Factura Válida" e avisos) em vez
+     * de abrirem a meio do envio; null = abrem logo. EmissaoFE mostra-as depois de
+     * gravar: até lá a transacção e a numeração da série estão presas, e os outros
+     * postos ficavam à espera que o operador carregasse em OK.
+     */
+    private static final ThreadLocal<List<Runnable>> JANELAS_ADIADAS = new ThreadLocal<>();
+
+    public static void adiarJanelas(List<Runnable> destino) {
+        JANELAS_ADIADAS.set(destino);
+    }
+
+    private static void mostrarOuAdiar(Runnable janela) {
+        List<Runnable> adiadas = JANELAS_ADIADAS.get();
+        if (adiadas == null) {
+            janela.run();
+        } else {
+            adiadas.add(janela);
+        }
+    }
+
     private static void aviso(Object mensagem, String titulo, int tipo) {
         if (!MODO_SILENCIOSO.get()) {
-            util.ui.Mensagem.showMessageDialog(null, mensagem, titulo, tipo);
+            mostrarOuAdiar(() -> util.ui.Mensagem.showMessageDialog(null, mensagem, titulo, tipo));
         }
     }
 
@@ -657,11 +678,9 @@ public class PayloadFactory {
                     System.out.println("Documento validado com sucesso ✅");
                     // polegar verde (ConfirmacaoPositiva), como no SysKitandaHotel
                     if (!MODO_SILENCIOSO.get() && !CONFIRMACAO_ADIADA.get()) {
-                        util.ui.ConfirmacaoPositiva.mostrar(
-                                "Factura Válida",
-                                "Factura Válida",
-                                "Documento " + venda.getCodFact() + " validado com sucesso pela AGT."
-                        );
+                        String validado = "Documento " + venda.getCodFact() + " validado com sucesso pela AGT.";
+                        mostrarOuAdiar(() -> util.ui.ConfirmacaoPositiva.mostrar(
+                                "Factura Válida", "Factura Válida", validado));
                     }
                     venda.setEstado("V");
                     return true;

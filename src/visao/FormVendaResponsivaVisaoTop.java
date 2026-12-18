@@ -1631,6 +1631,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         } catch (Exception e) {
             e.printStackTrace();
             documento = null;
+            prox_doc = null; // senão a venda seguinte repetia o número da anterior
             lb_proximo_documento.setText("");
 
         }
@@ -3588,6 +3589,18 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
      * itens ficam no ecrã para o operador corrigir e voltar a tentar
      */
     private static boolean salvar_venda_comercial(boolean frNormal) {
+        // outro posto a emitir nesta série: espera que grave, para não repetir o número.
+        // Antes de abrir a transacção, para ela já ver a venda desse posto.
+        try (util.fe.EmissaoFE.Reserva reserva = util.fe.EmissaoFE.reservarSerie(getIdSerie())) {
+            return salvar_venda_comercial(frNormal, reserva);
+        } catch (Exception e) {
+            e.printStackTrace();
+            util.ui.Mensagem.showMessageDialog(null, e.getMessage(), "Aviso", JOptionPane.WARNING_MESSAGE);
+            return false; // nada foi gravado: os itens e a data ficam no ecrã
+        }
+    }
+
+    private static boolean salvar_venda_comercial(boolean frNormal, util.fe.EmissaoFE.Reserva reserva) {
         BDConexao conexaoTransactionLocal = BDConexao.getInstancia();
         vendasController = new VendasController(conexaoTransactionLocal);
         itemVendasController = new ItemVendasController(conexaoTransactionLocal);
@@ -3613,6 +3626,9 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
             // Construção do objeto venda
             TbVenda venda = construirVenda();
+            if (venda.getCodFact() == null || venda.getCodFact().trim().isEmpty()) {
+                throw new Exception("Não foi possível gerar o número do documento.\nVerifique a série seleccionada.");
+            }
             boolean respostaAGT = false;
             // inválida na AGT ('I'): fica gravada para histórico, mas sem stock, pagamento,
             // saldo, confirmação nem impressão (o número não vale como documento)
@@ -3651,6 +3667,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                 if (factura && util.fe.EmissaoFE.recusada(venda)) {
                     // a AGT não recebeu o documento: nada se grava
                     DocumentosController.rollback(conexaoTransactionLocal);
+                    reserva.close();
                     util.fe.EmissaoFE.avisarInvalida(venda, "Factura");
                     return false;
                 }
@@ -3711,6 +3728,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             if (invalida) {
                 // os itens, as consultas e os pedidos continuam no ecrã para a nova tentativa
                 DocumentosController.commit(conexaoTransactionLocal);
+                reserva.close();
                 util.fe.EmissaoFE.avisarInvalida(venda, "Factura");
                 return false;
             }
@@ -3735,8 +3753,10 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
 
             // Finaliza transação
             DocumentosController.commit(conexaoTransactionLocal);
+            reserva.close(); // antes das mensagens e da impressão: os outros postos estão à espera
             pedidosGinasioNaVenda.clear();
             actualizarContadorPedidosGinasio();
+            util.fe.EmissaoFE.mostrarAvisos();
 
             if (emitidaOffline) {
                 util.ui.Mensagem.showMessageDialog(null,
@@ -3755,6 +3775,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         } catch (Exception e) {
 
             DocumentosController.rollback(conexaoTransactionLocal);
+            reserva.close();
             e.printStackTrace();
             util.ui.Mensagem.showMessageDialog(null, "Erro ao processar a venda: " + e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
         } finally {
