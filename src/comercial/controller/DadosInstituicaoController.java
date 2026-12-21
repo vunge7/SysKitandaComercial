@@ -220,7 +220,8 @@ public class DadosInstituicaoController implements EntidadeFactory {
 
         String sql = "SELECT * FROM tb_dados_instituicao LIMIT 1";
 
-        try (Connection conn = BDConexao.getConnection(); PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
+        Connection conn = BDConexao.getConnection(); // ligação partilhada: não fechar
+        try (PreparedStatement ps = conn.prepareStatement(sql); ResultSet rs = ps.executeQuery()) {
 
             if (rs.next()) {
 
