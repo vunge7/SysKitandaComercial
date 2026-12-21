@@ -154,10 +154,13 @@ sub_itens_cab = '''<parameter name="CODIGO_VENDA" class="java.lang.Integer"/>
         (SELECT CONCAT('Inclui: ', GROUP_CONCAT(IF(pp.`quantidade` > 1, CONCAT(CAST(pp.`quantidade` AS CHAR), ' ', pp.`designacao`), pp.`designacao`)
                 ORDER BY pp.`ordem`, pp.`pk_peca` SEPARATOR ', '))
            FROM `tb_produto_pecas` pp WHERE pp.`fk_produto` = tb_produto.`codigo`),
-        NULLIF(TRIM(tb_item_venda.`obs`), '')) AS obs,
+        NULLIF(TRIM(tb_item_venda.`obs`), ''),
+        IF(tb_item_venda.`desconto` > 0, CONCAT('Desconto ', TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM CAST(ROUND(tb_item_venda.`desconto`, 2) AS CHAR))), '%'), NULL)) AS obs,
+     IF(tb_produto.`designacao` LIKE 'Taxa de Urg%ncia 50' OR tb_produto.`designacao` = 'Taxa Expresso 100', 0,
      tb_item_venda.`quantidade` * COALESCE((SELECT SUM(pp2.`quantidade`) FROM `tb_produto_pecas` pp2
-           WHERE pp2.`fk_produto` = tb_produto.`codigo`), 1) AS etiquetas,
+           WHERE pp2.`fk_produto` = tb_produto.`codigo`), 1)) AS etiquetas,
      tb_preco.`preco_venda` AS preco,
+     COALESCE(tb_item_venda.`desconto`, 0) AS desconto,
      tb_item_venda.`data_entrega` AS data_entrega
 FROM `tb_item_venda` tb_item_venda
      INNER JOIN `tb_produto` tb_produto ON tb_produto.`codigo` = tb_item_venda.`codigo_produto`
@@ -170,6 +173,7 @@ ORDER BY tb_item_venda.`posicao`, tb_item_venda.`codigo`]]></queryString>
 <field name="preco" class="java.math.BigDecimal"/>
 <field name="data_entrega" class="java.sql.Timestamp"/>
 <field name="etiquetas" class="java.lang.Double"/>
+<field name="desconto" class="java.lang.Double"/>
 <variable name="PECAS" class="java.lang.Double" calculation="Sum"><variableExpression><![CDATA[$F{etiquetas}]]></variableExpression></variable>
 '''
 QW, VW = 20, 56
@@ -183,7 +187,7 @@ cab_itens = banda(14, [
 det_itens = banda(26, [
     campo(0, 2, QW, 11, '$F{qtd}', 8, True, alin="Center", padrao="#,##0.##"),
     campo(QW, 2, PW, 11, '$F{peca}', 8, True, esticar=True),
-    campo(QW + PW, 2, VW, 11, '$F{preco}.doubleValue() * $F{qtd}', 8, True, alin="Right", padrao=FMT_MOEDA),
+    campo(QW + PW, 2, VW, 11, '$F{preco}.doubleValue() * $F{qtd} * (1 - ($F{desconto} == null ? 0d : $F{desconto}.doubleValue()) / 100d)', 8, True, alin="Right", padrao=FMT_MOEDA),
     campo(QW, 2 + alt(11, 8), PW, 10, '$F{obs}', 6.5, italico=True, esticar=True, float_=True, cor=CINZA,
           quando=nao_vazio('$F{obs}'), remover=True),
     linha(0, 2 + alt(11, 8) + alt(10, 6.5) + 1, W, tracejada=True, float_=True, grossura=0.5),
@@ -458,10 +462,14 @@ entrega("lv_entrega_cliente.jrxml")
 # =================================================================================
 cab = cabecalho_original("ticket_recolha_unico.jrxml")
 cab = cab[cab.index(">", cab.index("<jasperReport")) + 1:]
+# 2026-12-15: na Epson TM-U220 (papel de 76 mm, impressão só nos ~63 mm do meio) a 1.ª letra de cada
+# linha ficava fora da área impressa. A etiqueta começa ~8 mm dentro do papel e é mais estreita.
+W_TALOES, ME_ET, MD_ET = W, 22, 4
+W = L - ME_ET - MD_ET
 et = [
     quadro(0, 0, W, 16, [
-        campo(5, 0, W - 86, 16, '$F{cod_fact} + "  ·  Peça " + $F{posicao}', 9, True, cor="#FFFFFF"),
-        campo(W - 80, 0, 75, 16, '($F{data_entrega} == null ? "" : "Entrega " + new java.text.SimpleDateFormat("dd/MM").format($F{data_entrega}))', 9, True,
+        campo(5, 0, W - 70, 16, '$F{cod_fact} + " · Peça " + $F{posicao}', 9, True, cor="#FFFFFF"),
+        campo(W - 64, 0, 60, 16, '($F{data_entrega} == null ? "" : "Entrega " + new java.text.SimpleDateFormat("dd/MM").format($F{data_entrega}))', 9, True,
               alin="Right", cor="#FFFFFF"),
     ], fundo=PRETO, cor=PRETO),
     # sem sobreposições: só assim o isRemoveLineWhenBlank recolhe as linhas vazias (papel poupado)
@@ -470,10 +478,15 @@ et = [
     campo(4, 43, W - 8, 12, '$F{obs}', 8, italico=True, esticar=True, float_=True, quando=nao_vazio('$F{obs}'), remover=True),
     campo(4, 55, W - 8, 13, '$F{nome_cliente} + (' + nao_vazio('$F{telefone_cliente}') + ' ? "  ·  " + $F{telefone_cliente} : "")',
           8.5, True, esticar=True, float_=True),
-    campo(4, 68, W - 8, 9, '"Recebido por " + $F{usuario}', 6, alin="Right", float_=True, cor=CINZA),
+    campo(4, 68, W - 8, 10, '"Recebido por " + $F{usuario}', 7, alin="Right", float_=True, cor=CINZA),
     linha(0, 79, W, tracejada=True, float_=True, grossura=1.0),
 ]
 # uma tira contínua com a altura exacta das etiquetas (antes: páginas fixas de 450 pt = papel em branco)
-s = novo("ticket_recolha_unico", L, 450, ME, MD, cab)
+s = novo("ticket_recolha_unico", L, 450, ME_ET, MD_ET, cab)
+W = W_TALOES
 s += '<detail>%s</detail></jasperReport>\n' % banda(80, et)
+# 2026-12-15: a etiqueta vai à máquina de lavar e saía fusca — Arial, tudo a negrito, preto, sem itálico
+s = (s.replace('fontName="%s"' % FONTE, 'fontName="Arial"')
+      .replace('isBold="false"', 'isBold="true"').replace('isItalic="true"', 'isItalic="false"')
+      .replace('forecolor="%s"' % CINZA, 'forecolor="#000000"'))
 gravar("ticket_recolha_unico.jrxml", s)

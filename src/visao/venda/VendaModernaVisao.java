@@ -2898,11 +2898,28 @@ repaint();
         }
     }
 
+    /** O dia escolhido com a hora actual (null fica null). */
+    private static Date comHoraActual(Date dia) {
+        if (dia == null) {
+            return null;
+        }
+        java.util.Calendar d = java.util.Calendar.getInstance();
+        d.setTime(dia);
+        java.util.Calendar agora = java.util.Calendar.getInstance();
+        d.set(java.util.Calendar.HOUR_OF_DAY, agora.get(java.util.Calendar.HOUR_OF_DAY));
+        d.set(java.util.Calendar.MINUTE, agora.get(java.util.Calendar.MINUTE));
+        d.set(java.util.Calendar.SECOND, agora.get(java.util.Calendar.SECOND));
+        d.set(java.util.Calendar.MILLISECOND, 0);
+        return d.getTime();
+    }
+
     private static TbVenda construirVenda() throws SQLException, InterruptedException, Exception {
         TbVenda venda = new TbVenda();
 
         // Datas
-        venda.setDataVenda(dc_data_documento.getDate());
+        // o CampoData só tem o dia (00:00): junta-se a hora actual, senão a venda fica
+        // antes da abertura da caixa e não entra no fecho (fechos a zero, 2026-12-06)
+        venda.setDataVenda(comHoraActual(dc_data_documento.getDate()));
         venda.setHora(new java.sql.Time(System.currentTimeMillis()));
         venda.setDataVencimento(getDataVencimentoFr()); // se aplicável
 //        venda.setDataVencimento( dc_data_vencimento.getDate() ); // se aplicável

@@ -85,11 +85,12 @@ public class ListaVendaDuplicado {
             if ( jasperPrint.getPages().size() >= 1 ) {
                 
                 JasperViewer jasperViewer = new JasperViewer(jasperPrint, false);
+                util.ui.PreVisualizacao.pontoDeVenda( jasperViewer );   // ponto de venda: minimizada só se imprimir directamente
                 jasperViewer.setVisible(false);
                
                 //Imprime directamente
                 if(!performance)
-                    JasperPrintManager.printReport(jasperPrint, false);       
+                    util.ui.PreVisualizacao.imprimir(jasperPrint, false);       
                 
             } else {
                 util.ui.Mensagem.showMessageDialog(null, "Nao Existem Vendas!...");

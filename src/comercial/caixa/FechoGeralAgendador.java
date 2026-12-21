@@ -37,7 +37,17 @@ public final class FechoGeralAgendador {
     private FechoGeralAgendador() {
     }
 
+    /**
+     * DESLIGADO em 2026-12-13, a pedido do utilizador: o fecho geral passa a ser
+     * manual (FechosCaixaVisao, aba "Fecho geral", só administradores), feito por
+     * data e sem gravar nada. Não se gera nem se avisa "faltam x minutos".
+     */
+    public static final boolean AUTOMATICO = false;
+
     public static synchronized void iniciar() {
+        if (!AUTOMATICO) {
+            return;
+        }
         if (executor != null) {
             return;
         }
@@ -123,6 +133,15 @@ public final class FechoGeralAgendador {
         } catch (Throwable e) {
             log("falha: " + e);
         }
+    }
+
+    /**
+     * Os avisos "Faltam x minutos para o fecho automático" do fecho automático
+     * das caixas (util.cronjob.ValidadorJob, "Hora do Fecho Automático"), que
+     * continua a existir quando "Enviar Email" = Sim.
+     */
+    public static void avisarFechoAutomatico(Date agora, Date fim) {
+        avisar(agora, fim);
     }
 
     /** Hora (ms) do fecho a que se referem os avisos já mostrados, e o último aviso (minutos). */

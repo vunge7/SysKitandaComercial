@@ -25,6 +25,16 @@ public class FormaPagamentoGoldVisao extends javax.swing.JDialog
     private static FormaPagamentoController formaPagamentoController;
     private static CaixasController caixasController;
 
+    /** Caixa obrigatória para receber pagamentos (comercial.caixa.CaixaObrigatoria, como no hotel). */
+    @Override
+    public void setVisible(boolean b) {
+        if (b && !isVisible() && !comercial.caixa.CaixaObrigatoria.garantirParaPagamento(getOwner(), false)) {
+            dispose();
+            return;
+        }
+        super.setVisible(b);
+    }
+
     public FormaPagamentoGoldVisao( java.awt.Frame parent, boolean modal, BDConexao conexao )
     {
         super( parent, modal );
@@ -153,9 +163,9 @@ public class FormaPagamentoGoldVisao extends javax.swing.JDialog
         double descontoRecolha = CfMethods.parseMoedaFormatada( RecolhaPedidosVisao.txtDesconto.getText() );
         if ( descontoRecolha > 0.004 )
         {
-            lbOrigem.setText( "Total geral " + RecolhaPedidosVisao.txtTotalGeral.getText().trim() + "   ·   Desconto "
-                    + new java.text.DecimalFormat( "#,##0.##" ).format( RecolhaPedidosVisao.getPercentagemDescontoCliente() )
-                    + "%  −" + RecolhaPedidosVisao.txtDesconto.getText().trim() );
+            // o desconto pode vir da ficha do cliente e/ou das regras por quantidade
+            lbOrigem.setText( "Total geral " + RecolhaPedidosVisao.txtTotalGeral.getText().trim() + "   ·   "
+                    + RecolhaPedidosVisao.textoDesconto() + "  −" + RecolhaPedidosVisao.txtDesconto.getText().trim() );
         }
         javax.swing.JPanel topoVisor = util.ui.ComponentesWeb.transparente( new java.awt.BorderLayout( 10, 0 ) );
         topoVisor.add( lbTotalTitulo, java.awt.BorderLayout.WEST );

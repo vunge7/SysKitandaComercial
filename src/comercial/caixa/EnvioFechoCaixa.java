@@ -181,8 +181,11 @@ public final class EnvioFechoCaixa {
                     ok += enviarEmail(cn, email, c.id, c.nome, c.email, lista(fecho), titulo, usuario);
                     enviados.add(c.email);
                 }
-                String emailFecho = emailFechoInstituicao(cn);
-                if (emailFecho != null && !enviados.contains(emailFecho)) {
+                for (String emailFecho : emailsFechoInstituicao(cn)) {
+                    if (enviados.contains(emailFecho)) {
+                        continue;
+                    }
+                    enviados.add(emailFecho);
                     List<RelatorioWhatsApp.Resultado> anexos = lista(fecho);
                     if (mensal != null && mensal.exists()) {
                         anexos.add(RelatorioWhatsApp.documento(RelatorioWhatsApp.RESUMO_DIA, mensal,
@@ -194,9 +197,23 @@ public final class EnvioFechoCaixa {
                 log("e-mail não configurado: " + email.problemaConfiguracao());
             }
 
-            // ---- WhatsApp: contactos que recebem os fechos
+            // ---- WhatsApp: contactos que recebem os fechos + telemóvel dos dados da instituição (2026-12-14)
             WhatsAppEnvio whats = WhatsAppEnvio.daBase(cn);
             List<WhatsAppDados.Contacto> paraWhats = WhatsAppDados.contactosFecho(cn);
+            List<String> numerosVistos = new ArrayList<>();
+            for (WhatsAppDados.Contacto c : paraWhats) {
+                numerosVistos.add(c.numero);
+            }
+            for (String n : RelatorioDiario.telefonesInstituicao(cn, whats.indicativo())) {
+                if (!numerosVistos.contains(n)) {
+                    numerosVistos.add(n);
+                    WhatsAppDados.Contacto c = new WhatsAppDados.Contacto();
+                    c.id = 0; // sem contacto: fica no histórico sem ligação
+                    c.nome = "Dados da instituição";
+                    c.numero = n;
+                    paraWhats.add(c);
+                }
+            }
             if (!paraWhats.isEmpty()) {
                 String problema = whats.problemaConfiguracao();
                 for (WhatsAppDados.Contacto c : paraWhats) {
@@ -205,13 +222,13 @@ public final class EnvioFechoCaixa {
                             throw new IllegalStateException(problema);
                         }
                         String detalhe = whats.enviar(c.numero, fecho);
-                        WhatsAppDados.registarEnvio(cn, c.id, c.nome, c.numero, titulo, WhatsAppDados.MODO_AUTOMATICO,
+                        WhatsAppDados.registarEnvio(cn, c.id == 0 ? null : c.id, c.nome, c.numero, titulo, WhatsAppDados.MODO_AUTOMATICO,
                                 whats.simulacao() ? WhatsAppDados.ESTADO_SIMULADO : WhatsAppDados.ESTADO_ENVIADO, detalhe, usuario);
                         ok++;
                         log("WhatsApp \"" + titulo + "\" para " + c.nome + ": enviado");
                     } catch (Exception e) {
                         String erro = e.getMessage() == null ? e.toString() : e.getMessage();
-                        WhatsAppDados.registarEnvio(cn, c.id, c.nome, c.numero, titulo, WhatsAppDados.MODO_AUTOMATICO,
+                        WhatsAppDados.registarEnvio(cn, c.id == 0 ? null : c.id, c.nome, c.numero, titulo, WhatsAppDados.MODO_AUTOMATICO,
                                 WhatsAppDados.ESTADO_FALHOU, erro, usuario);
                         log("WhatsApp \"" + titulo + "\" para " + c.nome + " falhou: " + erro);
                     }
@@ -263,13 +280,85 @@ public final class EnvioFechoCaixa {
         return l;
     }
 
-    private static String emailFechoInstituicao(Connection cn) {
+    /**
+     * Os e-mails do fecho nos dados da instituição. O campo pode ter vários,
+     * separados por "/", ";", "," ou espaços (ex.: "A@x.com/B@y.com"): antes um
+     * campo assim não era um e-mail válido e ninguém o recebia (2026-12-14).
+     */
+    public static List<String> emailsFechoInstituicao(Connection cn) {
+        List<String> l = new ArrayList<>();
         try (PreparedStatement ps = cn.prepareStatement("SELECT email FROM tb_dados_instituicao LIMIT 1");
                 ResultSet rs = ps.executeQuery()) {
-            return rs.next() ? EmailDados.normalizarEmail(rs.getString(1)) : null;
+            if (rs.next() && rs.getString(1) != null) {
+                for (String parte : rs.getString(1).split("[/;,\\s]+")) {
+                    String e = EmailDados.normalizarEmail(parte);
+                    if (e != null && !l.contains(e)) {
+                        l.add(e);
+                    }
+                }
+            }
         } catch (Exception e) {
-            return null;
+            // sem e-mail da instituição
         }
+        return l;
+    }
+
+    /**
+     * Para quem vai o talão de um fecho, como se mostra ao operador: uma linha por
+     * destino; e, à parte, o que impede um canal de enviar (null se nada).
+     */
+    public static String[] destinos(Connection cn) {
+        StringBuilder para = new StringBuilder(), problema = new StringBuilder();
+        try {
+            EmailDados.garantirTabelas(cn);
+            WhatsAppDados.garantirTabelas(cn);
+            List<String> emails = new ArrayList<>();
+            for (EmailDados.Contacto c : EmailDados.contactosFecho(cn)) {
+                if (!emails.contains(c.email)) {
+                    emails.add(c.email);
+                    para.append("E-mail: ").append(c.nome).append(" <").append(c.email).append(">\n");
+                }
+            }
+            for (String e : emailsFechoInstituicao(cn)) {
+                if (!emails.contains(e)) {
+                    emails.add(e);
+                    para.append("E-mail: ").append(e).append(" (dados da instituição)\n");
+                }
+            }
+            String pe = EmailEnvio.daBase(cn).problemaConfiguracao();
+            if (pe != null && !emails.isEmpty()) {
+                problema.append("O e-mail não está configurado: ").append(pe).append("\n");
+            }
+            List<WhatsAppDados.Contacto> whats = WhatsAppDados.contactosFecho(cn);
+            List<String> numeros = new ArrayList<>();
+            for (WhatsAppDados.Contacto c : whats) {
+                numeros.add(c.numero);
+                para.append("WhatsApp: ").append(c.nome).append(" ").append(WhatsAppDados.numeroLegivel(c.numero)).append("\n");
+            }
+            for (String n : RelatorioDiario.telefonesInstituicao(cn, WhatsAppEnvio.daBase(cn).indicativo())) {
+                if (!numeros.contains(n)) {
+                    numeros.add(n);
+                    para.append("WhatsApp: ").append(WhatsAppDados.numeroLegivel(n)).append(" (dados da instituição)\n");
+                }
+            }
+            String pw = estadoWhatsApp(cn);
+            if (pw != null && !numeros.isEmpty()) {
+                problema.append("O WhatsApp não envia: ").append(pw).append("\n");
+            }
+        } catch (Exception e) {
+            problema.append("Não foi possível ler os destinatários: ").append(e.getMessage()).append("\n");
+        }
+        return new String[]{para.toString().trim(), problema.length() == 0 ? null : problema.toString().trim()};
+    }
+
+    /** null se o WhatsApp está pronto a enviar; senão o motivo (sem conta, ou em Simulação). */
+    public static String estadoWhatsApp(Connection cn) {
+        WhatsAppEnvio w = WhatsAppEnvio.daBase(cn);
+        String p = w.problemaConfiguracao();
+        if (p == null && w.simulacao()) {
+            p = "está em \"Simulação\" (não envia de verdade).";
+        }
+        return p;
     }
 
     static String nomeHotel(Connection cn) {

@@ -36,7 +36,7 @@ import util.ui.MenuWeb;
 
 public class BackupUsb {
 
-    private static final String SENHA = "MinhaSenhaForte123"; // a mesma de sempre no comercial: os backups antigos continuam a abrir // 🔑 Trocar por senha segura
+    static final String SENHA = "MinhaSenhaForte123"; // a mesma de sempre no comercial: os backups antigos continuam a abrir // 🔑 Trocar por senha segura
     private static final String ALGORITMO = "AES/CBC/PKCS5Padding";
     private static final long LIMITE_ESPERA_SAIDA_MS = 15 * 60 * 1000;
 

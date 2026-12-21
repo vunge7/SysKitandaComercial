@@ -88,6 +88,8 @@ public class MenuPrincipalVisao extends javax.swing.JFrame {
         boas_vinda();
         busca_permissao();
         visao.espelho.EspelhoBDVisao.adicionarAoMenu(jMenu6, cod, conexao);
+        // descontos em massa por quantidade, logo a seguir a "Percentagem de Desconto" (mesma permissão)
+        comercial.descontos.DescontosQuantidadeVisao.adicionarAoMenu(jMenu3, jPercentagemDesconto, this, cod);
         // opções que antes ficavam sempre livres (Inventário, Consultas, Validade, SAFT de inventário...)
         util.PermissoesMenu.aplicar( cod, jMenuBar1 );
         permitirLogsAoAdministrador();
@@ -168,7 +170,7 @@ public class MenuPrincipalVisao extends javax.swing.JFrame {
         comercial.caixa.MenuFechos.adicionarAPagina( pagina, this, cod_utilizador );
         // indicadores do negócio (vendas, gráfico, mais vendidos): só administradores
         if (util.ui.PainelNegocio.podeVer(cod_utilizador)) {
-            pagina.painel(new util.ui.PainelNegocio(false));
+            pagina.painel(new util.ui.PainelNegocio(false, cod_utilizador));
         }
 
         // ---- cartões dos módulos principais

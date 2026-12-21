@@ -1174,6 +1174,12 @@ public class ConfiguracoesVisao extends javax.swing.JDialog {
 
     private void okButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_okButtonActionPerformed
         gravarLotes();
+        try {
+            comercial.restaurante.EnvioCozinha.definirManual(rbEnvioManual.isSelected());
+        } catch (Exception e) {
+            e.printStackTrace();
+            util.ui.Mensagem.showMessageDialog(this, "Não foi possível gravar o envio para a cozinha: " + e.getMessage());
+        }
         actulizar_dados();
     }//GEN-LAST:event_okButtonActionPerformed
 
@@ -1406,36 +1412,8 @@ public class ConfiguracoesVisao extends javax.swing.JDialog {
     /**
      * Acrescenta, fora do código gerado, o campo "Tela de Venda" no rodapé.
      */
-    private final javax.swing.JSpinner spnHoraFechoGeral = new javax.swing.JSpinner(
-            new javax.swing.SpinnerDateModel(new java.util.Date(), null, null, java.util.Calendar.MINUTE));
-
-    private void mostrarHoraFechoGeral() {
-        try (java.sql.Connection cn = BDConexao.novaLigacao()) {
-            comercial.caixa.FechoGeral.Config c = comercial.caixa.FechoGeral.config(cn);
-            java.util.Calendar k = java.util.Calendar.getInstance();
-            k.set(java.util.Calendar.HOUR_OF_DAY, c.hora);
-            k.set(java.util.Calendar.MINUTE, c.minuto);
-            k.set(java.util.Calendar.SECOND, 0);
-            k.set(java.util.Calendar.MILLISECOND, 0);
-            spnHoraFechoGeral.setValue(k.getTime());
-        } catch (Exception e) {
-            System.err.println("[Configurações] hora do fecho geral não lida: " + e);
-        }
-    }
-
-    private boolean gravarHoraFechoGeral() {
-        java.util.Calendar k = java.util.Calendar.getInstance();
-        k.setTime((java.util.Date) spnHoraFechoGeral.getValue());
-        try (java.sql.Connection cn = BDConexao.novaLigacao()) {
-            comercial.caixa.FechoGeral.gravarHora(cn, k.get(java.util.Calendar.HOUR_OF_DAY), k.get(java.util.Calendar.MINUTE));
-            // o fecho automático lê a hora a cada minuto: a nova hora vale logo, sem reiniciar
-            return true;
-        } catch (Exception e) {
-            e.printStackTrace();
-            util.ui.Mensagem.showMessageDialog(null, "Falha ao gravar a hora do fecho geral: " + e.getMessage(), "AVISO", JOptionPane.WARNING_MESSAGE);
-            return false;
-        }
-    }
+    private final javax.swing.JRadioButton rbEnvioAutomatico = new javax.swing.JRadioButton("Envio Automático");
+    private final javax.swing.JRadioButton rbEnvioManual = new javax.swing.JRadioButton("Envio Manual");
 
     private void montarSeletorTelaVenda() {
         java.awt.Container content = getContentPane();
@@ -1449,16 +1427,31 @@ public class ConfiguracoesVisao extends javax.swing.JDialog {
         rodape.add(lb);
         rodape.add(cmbTelaVenda);
 
-        // hora do fecho geral automático (tb_dados_instituicao.hora_fecho_geral)
-        javax.swing.JLabel lbFecho = new javax.swing.JLabel("   Hora do Fecho Geral:");
-        lbFecho.setFont(new java.awt.Font("Lucida Grande", 1, 14));
-        spnHoraFechoGeral.setEditor(new javax.swing.JSpinner.DateEditor(spnHoraFechoGeral, "HH:mm"));
-        spnHoraFechoGeral.setToolTipText("A esta hora, todos os dias, o fecho geral é gerado, impresso e enviado por e-mail e WhatsApp"
-                + " (abrange desde a mesma hora do dia anterior)");
-        rodape.add(lbFecho);
-        rodape.add(spnHoraFechoGeral);
+        // o fecho geral passou a manual (Gestão de Fechos de Caixa, 2026-12-13): já não tem hora aqui.
+        // A hora do envio automático é a "Hora do Fecho Automático" (hora_termino_venda).
         configurarLotes();
         rodape.add(ckUsaLotes);
+
+        // envio dos pedidos da gestão de mesas para a cozinha (comercial.restaurante.EnvioCozinha)
+        javax.swing.JLabel lbCozinha = new javax.swing.JLabel("   Envio p/ Cozinha:");
+        lbCozinha.setFont(new java.awt.Font("Lucida Grande", 1, 14));
+        javax.swing.ButtonGroup grupoCozinha = new javax.swing.ButtonGroup();
+        grupoCozinha.add(rbEnvioAutomatico);
+        grupoCozinha.add(rbEnvioManual);
+        rbEnvioAutomatico.setToolTipText("O prato marcado \"Enviar Ticket\" sai logo na cozinha ao ser lançado na mesa (como sempre)");
+        rbEnvioManual.setToolTipText("Ao lançar o prato, o operador escolhe se o pedido vai ou não para a cozinha");
+        rbEnvioAutomatico.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 13));
+        rbEnvioManual.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 13));
+        rbEnvioAutomatico.setOpaque(false);
+        rbEnvioManual.setOpaque(false);
+        if (comercial.restaurante.EnvioCozinha.manual()) {
+            rbEnvioManual.setSelected(true);
+        } else {
+            rbEnvioAutomatico.setSelected(true);
+        }
+        rodape.add(lbCozinha);
+        rodape.add(rbEnvioAutomatico);
+        rodape.add(rbEnvioManual);
 
         content.add(jPanel7, java.awt.BorderLayout.NORTH);
         content.add(jPanel1, java.awt.BorderLayout.CENTER);
@@ -1468,7 +1461,6 @@ public class ConfiguracoesVisao extends javax.swing.JDialog {
 
     private void mostrar_dados() {
         cmbTelaVenda.setSelectedItem(util.TelaVenda.fromString(dadoIntituicao.getTelaVenda()).name());
-        mostrarHoraFechoGeral();
 //        dadoIntituicao = dadosInstituicaoController.findByCodigo(1);
         txtPrazoFT.setText(dadoIntituicao.getPrazoFt());
         txtPrazoProforma.setText(String.valueOf(dadoIntituicao.getPrazoProforma()));
@@ -1553,6 +1545,9 @@ public class ConfiguracoesVisao extends javax.swing.JDialog {
             } else {
                 return;
             }
+        } else {
+            // "Hora do Fecho Automático": o fecho automático das caixas (Enviar Email = Sim) usa-a em qualquer negócio
+            dadoIntituicao.setHoraTerminoVenda(getData(cmbHoraTermino, cmbMinitoTermino));
         }
 
         if (dadoIntituicao.getNegocio().equals("Restaurante")) {
@@ -1564,9 +1559,6 @@ public class ConfiguracoesVisao extends javax.swing.JDialog {
 
         try {
             dadosInstituicaoController.actualizar(dadoIntituicao);
-            if (!gravarHoraFechoGeral()) {
-                return;
-            }
             util.ui.Mensagem.showMessageDialog(null, "Dados configurados com sucesso!....");
         } catch (Exception e) {
             e.printStackTrace();

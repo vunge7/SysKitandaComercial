@@ -193,6 +193,10 @@ public class SenhaMestreVisao extends javax.swing.JDialog
             {
                 RecolhaPedidosVisao.procedimento_eliminar_item_pedido( chave );
             }
+            if ( formulario.equals( DVML.FORMULARIO_RECOLHA_LAVANDARIA_TUDO ) )
+            {
+                RecolhaPedidosVisao.procedimento_eliminar_todos_itens( chave );
+            }
 
         }
         else

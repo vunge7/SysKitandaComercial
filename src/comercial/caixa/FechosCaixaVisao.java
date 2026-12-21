@@ -72,10 +72,10 @@ public final class FechosCaixaVisao extends JFrame {
 
     // ---- fecho geral
     private final JDateChooser dcGeral = new JDateChooser();
-    private final DefaultTableModel mGeral = modelo("Data", "Período", "Modo", "Gerado em", "Origem", "Fechos", "Total", "Estado / detalhe");
+    private final DefaultTableModel mGeral = modelo("Utilizador", "Perfil", "Fechos", "Vendas FR", "Recibos RC", "Total", "Contado", "Diferença");
     private final JTable tbGeral = new JTable(mGeral);
-    private final List<Date> datasGeral = new ArrayList<>();
     private final JLabel lbHora = FormularioWeb.dica(" ");
+    private final JLabel lbResumoGeral = FormularioWeb.dica(" ");
 
     // ---- destinatários
     private final DefaultTableModel mEmail = modelo("Nome", "Cargo", "E-mail", "Activo", "Recebe fechos");
@@ -84,6 +84,7 @@ public final class FechosCaixaVisao extends JFrame {
     private final DefaultTableModel mWhats = modelo("Nome", "Cargo", "WhatsApp", "Activo", "Recebe fechos");
     private final JTable tbWhats = new JTable(mWhats);
     private final List<WhatsAppDados.Contacto> whats = new ArrayList<>();
+    private final JLabel lbEstadoEmail = new JLabel(" "), lbEstadoWhats = new JLabel(" "), lbEstadoInst = new JLabel(" ");
 
     public FechosCaixaVisao() {
         super("Gestão de Fechos de Caixa");
@@ -132,7 +133,11 @@ public final class FechosCaixaVisao extends JFrame {
         JTabbedPane abas = new JTabbedPane();
         abas.setFont(EstiloUI.FONTE_NEGRITO.deriveFont(13.5f));
         abas.addTab("Fechos por utilizador", abaFechos());
-        abas.addTab("Fecho geral (diário)", abaGeral());
+        abas.addTab("Fecho geral (por data)", abaGeral());
+        if (!administrador) {
+            abas.setEnabledAt(1, false);
+            abas.setToolTipTextAt(1, "Só o Administrador vê e reimprime o fecho geral");
+        }
         abas.addTab("Quem recebe os fechos", abaDestinatarios());
 
         JButton sair = new JButton("Sair");
@@ -140,7 +145,7 @@ public final class FechosCaixaVisao extends JFrame {
         sair.addActionListener(e -> dispose());
         JComponent accoes = FormularioWeb.barraAccoes(FormularioWeb.dica(administrador
                 ? "Os talões são gerados de novo a partir da base de dados (com QR de controlo)."
-                : "Só o Administrador altera os destinatários e a hora do fecho geral."), sair);
+                : "Só o Administrador altera os destinatários e vê o fecho geral."), sair);
         JPanel conteudo = ComponentesWeb.transparente(new BorderLayout());
         conteudo.add(abas, BorderLayout.CENTER);
         FormularioWeb.montar(this, cab, conteudo, accoes, "Gestão de Fechos de Caixa");
@@ -221,10 +226,10 @@ public final class FechosCaixaVisao extends JFrame {
         dcGeral.setDate(new Date());
         dcGeral.setDateFormatString("dd/MM/yyyy");
         FormularioWeb.data(dcGeral);
+        dcGeral.addPropertyChangeListener("date", e -> carregarGeral());
         JButton ver = new JButton("Ver / reimprimir");
-        ComponentesWeb.botao(ver, ComponentesWeb.Variante.SUCESSO, null, "Gera o fecho geral da data escolhida");
+        ComponentesWeb.botao(ver, ComponentesWeb.Variante.SUCESSO, null, "Mostra o fecho geral da data escolhida");
         ver.addActionListener(e -> verGeral(dcGeral.getDate(), false));
-        ver.setIcon(new IconeCaixa(IconeCaixa.Tipo.FECHOS, 22));
         ver.setIcon(new IconeCaixa(IconeCaixa.Tipo.FECHOS, 22));
         JButton imprimir = new JButton("Imprimir directo");
         ComponentesWeb.botao(imprimir, ComponentesWeb.Variante.SECUNDARIO, null, "Imprime o fecho geral da data escolhida");
@@ -232,9 +237,13 @@ public final class FechosCaixaVisao extends JFrame {
         JButton enviar = new JButton("Enviar aos responsáveis");
         ComponentesWeb.botao(enviar, ComponentesWeb.Variante.SECUNDARIO, null, "Envia o fecho geral da data por e-mail e WhatsApp");
         enviar.addActionListener(e -> enviarGeral(dcGeral.getDate()));
+        for (JButton bt : new JButton[]{ver, imprimir, enviar}) {
+            bt.setEnabled(administrador);
+        }
+        dcGeral.setEnabled(administrador);
 
         JPanel escolha = ComponentesWeb.transparente(new FlowLayout(FlowLayout.LEFT, 10, 0));
-        escolha.add(ComponentesWeb.campo("Data do fecho geral", dcGeral));
+        escolha.add(ComponentesWeb.campo("Data", dcGeral));
         dcGeral.setPreferredSize(new java.awt.Dimension(160, FormularioWeb.ALTURA_CAMPO));
         JPanel bts = ComponentesWeb.transparente(new FlowLayout(FlowLayout.LEFT, 8, 18));
         bts.add(ver);
@@ -244,26 +253,29 @@ public final class FechosCaixaVisao extends JFrame {
         JPanel topo = ComponentesWeb.transparente(new BorderLayout(0, 6));
         topo.add(escolha, BorderLayout.NORTH);
         topo.add(lbHora, BorderLayout.SOUTH);
+        lbHora.setText("Fecho geral manual: escolha a data e veja de novo os fechos de caixa feitos pelos utilizadores"
+                + " que trabalharam nesse dia, agrupados por utilizador. É só uma reimpressão: nada é gravado.");
 
-        UiCaixa.tabela(tbGeral, new int[]{90, 230, 90, 130, 170, 60, 120, 330}, ComponentesWeb.AZUL);
-        tbGeral.getColumnModel().getColumn(6).setCellRenderer(new UiCaixa.RendererValor(false));
+        UiCaixa.tabela(tbGeral, new int[]{220, 140, 60, 140, 140, 140, 140, 130}, ComponentesWeb.AZUL);
+        for (int c = 3; c <= 7; c++) {
+            tbGeral.getColumnModel().getColumn(c).setCellRenderer(new UiCaixa.RendererValor(c == 7));
+        }
         tbGeral.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent e) {
-                int l = tbGeral.getSelectedRow();
-                if (l >= 0) {
-                    dcGeral.setDate(datasGeral.get(l));
-                    if (e.getClickCount() == 2) {
-                        verGeral(datasGeral.get(l), false);
-                    }
+                if (e.getClickCount() == 2 && administrador) {
+                    verGeral(dcGeral.getDate(), false);
                 }
             }
         });
 
+        JPanel lista = ComponentesWeb.transparente(new BorderLayout(0, 6));
+        lista.add(rolagem(tbGeral, 300), BorderLayout.CENTER);
+        lista.add(lbResumoGeral, BorderLayout.SOUTH);
         JPanel p = ComponentesWeb.transparente(new BorderLayout(0, 10));
         p.setBorder(BorderFactory.createEmptyBorder(10, 6, 6, 6));
         p.add(FormularioWeb.cartao("Fecho geral de um dia", ComponentesWeb.AZUL_VIVO, topo), BorderLayout.NORTH);
-        p.add(FormularioWeb.cartao("Fechos gerais já gerados", ComponentesWeb.VERDE, rolagem(tbGeral, 300)), BorderLayout.CENTER);
+        p.add(FormularioWeb.cartao("Fechos de caixa do dia, por utilizador", ComponentesWeb.VERDE, lista), BorderLayout.CENTER);
         return p;
     }
 
@@ -279,15 +291,174 @@ public final class FechosCaixaVisao extends JFrame {
 
         JPanel p = ComponentesWeb.transparente(new BorderLayout(0, 10));
         p.setBorder(BorderFactory.createEmptyBorder(10, 6, 6, 6));
-        JLabel info = new JLabel("<html>Quem tem <b>\"Recebe fechos\" = Sim</b> (e está activo) recebe o talão de cada fecho de caixa"
-                + " no momento do fecho e o <b>fecho geral</b> diário. São os mesmos contactos dos formulários"
+        JLabel info = new JLabel("<html><div style='width:820px'>Quem tem <b>\"Recebe fechos\" = Sim</b> (e está activo) recebe o talão de cada fecho de caixa"
+                + " no momento do fecho e o <b>fecho geral</b> quando o Administrador o envia. São os mesmos contactos dos formulários"
                 + " \"Relatórios por E-mail\" e \"Relatórios por WhatsApp\" (onde se agendam os mapas);"
-                + " um contacto criado aqui só recebe os fechos.</html>");
+                + " um contacto criado aqui só recebe os fechos.</div></html>");
         info.setFont(EstiloUI.FONTE.deriveFont(13f));
         info.setForeground(ComponentesWeb.TEXTO);
-        p.add(FormularioWeb.pilha(10, info, duas,
-                FormularioWeb.cartao("Fecho geral automático", ComponentesWeb.LARANJA, painelConfig())), BorderLayout.NORTH);
+        // estado dos canais: sem conta configurada (ou WhatsApp em Simulação) nada sai
+        JButton cfgEmail = new JButton("Configurar o e-mail");
+        JButton cfgWhats = new JButton("Configurar o WhatsApp");
+        JButton actualizar = new JButton("Actualizar");
+        ComponentesWeb.botao(cfgEmail, ComponentesWeb.Variante.SECUNDARIO, null, "Conta que envia os e-mails (Relatórios por E-mail)");
+        ComponentesWeb.botao(cfgWhats, ComponentesWeb.Variante.SECUNDARIO, null, "Fornecedor e conta do WhatsApp (Relatórios por WhatsApp)");
+        ComponentesWeb.botao(actualizar, ComponentesWeb.Variante.SECUNDARIO, null, "Ler de novo os destinatários e o estado dos envios");
+        cfgEmail.addActionListener(e -> comercial.email.EnvioRelatoriosEmailVisao.abrir(this, BDConexao.getInstancia(), codigoSessao()));
+        cfgWhats.addActionListener(e -> comercial.whatsapp.EnvioRelatoriosWhatsAppVisao.abrir(this, BDConexao.getInstancia(), codigoSessao()));
+        actualizar.addActionListener(e -> carregarContactos());
+        cfgEmail.setEnabled(administrador);
+        cfgWhats.setEnabled(administrador);
+        JPanel estado = new JPanel(new GridLayout(0, 1, 0, 6));
+        estado.setOpaque(false);
+        estado.add(linhaEstado(lbEstadoEmail, cfgEmail));
+        estado.add(linhaEstado(lbEstadoWhats, cfgWhats, actualizar));
+        estado.add(linhaEstado(lbEstadoInst));
+        p.add(FormularioWeb.pilha(10, info, FormularioWeb.cartao("Estado dos envios", ComponentesWeb.LARANJA, estado),
+                FormularioWeb.cartao("Relatório diário automático", ComponentesWeb.AZUL_VIVO, painelAnexos()), duas),
+                BorderLayout.NORTH);
         return p;
+    }
+
+    /**
+     * Os anexos do relatório diário (RelatorioDiario), em qualquer negócio:
+     * um ou vários, escolhidos aqui. Enviados à "Hora do Fecho Automático"
+     * (Configurações Sistema) quando "Enviar Email" = Sim,
+     * aos mesmos destinatários dos fechos e aos contactos dos dados da instituição.
+     */
+    private JPanel painelAnexos() {
+        List<JCheckBox> caixas = new ArrayList<>();
+        JPanel opcoes = ComponentesWeb.transparente(new FlowLayout(FlowLayout.LEFT, 14, 0));
+        java.util.Set<String> escolha;
+        String quando = "";
+        JCheckBox chDesligar = new JCheckBox("Desligar o computador depois do envio (aviso de 2 minutos, pode cancelar)", true);
+        chDesligar.setOpaque(false);
+        chDesligar.setFont(EstiloUI.FONTE.deriveFont(13f));
+        chDesligar.setEnabled(administrador);
+        try (Connection cn = BDConexao.novaLigacao()) {
+            escolha = RelatorioDiario.seleccionados(cn);
+            chDesligar.setSelected(RelatorioDiario.desligarDepois(cn));
+            try (java.sql.Statement st = cn.createStatement();
+                    ResultSet rs = st.executeQuery("SELECT negocio, enviar_email, TIME_FORMAT(hora_termino_venda, '%H:%i')"
+                            + " FROM tb_dados_instituicao LIMIT 1")) {
+                if (rs.next()) {
+                    boolean enviar = "Sim".equalsIgnoreCase(FechoCaixa.texto(rs.getString(2)));
+                    quando = !enviar ? "DESLIGADO: em Configurações Sistema, \"Enviar Email\" está em \"Nao\" (os fechos de caixa são enviados na mesma)."
+                            : "Enviado todos os dias às " + FechoCaixa.texto(rs.getString(3))
+                            + " (\"Hora do Fecho Automático\" nas Configurações Sistema).";
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            escolha = new java.util.HashSet<>();
+        }
+        for (RelatorioDiario.Anexo a : RelatorioDiario.ANEXOS) {
+            JCheckBox c = new JCheckBox(a.rotulo(), escolha.contains(a.chave)); // com o nome do ficheiro que chega no e-mail
+            c.setOpaque(false);
+            c.setFont(EstiloUI.FONTE.deriveFont(13f));
+            c.putClientProperty("chave", a.chave);
+            c.setEnabled(administrador);
+            caixas.add(c);
+            opcoes.add(c);
+        }
+        JButton gravar = new JButton("Gravar anexos");
+        FormularioWeb.botaoSalvar(gravar, "Grava os anexos escolhidos");
+        gravar.setEnabled(administrador);
+        gravar.addActionListener(e -> {
+            java.util.Set<String> s = new java.util.LinkedHashSet<>();
+            for (JCheckBox c : caixas) {
+                if (c.isSelected()) {
+                    s.add((String) c.getClientProperty("chave"));
+                }
+            }
+            if (s.isEmpty()) {
+                util.ui.Mensagem.showMessageDialog(this, "Escolha pelo menos um anexo.", "Relatório diário", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            try (Connection cn = BDConexao.novaLigacao()) {
+                RelatorioDiario.gravarSeleccionados(cn, s);
+                RelatorioDiario.gravarDesligarDepois(cn, chDesligar.isSelected());
+                util.ui.Mensagem.showMessageDialog(this, "Anexos gravados: " + s.size() + ".", "Relatório diário",
+                        JOptionPane.INFORMATION_MESSAGE);
+            } catch (Exception ex) {
+                util.ui.Mensagem.showMessageDialog(this, "Falha ao gravar: " + ex.getMessage(), "Relatório diário", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+        opcoes.add(gravar);
+        JButton teste = new JButton("Enviar teste");
+        ComponentesWeb.botao(teste, ComponentesWeb.Variante.SECUNDARIO, null,
+                "Envia agora os anexos gravados só para um e-mail (não desliga o computador)");
+        teste.setEnabled(administrador);
+        teste.addActionListener(e -> enviarTesteRelatorio());
+        opcoes.add(teste);
+        JLabel lbQuando = new JLabel(quando);
+        lbQuando.setFont(EstiloUI.FONTE.deriveFont(13f));
+        lbQuando.setForeground(quando.startsWith("Enviado") ? new java.awt.Color(21, 128, 61) : new java.awt.Color(180, 83, 9));
+        JPanel p = ComponentesWeb.transparente(new BorderLayout(0, 6));
+        p.add(opcoes, BorderLayout.NORTH);
+        p.add(chDesligar, BorderLayout.CENTER);
+        p.add(lbQuando, BorderLayout.SOUTH);
+        return p;
+    }
+
+    /** Envio de teste do relatório diário: os anexos gravados, só para o e-mail indicado. */
+    private void enviarTesteRelatorio() {
+        String sugestao = "";
+        try (Connection cn = BDConexao.novaLigacao()) {
+            List<String> inst = EnvioFechoCaixa.emailsFechoInstituicao(cn);
+            sugestao = inst.isEmpty() ? "" : inst.get(0);
+        } catch (Exception ignorado) {
+        }
+        JTextField tf = new JTextField(sugestao, 28);
+        FormularioWeb.campoTexto(tf);
+        if (util.ui.Mensagem.showConfirmDialog(this, new Object[]{"Enviar os anexos gravados (gerados agora) só para este e-mail:",
+            tf}, "Enviar teste", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) {
+            return;
+        }
+        String para = EmailDados.normalizarEmail(tf.getText());
+        if (para == null) {
+            util.ui.Mensagem.showMessageDialog(this, "E-mail inválido.", "Enviar teste", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+        new SwingWorker<Integer, Void>() {
+            @Override
+            protected Integer doInBackground() throws Exception {
+                try (Connection cn = BDConexao.novaLigacao()) {
+                    RelatorioDiario.gerarAnexos(cn);
+                    return RelatorioDiario.enviar(cn, para);
+                }
+            }
+
+            @Override
+            protected void done() {
+                setCursor(Cursor.getDefaultCursor());
+                try {
+                    int n = get();
+                    util.ui.Mensagem.showMessageDialog(FechosCaixaVisao.this, n > 0 ? "Teste enviado para " + para + "."
+                            : "O teste não foi entregue. Veja o detalhe no histórico de \"Relatórios por E-mail\".",
+                            "Enviar teste", n > 0 ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.WARNING_MESSAGE);
+                } catch (Exception e) {
+                    util.ui.Mensagem.showMessageDialog(FechosCaixaVisao.this, "Falha: " + e.getMessage(), "Enviar teste",
+                            JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        }.execute();
+    }
+
+    private static JPanel linhaEstado(JLabel lb, JButton... bts) {
+        lb.setFont(EstiloUI.FONTE_NEGRITO.deriveFont(13f));
+        JPanel p = ComponentesWeb.transparente(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        p.add(lb);
+        for (JButton b : bts) {
+            p.add(b);
+        }
+        return p;
+    }
+
+    private static void estado(JLabel lb, String texto, boolean bom) {
+        lb.setText(texto);
+        lb.setForeground(bom ? new java.awt.Color(21, 128, 61) : new java.awt.Color(220, 38, 38));
     }
 
     private JPanel blocoContactos(JTable t, boolean email) {
@@ -320,62 +491,6 @@ public final class FechosCaixaVisao extends JFrame {
         JPanel p = ComponentesWeb.transparente(new BorderLayout(0, 8));
         p.add(sp, BorderLayout.CENTER);
         p.add(bts, BorderLayout.SOUTH);
-        return p;
-    }
-
-    private JPanel painelConfig() {
-        JSpinner spHora = new JSpinner(new SpinnerDateModel());
-        spHora.setEditor(new JSpinner.DateEditor(spHora, "HH:mm"));
-        JCheckBox chActivo = new JCheckBox("Gerar automaticamente");
-        JCheckBox chImprimir = new JCheckBox("Imprimir no computador que o gera");
-        JCheckBox chEnviar = new JCheckBox("Enviar por e-mail e WhatsApp");
-        for (JCheckBox c : new JCheckBox[]{chActivo, chImprimir, chEnviar}) {
-            c.setOpaque(false);
-            c.setEnabled(administrador);
-        }
-        spHora.setEnabled(administrador);
-        FormularioWeb.spinner(spHora);
-        try (Connection cn = BDConexao.novaLigacao()) {
-            FechoGeral.Config c = FechoGeral.config(cn);
-            Calendar k = Calendar.getInstance();
-            k.set(Calendar.HOUR_OF_DAY, c.hora);
-            k.set(Calendar.MINUTE, c.minuto);
-            spHora.setValue(k.getTime());
-            chActivo.setSelected(c.activo);
-            chImprimir.setSelected(c.imprimir);
-            chEnviar.setSelected(c.enviar);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        JButton gravar = new JButton("Gravar");
-        FormularioWeb.botaoSalvar(gravar, "Grava a hora e as opções do fecho geral");
-        gravar.setEnabled(administrador);
-        gravar.addActionListener(e -> {
-            FechoGeral.Config c = new FechoGeral.Config();
-            Calendar k = Calendar.getInstance();
-            k.setTime((Date) spHora.getValue());
-            c.hora = k.get(Calendar.HOUR_OF_DAY);
-            c.minuto = k.get(Calendar.MINUTE);
-            c.activo = chActivo.isSelected();
-            c.imprimir = chImprimir.isSelected();
-            c.enviar = chEnviar.isSelected();
-            try (Connection cn = BDConexao.novaLigacao()) {
-                FechoGeral.gravarConfig(cn, c);
-                util.ui.Mensagem.showMessageDialog(this, "Gravado. O fecho geral passa a abranger das " + c.horaTexto()
-                        + " do dia anterior às " + c.horaTexto() + " do dia.", "Gestão de Fechos de Caixa", JOptionPane.INFORMATION_MESSAGE);
-                carregarGeral();
-            } catch (Exception ex) {
-                util.ui.Mensagem.showMessageDialog(this, "Falha ao gravar: " + ex.getMessage(), "Gestão de Fechos de Caixa", JOptionPane.ERROR_MESSAGE);
-            }
-        });
-        spHora.setPreferredSize(new java.awt.Dimension(90, FormularioWeb.ALTURA_CAMPO));
-        JPanel p = ComponentesWeb.transparente(new FlowLayout(FlowLayout.LEFT, 14, 0));
-        p.add(new JLabel("Hora do fecho geral:"));
-        p.add(spHora);
-        p.add(chActivo);
-        p.add(chImprimir);
-        p.add(chEnviar);
-        p.add(gravar);
         return p;
     }
 
@@ -521,35 +636,60 @@ public final class FechosCaixaVisao extends JFrame {
     // =====================================================================
     private void carregarGeral() {
         mGeral.setRowCount(0);
-        datasGeral.clear();
+        lbResumoGeral.setText(" ");
+        Date data = dcGeral.getDate();
+        if (!administrador || data == null) {
+            return;
+        }
         try (Connection cn = BDConexao.novaLigacao()) {
-            FechoGeral.Config c = FechoGeral.config(cn);
-            lbHora.setText("Período: das " + c.horaTexto() + " do dia anterior às " + c.horaTexto() + " da data escolhida."
-                    + (c.activo ? " Gerado automaticamente às " + c.horaTexto() + (c.imprimir ? ", impresso" : "")
-                            + (c.enviar ? " e enviado aos responsáveis." : ".") : " (Geração automática desligada.)"));
-            try (java.sql.Statement st = cn.createStatement();
-                    ResultSet rs = st.executeQuery("SELECT data_referencia, inicio, fim, modo, gerado_em, origem, numero_fechos, total,"
-                            + " estado, detalhe FROM tb_fecho_geral ORDER BY data_referencia DESC LIMIT 400")) {
-                while (rs.next()) {
-                    datasGeral.add(rs.getDate(1));
-                    String det = FechoCaixa.texto(rs.getString(10));
-                    mGeral.addRow(new Object[]{D.format(rs.getDate(1)), DH.format(rs.getTimestamp(2)) + " a " + DH.format(rs.getTimestamp(3)),
-                        rs.getString(4), DH.format(rs.getTimestamp(5)), FechoCaixa.texto(rs.getString(6)), rs.getInt(7),
-                        rs.getBigDecimal(8), rs.getString(9) + (det.isEmpty() ? "" : " · " + det)});
+            FechoGeral.Resultado g = FechoGeral.doDia(cn, data);
+            for (List<FechoCaixa.Resumo> grupo : FechoGeral.porUtilizador(g.fechos)) {
+                FechoCaixa.Resumo p = grupo.get(0);
+                int fr = 0, rc = 0;
+                java.math.BigDecimal vFr = java.math.BigDecimal.ZERO, vRc = java.math.BigDecimal.ZERO, contado = null;
+                for (FechoCaixa.Resumo r : grupo) {
+                    fr += r.numeroVendas;
+                    rc += r.numeroRecibos;
+                    vFr = vFr.add(r.totalVendas);
+                    vRc = vRc.add(r.totalRecibos);
+                    java.math.BigDecimal c = r.totalContado();
+                    if (c != null) {
+                        contado = (contado == null ? java.math.BigDecimal.ZERO : contado).add(c);
+                    }
+                }
+                java.math.BigDecimal total = vFr.add(vRc);
+                mGeral.addRow(new Object[]{p.nomeUtilizador, p.tipoUtilizador, grupo.size(), vFr, vRc, total,
+                    contado, contado == null ? null : contado.subtract(total)});
+            }
+            StringBuilder t = new StringBuilder();
+            t.append(g.fechos.size()).append(g.fechos.size() == 1 ? " fecho de caixa · " : " fechos de caixa · ")
+                    .append("total ").append(UiCaixa.moeda(g.total())).append(" Kz");
+            if (!g.abertas.isEmpty()) {
+                t.append("  ·  ATENÇÃO, caixas por fechar:");
+                for (FechoCaixa.Resumo r : g.abertas) {
+                    t.append(" ").append(r.nomeUtilizador).append(" (caixa ").append(r.pkCaixa).append(");");
                 }
             }
+            if (g.totalSemCaixa.signum() != 0) {
+                t.append("  ·  pagamentos sem caixa: ").append(UiCaixa.moeda(g.totalSemCaixa)).append(" Kz");
+            }
+            lbResumoGeral.setText(t.toString());
         } catch (Exception e) {
             e.printStackTrace();
+            lbResumoGeral.setText("Falha ao ler os fechos do dia: " + e.getMessage());
         }
     }
 
     private FechoGeral.Resultado calcularGeral(Connection cn, Date data) throws Exception {
-        FechoGeral.Config c = FechoGeral.config(cn);
-        Date[] p = FechoGeral.periodoDe(cn, data, c); // o período gravado, se o dia foi reagendado
-        return FechoGeral.calcular(cn, p[0], p[1]);
+        return FechoGeral.doDia(cn, data);
     }
 
     private void verGeral(Date data, boolean imprimir) {
+        if (!administrador) {
+            util.ui.Mensagem.showMessageDialog(this, "Só o Administrador vê e reimprime o fecho geral.", "Gestão de Fechos de Caixa",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
         if (data == null) {
             util.ui.Mensagem.showMessageDialog(this, "Escolha a data.", "Gestão de Fechos de Caixa", JOptionPane.INFORMATION_MESSAGE);
             return;
@@ -566,7 +706,7 @@ public final class FechosCaixaVisao extends JFrame {
     }
 
     private void enviarGeral(Date data) {
-        if (data == null) {
+        if (data == null || !administrador) {
             return;
         }
         String quem = destinatarios();
@@ -620,6 +760,19 @@ public final class FechosCaixaVisao extends JFrame {
                 mWhats.addRow(new Object[]{c.nome, c.cargo, WhatsAppDados.numeroLegivel(c.numero), c.activo ? "Sim" : "Não",
                     c.recebeFecho ? "Sim" : "Não"});
             }
+            String pe = comercial.email.EmailEnvio.daBase(cn).problemaConfiguracao();
+            estado(lbEstadoEmail, pe == null ? "E-mail: pronto a enviar (" + EmailDados.contactosFecho(cn).size() + " a receber os fechos)."
+                    : "E-mail: NÃO ENVIA — " + pe, pe == null);
+            String pw = EnvioFechoCaixa.estadoWhatsApp(cn);
+            int nw = WhatsAppDados.contactosFecho(cn).size();
+            estado(lbEstadoWhats, pw == null ? "WhatsApp: pronto a enviar (" + nw + " a receber os fechos)."
+                    : "WhatsApp: NÃO ENVIA — " + pw, pw == null);
+            List<String> inst = new ArrayList<>(EnvioFechoCaixa.emailsFechoInstituicao(cn));
+            for (String n : RelatorioDiario.telefonesInstituicao(cn, WhatsAppEnvio.daBase(cn).indicativo())) {
+                inst.add("WhatsApp " + WhatsAppDados.numeroLegivel(n));
+            }
+            estado(lbEstadoInst, inst.isEmpty() ? "Dados da instituição: sem e-mail nem telemóvel válidos."
+                    : "Também recebe (dados da instituição): " + String.join(", ", inst), !inst.isEmpty());
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -635,10 +788,8 @@ public final class FechosCaixaVisao extends JFrame {
             for (WhatsAppDados.Contacto c : WhatsAppDados.contactosFecho(cn)) {
                 s.append("  WhatsApp: ").append(c.nome).append(" ").append(WhatsAppDados.numeroLegivel(c.numero)).append("\n");
             }
-            try (PreparedStatement ps = cn.prepareStatement("SELECT email FROM tb_dados_instituicao LIMIT 1");
-                    ResultSet rs = ps.executeQuery()) {
-                String e = rs.next() ? EmailDados.normalizarEmail(rs.getString(1)) : null;
-                if (e != null && s.indexOf("<" + e + ">") < 0) {
+            for (String e : EnvioFechoCaixa.emailsFechoInstituicao(cn)) {
+                if (s.indexOf("<" + e + ">") < 0) {
                     s.append("  E-mail do fecho (dados da instituição): ").append(e).append("\n");
                 }
             }

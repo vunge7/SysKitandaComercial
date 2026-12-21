@@ -135,6 +135,7 @@ public class ListaVenda3
             if ( jasperPrint.getPages().size() >= 1 )
             {
                 JasperViewer jasperViewer = new JasperViewer( jasperPrint, false );
+                util.ui.PreVisualizacao.pontoDeVenda( jasperViewer );   // ponto de venda: minimizada só se imprimir directamente
                 switch ( this.doc_breviacao )
                 {
             

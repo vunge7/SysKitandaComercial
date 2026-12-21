@@ -138,15 +138,38 @@ public class LoginVisao extends javax.swing.JFrame {
         dadosInstituicaoController = new DadosInstituicaoController(conexao);
 
 // Busca os dados da instituição (id = 1)
-        d = (TbDadosInstituicao) dadosInstituicaoController.findById(1);
-
-        mostrar_empresas();
-
-        prazo();
-
+        // Numa base de uma versão anterior (colunas novas em falta) isto falha: o login
+        // fica aberto na mesma, para o técnico poder usar o «Reajuste BD». 2026-12-14
+        // Cada passo à parte: o que falhar lê-se por SQL simples (nome, NIF, contrato e
+        // empresas aparecem na mesma).
+        boolean bdDesactualizada = false;
+        try {
+            d = (TbDadosInstituicao) dadosInstituicaoController.findById(1);
+        } catch (RuntimeException ex) {
+            ex.printStackTrace();
+            bdDesactualizada = true;
+        }
+        try {
+            mostrar_empresas();
+        } catch (RuntimeException ex) {
+            ex.printStackTrace();
+            bdDesactualizada = true;
+            mostrarEmpresasPorSql();
+        }
+        try {
+            prazo();
+        } catch (RuntimeException ex) {
+            ex.printStackTrace();
+            bdDesactualizada = true;
+            prazoPorSql();
+        }
+        try {
 // Produtos a expirar: só farmácias e minimercados com bens alimentares
-        if (mostrarPainelExpirar(d)) {
-            criarPainelExpirar();
+            if (!bdDesactualizada && mostrarPainelExpirar(d)) {
+                criarPainelExpirar();
+            }
+        } catch (RuntimeException ex) {
+            ex.printStackTrace();
         }
 
 //        boolean ehFarmacia = d != null
@@ -165,7 +188,55 @@ public class LoginVisao extends javax.swing.JFrame {
         }
         iniciarMonitoramento();
         iniciarPiscarLabelJLDataFecho();
+        if (bdDesactualizada) {
+            BTnSair.setVisible(true);
+            SwingUtilities.invokeLater(this::avisarBDDesactualizada);
+        }
 
+    }
+
+    /** Empresas lidas sem JPA (base de uma versão anterior). */
+    private void mostrarEmpresasPorSql() {
+        Vector<String> nomes = new Vector<>();
+        try (java.sql.Connection cn = BDConexao.novaLigacao();
+                java.sql.Statement st = cn.createStatement();
+                java.sql.ResultSet rs = st.executeQuery("SELECT nome FROM empresa")) {
+            while (rs.next()) {
+                nomes.add(rs.getString(1));
+            }
+            cmbEmpresa.setModel(new DefaultComboBoxModel(nomes));
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    /** Nome, NIF e validade do contrato lidos sem JPA (base de uma versão anterior). */
+    private void prazoPorSql() {
+        try (java.sql.Connection cn = BDConexao.novaLigacao();
+                java.sql.Statement st = cn.createStatement();
+                java.sql.ResultSet rs = st.executeQuery("SELECT nome, nif, data_fecho FROM tb_dados_instituicao WHERE idDadosInsitiuicao = 1")) {
+            if (rs.next()) {
+                nomeEmpresaWeb = "Empresa " + rs.getString(1);
+                actualizarNomeEmpresaWeb();
+                JLNif.setText("NIF " + rs.getString(2));
+                java.sql.Date f = rs.getDate(3);
+                if (f != null) {
+                    JLDataFecho.setText("Contrato válido até " + new java.text.SimpleDateFormat("d / M / yyyy").format(f));
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    /** Base de dados de uma versão anterior: explica o que fazer, sem fechar o login. */
+    private void avisarBDDesactualizada() {
+        util.ui.Mensagem.showMessageDialog(this,
+                "A base de dados é de uma versão anterior do programa\n"
+                + "e ainda não tem a estrutura nova.\n\n"
+                + "Chame o técnico: no campo Utilizador ele escreve o seu nome,\n"
+                + "a senha, e carrega em «Reajuste BD».",
+                "Base de dados por acertar", javax.swing.JOptionPane.WARNING_MESSAGE);
     }
 
     // =====================================================================
@@ -510,6 +581,33 @@ public class LoginVisao extends javax.swing.JFrame {
         btTeclado.addActionListener(e -> util.ui.TecladoVirtual.alternar(this,
                 txtUserName.getText().trim().isEmpty() ? txtUserName : pswSenha));
 
+        // Reajuste BD: só aparece quando o nome escrito é o do utilizador nº 15 (2026-12-14)
+        util.ui.ComponentesWeb.botao(btReajusteBD, util.ui.ComponentesWeb.Variante.SECUNDARIO, null,
+                "Acertar a base de dados de um cliente com uma versão antiga");
+        btReajusteBD.setText("Reajuste BD");
+        btReajusteBD.setPreferredSize(new java.awt.Dimension(120, 40));
+        btReajusteBD.setFocusable(false);
+        btReajusteBD.setVisible(false);
+        if (btReajusteBD.getActionListeners().length == 0) {
+            btReajusteBD.addActionListener(e -> abrirReajusteBD());
+            txtUserName.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+                @Override
+                public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                    mostrarReajusteBD();
+                }
+
+                @Override
+                public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                    mostrarReajusteBD();
+                }
+
+                @Override
+                public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                    mostrarReajusteBD();
+                }
+            });
+        }
+
         // em janelas estreitas o painel da empresa some: a marca continua aqui
         JPanel marcaCartao = util.ui.ComponentesWeb.transparente(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 0, 0));
         marcaCartao.add(new util.ui.MenuWeb.MarcaSoftware("KITANDA", versaoSoftwareWeb(), 20f,
@@ -532,6 +630,7 @@ public class LoginVisao extends javax.swing.JFrame {
                 jButton1,
                 btTeclado,
                 BTnSair,
+                btReajusteBD,
                 marcaCartao);
         conteudo.setBorder(BorderFactory.createEmptyBorder(16, 20, 12, 20));
 
@@ -1250,6 +1349,7 @@ public class LoginVisao extends javax.swing.JFrame {
                 }
 
 //                dispose();
+                java.util.Set<java.awt.Window> janelasAntes = comercial.caixa.CaixaObrigatoria.janelasVisiveis();
                 switch (usuario.getIdTipoUsuario().getIdTipoUsuario()) {
 
                     //1 - Administrador
@@ -1305,8 +1405,72 @@ public class LoginVisao extends javax.swing.JFrame {
                         util.ui.Mensagem.showMessageDialog(null, "Erro Senha errado ou  User Name");
                         break;
                 }
+                // fechar no X a janela de entrada também avisa do fecho de caixa obrigatório
+                comercial.caixa.CaixaObrigatoria.vigiarSaida(janelasAntes);
+                // lembra a abertura da caixa (ou o fecho de um turno anterior) POR CIMA da janela de entrada que
+                // acabou de abrir; depois da escolha essa janela fica à frente — o login (por trás) não volta a aparecer
+                comercial.caixa.CaixaObrigatoria.aoEntrar(comercial.caixa.CaixaObrigatoria.janelaNova(janelasAntes),
+                        usuario.getCodigo(), "Vendas", false);
+                fecharDepoisDeEntrar(janelasAntes);
             }
         }
+    }
+
+    /**
+     * Depois de entrar, o login fecha-se quando a janela de trabalho já está
+     * aberta (2026-12-14). Ficava visível por trás e o Windows voltava a pô-lo
+     * à frente uns segundos depois: parecia que a janela "abria e fechava" e
+     * que era preciso entrar duas vezes. Terminar a sessão abre sempre um login
+     * novo. Se a janela de trabalho não abriu (erro), o login fica.
+     */
+    private void fecharDepoisDeEntrar(java.util.Set<java.awt.Window> antes) {
+        javax.swing.SwingUtilities.invokeLater(() -> {
+            java.awt.Window nova = comercial.caixa.CaixaObrigatoria.janelaNova(antes);
+            if (nova != null && nova != this) {
+                setVisible(false);
+                dispose();
+            }
+        });
+    }
+
+    // =====================================================================
+    // REAJUSTE BD (só o utilizador nº 15)
+    // =====================================================================
+    private final javax.swing.JButton btReajusteBD = new javax.swing.JButton();
+    private String nomeUtilizadorReajuste;
+    private boolean nomeReajusteLido;
+
+    private void mostrarReajusteBD() {
+        if (!nomeReajusteLido) {
+            nomeReajusteLido = true;
+            try {
+                nomeUtilizadorReajuste = util.acerto.AcertoBDVisao.nomeDoUtilizador(BDConexao.getInstancia().getConnectionAtiva());
+            } catch (Exception e) {
+                nomeUtilizadorReajuste = null;
+            }
+        }
+        boolean ver = nomeUtilizadorReajuste != null && nomeUtilizadorReajuste.equals(txtUserName.getText().trim());
+        if (btReajusteBD.isVisible() != ver) {
+            btReajusteBD.setVisible(ver);
+            btReajusteBD.getParent().revalidate();
+        }
+    }
+
+    /** Pede a senha do utilizador nº 15 (a do campo) e abre o formulário. */
+    private void abrirReajusteBD() {
+        java.sql.Connection cn;
+        try {
+            cn = BDConexao.getInstancia().getConnectionAtiva();
+        } catch (Exception e) {
+            cn = null;
+        }
+        if (cn == null || !util.acerto.AcertoBDVisao.senhaCerta(cn, new String(pswSenha.getPassword()))) {
+            util.ui.Mensagem.showMessageDialog(this, "Escreva a senha do utilizador no campo Senha para usar o Reajuste BD.",
+                    "Reajuste BD", JOptionPane.WARNING_MESSAGE);
+            pswSenha.requestFocusInWindow();
+            return;
+        }
+        util.acerto.AcertoBDVisao.abrir(this);
     }
 
     /** Desactivado em Utilizadores: status 'Desactivo' ou idStatus 2 (tb_status "Desactivo"). */

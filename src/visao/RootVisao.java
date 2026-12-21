@@ -496,6 +496,10 @@ public class RootVisao extends javax.swing.JFrame {
     }//GEN-LAST:event_btnTesourariaActionPerformed
 
     private void btSairActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btSairActionPerformed
+        // fecho de caixa obrigatório antes de sair (como no hotel)
+        if (!comercial.caixa.CaixaObrigatoria.podeSair(this, idUser)) {
+            return;
+        }
         // TODO add your handling code here:
     OperacaoSistemaUtil.operacao_fechar_run();
     dispose();
@@ -922,7 +926,7 @@ public class RootVisao extends javax.swing.JFrame {
         comercial.caixa.MenuFechos.adicionarAPagina(pagina, this, idUser);
         // indicadores do negócio (vendas, gráfico, mais vendidos): só administradores
         if (util.ui.PainelNegocio.podeVer(idUser)) {
-            pagina.painel(new util.ui.PainelNegocio(false));
+            pagina.painel(new util.ui.PainelNegocio(false, idUser));
         }
 
         pagina.grupo("Sistema");

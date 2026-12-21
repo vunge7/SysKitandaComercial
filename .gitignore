@@ -7,3 +7,4 @@ before/
 *.zip
 *.rar
 src/util/BDConexao.java
+menuqr.properties

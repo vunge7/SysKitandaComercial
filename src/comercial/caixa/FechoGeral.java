@@ -321,6 +321,8 @@ public final class FechoGeral {
     public static final class Resultado {
 
         public Date inicio, fim;
+        /** O dia escolhido (fecho geral manual, por data); null nos períodos antigos (hora a hora). */
+        public Date dia;
         public final List<FechoCaixa.Resumo> fechos = new ArrayList<>();
         public final List<FechoCaixa.Resumo> abertas = new ArrayList<>();
         public final List<SemCaixa> semCaixa = new ArrayList<>();
@@ -337,18 +339,58 @@ public final class FechoGeral {
         }
     }
 
+    /**
+     * Fecho geral MANUAL de um dia (pedido do utilizador em 2026-12-13): o
+     * administrador escolhe a data e vê de novo os fechos de caixa feitos pelos
+     * utilizadores que trabalharam nesse dia (caixas fechadas que estiveram
+     * abertas em algum momento do dia), agrupados por utilizador. É só uma
+     * reimpressão: não grava nada (tb_fecho_geral deixa de ser usada).
+     */
+    public static Resultado doDia(Connection cn, Date dia) throws SQLException {
+        Calendar k = Calendar.getInstance();
+        k.setTime(dia);
+        k.set(Calendar.HOUR_OF_DAY, 0);
+        k.set(Calendar.MINUTE, 0);
+        k.set(Calendar.SECOND, 0);
+        k.set(Calendar.MILLISECOND, 0);
+        Date inicio = k.getTime();
+        k.add(Calendar.DAY_OF_MONTH, 1);
+        Resultado g = calcular(cn, inicio, k.getTime(), true);
+        g.dia = inicio;
+        return g;
+    }
+
+    /** A data que dá nome ao fecho geral (título, PDF, envio). */
+    public static Date dataReferencia(Resultado g) {
+        return g.dia != null ? g.dia : g.fim;
+    }
+
     public static Resultado calcular(Connection cn, Date inicio, Date fim) throws SQLException {
+        return calcular(cn, inicio, fim, false);
+    }
+
+    private static Resultado calcular(Connection cn, Date inicio, Date fim, boolean porDia) throws SQLException {
         Resultado g = new Resultado();
         g.inicio = inicio;
         g.fim = fim;
         Timestamp de = new Timestamp(inicio.getTime()), a = new Timestamp(fim.getTime());
 
-        // fechos feitos no período
+        // fechos feitos no período; por dia: as caixas fechadas que foram abertas ou fechadas nesse
+        // dia (uma caixa esquecida aberta durante meses não entra em todos os dias do meio),
+        // agrupadas por utilizador (nome) e, dentro de cada um, pela hora do fecho
         List<Integer> pks = new ArrayList<>();
-        try (PreparedStatement ps = cn.prepareStatement("SELECT pk_caixa FROM caixa WHERE data_fecho >= ? AND data_fecho < ?"
-                + " ORDER BY data_fecho")) {
+        String sql = porDia
+                ? "SELECT c.pk_caixa FROM caixa c LEFT JOIN tb_usuario u ON u.codigo = c.cod_usuario_abertura"
+                + " WHERE c.data_fecho IS NOT NULL AND ((c.data_abertura >= ? AND c.data_abertura < ?) OR (c.data_fecho >= ? AND c.data_fecho < ?))"
+                + " ORDER BY u.nome, c.cod_usuario_abertura, c.data_fecho"
+                : "SELECT pk_caixa FROM caixa WHERE data_fecho >= ? AND data_fecho < ? ORDER BY data_fecho";
+        try (PreparedStatement ps = cn.prepareStatement(sql)) {
             ps.setTimestamp(1, de);
             ps.setTimestamp(2, a);
+            if (porDia) {
+                ps.setTimestamp(3, de);
+                ps.setTimestamp(4, a);
+            }
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     pks.add(rs.getInt(1));
@@ -459,7 +501,12 @@ public final class FechoGeral {
         TalaoFecho.Linhas t = new TalaoFecho.Linhas();
         TalaoFecho.cabecalho(cn, t);
         t.titulo("FECHO GERAL");
-        t.centro("De " + DH.format(g.inicio) + " a " + DH.format(g.fim));
+        if (g.dia != null) {
+            t.centro("Dia " + D.format(g.dia));
+            t.centro("Reimpressão dos fechos de caixa feitos");
+        } else {
+            t.centro("De " + DH.format(g.inicio) + " a " + DH.format(g.fim));
+        }
 
         t.seccao("RESUMO", null);
         t.linha("Fechos de caixa", String.valueOf(g.fechos.size()));
@@ -485,30 +532,51 @@ public final class FechoGeral {
             }
         }
 
-        t.seccao("FECHOS POR UTILIZADOR", String.valueOf(g.fechos.size()));
+        List<List<FechoCaixa.Resumo>> grupos = porUtilizador(g.fechos);
+        t.seccao("FECHOS POR UTILIZADOR", String.valueOf(grupos.size()));
         if (g.fechos.isEmpty()) {
-            t.nota("Nenhum fecho de caixa neste período.");
+            t.nota(g.dia != null ? "Nenhum fecho de caixa feito neste dia." : "Nenhum fecho de caixa neste período.");
         }
-        for (FechoCaixa.Resumo r : g.fechos) {
-            t.negrito(r.nomeUtilizador, TalaoFecho.m(r.totalEsperado()));
-            t.doc((r.tipoUtilizador.isEmpty() ? "" : r.tipoUtilizador + " · ") + "Fecho Nº " + r.numero()
-                    + " · Caixa " + r.pkCaixa + "\n" + DH.format(r.abertura) + " a " + DH.format(r.fecho), null);
-            t.doc("Vendas FR: " + r.numeroVendas, TalaoFecho.m(r.totalVendas));
-            if (r.numeroRecibos > 0) {
-                t.doc("Recibos RC: " + r.numeroRecibos, TalaoFecho.m(r.totalRecibos));
-            }
-            for (FechoCaixa.Linha l : r.linhas) {
-                if (l.esperado().signum() != 0) {
-                    t.doc("  " + l.nome, TalaoFecho.m(l.esperado()));
+        for (List<FechoCaixa.Resumo> grupo : grupos) {
+            FechoCaixa.Resumo p = grupo.get(0);
+            BigDecimal sub = BigDecimal.ZERO, subContado = null;
+            for (FechoCaixa.Resumo r : grupo) {
+                sub = sub.add(r.totalEsperado());
+                BigDecimal c = r.totalContado();
+                if (c != null) {
+                    subContado = (subContado == null ? BigDecimal.ZERO : subContado).add(c);
                 }
             }
-            BigDecimal c = r.totalContado();
-            if (c != null) {
-                BigDecimal d = c.subtract(r.totalEsperado());
-                t.doc("Contado " + TalaoFecho.m(c), d.signum() == 0 ? "certo" : (d.signum() > 0 ? "sobra " : "falta ") + TalaoFecho.m(d.abs()));
+            t.destaque(p.nomeUtilizador, TalaoFecho.m(sub));
+            t.doc((p.tipoUtilizador.isEmpty() ? "" : p.tipoUtilizador + " · ") + grupo.size()
+                    + (grupo.size() == 1 ? " fecho de caixa" : " fechos de caixa"), null);
+            for (FechoCaixa.Resumo r : grupo) {
+                t.negrito("Fecho Nº " + r.numero(), TalaoFecho.m(r.totalEsperado()));
+                t.doc("Caixa " + r.pkCaixa + "\n" + DH.format(r.abertura) + " a " + DH.format(r.fecho), null);
+                t.doc("Vendas FR: " + r.numeroVendas, TalaoFecho.m(r.totalVendas));
+                if (r.numeroRecibos > 0) {
+                    t.doc("Recibos RC: " + r.numeroRecibos, TalaoFecho.m(r.totalRecibos));
+                }
+                for (FechoCaixa.Linha l : r.linhas) {
+                    if (l.esperado().signum() != 0) {
+                        t.doc("  " + l.nome, TalaoFecho.m(l.esperado()));
+                    }
+                }
+                BigDecimal c = r.totalContado();
+                if (c != null) {
+                    BigDecimal d = c.subtract(r.totalEsperado());
+                    t.doc("Contado " + TalaoFecho.m(c), d.signum() == 0 ? "certo" : (d.signum() > 0 ? "sobra " : "falta ") + TalaoFecho.m(d.abs()));
+                }
+                if (r.totalQuartos.signum() != 0) {
+                    t.doc("Lançado nos quartos (não entra)", TalaoFecho.m(r.totalQuartos));
+                }
             }
-            if (r.totalQuartos.signum() != 0) {
-                t.doc("Lançado nos quartos (não entra)", TalaoFecho.m(r.totalQuartos));
+            if (grupo.size() > 1) {
+                t.negrito("Total de " + p.nomeUtilizador, TalaoFecho.m(sub));
+                if (subContado != null) {
+                    BigDecimal d = subContado.subtract(sub);
+                    t.doc("Contado " + TalaoFecho.m(subContado), d.signum() == 0 ? "certo" : (d.signum() > 0 ? "sobra " : "falta ") + TalaoFecho.m(d.abs()));
+                }
             }
             t.separador();
         }
@@ -548,6 +616,15 @@ public final class FechoGeral {
         return t;
     }
 
+    /** Os fechos agrupados por utilizador, pela ordem em que aparecem (no fecho do dia: por nome). */
+    public static List<List<FechoCaixa.Resumo>> porUtilizador(List<FechoCaixa.Resumo> fechos) {
+        Map<Integer, List<FechoCaixa.Resumo>> m = new LinkedHashMap<>();
+        for (FechoCaixa.Resumo r : fechos) {
+            m.computeIfAbsent(r.idUsuario, k -> new ArrayList<>()).add(r);
+        }
+        return new ArrayList<>(m.values());
+    }
+
     public static String qr(Connection cn, Resultado g) {
         StringBuilder s = new StringBuilder("KITANDA-FECHO-GERAL");
         s.append("|NIF=").append(TalaoFecho.nif(cn));
@@ -572,14 +649,14 @@ public final class FechoGeral {
     }
 
     public static JasperPrint gerar(Connection cn, Resultado g) throws Exception {
-        return TalaoFecho.gerar(cn, linhas(cn, g), qr(cn, g), "QR de controlo do fecho geral de " + D.format(g.fim));
+        return TalaoFecho.gerar(cn, linhas(cn, g), qr(cn, g), "QR de controlo do fecho geral de " + D.format(dataReferencia(g)));
     }
 
     /** Texto para o e-mail / WhatsApp. */
     public static String texto(Resultado g, String hotel) {
         StringBuilder s = new StringBuilder();
         s.append("*").append(hotel).append("* · Fecho geral\n");
-        s.append("De ").append(DH.format(g.inicio)).append(" a ").append(DH.format(g.fim)).append("\n");
+        s.append(g.dia != null ? "Dia " + D.format(g.dia) : "De " + DH.format(g.inicio) + " a " + DH.format(g.fim)).append("\n");
         s.append("Fechos de caixa: ").append(g.fechos.size()).append("\n");
         s.append("Vendas (FR): ").append(g.numeroVendas).append(" · ").append(TalaoFecho.m(g.totalVendas)).append(" Kz\n");
         s.append("Recibos (RC): ").append(g.numeroRecibos).append(" · ").append(TalaoFecho.m(g.totalRecibos)).append(" Kz\n");
@@ -587,9 +664,17 @@ public final class FechoGeral {
             s.append("· ").append(e.getKey()).append(": ").append(TalaoFecho.m(e.getValue()[0])).append("\n");
         }
         s.append("TOTAL GERAL: ").append(TalaoFecho.m(g.total())).append(" Kz\n");
-        for (FechoCaixa.Resumo r : g.fechos) {
-            s.append("- ").append(r.nomeUtilizador).append(r.tipoUtilizador.isEmpty() ? "" : " (" + r.tipoUtilizador + ")")
-                    .append(", fecho Nº ").append(r.numero()).append(": ").append(TalaoFecho.m(r.totalEsperado())).append(" Kz\n");
+        for (List<FechoCaixa.Resumo> grupo : porUtilizador(g.fechos)) {
+            FechoCaixa.Resumo p = grupo.get(0);
+            BigDecimal sub = BigDecimal.ZERO;
+            StringBuilder nums = new StringBuilder();
+            for (FechoCaixa.Resumo r : grupo) {
+                sub = sub.add(r.totalEsperado());
+                nums.append(nums.length() == 0 ? "" : ", ").append(r.numero());
+            }
+            s.append("- ").append(p.nomeUtilizador).append(p.tipoUtilizador.isEmpty() ? "" : " (" + p.tipoUtilizador + ")")
+                    .append(grupo.size() == 1 ? ", fecho Nº " : ", fechos Nº ").append(nums).append(": ")
+                    .append(TalaoFecho.m(sub)).append(" Kz\n");
         }
         if (g.totalQuartos.signum() != 0) {
             s.append("Lançado nos quartos (não entra no total): ").append(TalaoFecho.m(g.totalQuartos)).append(" Kz\n");
@@ -667,14 +752,14 @@ public final class FechoGeral {
     /** Guarda o PDF em anexos/fechos/Fecho_Geral_aaaa-mm-dd.pdf. */
     public static File guardarPdf(JasperPrint jp, Resultado g) throws Exception {
         EnvioFechoCaixa.PASTA.mkdirs();
-        File f = new File(EnvioFechoCaixa.PASTA, "Fecho_Geral_" + new SimpleDateFormat("yyyy-MM-dd").format(g.fim) + ".pdf");
+        File f = new File(EnvioFechoCaixa.PASTA, "Fecho_Geral_" + new SimpleDateFormat("yyyy-MM-dd").format(dataReferencia(g)) + ".pdf");
         JasperExportManager.exportReportToPdfFile(jp, f.getPath());
         return f;
     }
 
     /** Envia o PDF do fecho geral a quem recebe os fechos. @return envios entregues */
     public static int enviar(Connection cn, Resultado g, File pdf, Integer usuario) {
-        String titulo = "Fecho geral de " + D.format(g.fim);
+        String titulo = "Fecho geral de " + D.format(dataReferencia(g));
         return EnvioFechoCaixa.enviarPdf(cn, titulo, texto(g, EnvioFechoCaixa.nomeHotel(cn)), pdf, null, usuario);
     }
 }

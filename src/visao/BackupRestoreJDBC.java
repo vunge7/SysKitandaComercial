@@ -4,33 +4,42 @@
  */
 package visao;
 
+import java.awt.Cursor;
 import java.awt.FlowLayout;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
-import java.io.PrintWriter;
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
+import java.sql.SQLException;
 import java.sql.Statement;
-import java.sql.Timestamp;
+import java.text.SimpleDateFormat;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.Date;
 import java.util.HashSet;
 import java.util.Set;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JPasswordField;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
+import javax.swing.SwingWorker;
+import javax.swing.filechooser.FileNameExtensionFilter;
+import util.RestauroBackup;
+import util.acerto.AcertoBD;
 
 /**
  *
@@ -40,7 +49,8 @@ public class BackupRestoreJDBC extends javax.swing.JFrame
 {
 
     private JTextField txtLocalBackup, txtArquivoRestore;
-    private JButton btnEscolherBackup, btnFazerBackup, btnEscolherRestore, btnFazerRestore;
+    private JButton btnEscolherBackup, btnFazerBackup, btnEscolherRestore, btnFazerRestore, btnSairBackup, btnSairRestore;
+    private JComboBox<String> cmbDestino;
     private JPanel painelBackup;
 private JPanel painelRestore;
 
@@ -48,10 +58,8 @@ private JPanel painelRestore;
     // outros atributos...
     private String ultimoBackup;  // <<--- declara aqui
 
-    // Configurações da BD
-    private final String url = "jdbc:mysql://localhost:3306/kitanda_db?useSSL=false";
-    private final String usuario = "root";
-    private final String senha = "DoV90x?#";
+    /** Onde se procura o backup quando não se escolhe nenhum. */
+    private static final File PASTA_BACKUPS = new File( "C:\\Kitanda\\Backups" );
 
     /**
      * Creates new form BackupRestoreJDBC
@@ -89,7 +97,7 @@ painelRestore = new JPanel(new FlowLayout());
         painelBackup.add( btnEscolherBackup );
         painelBackup.add( btnFazerBackup );
         
-        JButton btnSairBackup = new JButton("Sair");
+        btnSairBackup = new JButton("Sair");
 btnSairBackup.addActionListener(e -> this.dispose()); // fecha a janela atual
 painelBackup.add(btnSairBackup);
 
@@ -127,8 +135,13 @@ painelBackup.add(btnSairBackup);
         painelRestore.add( new JLabel( "Arquivo:" ) );
         painelRestore.add( txtArquivoRestore );
         painelRestore.add( btnEscolherRestore );
+        cmbDestino = new JComboBox<>();
+        cmbDestino.setEditable( true );
+        carregarBases();
+        painelRestore.add( new JLabel( "Base de dados de destino:" ) );
+        painelRestore.add( cmbDestino );
         painelRestore.add( btnFazerRestore );
-        JButton btnSairRestore = new JButton("Sair");
+        btnSairRestore = new JButton("Sair");
 btnSairRestore.addActionListener(e -> this.dispose()); // fecha a janela atual
 painelRestore.add(btnSairRestore);
         btnEscolherRestore.addActionListener( e -> escolherArquivoRestore() );
@@ -304,103 +317,239 @@ painelRestore.add(btnSairRestore);
 
     private void escolherArquivoRestore()
     {
-        JFileChooser chooser = new JFileChooser();
+        JFileChooser chooser = new JFileChooser( PASTA_BACKUPS.isDirectory() ? PASTA_BACKUPS : null );
+        chooser.setFileFilter( new FileNameExtensionFilter( "Backups (*.enc, *.sql)", "enc", "sql" ) );
         if ( chooser.showOpenDialog( this ) == JFileChooser.APPROVE_OPTION )
         {
             txtArquivoRestore.setText( chooser.getSelectedFile().getAbsolutePath() );
         }
     }
 
-    private void fazerRestore()
+    private void carregarBases()
     {
-        // 🔹 Define a pasta onde ficam os backups
-        File pastaBackup = new File( "C:\\Kitanda\\Backups" ); // altere para a sua pasta
-        if ( !pastaBackup.exists() || !pastaBackup.isDirectory() )
+        try
         {
-            util.ui.Mensagem.showMessageDialog( this, "A pasta de backups não existe: " + pastaBackup.getAbsolutePath() );
-            return;
+            for ( String bd : RestauroBackup.bases() )
+            {
+                cmbDestino.addItem( bd );
+            }
         }
+        catch ( Exception e )
+        {
+            e.printStackTrace(); // continua a poder escrever-se o nome
+        }
+        cmbDestino.setSelectedItem( "kitanda_db" );
+    }
 
-        // 🔹 Lista os arquivos SQL e pega o mais recente
-        File[] arquivos = pastaBackup.listFiles( ( dir, name ) -> name.toLowerCase().endsWith( ".sql" ) );
+    /** O ficheiro escolhido; sem escolha, o backup mais recente de C:\\Kitanda\\Backups. */
+    private File ficheiroDoRestore()
+    {
+        String escolhido = txtArquivoRestore.getText().trim();
+        if ( !escolhido.isEmpty() )
+        {
+            File f = new File( escolhido );
+            if ( !f.isFile() )
+            {
+                util.ui.Mensagem.erro( this, "O ficheiro não existe: " + escolhido );
+                return null;
+            }
+            return f;
+        }
+        File[] arquivos = PASTA_BACKUPS.listFiles( ( dir, name )
+                -> name.toLowerCase().endsWith( ".sql" ) || name.toLowerCase().endsWith( ".enc" ) );
         if ( arquivos == null || arquivos.length == 0 )
         {
-            util.ui.Mensagem.showMessageDialog( this, "Ainda não existe backup para restaurar!" );
+            util.ui.Mensagem.aviso( this, "Seleccione o ficheiro do backup. Não há nenhum em " + PASTA_BACKUPS + "." );
+            return null;
+        }
+        Arrays.sort( arquivos, Comparator.comparingLong( File::lastModified ).reversed() );
+        txtArquivoRestore.setText( arquivos[ 0 ].getAbsolutePath() );
+        return arquivos[ 0 ];
+    }
+
+    private void fazerRestore()
+    {
+        File arquivo = ficheiroDoRestore();
+        if ( arquivo == null )
+        {
+            return;
+        }
+        String destino = String.valueOf( cmbDestino.getEditor().getItem() ).trim();
+        if ( !RestauroBackup.nomeValido( destino ) )
+        {
+            util.ui.Mensagem.aviso( this, "Indique a base de dados de destino (só letras, números e _)." );
             return;
         }
 
-        Arrays.sort( arquivos, Comparator.comparingLong( File::lastModified ).reversed() );
-        File ultimoBackup = arquivos[ 0 ]; // backup mais recente
-        System.out.println( "🔹 Último backup encontrado: " + ultimoBackup.getAbsolutePath() );
-
-        // 🔹 Restaura o backup
-        try ( Connection conn = DriverManager.getConnection( url, usuario, senha ); BufferedReader reader = new BufferedReader( new FileReader( ultimoBackup ) ) )
+        boolean existe;
+        try
         {
+            existe = RestauroBackup.bases().stream().anyMatch( destino::equalsIgnoreCase );
+        }
+        catch ( Exception e )
+        {
+            e.printStackTrace();
+            util.ui.Mensagem.erro( this, "Sem ligação ao servidor MySQL: " + e.getMessage() );
+            return;
+        }
+        String pergunta = "Ficheiro: " + arquivo.getName() + "\nData: "
+                + new SimpleDateFormat( "dd/MM/yyyy HH:mm" ).format( new Date( arquivo.lastModified() ) ) + "\n\n"
+                + ( existe
+                        ? "A base de dados " + destino + " já existe e os dados actuais serão SUBSTITUÍDOS pelos do backup.\n"
+                        + "Antes disso é feita uma cópia de segurança. Ninguém deve usar o sistema durante o restauro."
+                        : "Será criada a base de dados " + destino + "." );
+        if ( !util.ui.Mensagem.confirmar( this, pergunta ) )
+        {
+            return;
+        }
+        restaurarEmSegundoPlano( arquivo, destino, existe, null );
+    }
 
-            Statement st = conn.createStatement();
-            int count = 0;
+    private void restaurarEmSegundoPlano( File arquivo, String destino, boolean existe, String senhaBackup )
+    {
+        ocupado( true );
+        new SwingWorker<String, Void>()
+        {
+            private File copia;
 
-            // 🔹 Desativa temporariamente as foreign keys
-            st.execute( "SET FOREIGN_KEY_CHECKS=0" );
-
-            // 🔹 Descobre tabelas e trunca
-            Set<String> tabelas = new HashSet<>();
-            try ( BufferedReader reader2 = new BufferedReader( new FileReader( ultimoBackup ) ) )
+            @Override
+            protected String doInBackground() throws Exception
             {
-                String linha;
-                while ( ( linha = reader2.readLine() ) != null )
+                File sql = arquivo;
+                try
                 {
-                    linha = linha.trim();
-                    if ( linha.startsWith( "INSERT INTO" ) )
+                    if ( RestauroBackup.encriptado( arquivo ) )
                     {
-                        String nomeTabela = linha.split( "`" )[ 1 ];
-                        if ( !tabelas.contains( nomeTabela ) )
-                        {
-                            try
-                            {
-                                st.execute( "TRUNCATE TABLE `" + nomeTabela + "`" );
-                                tabelas.add( nomeTabela );
-                                System.out.println( "Tabela " + nomeTabela + " truncada antes do restore." );
-                            }
-                            catch ( Exception e )
-                            {
-                                System.err.println( "⚠️ Falha ao truncar tabela " + nomeTabela + ": " + e.getMessage() );
-                            }
-                        }
+                        sql = RestauroBackup.desencriptar( arquivo, senhaBackup );
+                    }
+                    boolean completo = RestauroBackup.temEstrutura( sql );
+                    if ( completo && !RestauroBackup.completo( sql ) )
+                    {
+                        throw new IOException( "O backup está incompleto (falta o fim do ficheiro). Nada foi alterado." );
+                    }
+                    if ( !completo && !existe )
+                    {
+                        throw new IOException( "Este backup só tem registos, sem a estrutura das tabelas: "
+                                + "escolha uma base de dados que já exista." );
+                    }
+                    if ( existe )
+                    {
+                        copia = AcertoBD.copiaDeSeguranca( destino );
+                    }
+                    return completo
+                            ? RestauroBackup.restaurar( sql, destino ) + " tabelas restauradas em " + destino + "."
+                            : restaurarRegistos( sql, destino );
+                }
+                finally
+                {
+                    if ( sql != arquivo )
+                    {
+                        sql.delete(); // dados dos clientes: não ficam desencriptados no disco
                     }
                 }
             }
 
-            // 🔹 Executa os INSERTs
+            @Override
+            protected void done()
+            {
+                ocupado( false );
+                String onde = copia == null ? "" : "\n\nOs dados anteriores estão em:\n" + copia.getAbsolutePath();
+                try
+                {
+                    util.ui.Mensagem.sucesso( BackupRestoreJDBC.this, "Restore concluído! " + get()
+                            + onde + "\n\nReinicie o sistema antes de continuar." );
+                }
+                catch ( Exception ex )
+                {
+                    Throwable causa = ex.getCause() != null ? ex.getCause() : ex;
+                    if ( causa instanceof RestauroBackup.SenhaErrada )
+                    {
+                        String nova = pedirSenha( senhaBackup != null );
+                        if ( nova != null )
+                        {
+                            restaurarEmSegundoPlano( arquivo, destino, existe, nova );
+                        }
+                        return;
+                    }
+                    causa.printStackTrace();
+                    util.ui.Mensagem.erro( BackupRestoreJDBC.this, "Erro no restore: " + causa.getMessage() + onde );
+                }
+            }
+        }.execute();
+    }
+
+    private String pedirSenha( boolean repetida )
+    {
+        JPasswordField campo = new JPasswordField( 20 );
+        Object[] conteudo =
+        {
+            repetida ? "Senha errada, ou ficheiro danificado. Tente de novo:"
+            : "Este backup não abre com a senha do sistema. Senha do backup:", campo
+        };
+        int r = JOptionPane.showConfirmDialog( this, conteudo, "Senha do backup", JOptionPane.OK_CANCEL_OPTION );
+        return r == JOptionPane.OK_OPTION && campo.getPassword().length > 0 ? new String( campo.getPassword() ) : null;
+    }
+
+    private void ocupado( boolean sim )
+    {
+        btnFazerRestore.setEnabled( !sim );
+        btnEscolherRestore.setEnabled( !sim );
+        btnFazerBackup.setEnabled( !sim );
+        btnSairRestore.setEnabled( !sim );
+        btnSairBackup.setEnabled( !sim );
+        btnFazerRestore.setText( sim ? "A restaurar..." : "Fazer Restore" );
+        setCursor( Cursor.getPredefinedCursor( sim ? Cursor.WAIT_CURSOR : Cursor.DEFAULT_CURSOR ) );
+    }
+
+    /** Ficheiros do separador Backup: só INSERT, um por linha, sobre tabelas que já existem. */
+    private static String restaurarRegistos( File sql, String destino ) throws Exception
+    {
+        int count = 0;
+        int falhas = 0;
+        String primeiraFalha = null;
+        Set<String> tabelas = new HashSet<>();
+        try ( Connection conn = RestauroBackup.ligar( destino ); Statement st = conn.createStatement();
+                BufferedReader reader = new BufferedReader( new FileReader( sql ) ) )
+        {
+            st.execute( "SET FOREIGN_KEY_CHECKS=0" );
             String linha;
             while ( ( linha = reader.readLine() ) != null )
             {
                 linha = linha.trim();
-                if ( !linha.isEmpty() && linha.startsWith( "INSERT INTO" ) )
+                if ( !linha.startsWith( "INSERT INTO `" ) )
                 {
-                    try
+                    continue;
+                }
+                try
+                {
+                    String nomeTabela = linha.split( "`" )[ 1 ];
+                    if ( tabelas.add( nomeTabela ) )
                     {
-                        st.executeUpdate( linha );
-                        count++;
+                        st.execute( "TRUNCATE TABLE `" + nomeTabela + "`" );
                     }
-                    catch ( Exception e )
+                    st.executeUpdate( linha );
+                    count++;
+                }
+                catch ( SQLException e )
+                {
+                    falhas++;
+                    if ( primeiraFalha == null )
                     {
-                        System.err.println( "⚠️ Falha ao executar INSERT: " + e.getMessage() );
+                        primeiraFalha = e.getMessage();
                     }
                 }
             }
-
-            // 🔹 Reativa as foreign keys
             st.execute( "SET FOREIGN_KEY_CHECKS=1" );
-
-            util.ui.Mensagem.showMessageDialog( this, "✅ Restore concluído! " + count + " registros restaurados." );
-
         }
-        catch ( Exception ex )
+        if ( count == 0 && falhas == 0 )
         {
-            ex.printStackTrace();
-            util.ui.Mensagem.showMessageDialog( this, "❌ Erro no restore: " + ex.getMessage() );
+            throw new IOException( "O ficheiro não tem registos para restaurar. Nada foi alterado." );
         }
+        if ( falhas > 0 )
+        {
+            throw new IOException( count + " registos restaurados, mas " + falhas + " falharam. Primeiro erro: " + primeiraFalha );
+        }
+        return count + " registos restaurados em " + destino + ".";
     }
 
 

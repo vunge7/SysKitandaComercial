@@ -289,7 +289,7 @@ public class BalcaoLavandaria extends JPanel {
             @Override
             protected PainelLavandaria.Dados doInBackground() throws Exception {
                 try (Connection cn = BDConexao.novaLigacao()) {
-                    return PainelLavandaria.ler(cn);
+                    return PainelLavandaria.ler(cn, idUser);
                 }
             }
 

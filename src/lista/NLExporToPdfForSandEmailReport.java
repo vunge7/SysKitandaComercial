@@ -44,7 +44,9 @@ public final class NLExporToPdfForSandEmailReport
         {
             caixasController = new CaixasController( conexao );
             exportReportToPdf( "relatorio_diario_resumo_caixa_lavandaria.jasper", "relatorio_diario_resumo_caixa_lavandaria.pdf" );
-            exportReportToPdf( "reconciliacao_caixa_lavandaria.jasper", "reconciliacao_caixa_lavandaria.pdf" );
+            // 2026-12-15: a reconciliação deixou de sair daqui — o reconciliacao_caixa_lavandaria.jasper precisa do
+            // utilizador e da caixa (vinham a null: saía vazio). O do fecho de caixa gera-o o ReconciliacaoCaixaReport;
+            // o do relatório diário é o fecho geral do dia (comercial.caixa.RelatorioDiario).
             exportReportToPdf( "relatorio_diario_mes_caixa.jasper", "relatorio_diario_mes_caixa.pdf" );
 //            exportReportToPdf( "relatorio_mensal.jasper", "relatorio_mensal.pdf" );
 
@@ -55,16 +57,26 @@ public final class NLExporToPdfForSandEmailReport
         }
     }
 
+    /**
+     * 2026-12-15: o período é o DIA de hoje (00:00 até agora). Antes ia da
+     * abertura da primeira caixa ABERTA HOJE ao fecho da última: com a caixa
+     * aberta noutro dia (ou ainda por fechar) as datas iam a null, o relatório
+     * não tinha páginas e o PDF não era gerado — o e-mail saía sem ele.
+     */
     public HashMap getParametros()
     {
-
-        int firstId = caixasController.getFirstIdCaixaByDataAbertura( new Date() );
-        int lastId = caixasController.getLastCaixaByDataAbertura( new Date() );
+        java.util.Calendar k = java.util.Calendar.getInstance();
+        java.sql.Timestamp agora = new java.sql.Timestamp( k.getTimeInMillis() );
+        k.set( java.util.Calendar.HOUR_OF_DAY, 0 );
+        k.set( java.util.Calendar.MINUTE, 0 );
+        k.set( java.util.Calendar.SECOND, 0 );
+        k.set( java.util.Calendar.MILLISECOND, 0 );
         HashMap hashMap = new HashMap();
-        //this.motivo_isencao = "Regime Transitório";
         hashMap.put( "ID_DOCUMENTO", DVML.DOC_FACTURA_RECIBO_FR );
-        hashMap.put( "DATA_1", caixasController.buscar_data_abertura_by_id( firstId ) );
-        hashMap.put( "DATA_2", caixasController.buscar_data_feicho_by_id( lastId ) );
+        hashMap.put( "DATA_1", new java.sql.Timestamp( k.getTimeInMillis() ) );
+        hashMap.put( "DATA_2", agora );
+        // os sub-relatórios (vendas por utilizador, formas de pagamento) na pasta dos relatórios
+        hashMap.put( "SUBREPORT_DIR", new File( CAMINHO_REPORT ).getAbsolutePath() + File.separator );
 
         hashMap.put( "NOME_EMPRESA", dadosInstituicaoDao.findTbDadosInstituicao( 1 ).getNome() );
         hashMap.put( "NIF_EMPRESA", dadosInstituicaoDao.findTbDadosInstituicao( 1 ).getNif() );
@@ -86,13 +98,20 @@ public final class NLExporToPdfForSandEmailReport
         System.out.println( "FILE: " + name_file_retport );
         try
         {
-            JasperFillManager.fillReport( caminhoAbsoluto, getParametros(), connection );
+            // o PDF de ontem não pode seguir como se fosse o de hoje
+            File pdf = new File( "anexos", name_file_pdf );
+            pdf.getParentFile().mkdirs();
+            pdf.delete();
             JasperPrint jasperPrint = JasperFillManager.fillReport( caminhoAbsoluto, getParametros(), connection );
             System.out.println( "PAGE: " + jasperPrint.getPages().size() );
             if ( jasperPrint.getPages().size() >= 1 )
             {
                 //exporta o ficheiro como pdf no directorio 'anexos'
-                JasperExportManager.exportReportToPdfFile( jasperPrint, "anexos/" + name_file_pdf );
+                JasperExportManager.exportReportToPdfFile( jasperPrint, pdf.getPath() );
+            }
+            else
+            {
+                System.out.println( "[Relatório diário] " + name_file_retport + ": sem vendas no período, PDF não gerado" );
             }
 
         }

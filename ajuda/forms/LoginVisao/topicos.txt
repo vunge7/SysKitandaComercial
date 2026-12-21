@@ -1,0 +1,3 @@
+Início de sessão
+# Uma linha por vídeo: Pergunta | ficheiro.kvid
+Técnicos: como acertar a base de dados de um cliente (Reajuste BD) | 01_reajuste_bd.kvid

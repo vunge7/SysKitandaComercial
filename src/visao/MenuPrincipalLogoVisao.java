@@ -88,6 +88,8 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
         boas_vinda();
         busca_permissao();
         visao.espelho.EspelhoBDVisao.adicionarAoMenu(jMenu6, cod, conexao);
+        // descontos em massa por quantidade, logo a seguir a "Percentagem de Desconto" (mesma permissão)
+        comercial.descontos.DescontosQuantidadeVisao.adicionarAoMenu(jMenu3, jPercentagemDesconto, this, cod);
         // opções que antes ficavam sempre livres (Inventário, Consultas, Validade, SAFT de inventário...)
         util.PermissoesMenu.aplicar( cod, jMenuBar1 );
         mostrarNumeroDeprodutosExpirados();
@@ -1477,6 +1479,10 @@ public class MenuPrincipalLogoVisao extends javax.swing.JFrame
     }//GEN-LAST:event_jmVendaActionPerformed
 
     private void jMenuItem1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem1ActionPerformed
+        // fecho de caixa obrigatório antes de sair (como no hotel)
+        if (!comercial.caixa.CaixaObrigatoria.podeSair(this, 0)) {
+            return;
+        }
         // TODO add your handling code here:
         MetodosUtil.actualizarEstadoLog( "OFF" );
         System.exit( 0 );

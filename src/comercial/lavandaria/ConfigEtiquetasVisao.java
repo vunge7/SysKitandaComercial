@@ -38,6 +38,11 @@ public class ConfigEtiquetasVisao extends JDialog
         "Texto da impressora, corte entre peças (recomendado)",
         "Relatório (um trabalho por peça, como antes)"
     } );
+    private final JComboBox<String> cbEspaco = new JComboBox<String>( new String[]
+    {
+        "Compacto (~3,3 mm por linha, poupa papel)",
+        "Normal (4,2 mm por linha, como antes)"
+    } );
     private final JSpinner spColunas = new JSpinner( new SpinnerNumberModel( 33, 20, 64, 1 ) );
     private final JSpinner spLamina = new JSpinner( new SpinnerNumberModel( 7, 0, 40, 1 ) );
     private final JSpinner spUltimo = new JSpinner( new SpinnerNumberModel( 13, 1, EtiquetasTexto.LINHAS_TESTE, 1 ) );
@@ -56,7 +61,9 @@ public class ConfigEtiquetasVisao extends JDialog
         cbModo.setSelectedIndex( c.texto() ? 0 : 1 );
         spColunas.setValue( c.colunas );
         spLamina.setValue( c.linhasLamina );
+        cbEspaco.setSelectedIndex( c.compacto() ? 0 : 1 );
         FormularioWeb.combo( cbModo );
+        FormularioWeb.combo( cbEspaco );
         FormularioWeb.spinner( spColunas );
         FormularioWeb.spinner( spLamina );
         FormularioWeb.spinner( spUltimo );
@@ -78,6 +85,7 @@ public class ConfigEtiquetasVisao extends JDialog
         JPanel geral = grelha(
                 FormularioWeb.dica( "Impressora das etiquetas: " + ( impressora.isEmpty() ? "(não configurada)" : impressora ) ),
                 ComponentesWeb.campo( "Modo de impressão", cbModo ),
+                ComponentesWeb.campo( "Espaço entre linhas (a distância da lâmina continua em linhas normais)", cbEspaco ),
                 ComponentesWeb.campo( "Caracteres por linha (Epson TM-U220: 33 a 40; térmica 80 mm: 42 a 48)", spColunas ),
                 ComponentesWeb.campo( "Distância da lâmina à cabeça (linhas)", spLamina ) );
 
@@ -88,7 +96,7 @@ public class ConfigEtiquetasVisao extends JDialog
                 FormularioWeb.dica( "<html>1. Imprima o teste: saem linhas numeradas 01 a " + EtiquetasTexto.LINHAS_TESTE
                         + " e a impressora corta sem avançar.<br>2. No papel que saiu cortado, veja o ÚLTIMO número que ficou inteiro.<br>"
                         + "3. Escreva-o aqui e carregue em Aplicar. Depois imprima as etiquetas de exemplo: o corte deve cair<br>"
-                        + "no espaço entre duas etiquetas. Se cortar texto da etiqueta de baixo, diminua 1; da de cima, aumente 1.</html>" ),
+                        + "logo por baixo de cada etiqueta. Se cortar texto da etiqueta de cima, aumente 1; da de baixo, diminua 1.</html>" ),
                 btTeste,
                 ComponentesWeb.campo( "Último número inteiro no papel cortado", ultimo ),
                 btExemplo );
@@ -128,6 +136,9 @@ public class ConfigEtiquetasVisao extends JDialog
         c.modo = cbModo.getSelectedIndex() == 0 ? "texto" : "jasper";
         c.colunas = ( Integer ) spColunas.getValue();
         c.linhasLamina = ( Integer ) spLamina.getValue();
+        c.espacamento = cbEspaco.getSelectedIndex() == 0 ? "compacto" : "normal";
+        c.unidade = EtiquetasTexto.ler().unidade;
+        c.impressora = impressora;
         return c;
     }
 
@@ -169,11 +180,6 @@ public class ConfigEtiquetasVisao extends JDialog
 
     private void exemplo()
     {
-        PrintService s = servico();
-        if ( s == null )
-        {
-            return;
-        }
         List<Map<String, ?>> pecas = new ArrayList<Map<String, ?>>();
         String[][] dados =
         {
@@ -195,9 +201,17 @@ public class ConfigEtiquetasVisao extends JDialog
             m.put( "data_entrega", new java.util.Date() );
             pecas.add( m );
         }
+        // mostra no ecrã, no mesmo instante, as etiquetas tal como saem (pedido de 2026-12-14)
+        EtiquetasTexto.Config c = doEcra();
+        PreVisualizacaoEtiquetas.mostrar( pecas, c, "Etiquetas de exemplo", null );
+        PrintService s = servico();
+        if ( s == null )
+        {
+            return;
+        }
         try
         {
-            EtiquetasTexto.imprimir( pecas, s, doEcra(), "Etiquetas de exemplo" );
+            EtiquetasTexto.imprimir( pecas, s, c, "Etiquetas de exemplo" );
         }
         catch ( Exception ex )
         {

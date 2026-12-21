@@ -358,6 +358,7 @@ public class ListaVendasMesas
             {
 
                 JasperViewer jasperViewer = new JasperViewer( jasperPrint, false );
+                util.ui.PreVisualizacao.pontoDeVenda( jasperViewer );   // ponto de venda: minimizada só se imprimir directamente
                 jasperViewer.setVisible( true );
 
                 // Imprime directamente
@@ -424,6 +425,7 @@ public class ListaVendasMesas
             if ( jasperPrint.getPages().size() >= 1 )
             {
                 JasperViewer jasperViewer = new JasperViewer( jasperPrint, false );
+                util.ui.PreVisualizacao.pontoDeVenda( jasperViewer );   // ponto de venda: minimizada só se imprimir directamente
                 switch ( this.doc_breviacao )
                 {
 
@@ -433,7 +435,7 @@ public class ListaVendasMesas
                         //Imprime directamente
                         if ( !performance )
                         {
-                            JasperPrintManager.printReport( jasperPrint, false );
+                            util.ui.PreVisualizacao.imprimir( jasperPrint, false );
                         }
                     }
                     break;
@@ -443,7 +445,7 @@ public class ListaVendasMesas
                         //Imprime directamente
                         if ( !performance )
                         {
-                            JasperPrintManager.printReport( jasperPrint, false );
+                            util.ui.PreVisualizacao.imprimir( jasperPrint, false );
                         }
                     }
                     break;
@@ -453,7 +455,7 @@ public class ListaVendasMesas
                         //Imprime directamente
                         if ( !performance )
                         {
-                            JasperPrintManager.printReport( jasperPrint, false );
+                            util.ui.PreVisualizacao.imprimir( jasperPrint, false );
                         }
                     }
                     break;

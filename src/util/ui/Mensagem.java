@@ -150,6 +150,46 @@ public final class Mensagem {
                 == JOptionPane.YES_OPTION;
     }
 
+    /**
+     * Várias opções; a primeira é a principal (fica à direita, destacada).
+     *
+     * @return o índice da opção escolhida (0 = a primeira), ou -1 se fechar a janela
+     */
+    public static int escolher(Component pai, Tipo tipo, String titulo, Object texto, String... opcoes) {
+        int n = opcoes.length;
+        String[] textos = new String[n];
+        int[] valores = new int[n];
+        for (int i = 0; i < n; i++) {
+            textos[i] = opcoes[n - 1 - i];
+            valores[i] = n - 1 - i;
+        }
+        int r = janela(pai, tipo, titulo, texto, textos, valores);
+        return r >= 0 && r < n ? r : -1;
+    }
+
+    /**
+     * Como {@link #escolher}, mas SEM fugir: a janela não tem X, o Esc e o
+     * Alt+F4 não a fecham, fica sempre por cima e, se a janela por baixo for
+     * minimizada, volta a ser mostrada. Só sai escolhendo uma das opções
+     * (2026-12-14: abertura de caixa no login).
+     *
+     * @return o índice da opção escolhida (0 = a primeira)
+     */
+    public static int escolherObrigatoria(Component pai, Tipo tipo, String titulo, Object texto, String... opcoes) {
+        int n = opcoes.length;
+        String[] textos = new String[n];
+        int[] valores = new int[n];
+        for (int i = 0; i < n; i++) {
+            textos[i] = opcoes[n - 1 - i];
+            valores[i] = n - 1 - i;
+        }
+        int r;
+        do {
+            r = janela(pai, tipo, titulo, texto, textos, valores, true);
+        } while (r < 0 || r >= n);
+        return r;
+    }
+
     /** Pergunta Sim/Não com o título «Confirmar». */
     public static boolean confirmar(Component pai, String texto) {
         return confirmar(pai, Tipo.PERGUNTA, Tipo.PERGUNTA.titulo, texto, "Sim", "Não");
@@ -259,6 +299,11 @@ public final class Mensagem {
 
     /** Mostra a janela e devolve o valor do botão escolhido (CLOSED_OPTION se fechar com Esc ou no X). */
     private static int janela(Component pai, final Tipo tipo, String titulo, Object mensagem, String[] textos, final int[] valores) {
+        return janela(pai, tipo, titulo, mensagem, textos, valores, false);
+    }
+
+    private static int janela(Component pai, final Tipo tipo, String titulo, Object mensagem, String[] textos, final int[] valores,
+            final boolean obrigatoria) {
         if (GraphicsEnvironment.isHeadless()) {
             System.out.println("[" + titulo + "] " + mensagem);
             return valores[valores.length - 1];
@@ -266,7 +311,7 @@ public final class Mensagem {
         if (!SwingUtilities.isEventDispatchThread()) {
             final int[] r = {JOptionPane.CLOSED_OPTION};
             try {
-                SwingUtilities.invokeAndWait(() -> r[0] = janela(pai, tipo, titulo, mensagem, textos, valores));
+                SwingUtilities.invokeAndWait(() -> r[0] = janela(pai, tipo, titulo, mensagem, textos, valores, obrigatoria));
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -333,13 +378,36 @@ public final class Mensagem {
         corpo.add(baixo, BorderLayout.SOUTH);
         d.setContentPane(corpo);
         d.getRootPane().setDefaultButton(principal);
-        d.getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "fechar");
-        d.getRootPane().getActionMap().put("fechar", new AbstractAction() {
-            @Override
-            public void actionPerformed(java.awt.event.ActionEvent e) {
-                d.dispose();
+        java.awt.event.WindowStateListener repor = null;
+        if (obrigatoria) {
+            // sem X (sem barra do Windows), Esc e Alt+F4 sem efeito, sempre por cima
+            d.setUndecorated(true);
+            d.setDefaultCloseOperation(JDialog.DO_NOTHING_ON_CLOSE);
+            d.setAlwaysOnTop(true);
+            corpo.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(tipo.cor, 2),
+                    BorderFactory.createEmptyBorder(22, 30, 20, 30)));
+            // minimizar a janela por baixo também esconderia a pergunta: volta logo a aparecer
+            if (dono instanceof java.awt.Frame) {
+                final java.awt.Frame f = (java.awt.Frame) dono;
+                repor = e -> {
+                    if ((e.getNewState() & java.awt.Frame.ICONIFIED) != 0 && d.isDisplayable()) {
+                        SwingUtilities.invokeLater(() -> {
+                            f.setExtendedState(e.getOldState() & ~java.awt.Frame.ICONIFIED);
+                            d.toFront();
+                        });
+                    }
+                };
+                f.addWindowStateListener(repor);
             }
-        });
+        } else {
+            d.getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "fechar");
+            d.getRootPane().getActionMap().put("fechar", new AbstractAction() {
+                @Override
+                public void actionPerformed(java.awt.event.ActionEvent e) {
+                    d.dispose();
+                }
+            });
+        }
         d.pack();
         d.setSize(Math.max(440, d.getWidth()), d.getHeight());
         d.setResizable(false);
@@ -349,6 +417,9 @@ public final class Mensagem {
             SwingUtilities.invokeLater(foco::requestFocusInWindow);
         }
         d.setVisible(true);
+        if (repor != null) {
+            ((java.awt.Frame) dono).removeWindowStateListener(repor);
+        }
         return resposta[0];
     }
 

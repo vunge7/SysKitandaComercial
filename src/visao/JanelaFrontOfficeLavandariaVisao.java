@@ -180,7 +180,7 @@ public class JanelaFrontOfficeLavandariaVisao extends javax.swing.JFrame
         java.awt.Component cartoesCaixa = util.ui.FormularioWeb.grelha( L, 4, btn_abertura_dia_lav, btn_feicho_dia_lav, fechos, email, whatsapp,
                 btn_feicho_dia_lav2 );
         // ---- painel do dia (números e peças por entregar; duplo clique abre a entrega)
-        painel = new comercial.lavandaria.PainelLavandaria( codFact ->
+        painel = new comercial.lavandaria.PainelLavandaria( idUser, codFact ->
         {
             EntregaLavandariaVisao e = new EntregaLavandariaVisao( idUser, BDConexao.getInstancia() );
             e.setVisible( true );
@@ -479,6 +479,10 @@ public class JanelaFrontOfficeLavandariaVisao extends javax.swing.JFrame
 
     private void jButton4ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jButton4ActionPerformed
     {//GEN-HEADEREND:event_jButton4ActionPerformed
+        // fecho de caixa obrigatório antes de sair (como no hotel)
+        if (!comercial.caixa.CaixaObrigatoria.podeSairSeNaoAdministrador(this, 0)) {
+            return;
+        }
         dispose();
     }//GEN-LAST:event_jButton4ActionPerformed
 

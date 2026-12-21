@@ -143,6 +143,10 @@ public class FrontOfficeLavandariaVisao extends javax.swing.JFrame
 
     private void jButton4ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jButton4ActionPerformed
     {//GEN-HEADEREND:event_jButton4ActionPerformed
+        // fecho de caixa obrigatório antes de sair (como no hotel)
+        if (!comercial.caixa.CaixaObrigatoria.podeSairSeNaoAdministrador(this, 0)) {
+            return;
+        }
         fechar_todas_janelas();
         new LoginVisao( id_usuario ).setVisible( true );
 //        retorno();

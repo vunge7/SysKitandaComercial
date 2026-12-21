@@ -46,8 +46,8 @@ public final class EtiquetasTexto
 
     static final String FICHEIRO = "etiquetas.properties";
 
-    /** Linhas em branco entre etiquetas: o corte cai entre a 1.ª e a 2.ª. */
-    static final int LINHAS_ENTRE = 2;
+    /** Linhas em branco entre etiquetas (por cima da seguinte; o corte cai antes delas). */
+    static final int LINHAS_ENTRE = 1;
 
     /** Linhas numeradas do teste de corte. */
     static final int LINHAS_TESTE = 20;
@@ -70,8 +70,22 @@ public final class EtiquetasTexto
         public String modo = "texto";
         /** Caracteres por linha (TM-U220 em papel de 76 mm: 33 a 40; térmica de 80 mm: 42 a 48). */
         public int colunas = 33;
-        /** Distância da lâmina à cabeça de impressão, em linhas (ver testeCorte). */
+        /** Distância da lâmina à cabeça de impressão, em linhas NORMAIS de 1/6" (ver testeCorte). */
         public int linhasLamina = 7;
+        /**
+         * "compacto" (por omissão desde 2026-12-14: linhas de ~3,3 mm em vez de
+         * 4,2 mm, o papel é caro) ou "normal" (1/6", como antes).
+         */
+        public String espacamento = "compacto";
+        /** Unidade vertical da impressora em pontos por polegada (144 matricial TM-U, 180 térmica); 0 = pelo modelo. */
+        public int unidade = 0;
+        /** Nome da impressora (para escolher a unidade); preenchido ao imprimir. */
+        public String impressora = "";
+
+        public boolean compacto()
+        {
+            return !"normal".equalsIgnoreCase( espacamento );
+        }
 
         public boolean texto()
         {
@@ -94,6 +108,8 @@ public final class EtiquetasTexto
             c.modo = p.getProperty( "modo", c.modo ).trim();
             c.colunas = inteiro( p.getProperty( "colunas" ), c.colunas, 20, 64 );
             c.linhasLamina = inteiro( p.getProperty( "linhas_lamina" ), c.linhasLamina, 0, 40 );
+            c.espacamento = p.getProperty( "espacamento", c.espacamento ).trim();
+            c.unidade = inteiro( p.getProperty( "unidade_vertical" ), 0, 0, 720 );
         }
         catch ( Exception e )
         {
@@ -108,6 +124,11 @@ public final class EtiquetasTexto
         p.setProperty( "modo", c.texto() ? "texto" : "jasper" );
         p.setProperty( "colunas", String.valueOf( c.colunas ) );
         p.setProperty( "linhas_lamina", String.valueOf( c.linhasLamina ) );
+        p.setProperty( "espacamento", c.compacto() ? "compacto" : "normal" );
+        if ( c.unidade > 0 )
+        {
+            p.setProperty( "unidade_vertical", String.valueOf( c.unidade ) );
+        }
         try ( OutputStream out = new FileOutputStream( FICHEIRO ) )
         {
             p.store( out, "Etiquetas das pecas da lavandaria (Lavandaria > Etiquetas das pecas)" );
@@ -138,6 +159,7 @@ public final class EtiquetasTexto
     /** Todas as etiquetas num só trabalho, com os cortes entre peças. */
     static void imprimir( List<Map<String, ?>> pecas, PrintService servico, Config c, String trabalho ) throws Exception
     {
+        c.impressora = servico.getName();
         enviarBytes( servico, montar( pecas, c ), trabalho );
     }
 
@@ -171,60 +193,85 @@ public final class EtiquetasTexto
         }
     }
 
-    /** O conteúdo de uma etiqueta, linha a linha (sem as linhas em branco à volta). */
+    /**
+     * O conteúdo de uma etiqueta, linha a linha (sem as linhas em branco à volta).
+     *
+     * Compacta (2026-12-14: o papel é caro, o cliente pediu metade da altura):
+     * 3 linhas — documento/peça/entrega, a peça e o cliente com o telefone — e
+     * uma 4.ª só quando há "de: serviço" ou observação. Saiu o "Recebido por"
+     * (está no talão da recolha).
+     */
     static List<Linha> etiqueta( Map<String, ?> p, int totalPecas, int colunas )
     {
         List<Linha> l = new ArrayList<Linha>();
 
+        // 1) documento, peça e entrega numa só linha (encurta antes de partir)
         String doc = texto( p.get( "cod_fact" ) );
-        String peca = "Peça " + texto( p.get( "posicao" ) ) + "/" + totalPecas;
+        String peca = "P" + texto( p.get( "posicao" ) ) + "/" + totalPecas;
         Object entrega = p.get( "data_entrega" );
-        String data = entrega instanceof java.util.Date ? "Entrega " + new SimpleDateFormat( "dd/MM" ).format( ( java.util.Date ) entrega ) : "";
-        String esq = doc + "  " + peca;
-        if ( esq.length() + 1 + data.length() <= colunas )
+        String dia = entrega instanceof java.util.Date ? new SimpleDateFormat( "dd/MM" ).format( ( java.util.Date ) entrega ) : "";
+        String linha1 = null;
+        for ( String data : new String[]
         {
-            l.add( new Linha( NEGRITO, lados( esq, data, colunas ) ) );
+            dia.isEmpty() ? "" : "Entrega " + dia, dia.isEmpty() ? "" : "Ent." + dia, dia
+        } )
+        {
+            String esq = doc + " " + peca;
+            if ( esq.length() + 1 + data.length() <= colunas )
+            {
+                linha1 = lados( esq, data, colunas );
+                break;
+            }
+        }
+        if ( linha1 == null )
+        {
+            linha1 = lados( corta( doc, colunas - peca.length() - dia.length() - 2 ) + " " + peca, dia, colunas );
+        }
+        l.add( new Linha( NEGRITO, linha1 ) );
+
+        // 2) a peça e 3) "de: serviço"/observação: numa só linha quando cabem juntas
+        String designacao = texto( p.get( "designacao" ) );
+        String pai = texto( p.get( "designacao_pai" ) );
+        String obs = texto( p.get( "obs" ) );
+        String detalhe = ( pai.isEmpty() ? "" : "de: " + pai ) + ( !pai.isEmpty() && !obs.isEmpty() ? "; " : "" ) + obs;
+        if ( !detalhe.isEmpty() && designacao.length() + 3 + detalhe.length() <= colunas )
+        {
+            l.add( new Linha( NEGRITO, designacao + " - " + detalhe ) );
         }
         else
         {
-            l.add( new Linha( NEGRITO, corta( doc, colunas ) ) );
-            l.add( new Linha( NEGRITO, lados( peca, data, colunas ) ) );
+            if ( designacao.length() <= colunas / 2 )
+            {
+                l.add( new Linha( NEGRITO | LARGO, designacao ) );   // letra larga se couber numa linha
+            }
+            else
+            {
+                l.add( new Linha( NEGRITO, corta( designacao, colunas ) ) );
+            }
+            if ( !detalhe.isEmpty() )
+            {
+                l.add( new Linha( NEGRITO, corta( detalhe, colunas ) ) );   // tudo a negrito: a etiqueta vai à máquina de lavar
+            }
         }
 
-        // a peça, em letra larga (metade das colunas), até 2 linhas
-        for ( String s : partir( texto( p.get( "designacao" ) ), colunas / 2, 2 ) )
-        {
-            l.add( new Linha( NEGRITO | LARGO, s ) );
-        }
-        String pai = texto( p.get( "designacao_pai" ) );
-        if ( !pai.isEmpty() )
-        {
-            l.add( new Linha( NORMAL, corta( "de: " + pai, colunas ) ) );
-        }
-        for ( String s : partir( texto( p.get( "obs" ) ), colunas, 2 ) )
-        {
-            l.add( new Linha( NORMAL, s ) );
-        }
-
+        // 4) cliente e telefone
         String cliente = texto( p.get( "nome_cliente" ) );
         String tel = texto( p.get( "telefone_cliente" ) );
-        String linhaCliente = tel.isEmpty() ? cliente : cliente + " - " + tel;
+        String linhaCliente = tel.isEmpty() ? cliente : cliente + " " + tel;
         if ( linhaCliente.length() > colunas && !tel.isEmpty() )
         {
-            linhaCliente = corta( cliente, colunas - tel.length() - 3 ) + " - " + tel;
+            linhaCliente = corta( cliente, colunas - tel.length() - 1 ) + " " + tel;
         }
         l.add( new Linha( NEGRITO, corta( linhaCliente, colunas ) ) );
-        String usuario = texto( p.get( "usuario" ) );
-        if ( !usuario.isEmpty() )
-        {
-            l.add( new Linha( NORMAL, corta( "Recebido por " + usuario, colunas ) ) );
-        }
         return l;
     }
 
     /**
-     * O trabalho inteiro: etiquetas seguidas e, para cada fronteira entre
-     * duas, a ordem de corte {@code linhasLamina} linhas depois dela.
+     * O trabalho inteiro: etiquetas seguidas, UMA linha em branco entre elas
+     * (antes duas) e o corte de cada uma {@code linhasLamina} linhas depois do
+     * seu fim — logo a seguir à última linha de texto, antes do branco: um
+     * desvio do corte para baixo cai no branco, não no texto. Cada etiqueta,
+     * incluindo a última, tem o seu corte.
      */
     static byte[] montar( List<Map<String, ?>> pecas, Config c ) throws Exception
     {
@@ -232,19 +279,125 @@ public final class EtiquetasTexto
         List<Integer> cortes = new ArrayList<Integer>();   // após quantas linhas impressas se corta
         for ( int i = 0; i < pecas.size(); i++ )
         {
-            fluxo.addAll( etiqueta( pecas.get( i ), pecas.size(), c.colunas ) );
-            // fronteira: a meio das linhas em branco (depois da última, só uma)
-            fluxo.add( new Linha( NORMAL, "" ) );
-            cortes.add( fluxo.size() + c.linhasLamina );
-            if ( i < pecas.size() - 1 )
+            if ( i > 0 )
             {
-                for ( int b = 1; b < LINHAS_ENTRE; b++ )
+                for ( int b = 0; b < LINHAS_ENTRE; b++ )
                 {
                     fluxo.add( new Linha( NORMAL, "" ) );
                 }
             }
+            fluxo.addAll( etiqueta( pecas.get( i ), pecas.size(), c.colunas ) );
+            cortes.add( fluxo.size() + c.linhasLamina );
+        }
+        if ( c.compacto() )
+        {
+            List<Integer> fronteiras = new ArrayList<Integer>();
+            for ( int corte : cortes )
+            {
+                fronteiras.add( corte - c.linhasLamina );
+            }
+            return codificarCompacto( fluxo, fronteiras, c );
         }
         return codificar( fluxo, cortes );
+    }
+
+    /** Altura da linha compacta, em mm (a letra da TM-U220 tem ~3,1 mm). */
+    static final double LINHA_COMPACTA_MM = 3.3;
+
+    /** Pontos por polegada do avanço vertical (ESC J): 144 nas matriciais TM-U, 180 nas térmicas. */
+    static int unidade( Config c )
+    {
+        if ( c.unidade > 0 )
+        {
+            return c.unidade;
+        }
+        String n = c.impressora == null ? "" : c.impressora.toUpperCase( java.util.Locale.ROOT );
+        return n.contains( "TM-U" ) || n.contains( "U220" ) || n.contains( "U230" ) || n.contains( "U295" ) ? 144 : 180;
+    }
+
+    /** Avanço de uma linha compacta, em unidades da impressora. */
+    static int passoCompacto( Config c )
+    {
+        return ( int ) Math.round( LINHA_COMPACTA_MM / 25.4 * unidade( c ) );
+    }
+
+    /**
+     * Linhas compactas: cada linha avança só {@link #passoCompacto} unidades
+     * (ESC J), e o corte é dado ao ponto exacto em que o MEIO do branco entre
+     * duas etiquetas chega à lâmina — a distância afinada em linhas normais (1/6") convertida em
+     * unidades. Assim a afinação feita com o teste de corte continua a valer.
+     */
+    static byte[] codificarCompacto( List<Linha> fluxo, List<Integer> fronteiras, Config c ) throws Exception
+    {
+        Charset pc860 = Charset.isSupported( "IBM860" ) ? Charset.forName( "IBM860" ) : null;
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        out.write( new byte[]
+        {
+            ESC, '@',            // inicializar
+            ESC, 't', 3          // tabela PC860 (português)
+        } );
+        letraForte( out );
+        int u = unidade( c ), passo = passoCompacto( c );
+        int lamina = ( int ) Math.round( c.linhasLamina * u / 6.0 );
+        List<Integer> alvos = new ArrayList<Integer>();   // posição (unidades avançadas) de cada corte
+        for ( int f : fronteiras )
+        {
+            alvos.add( f * passo + lamina + passo / 2 );   // a meio do branco: ~1,7 mm de folga para cada lado
+        }
+        int pos = 0, proximo = 0, estiloActual = -1;
+        for ( Linha l : fluxo )
+        {
+            if ( l.estilo != estiloActual )
+            {
+                out.write( new byte[]
+                {
+                    ESC, '!', ( byte ) l.estilo
+                } );
+                estiloActual = l.estilo;
+            }
+            out.write( bytes( l.texto, pc860 ) );
+            int falta = passo;
+            // um corte que cai durante o avanço desta linha: avança até ele, corta, e continua
+            while ( proximo < alvos.size() && alvos.get( proximo ) <= pos + falta )
+            {
+                int a = alvos.get( proximo ) - pos;
+                avancar( out, a );
+                pos += a;
+                falta -= a;
+                cortar( out );
+                proximo++;
+            }
+            avancar( out, falta );
+            pos += falta;
+        }
+        // os cortes depois do texto (a última etiqueta ainda tem de chegar à lâmina)
+        while ( proximo < alvos.size() )
+        {
+            int a = Math.max( 0, alvos.get( proximo ) - pos );
+            avancar( out, a );
+            pos += a;
+            cortar( out );
+            proximo++;
+        }
+        out.write( new byte[]
+        {
+            ESC, '!', 0, ESC, 'G', 0, ESC, '2'
+        } );
+        return out.toByteArray();
+    }
+
+    /** ESC J n: imprime o que está na memória e avança n unidades (em partes de 255). */
+    private static void avancar( ByteArrayOutputStream out, int n )
+    {
+        do
+        {
+            int p = Math.min( 255, n );
+            out.write( ESC );
+            out.write( 'J' );
+            out.write( p );
+            n -= p;
+        }
+        while ( n > 0 );
     }
 
     /**
@@ -281,6 +434,7 @@ public final class EtiquetasTexto
             ESC, 't', 3,         // tabela PC860 (português)
             ESC, '2'             // espaçamento de linha normal (1/6")
         } );
+        letraForte( out );
         int ultimo = 0;
         for ( int corte : cortes )
         {
@@ -317,9 +471,26 @@ public final class EtiquetasTexto
         }
         out.write( new byte[]
         {
-            ESC, '!', 0
+            ESC, '!', 0, ESC, 'G', 0
         } );
         return out.toByteArray();
+    }
+
+    /**
+     * Letra mais visível (2026-12-15: as etiquetas vão à máquina de lavar e
+     * saíam fuscas): ESC M 0 = fonte A, a maior e mais cheia (não a B,
+     * estreita), e ESC G 1 = impressão dupla — na matricial cada ponto é
+     * batido duas vezes na fita, fica bem mais escuro; na térmica equivale a
+     * negrito. Junta-se ao negrito (ESC ! 8) de cada linha. O ESC ! não
+     * desliga a impressão dupla; no fim do trabalho volta-se a ESC G 0.
+     */
+    private static void letraForte( ByteArrayOutputStream out )
+    {
+        out.write( new byte[]
+        {
+            ESC, 'M', 0,
+            ESC, 'G', 1
+        }, 0, 6 );
     }
 
     /** GS V 1: corte parcial SEM avançar o papel. */

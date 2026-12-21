@@ -133,6 +133,8 @@ public final class PermissoesMenu
         POR_TEXTO.put( "Converter Guia Transporte Em Documento", CONVERTER_GUIA );
         POR_TEXTO.put( "Relatorio Quebras", RELATORIO_QUEBRAS );
         POR_TEXTO.put( "Relatorio Detalhado de Quantidades Vendidos", QTD_DETALHADO );
+        // a opção nova usa a permissão do formulário antigo de descontos
+        POR_TEXTO.put( comercial.descontos.DescontosQuantidadeVisao.TEXTO_MENU, "Percentagem de Desconto" );
     }
 
     private static volatile boolean garantido;

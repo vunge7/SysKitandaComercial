@@ -315,6 +315,7 @@ public class ListaVendaConsultas
             {
 
                 JasperViewer jasperViewer = new JasperViewer( jasperPrint, false );
+                util.ui.PreVisualizacao.pontoDeVenda( jasperViewer );   // ponto de venda: minimizada só se imprimir directamente
                 jasperViewer.setVisible( true );
 
                 // Imprime directamente
@@ -381,6 +382,7 @@ public class ListaVendaConsultas
             if ( jasperPrint.getPages().size() >= 1 )
             {
                 JasperViewer jasperViewer = new JasperViewer( jasperPrint, false );
+                util.ui.PreVisualizacao.pontoDeVenda( jasperViewer );   // ponto de venda: minimizada só se imprimir directamente
                 switch ( this.doc_breviacao )
                 {
 
@@ -390,7 +392,7 @@ public class ListaVendaConsultas
                         //Imprime directamente
                         if ( !performance )
                         {
-                            JasperPrintManager.printReport( jasperPrint, false );
+                            util.ui.PreVisualizacao.imprimir( jasperPrint, false );
                         }
                     }
                     break;
@@ -400,7 +402,7 @@ public class ListaVendaConsultas
                         //Imprime directamente
                         if ( !performance )
                         {
-                            JasperPrintManager.printReport( jasperPrint, false );
+                            util.ui.PreVisualizacao.imprimir( jasperPrint, false );
                         }
                     }
                     break;
@@ -410,7 +412,7 @@ public class ListaVendaConsultas
                         //Imprime directamente
                         if ( !performance )
                         {
-                            JasperPrintManager.printReport( jasperPrint, false );
+                            util.ui.PreVisualizacao.imprimir( jasperPrint, false );
                         }
                     }
                     break;

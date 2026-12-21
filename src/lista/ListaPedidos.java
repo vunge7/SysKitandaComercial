@@ -114,6 +114,7 @@ public class ListaPedidos {
 
             if (jasperPrint.getPages().size() >= 1) {
                 JasperViewer jasperViewer = new JasperViewer(jasperPrint, false);
+                util.ui.PreVisualizacao.pontoDeVenda( jasperViewer );   // ponto de venda: minimizada só se imprimir directamente
                 jasperViewer.setVisible(true);
             } else {
                 util.ui.Mensagem.showMessageDialog(null, "ERRO AO TENTAR MOSTRAR O RECIBO!...", "ERROR", JOptionPane.ERROR_MESSAGE);
@@ -154,6 +155,7 @@ public class ListaPedidos {
 
             if (jasperPrint.getPages().size() >= 1) {
                 JasperViewer jasperViewer = new JasperViewer(jasperPrint, false);
+                util.ui.PreVisualizacao.pontoDeVenda( jasperViewer );   // ponto de venda: minimizada só se imprimir directamente
                 jasperViewer.setVisible(true);
             } else {
                 util.ui.Mensagem.showMessageDialog(null, "ERRO AO TENTAR MOSTRAR O RECIBO!...", "ERROR", JOptionPane.ERROR_MESSAGE);
@@ -190,6 +192,7 @@ public class ListaPedidos {
 
             if (jasperPrint.getPages().size() >= 1) {
                 JasperViewer jasperViewer = new JasperViewer(jasperPrint, false);
+                util.ui.PreVisualizacao.pontoDeVenda( jasperViewer );   // ponto de venda: minimizada só se imprimir directamente
                 jasperViewer.setVisible(true);
             } else {
                 util.ui.Mensagem.showMessageDialog(null, "ERRO AO TENTAR MOSTRAR O RECIBO!...", "ERROR", JOptionPane.ERROR_MESSAGE);

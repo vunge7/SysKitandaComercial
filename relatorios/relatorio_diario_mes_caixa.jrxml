@@ -22,7 +22,24 @@
 	<parameter name="ID_MES" class="java.lang.Integer"/>
 	<parameter name="ANO" class="java.lang.Integer"/>
 	<queryString>
-		<![CDATA[call relatorio_diario_venda( $P{ANO}, $P{ID_MES} );]]>
+		<![CDATA[/* 2026-12-15: pelas VENDAS do dia (FR e FT válidas), e não pelos totais da tabela caixa,
+   que só se preenchem ao fechar (caixa aberta = zeros/null; caixa aberta vários dias = tudo no dia da abertura) */
+select
+	count(*) as numer_linha,
+	date(v.dataVenda) as data,
+	sum(1) as numero_taloes,
+	sum(v.total_venda) + 0e0 as total,
+	sum(coalesce(v.desconto_total, 0)) as total_desconto,
+	sum(coalesce(v.total_iva, 0)) as total_iva,
+	sum(coalesce(v.total_geral, 0)) as total_iliquido
+from tb_venda v
+where year(v.dataVenda) = $P{ANO}
+	and month(v.dataVenda) = $P{ID_MES}
+	and v.fk_documento in (1, 2)
+	and v.status_eliminado = 'false'
+	and v.performance = 'false'
+group by date(v.dataVenda)
+order by date(v.dataVenda)]]>
 	</queryString>
 	<field name="numer_linha" class="java.lang.Long"/>
 	<field name="data" class="java.sql.Date">
@@ -76,7 +93,7 @@
 	</background>
 	<title>
 		<band height="126" splitType="Stretch">
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement key="staticText" mode="Opaque" x="0" y="98" width="462" height="15" forecolor="#FFFFFF" backcolor="#00ABE4" uuid="c319bda9-3a1f-4498-bc77-0aa8e84de66b"/>
 				<box leftPadding="2"/>
 				<textElement verticalAlignment="Middle" markup="none">
@@ -84,21 +101,21 @@
 				</textElement>
 				<textFieldExpression><![CDATA["RELATÓRIO DIÁRIO  - Vendas Diárias - Mês de: " +$P{MES}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="0" y="60" width="180" height="12" uuid="3a100458-ac46-48c7-96fa-6eadfd4fe3cb"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="6"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$P{NIF_EMPRESA}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="0" y="52" width="180" height="12" uuid="b08f5237-6376-49e9-814c-89036fd51bee"/>
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$P{NOME_EMPRESA}]]></textFieldExpression>
 			</textField>
-			<textField>
+			<textField isBlankWhenNull="true">
 				<reportElement x="0" y="68" width="180" height="12" uuid="7b130947-d9d1-40c4-bf2b-04accf9573ee"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="6"/>
@@ -288,7 +305,7 @@
 				</textElement>
 				<text><![CDATA[Totais]]></text>
 			</staticText>
-			<textField pattern="#,##0">
+			<textField isBlankWhenNull="true" pattern="#,##0">
 				<reportElement x="91" y="32" width="51" height="13" uuid="9a1151d5-72fd-4938-ab84-1a9bf56f4d40"/>
 				<box leftPadding="2" rightPadding="2">
 					<topPen lineWidth="0.5"/>
@@ -308,7 +325,7 @@
 				</textElement>
 				<text><![CDATA[Resumo]]></text>
 			</staticText>
-			<textField pattern="#,##0">
+			<textField isBlankWhenNull="true" pattern="#,##0">
 				<reportElement x="382" y="32" width="80" height="13" uuid="bd71e732-3e3a-4af6-b243-a34cc9984656"/>
 				<box leftPadding="2" rightPadding="2">
 					<topPen lineWidth="0.5"/>
@@ -333,7 +350,7 @@
 				</textElement>
 				<text><![CDATA[Média Diária]]></text>
 			</staticText>
-			<textField pattern="#,##0">
+			<textField isBlankWhenNull="true" pattern="#,##0">
 				<reportElement x="91" y="45" width="51" height="13" uuid="4b0a7363-f152-4d92-a624-0dc8ece288b2"/>
 				<box leftPadding="2" rightPadding="2">
 					<topPen lineWidth="0.5"/>
@@ -345,7 +362,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$V{MEDIA_TALOES}]]></textFieldExpression>
 			</textField>
-			<textField pattern="#,##0">
+			<textField isBlankWhenNull="true" pattern="#,##0">
 				<reportElement x="382" y="45" width="80" height="13" uuid="6808ffe1-c655-4b02-be5b-987271199b51"/>
 				<box leftPadding="2" rightPadding="2">
 					<topPen lineWidth="0.5"/>
@@ -370,7 +387,7 @@
 				</textElement>
 				<text><![CDATA[Média por Talão]]></text>
 			</staticText>
-			<textField pattern="#,##0">
+			<textField isBlankWhenNull="true" pattern="#,##0">
 				<reportElement x="382" y="58" width="80" height="13" uuid="78c8c5e9-65fe-4b30-9fb1-6403973cb999"/>
 				<box leftPadding="2" rightPadding="2">
 					<topPen lineWidth="0.5"/>
@@ -381,9 +398,9 @@
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="8" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$V{TOTAL_VENDAS} / $V{TOTAL_TALOES}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[($V{TOTAL_TALOES} == null || $V{TOTAL_TALOES}.intValue() == 0 || $V{TOTAL_VENDAS} == null) ? 0d : $V{TOTAL_VENDAS} / $V{TOTAL_TALOES}]]></textFieldExpression>
 			</textField>
-			<textField pattern="#,##0">
+			<textField isBlankWhenNull="true" pattern="#,##0">
 				<reportElement x="142" y="32" width="80" height="13" uuid="79cf4aa9-81e0-4372-a332-3365c13ecd32"/>
 				<box leftPadding="2" rightPadding="2">
 					<topPen lineWidth="0.5"/>
@@ -395,7 +412,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$V{TOTAL_VALOR}]]></textFieldExpression>
 			</textField>
-			<textField pattern="#,##0">
+			<textField isBlankWhenNull="true" pattern="#,##0">
 				<reportElement x="142" y="45" width="80" height="13" uuid="82650c7d-6eff-4196-911c-5ed1cc6fd3ff"/>
 				<box leftPadding="2" rightPadding="2">
 					<topPen lineWidth="0.5"/>
@@ -407,7 +424,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$V{MEDIA_VALOR}]]></textFieldExpression>
 			</textField>
-			<textField pattern="#,##0">
+			<textField isBlankWhenNull="true" pattern="#,##0">
 				<reportElement x="222" y="32" width="80" height="13" uuid="ccdd5ca6-39f3-4a74-9b49-92b3faa332f8"/>
 				<box leftPadding="2" rightPadding="2">
 					<topPen lineWidth="0.5"/>
@@ -419,7 +436,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$V{TOTAL_DESCONTO}]]></textFieldExpression>
 			</textField>
-			<textField pattern="#,##0">
+			<textField isBlankWhenNull="true" pattern="#,##0">
 				<reportElement x="222" y="45" width="80" height="13" uuid="b1503847-a5ce-42bc-b931-457c49cb8b6c"/>
 				<box leftPadding="2" rightPadding="2">
 					<topPen lineWidth="0.5"/>
@@ -431,7 +448,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$V{MEDIA_DESCONTO}]]></textFieldExpression>
 			</textField>
-			<textField pattern="#,##0">
+			<textField isBlankWhenNull="true" pattern="#,##0">
 				<reportElement x="302" y="32" width="80" height="13" uuid="d8ceeab2-872e-4b35-92ee-feb3e9cead14"/>
 				<box leftPadding="2" rightPadding="2">
 					<topPen lineWidth="0.5"/>
@@ -443,7 +460,7 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$V{TOTAL_IVA}]]></textFieldExpression>
 			</textField>
-			<textField pattern="#,##0">
+			<textField isBlankWhenNull="true" pattern="#,##0">
 				<reportElement x="302" y="45" width="80" height="13" uuid="ca3849cc-7c04-46ad-8194-7c54a7a9b85a"/>
 				<box leftPadding="2" rightPadding="2">
 					<topPen lineWidth="0.5"/>

@@ -322,6 +322,10 @@ public class FrontOfficeVisao extends javax.swing.JFrame
 
     private void jButton5ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jButton5ActionPerformed
     {//GEN-HEADEREND:event_jButton5ActionPerformed
+        // fecho de caixa obrigatório antes de sair (como no hotel)
+        if (!comercial.caixa.CaixaObrigatoria.podeSairSeNaoAdministrador(this, 0)) {
+            return;
+        }
         fechar_todas_janelas();
         retorno();
     }//GEN-LAST:event_jButton5ActionPerformed

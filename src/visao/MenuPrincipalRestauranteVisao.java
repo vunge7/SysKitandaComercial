@@ -91,6 +91,8 @@ public class MenuPrincipalRestauranteVisao extends javax.swing.JFrame
         boas_vinda();
         busca_permissao();
         visao.espelho.EspelhoBDVisao.adicionarAoMenu(jMenu6, cod, conexao);
+        // descontos em massa por quantidade, logo a seguir a "Percentagem de Desconto" (mesma permissão)
+        comercial.descontos.DescontosQuantidadeVisao.adicionarAoMenu(jMenu3, jPercentagemDesconto, this, cod);
         // opções que antes ficavam sempre livres (Inventário, Consultas, Validade, SAFT de inventário...)
         util.PermissoesMenu.aplicar( cod, jMenuBar1 );
         mostrarNumeroDeprodutosExpirados();
@@ -100,11 +102,19 @@ public class MenuPrincipalRestauranteVisao extends javax.swing.JFrame
         // fechos de caixa e envio de relatórios por e-mail / WhatsApp (como na gestão hoteleira)
         comercial.caixa.MenuFechos.adicionarABarra( jMenuBar1, this, cod );
         comercial.caixa.MenuFechos.iniciarAgendadores();
+        // menu QR das mesas: servidor (se este PC o tiver ligado) e aviso de pedidos novos
+        comercial.restaurante.menuqr.ServidorMenuQR.arrancarSeActivo();
+        if ( comercial.restaurante.menuqr.MenuQR.lerConfig().avisar )
+        {
+            comercial.restaurante.menuqr.AvisoMenuQR.iniciar( cod );
+        }
         util.ui.LayoutSeguro.aplicar( this, "Menu Restaurante", () -> util.ui.MenuNegocioWeb.montar( this, jMenuBar1,
                 "Restaurante", util.ui.MenuWeb.Simbolo.TALHERES, cod,
                 util.ui.MenuNegocioWeb.procurar( jMenuBar1, "Log Out" ), null,
                 new util.ui.MenuNegocioWeb.Cartao( itemGestaoMesas(), util.ui.MenuWeb.Simbolo.TALHERES,
                         "Gestão de Mesas", "Mesas, pedidos e talões da cozinha" ),
+                new util.ui.MenuNegocioWeb.Cartao( itemMenuQR(), util.ui.MenuWeb.Simbolo.SINO,
+                        "Pedidos do Menu QR", "Pedidos dos clientes pelo telemóvel" ),
                 new util.ui.MenuNegocioWeb.Cartao( util.ui.MenuNegocioWeb.procurar( jMenuBar1, "Front Office" ), util.ui.MenuWeb.Simbolo.SINO,
                         "Front Office", "Armazém, mesas e venda expresso" ),
                 new util.ui.MenuNegocioWeb.Cartao( util.ui.MenuNegocioWeb.procurar( jMenuBar1, "Venda" ), util.ui.MenuWeb.Simbolo.CHAVENA,
@@ -135,6 +145,21 @@ public class MenuPrincipalRestauranteVisao extends javax.swing.JFrame
     {
         javax.swing.JMenuItem item = new javax.swing.JMenuItem( "Gestão de Mesas" );
         item.addActionListener( e -> FrontOfficeRestauranteVisao.abrirGestaoMesas( cod_utilizador ) );
+        item.setEnabled( jmFrontOffice.isEnabled() );
+        item.setVisible( jmFrontOffice.isVisible() );
+        jmFrontOffice.addPropertyChangeListener( "enabled", e -> item.setEnabled( jmFrontOffice.isEnabled() ) );
+        return item;
+    }
+
+    /**
+     * "Pedidos do Menu QR": pedidos feitos pelos clientes no telemóvel (QR
+     * code da mesa). Segue o estado do item Front Office, como a Gestão de
+     * Mesas; a configuração dentro do ecrã é só para administradores.
+     */
+    private javax.swing.JMenuItem itemMenuQR()
+    {
+        javax.swing.JMenuItem item = new javax.swing.JMenuItem( "Pedidos do Menu QR" );
+        item.addActionListener( e -> comercial.restaurante.menuqr.PedidosMenuQRVisao.abrir( this, cod_utilizador ) );
         item.setEnabled( jmFrontOffice.isEnabled() );
         item.setVisible( jmFrontOffice.isVisible() );
         jmFrontOffice.addPropertyChangeListener( "enabled", e -> item.setEnabled( jmFrontOffice.isEnabled() ) );
@@ -1639,6 +1664,10 @@ public class MenuPrincipalRestauranteVisao extends javax.swing.JFrame
     }//GEN-LAST:event_jmVendaActionPerformed
 
     private void jMenuItem1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem1ActionPerformed
+        // fecho de caixa obrigatório antes de sair (como no hotel)
+        if (!comercial.caixa.CaixaObrigatoria.podeSair(this, 0)) {
+            return;
+        }
         // TODO add your handling code here:
         System.exit( 0 );
         fazerBackupAgora();
