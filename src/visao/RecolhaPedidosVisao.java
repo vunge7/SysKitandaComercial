@@ -2316,6 +2316,9 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 
             // outro posto a emitir nesta série: espera que grave, para não repetir o número
             reserva = util.fe.EmissaoFE.reservarSerie(getIdSerie());
+            // a ligação é partilhada: se outra janela a deixou a meio de uma transacção, a
+            // leitura do número via uma fotografia antiga e não a venda do outro posto
+            DocumentosController.commit(conexaoLocal);
 
             //==================================================
             // 1 - Construir a venda e os itens (ainda sem gravar)
@@ -2959,30 +2962,60 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
     }
 
     static void procedimento_processar_factura_proforma() throws SQLException {
+        emitirSemAGT();
+    }
 
-        if (true) {
-            conexaoTransaction = BDConexao.getInstancia();
-            DocumentosController.start(conexaoTransaction);
-            try {
-                TbVenda salvar_venda = salvar_venda();
+    /** Proforma com série FE para o ano (em "series"): numera-se por ela. */
+    private static boolean proformaComSerie() {
+        return getIdDocumento() == DVML.DOC_FACTURA_PROFORMA_PP && getIdSerie() > 0;
+    }
 
-                if (salvar_venda != null) {
-    //                vendasController.actualizar_hash_and_assinatura( salvar_venda.getCodigo(), getGrossTotal() );
-                    System.err.println("VENDA AQUI " + salvar_venda.getCodigo());
-                    salvarItemvenda(salvar_venda);
-                    remover_dados_tabela();
-
-                } else {
-                    System.err.println("  erro ao salvar venda!!!");
-                }
-            } catch (RuntimeException e) {
-                // nada fica a meio: sem isto a venda incompleta era confirmada no commit seguinte
-                e.printStackTrace();
-                DocumentosController.rollback(conexaoTransaction);
-                util.ui.Mensagem.showMessageDialog(null, "O documento não foi emitido:\n" + e, "Recolha", JOptionPane.ERROR_MESSAGE);
-            }
+    /**
+     * FT a crédito e Proforma: gravadas sem ir à AGT, numeradas pelo documento e
+     * pelo ano (a Proforma pela sua série, se a tiver). A reserva (a mesma da venda, se a série do ano estiver em
+     * "series") impede dois postos de gerarem o mesmo número; vai da geração do
+     * número ao commit e fecha-se antes das mensagens e da impressão.
+     */
+    private static void emitirSemAGT() {
+        util.fe.EmissaoFE.Reserva reserva = null;
+        conexaoTransaction = BDConexao.getInstancia();
+        try {
+            // proforma numerada pela série: a mesma reserva da janela de vendas
+            reserva = proformaComSerie()
+                    ? util.fe.EmissaoFE.reservarSerie(getIdSerie())
+                    : util.fe.EmissaoFE.reservarDocumentoEAno(getIdDocumento(), getIdAnoEconomico());
+        } catch (Exception e) {
+            e.printStackTrace();
+            util.ui.Mensagem.showMessageDialog(null, e.getMessage(), "Recolha", JOptionPane.WARNING_MESSAGE);
+            return; // nada foi gravado: os itens ficam no ecrã
         }
+        try {
+            // ligação partilhada a meio de uma transacção antiga: a leitura do número não via
+            // a venda que o outro posto acabou de gravar
+            DocumentosController.commit(conexaoTransaction);
+            DocumentosController.start(conexaoTransaction);
+            TbVenda salvar_venda = salvar_venda();
 
+            if (salvar_venda != null) {
+                System.err.println("VENDA AQUI " + salvar_venda.getCodigo());
+                if (salvarItemvenda(salvar_venda, reserva)) {
+                    remover_dados_tabela();
+                }
+            } else {
+                DocumentosController.rollback(conexaoTransaction);
+                reserva.close(); // antes da mensagem
+                System.err.println("  erro ao salvar venda!!!");
+                util.ui.Mensagem.showMessageDialog(null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE);
+            }
+        } catch (RuntimeException e) {
+            // nada fica a meio: sem isto a venda incompleta era confirmada no commit seguinte
+            e.printStackTrace();
+            DocumentosController.rollback(conexaoTransaction);
+            reserva.close(); // antes da mensagem
+            util.ui.Mensagem.showMessageDialog(null, "O documento não foi emitido:\n" + e, "Recolha", JOptionPane.ERROR_MESSAGE);
+        } finally {
+            reserva.close();
+        }
     }
 
 
@@ -3255,30 +3288,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
     }
 
     public static void procedimento_converter_factura_FT() {
-
-        if (true) {
-            conexaoTransaction = BDConexao.getInstancia();
-            DocumentosController.start(conexaoTransaction);
-            try {
-                TbVenda salvar_venda = salvar_venda();
-
-                if (salvar_venda != null) {
-                    System.err.println("VENDA AQUI " + salvar_venda.getCodigo());
-    //                registrar_forma_pagamento( salvar_venda.getCodigo() );
-                    salvarItemvenda(salvar_venda);
-                    remover_dados_tabela();
-
-                } else {
-                    System.err.println("  erro ao salvar venda!!!");
-                }
-            } catch (RuntimeException e) {
-                // nada fica a meio: sem isto a venda incompleta era confirmada no commit seguinte
-                e.printStackTrace();
-                DocumentosController.rollback(conexaoTransaction);
-                util.ui.Mensagem.showMessageDialog(null, "O documento não foi emitido:\n" + e, "Recolha", JOptionPane.ERROR_MESSAGE);
-            }
-        }
-
+        emitirSemAGT();
     }
 
     private void BtnProformaActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_BtnProformaActionPerformed
@@ -3286,7 +3296,8 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 
         try {
 
-            if (MetodosUtil.licencaValidada(conexao)) {
+            // como no "Processar (a crédito)": sem cliente a proforma falhava sem dizer porquê
+            if (validar() && MetodosUtil.licencaValidada(conexao)) {
 
                 procedimento_processar_factura_proforma();
                 dispose();
@@ -3311,15 +3322,17 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 
     private void setDocpadrao(String documentos) {
         System.out.println("DOCUMENTO PADRAO: " + documentos);
-        if (documentos.equalsIgnoreCase("Factura/Recibo")) {
-            cmbTipoDocumento.setSelectedIndex(1);
-
-        } else if (documentos.equalsIgnoreCase("Factura")) {
-            cmbTipoDocumento.setSelectedIndex(2);
-
-        } else if (documentos.equalsIgnoreCase("Factura-Proforma")) {
-            cmbTipoDocumento.setSelectedIndex(3);
-
+        // pelo nome: a lista da Recolha não tem todos os documentos e, pela posição, um
+        // índice inexistente dava excepção e saltava o resto da preparação da janela
+        javax.swing.ComboBoxModel modelo = cmbTipoDocumento.getModel();
+        for (int i = 0; documentos != null && i < modelo.getSize(); i++) {
+            if (documentos.equalsIgnoreCase(String.valueOf(modelo.getElementAt(i)))) {
+                cmbTipoDocumento.setSelectedIndex(i);
+                return;
+            }
+        }
+        if (modelo.getSize() > 1) {
+            cmbTipoDocumento.setSelectedIndex(1); // Factura/Recibo
         }
     }
 
@@ -5311,10 +5324,17 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
         venda_local.setCodigoUsuario(new TbUsuario(idUser));
 //        venda_local.setTroco( getTroco() );
 //        venda_local.setFkAnoEconomico( anoEconomicoDao.getLastObject() );
+//        venda_local.setCodFact( prox_doc );
+        // primeiro o número: é o getCodDocActualizador() que carrega o documento e o ano escolhidos
+        // (antes o documento ainda era null na 1.ª emissão da janela e a gravação falhava)
+        venda_local.setCodFact(getCodDocActualizador());
         venda_local.setFkAnoEconomico(anoEconomico);
         venda_local.setFkDocumento(documento);
-//        venda_local.setCodFact( prox_doc );
-        venda_local.setCodFact(getCodDocActualizador());
+        if (venda_local.getFkDocumento() == null || venda_local.getFkAnoEconomico() == null
+                || venda_local.getCodFact() == null || venda_local.getCodFact().trim().isEmpty()) {
+            System.err.println("STATUS: sem número para o documento (série / ano económico)");
+            return null; // quem chama faz o rollback e avisa
+        }
         venda_local.setRefDataFact(data_documento);
 //        venda_local.setCodFact ( getCodDocActualizador() );
         //venda_local.setHashCod( MetodosUtil.criptografia_hash( venda_local, getGrossTotal(), conexao ) );
@@ -5337,39 +5357,29 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
         venda_local.setCredito("false");
         venda_local.setGorjeta(new BigDecimal(gorjeta));
 
-        Integer last_venda = 0;
+        int last_venda = 0;
 
         try {
 
             if (vendasController.salvar(venda_local)) {
-                last_venda = vendasController.getLastVenda().getCodigo();
+                // pelo número desta venda: o getLastVenda() podia dar a de outro posto
+                last_venda = vendasController.getCodigoByCodFact(venda_local.getCodFact());
 
-                if (Objects.isNull(last_venda) || last_venda == 0) {
-                    DocumentosController.rollback(conexaoTransaction);
-                    conexaoTransaction.close();
-                    return venda_local;
+                if (last_venda == 0) {
+                    return null; // quem chama faz o rollback
                 }
                 System.err.println("last_venda: " + last_venda);
                 System.out.println("STATUS:factura criada com sucesso.");
-
-                if (last_venda != null) {
-                    if (getIdDocumento() == DOC_FACTURA_RECIBO_FR) {
-//                        MetodosUtil.adicionar_saldo_banco( venda_local.getTotalVenda().doubleValue(), venda_local.get.getIdBanco(), conexao );
-                    }
-//                    salvar_item_venda_comercial( last_venda );
-                }
             } else {
                 System.out.println("ERROR: Já existe venda relacionada.");
+                return null;
             }
 
         } catch (Exception e) {
             System.err.println("STATUS: falha ao actualizar a factura");
             e.printStackTrace();
-            util.ui.Mensagem.showMessageDialog(null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE);
-            DocumentosController.rollback(conexao);
-//            conexaoTransaction.close();
+            return null;
         }
-//        return vendaDao.findTbVenda( last_venda );
         return new TbVenda(last_venda);
 
     }
@@ -5568,6 +5578,11 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
         try {
             documento = (Documento) documentosController.findById(getIdDocumento());
             anoEconomico = (AnoEconomico) anoEconomicoController.findById(getIdAnoEconomico());
+            if (proformaComSerie()) {
+                // como no FormVendaResponsivaVisaoTop: "PP PP0826S79920N/1"; com "PP 2026/n"
+                // a Recolha fazia uma segunda numeração de proformas ao lado da da série
+                return vendasController.gerarCodFact(getIdSerie());
+            }
             // this.doc_prox_cod = documento.getCodUltimoDoc() + 1;
             doc_prox_cod = vendasController.getUltimaContagemByIdDocumentoAndAnoEconomico(
                     getIdDocumento(), getIdAnoEconomico()) + 1;
@@ -5674,10 +5689,17 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 //            return "";
 //        }
 //    }
-    public static void salvarItemvenda(TbVenda venda) {
+    /**
+     * Grava os itens, o pagamento e confirma a transacção; fecha a reserva logo a
+     * seguir ao commit (ou ao rollback), antes das mensagens e da impressão.
+     *
+     * @return false se nada ficou gravado
+     */
+    public static boolean salvarItemvenda(TbVenda venda, util.fe.EmissaoFE.Reserva reserva) {
 
         DefaultTableModel modelo = (DefaultTableModel) table.getModel();
         boolean efectuada = true;
+        String falhou = "";
         int idProduto = 0;
         double qtd = 0d;
         String lugar = "1";
@@ -5751,9 +5773,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 //                itemVendaDao.create ( itemVenda );
 //                int last_venda = itemVendaDao.criarComProcedimentos( itemVenda, conexao );
                 if (!itemVendasController.salvarLavandaria(itemVenda)) {
-                    DocumentosController.rollback(conexaoTransaction);
-                    conexaoTransaction.close();
-                    return;
+                    throw new Exception("item não gravado");
                 }
 
                 boolean isStocavel = produto_local.getStocavel().equals("true");
@@ -5777,12 +5797,20 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
             } catch (Exception e) {
                 e.printStackTrace();
                 efectuada = false;
-                util.ui.Mensagem.showMessageDialog(null, "Falha ao registrar o produto: " + itemVenda.getCodigoProduto().getCodigo() + " na Factura");
+                falhou = modelo.getValueAt(i, 2) == null ? "" : modelo.getValueAt(i, 2).toString();
                 break;
             }
         }
 
-        if (efectuada) {
+        if (!efectuada) {
+            // nada fica a meio (antes ficava a transacção aberta na ligação partilhada)
+            DocumentosController.rollback(conexaoTransaction);
+            reserva.close(); // antes da mensagem
+            util.ui.Mensagem.showMessageDialog(null, "Falha ao registrar o produto " + falhou + " na Factura.\nO documento não foi emitido.");
+            return false;
+        }
+
+        {
             cmbCliente.setModel(new DefaultComboBoxModel(clientesController.getVectorExcetoConsumidorFinal()));
 //            cmbCliente.setSelectedIndex( 0 );
             List<TbProduto> lista_produto_isentos = getProdutosIsentos();
@@ -5791,11 +5819,6 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
             if ((getIdDocumento() == DOC_FACTURA_RECIBO_FR)) {
                 registrar_forma_pagamento(venda.getCodigo());
             }
-            mensagemFacturaEfectuada(venda);
-            limpar();
-//            setSalvarPedidos();
-            txtObs.setText("");
-            limparTotais();
             TbPedido pedido = pedidoDao.findTbPedido(pedidoDao.getLastPedidoByDefignacaoMesaFALSE(mesa));
             System.out.println(" VARIAVEL PEDIDO: " + pedido);
             PedidoDao.eliminarPedido(pedido, conexaoTransaction); // Elimina o pedido
@@ -5804,6 +5827,13 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
             // commit que devolve o autocommit (o "COMMIT" em SQL deixava a ligação partilhada em modo manual
             // e o que os outros ecrãs gravassem a seguir ficava por confirmar)
             DocumentosController.commit(conexaoTransaction);
+            reserva.close(); // antes das mensagens e da impressão: os outros postos estão à espera
+
+            mensagemFacturaEfectuada(venda);
+            limpar();
+//            setSalvarPedidos();
+            txtObs.setText("");
+            limparTotais();
             gorjeta = 0;
 
             if ((getIdDocumento() == DOC_FACTURA_RECIBO_FR)) {
@@ -5820,6 +5850,7 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
 
             }
         }
+        return true;
 
     }
 

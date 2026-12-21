@@ -116,7 +116,9 @@ public class DocumentosController implements EntidadeFactory {
     }
 
     public Vector<String> getVectorRecolha() {
-        String FIND_ALL = "SELECT designacao FROM documento WHERE pk_documento IN(1)";
+        // FR e Proforma (o botão "Emitir Proforma" só aparece com a Proforma escolhida;
+        // só com a FR na lista, a Recolha não conseguia emitir proformas)
+        String FIND_ALL = "SELECT designacao FROM documento WHERE pk_documento IN(1,3) ORDER BY pk_documento";
         ResultSet result = conexao.executeQuery(FIND_ALL);
         Vector<String> lista = new Vector<>();
         try {

@@ -907,6 +907,34 @@ public class EntregaLavandariaVisao extends javax.swing.JFrame
     /** Grava a nota de entrega (EL) e marca as peças como entregues; false se falhou. */
     public boolean salvar_venda()
     {
+        // outro posto a entregar ao mesmo tempo: espera que grave, para não repetir o número.
+        // Da geração do número ao commit; fecha-se antes das mensagens e da impressão.
+        util.fe.EmissaoFE.Reserva reserva;
+        try
+        {
+            reserva = util.fe.EmissaoFE.reservarDocumentoEAno( getIdDocumento(), getIdAnoEconomico() );
+        }
+        catch ( Exception e )
+        {
+            e.printStackTrace();
+            util.ui.Mensagem.showMessageDialog( this, e.getMessage(), "Entrega", JOptionPane.WARNING_MESSAGE );
+            return false;
+        }
+        try
+        {
+            return salvar_venda( reserva );
+        }
+        finally
+        {
+            reserva.close();
+        }
+    }
+
+    private boolean salvar_venda( util.fe.EmissaoFE.Reserva reserva )
+    {
+        // a ligação é partilhada: se outra janela a deixou a meio de uma transacção, a
+        // leitura do número via uma fotografia antiga e não a nota do outro posto
+        DocumentosController.commit( conexao );
 
         TbVenda nota_levantamento = new TbVenda();
 
@@ -981,28 +1009,40 @@ public class EntregaLavandariaVisao extends javax.swing.JFrame
         nota_levantamento.setCredito( "false" );
         nota_levantamento.setObs( txtObsEntrega.getText() );
 
+        Integer last_venda;
         try
         {
+            // a nota e as peças entregues juntas: ou fica tudo ou nada
+            DocumentosController.start( conexao );
+            last_venda = VendaDao.criarVendaComProcedu( nota_levantamento, conexao );
+            if ( last_venda == null || last_venda == 0 )
+            {
+                throw new Exception( "nota de entrega não gravada (" + nota_levantamento.getCodFact() + ")" );
+            }
             System.out.println( "STATUS:factura criada com sucesso." );
-            Integer last_venda = VendaDao.criarVendaComProcedu( nota_levantamento, conexao );
             //criar_itens
             salvarItemVenda( last_venda, itemVendasController.listarTodosByCodFact( codFact, false ) );
-            // txtClienteNome.requestFocus();
-            actualizar_abreviacao();
-            util.ui.Mensagem.showMessageDialog( null, "Documento criado com sucesso!" );
-
-            imprimiRecibo( last_venda );
-
-            System.out.println( "STATUS:itens adicionado na factura com sucesso." );
-            return true;
+            DocumentosController.commit( conexao );
         }
         catch ( Exception e )
         {
             System.err.println( "STATUS: falha ao actualizar a factura" );
             e.printStackTrace();
+            DocumentosController.rollback( conexao );
+            reserva.close(); // antes da mensagem
             util.ui.Mensagem.showMessageDialog( null, "Falha ao Processar a Factura", "FALHA", JOptionPane.ERROR_MESSAGE );
             return false;
         }
+        reserva.close(); // antes das mensagens e da impressão: os outros postos estão à espera
+
+        // txtClienteNome.requestFocus();
+        actualizar_abreviacao();
+        util.ui.Mensagem.showMessageDialog( null, "Documento criado com sucesso!" );
+
+        imprimiRecibo( last_venda );
+
+        System.out.println( "STATUS:itens adicionado na factura com sucesso." );
+        return true;
 
     }
 

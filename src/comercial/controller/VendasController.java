@@ -1053,6 +1053,25 @@ public class VendasController implements EntidadeFactory {
     
     
 
+    /**
+     * Código da venda gravada com este número (a mais recente, se houver
+     * repetidos antigos); 0 se não existir. Para quem grava com {@link #salvar}
+     * e não pode usar getLastVenda(): esse devolve a última venda de qualquer
+     * posto.
+     */
+    public int getCodigoByCodFact(String codFact) {
+        try (PreparedStatement ps = conexao.getConnectionAtiva().prepareStatement(
+                "SELECT codigo FROM tb_venda WHERE cod_fact = ? ORDER BY codigo DESC LIMIT 1")) {
+            ps.setString(1, codFact);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() ? rs.getInt(1) : 0;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return 0;
+        }
+    }
+
     public TbVenda findByCodFactAndDoc(String cod_fact, int pk_documento) {
 
         String FIND_ALL = "SELECT * FROM tb_venda WHERE cod_fact = '" + cod_fact + "' AND fk_documento = " + pk_documento;
@@ -1953,15 +1972,16 @@ public class VendasController implements EntidadeFactory {
         String tipo = rsSerie.getString("abreviacao");   // FR
         String serie = rsSerie.getString("designacao");  // FR7826S1200N
 
-        // Documentos enviados à AGT (FT, FR, NC, RC...): só contam os
-        // pendentes/válidos, para se poder repetir o número de um inválido.
-        // Factura proforma (PP): não vai à AGT e nunca tem estado; com o
-        // filtro de estado saía sempre o nº 1. Conta todas as da série.
+        // Documentos enviados à AGT (FT, FR, NC, RC...): só não contam os
+        // inválidos, para se poder repetir o número de um inválido. Os sem
+        // estado (FT a crédito da Recolha, janelas antigas) contam: antes
+        // (só 'P'/'V') esses números eram usados de novo.
+        // Factura proforma (PP): não vai à AGT e nunca tem estado. Conta todas as da série.
         boolean semEstadoAGT = "PP".equalsIgnoreCase(tipo == null ? "" : tipo.trim());
         String sqlUltimo
                 = "SELECT MAX(CAST(SUBSTRING_INDEX(cod_fact, '/', -1) AS UNSIGNED)) AS ultimo "
                 + "FROM tb_venda "
-                + "WHERE " + (semEstadoAGT ? "" : "estado IN('P','V') AND ") + "REPLACE(cod_fact,' ','') LIKE ?";
+                + "WHERE " + (semEstadoAGT ? "" : "UPPER(TRIM(COALESCE(estado,''))) <> 'I' AND ") + "REPLACE(cod_fact,' ','') LIKE ?";
 
         PreparedStatement psUltimo = conexao.prepareStatement(sqlUltimo);
         psUltimo.setString(1, "%" + serie + "/%");
