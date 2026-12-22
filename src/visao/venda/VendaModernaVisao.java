@@ -161,6 +161,7 @@ public class VendaModernaVisao extends javax.swing.JFrame {
     private static double total_iva = 0;
     private static double total_ret = 0;
     private static int linha_actual = -1;
+    private static boolean quantidadeRecusada = false;
     private static DVML.Abreviacao abreviacao;
     private static double total_iliquido = 0, total_desconto_linha = 0;
     private static boolean aviso_continuar_documento = false;
@@ -1686,7 +1687,9 @@ repaint();
             }
         }
 
-        table.getCellEditor().cancelCellEditing();
+        if (table.getCellEditor() != null) {
+            table.getCellEditor().cancelCellEditing();
+        }
 
     }
 
@@ -1718,7 +1721,9 @@ repaint();
             }
         }
 
-        table.getCellEditor().cancelCellEditing();
+        if (table.getCellEditor() != null) {
+            table.getCellEditor().cancelCellEditing();
+        }
     }
 
     void btnProcessarActionPerformed(java.awt.event.ActionEvent evt)
@@ -2511,6 +2516,11 @@ repaint();
     public static void procedimento_salvar_venda_comercial(boolean frNormal) {
         if (MetodosUtil.tabela_vazia(table)) {
             util.ui.Mensagem.showMessageDialog(null, "Caro usuário, adicione item na tabela", "Aviso", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        // Nunca gravar um total que não corresponda à quantidade
+        if (!linhasCoerentes()) {
             return;
         }
 
@@ -3822,7 +3832,7 @@ repaint();
                 1d,
                 taxaIva.doubleValue(),
                 valorIliquidoUnit.doubleValue(),
-                descontoPercent.doubleValue()
+                0d // o valor unitário já tem o desconto
         );
 
         BigDecimal valorIliquido = valorIliquidoUnit.multiply(quantidade);
@@ -3996,7 +4006,7 @@ repaint();
                 1d,
                 taxaIva.doubleValue(),
                 valorIliquidoUnit.doubleValue(),
-                descontoPercent.doubleValue()
+                0d // o valor unitário já tem o desconto
         ); // valor unitario
 
         BigDecimal valorIliquido = valorIliquidoUnit.multiply(quantidade);
@@ -4942,6 +4952,9 @@ repaint();
     }
 
     private boolean validarPrecos_tabela(JTable tabela) {
+        if (!linhasCoerentes()) {
+            return false;
+        }
         DefaultTableModel modelo = (DefaultTableModel) tabela.getModel();
         StringBuilder produtosComErro = new StringBuilder();
 
@@ -6926,7 +6939,7 @@ repaint();
 
             int codProduto = Integer.parseInt(table.getValueAt(linha_actual, 0).toString());
             String descricaoLinha = table.getValueAt(linha_actual, 1).toString(); // LOTE: descrição da linha
-            double desconto = Double.parseDouble(table.getValueAt(linha_actual, 5).toString());
+            double desconto = numeroOu(table.getValueAt(linha_actual, 5), -1); // texto inválido é recusado abaixo
 
             TbProduto produtoLocal = (TbProduto) produtosController.findById(codProduto);
             TbTipoProduto tipoProduto = (TbTipoProduto) tipoProdutoController.findById(produtoLocal.getCodTipoProduto().getCodigo());
@@ -6934,23 +6947,23 @@ repaint();
             double qtd;
 
             try {
-                qtd = Double.parseDouble(table.getValueAt(linha_actual, 4).toString());
+                qtd = Double.parseDouble(String.valueOf(table.getValueAt(linha_actual, 4))); // a célula apagada pode vir a null
             } catch (NumberFormatException e) {
-                resetValue("Erro de formatação da quantidade.\nAtenção: Tem que ser número.", 4);
+                reporQuantidade("Erro de formatação da quantidade.\nAtenção: Tem que ser número.", descontoValido(desconto));
                 return;
             }
 
             if (qtd <= 0) {
-                qtd = 1;
-                resetValue("Quantidade não pode ser zero(0) ou número negativo", 4);
+                reporQuantidade("Quantidade não pode ser zero(0) ou número negativo", descontoValido(desconto));
+                return;
             }
 
             if (desconto < 0) {
-                desconto = 0;
-                resetValue("O desconto não deve ser um número negativo.", 4);
+                reporDesconto("O desconto tem de ser um número e não pode ser negativo.", qtd);
+                return;
             } else if (desconto > 100) {
-                desconto = 0;
-                resetValue("O desconto não deve ser maior do que 100%", 4);
+                reporDesconto("O desconto não deve ser maior do que 100%", qtd);
+                return;
             }
 
             boolean servico = tipoProduto.getFkFamilia().getPkFamilia() == DVML.COD_SERVICO; // LOTE
@@ -6970,7 +6983,7 @@ repaint();
                         erroLotes = "Erro ao consultar os lotes: " + ex.getMessage();
                     }
                     if (erroLotes != null) {
-                        resetValue(erroLotes, 4); // repõe a quantidade (e volta a chamar este método)
+                        reporQuantidade(erroLotes, desconto);
                         return;
                     }
                 }
@@ -6982,7 +6995,7 @@ repaint();
                 calculaTotalIVA();
                 valor_por_extenco();
             } else {
-                resetValue("Não é possivel para esta quantidade.", 4);
+                reporQuantidade("Não é possivel para esta quantidade.", desconto);
             }
         }
     }
@@ -7081,12 +7094,101 @@ repaint();
 
     }
 
-    private void resetValue(String msg, int columnValue) {
-        System.out.println("Cheguei aqui...");
-        table.setValueAt(1, linha_actual, columnValue);
-        util.ui.Mensagem.showMessageDialog(null, msg);
+    /** Quantidade recusada: a linha volta a 1 unidade, com o preço e os totais recalculados. */
+    private void reporQuantidade(String msg, double desconto) {
+        quantidadeRecusada = true;
+        recalcularLinha(linha_actual, 1, desconto);
+        util.ui.Mensagem.showMessageDialog(null, msg + "\nA quantidade da linha ficou em 1.");
         table.clearSelection();
+    }
 
+    /** Desconto recusado: a linha fica sem desconto e mantém a quantidade. */
+    private void reporDesconto(String msg, double qtd) {
+        quantidadeRecusada = true;
+        recalcularLinha(linha_actual, qtd, 0);
+        util.ui.Mensagem.showMessageDialog(null, msg + "\nA linha ficou sem desconto.");
+        table.clearSelection();
+    }
+
+    private static void recalcularLinha(int linha, double qtd, double desconto) {
+        linha_actual = linha;
+        actuazlizar_quantidade_tabela_formulario(String.valueOf(qtd), desconto);
+        setTotalRetencao();
+        setTotalPagar();
+        setTotalPagarGeral();
+        calculaTotalIVA();
+        valor_por_extenco();
+    }
+
+    /** Fecha a edição de preço, quantidade ou desconto que ainda esteja aberta. False se o valor foi recusado. */
+    private static boolean confirmarEdicaoPendente() {
+        int coluna = table.getEditingColumn();
+        if (!table.isEditing() || table.getCellEditor() == null || coluna < 3 || coluna > 5
+                || table.getEditingRow() >= table.getRowCount()) {
+            return true;
+        }
+        quantidadeRecusada = false;
+        if (!table.getCellEditor().stopCellEditing()) {
+            util.ui.Mensagem.showMessageDialog(null, "O valor escrito na linha não é válido. Corrija-o antes de continuar.",
+                    "Aviso", JOptionPane.WARNING_MESSAGE);
+            return false;
+        }
+        return !quantidadeRecusada;
+    }
+
+    /**
+     * Última barreira antes de cobrar e de gravar: o total de cada linha tem de ser
+     * preço × quantidade. Se não for, recalcula, avisa e devolve false, para o
+     * operador conferir o total novo antes de continuar.
+     */
+    private static boolean linhasCoerentes() {
+        if (!confirmarEdicaoPendente()) {
+            return false;
+        }
+        DefaultTableModel modelo = (DefaultTableModel) table.getModel();
+        java.util.List<Integer> linhas = FinanceUtils.getLinhasIncoerentes(modelo, INDEX_TABLE_PRECO, INDEX_TABLE_QTD,
+                INDEX_TABLE_DESCONTO, INDEX_TABLE_TAXA_IVA, 10);
+        if (linhas.isEmpty()) {
+            return true;
+        }
+        StringBuilder artigos = new StringBuilder();
+        try {
+            for (int linha : linhas) {
+                artigos.append("\n- ").append(modelo.getValueAt(linha, 1));
+                int idProduto = Integer.parseInt(modelo.getValueAt(linha, 0).toString().trim());
+                double qtd = numeroOu(modelo.getValueAt(linha, INDEX_TABLE_QTD), 1);
+                double desconto = numeroOu(modelo.getValueAt(linha, INDEX_TABLE_DESCONTO), 0);
+                TbProduto produto = (TbProduto) produtosController.findById(idProduto);
+                if (qtd <= 0 || (isStocavel(produto.getStocavel()) && !possivel_quantidade(idProduto, qtd))) {
+                    qtd = 1;
+                }
+                recalcularLinha(linha, qtd, descontoValido(desconto));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            util.ui.Mensagem.showMessageDialog(null,
+                    "O total destes artigos não corresponde à quantidade e não foi possível recalculá-lo:" + artigos
+                    + "\n\nRemova-os da tabela e adicione-os de novo.",
+                    "Total da linha", JOptionPane.ERROR_MESSAGE);
+            return false;
+        }
+        util.ui.Mensagem.showMessageDialog(null,
+                "O total destes artigos não correspondia à quantidade e foi recalculado:" + artigos
+                + "\n\nConfira as quantidades e o total a pagar antes de continuar.",
+                "Total da linha", JOptionPane.WARNING_MESSAGE);
+        return false;
+    }
+
+    private static double descontoValido(double desconto) {
+        return desconto < 0 || desconto > 100 ? 0 : desconto;
+    }
+
+    private static double numeroOu(Object valor, double alternativa) {
+        try {
+            return Double.parseDouble(String.valueOf(valor).trim());
+        } catch (NumberFormatException e) {
+            return alternativa;
+        }
     }
 
     public static void accao_codigo_interno_enter_busca_exterior_2(int codigo, String mes) {
@@ -7162,7 +7264,9 @@ repaint();
             }
         }
 
-        table.getCellEditor().cancelCellEditing();
+        if (table.getCellEditor() != null) {
+            table.getCellEditor().cancelCellEditing();
+        }
     }
 
 //    private void configurarTabela() {

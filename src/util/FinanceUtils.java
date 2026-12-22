@@ -7,8 +7,11 @@ package util;
 import java.sql.Connection;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.List;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableModel;
 import kitanda.util.CfMethods;
 
 /**
@@ -450,5 +453,55 @@ public class FinanceUtils
         BigDecimal valorIliquido = subtotal.subtract( descontoValor );
         // retorna com 2 casas decimais
         return valorIliquido.setScale( 2, RoundingMode.HALF_UP );
+    }
+
+    /**
+     * Linhas cujo total não corresponde a preço × quantidade (com desconto em % e
+     * IVA). Uma venda nunca pode ser gravada com linhas destas: já saiu uma
+     * factura de 1 × 170,00 com o total de 4.200,00. As linhas vazias são ignoradas.
+     */
+    public static List<Integer> getLinhasIncoerentes( TableModel modelo, int indexPreco, int indexQtd,
+            int indexDesconto, int indexTaxaIva, int indexTotal )
+    {
+        List<Integer> linhas = new ArrayList<>();
+        for ( int i = 0; i < modelo.getRowCount(); i++ )
+        {
+            String preco = texto( modelo, i, indexPreco );
+            String quantidade = texto( modelo, i, indexQtd );
+            String total = texto( modelo, i, indexTotal );
+            if ( preco.isEmpty() && quantidade.isEmpty() && total.isEmpty() )
+            {
+                continue;
+            }
+            try
+            {
+                double qtd = Double.parseDouble( quantidade );
+                double esperado = CfMethods.parseMoedaFormatada( preco ) * qtd
+                        * ( 1 - numero( texto( modelo, i, indexDesconto ) ) / 100 )
+                        * ( 1 + numero( texto( modelo, i, indexTaxaIva ) ) / 100 );
+                // o preço unitário é arredondado aos cêntimos antes de multiplicar
+                double tolerancia = 0.02 * Math.abs( qtd ) + 0.01;
+                if ( !( Math.abs( CfMethods.parseMoedaFormatada( total ) - esperado ) <= tolerancia ) )
+                {
+                    linhas.add( i );
+                }
+            }
+            catch ( NumberFormatException e )
+            {
+                linhas.add( i );
+            }
+        }
+        return linhas;
+    }
+
+    private static String texto( TableModel modelo, int linha, int coluna )
+    {
+        Object valor = modelo.getValueAt( linha, coluna );
+        return valor == null ? "" : valor.toString().trim();
+    }
+
+    private static double numero( String valor )
+    {
+        return valor.isEmpty() ? 0 : Double.parseDouble( valor );
     }
 }
