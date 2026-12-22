@@ -2507,7 +2507,8 @@ CREATE TABLE `movimentacao` (
   `custo_medio` decimal(15,2) DEFAULT '0.00',
   `usuario_id` int(11) NOT NULL,
   `armazem_id` int(11) DEFAULT NULL,
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  KEY `idx_movimentacao_produto_data` (`produto_id`,`data_mov`)
 ) ENGINE=InnoDB AUTO_INCREMENT=107 DEFAULT CHARSET=latin1;
 
 --
@@ -13410,7 +13411,8 @@ CREATE TABLE `stock_diario` (
   `quantidade` int(11) NOT NULL,
   `data_registro` date NOT NULL,
   `armazem_id` int(11) NOT NULL,
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  KEY `idx_stock_diario_produto_armazem_data` (`produto_id`,`armazem_id`,`data_registro`)
 ) ENGINE=InnoDB AUTO_INCREMENT=10056 DEFAULT CHARSET=latin1;
 
 --
@@ -20419,7 +20421,7 @@ CREATE TABLE `tb_dados_instituicao` (
   `enviar_email` enum('Nao','Sim') DEFAULT 'Sim',
   `stock_consulta` enum('Activo','Desactivo') DEFAULT 'Desactivo',
   `tipo_ficha_tecnica` enum('A','B','Nenhum') DEFAULT NULL,
-  `tela_venda` enum('NORMAL','LATEST') NOT NULL DEFAULT 'NORMAL',
+  `tela_venda` enum('NORMAL','LATEST','POS') NOT NULL DEFAULT 'NORMAL',
   PRIMARY KEY (`idDadosInsitiuicao`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=latin1;
 

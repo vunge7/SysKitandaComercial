@@ -307,8 +307,6 @@ public class ListaVendaConsultas
 
         try
         {
-            JasperFillManager.fillReport( obterCaminho, hashMap, connection );
-
             JasperPrint jasperPrint = JasperFillManager.fillReport( obterCaminho, hashMap, connection );
 
             if ( jasperPrint.getPages().size() >= 1 )
@@ -376,7 +374,6 @@ public class ListaVendaConsultas
 
         try
         {
-            JasperFillManager.fillReport( obterCaminho, hashMap, connection );
             JasperPrint jasperPrint = JasperFillManager.fillReport( obterCaminho, hashMap, connection );
 
             if ( jasperPrint.getPages().size() >= 1 )

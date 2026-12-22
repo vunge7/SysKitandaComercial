@@ -221,7 +221,7 @@ final class VendaComponentes {
                 return canEdit[columnIndex];
             }
         });
-        RenderizadorModerno renderizador = new RenderizadorVenda();
+        RenderizadorModerno renderizador = new RenderizadorVenda(j.isModoPOS());
         j.table.setDefaultRenderer(Object.class, renderizador);
         j.table.setDefaultRenderer(Number.class, renderizador);
         j.table.setDefaultRenderer(Double.class, renderizador);
@@ -230,30 +230,99 @@ final class VendaComponentes {
         // altura base da área da tabela; o cartão estica com o espaço livre
         j.table.setPreferredScrollableViewportSize(new java.awt.Dimension(600, 220));
         j.table.getAccessibleContext().setAccessibleName("Itens da venda");
-        ajustarColunas(j.table);
+        final boolean pos = j.isModoPOS();
+        if (pos) {
+            compactarCabecalho(j.table);
+        }
+        ajustarColunas(j.table, pos);
         // A lógica troca o modelo da tabela (setModel) e o Swing recria as
         // colunas: voltar a aplicar as larguras sempre que isso acontece.
-        j.table.addPropertyChangeListener("model", e -> ajustarColunas(j.table));
+        j.table.addPropertyChangeListener("model", e -> ajustarColunas(j.table, pos));
 
         j.jScrollPane1 = new RolagemModerna(j.table);
         j.jScrollPane1.setAutoscrolls(true);
     }
 
-    static void ajustarColunas(JTable tabela) {
-        int[] larguras = {80, 300, 80, 100, 90, 90, 60, 80, 110, 110, 130};
+    /** Larguras das colunas na tela LATEST. */
+    private static final int[] LARGURAS = {80, 300, 80, 100, 90, 90, 60, 80, 110, 110, 130};
+    /**
+     * Larguras na tela POS: talão estreito, sem Unidade, Retenção e Valor
+     * Retenção (largura 0). As colunas nunca se removem, para os índices
+     * usados pela lógica não mudarem.
+     */
+    private static final int[] LARGURAS_POS = {70, 230, 0, 84, 56, 62, 50, 0, 0, 92, 104};
+    /**
+     * Cabeçalhos curtos no POS (só o texto mostrado; os nomes das colunas do
+     * modelo não mudam).
+     */
+    private static final String[] CABECALHOS_POS = {"Cód.", "Descrição", "Unid.", "Preço", "Qtd",
+        "Desc%", "Taxa", "Ret.", "Valor Ret.", "Valor", "Total"};
+    /** Larguras mínimas no POS: os valores não ficam espremidos em 800x600. */
+    private static final int[] MINIMOS_POS = {44, 70, 0, 64, 44, 56, 46, 0, 0, 64, 64};
+
+    static void ajustarColunas(JTable tabela, boolean pos) {
+        int[] larguras = pos ? LARGURAS_POS : LARGURAS;
         TableColumnModel colunas = tabela.getColumnModel();
         for (int i = 0; i < larguras.length && i < colunas.getColumnCount(); i++) {
-            colunas.getColumn(i).setPreferredWidth(larguras[i]);
+            javax.swing.table.TableColumn c = colunas.getColumn(i);
+            if (pos) {
+                c.setHeaderValue(CABECALHOS_POS[i]);
+            }
+            if (larguras[i] == 0) {
+                c.setMinWidth(0);
+                c.setMaxWidth(0);
+                c.setPreferredWidth(0);
+                c.setResizable(false);
+            } else {
+                if (pos) {
+                    c.setMinWidth(MINIMOS_POS[i]);
+                }
+                c.setPreferredWidth(larguras[i]);
+            }
         }
+    }
+
+    /** Margem lateral das células e cabeçalhos no POS (o kit usa 14px). */
+    private static final int MARGEM_POS = 6;
+    private static final javax.swing.border.Border BORDA_CELULA_POS = BorderFactory.createCompoundBorder(
+            BorderFactory.createMatteBorder(0, 0, 1, 0, Tema.DIVISOR),
+            BorderFactory.createEmptyBorder(0, MARGEM_POS, 0, MARGEM_POS));
+    private static final javax.swing.border.Border BORDA_CELULA_POS_SELECCIONADA = BorderFactory.createCompoundBorder(
+            BorderFactory.createMatteBorder(0, 0, 1, 0, Tema.DIVISOR), BorderFactory.createCompoundBorder(
+            BorderFactory.createMatteBorder(0, 4, 0, 0, Tema.PRIMARIA),
+            BorderFactory.createEmptyBorder(0, MARGEM_POS - 2, 0, MARGEM_POS)));
+    private static final javax.swing.border.Border BORDA_CABECALHO_POS = BorderFactory.createCompoundBorder(
+            BorderFactory.createMatteBorder(0, 0, 1, 0, Tema.BORDA),
+            BorderFactory.createEmptyBorder(0, MARGEM_POS, 0, MARGEM_POS));
+
+    /** Cabeçalho do kit com margens menores (cabem mais colunas no POS). */
+    private static void compactarCabecalho(JTable tabela) {
+        final javax.swing.table.TableCellRenderer base = tabela.getTableHeader().getDefaultRenderer();
+        tabela.getTableHeader().setDefaultRenderer((t, valor, sel, foco, linha, coluna) -> {
+            Component c = base.getTableCellRendererComponent(t, valor, sel, foco, linha, coluna);
+            if (c instanceof javax.swing.JComponent) {
+                ((javax.swing.JComponent) c).setBorder(BORDA_CABECALHO_POS);
+            }
+            return c;
+        });
     }
 
     /** Valores (colunas a partir do preço) alinhados à direita. */
     private static class RenderizadorVenda extends RenderizadorModerno {
 
+        private final boolean compacto;
+
+        RenderizadorVenda(boolean compacto) {
+            this.compacto = compacto;
+        }
+
         @Override
         public Component getTableCellRendererComponent(JTable tabela, Object valor, boolean seleccionado,
                 boolean foco, int linha, int coluna) {
             super.getTableCellRendererComponent(tabela, valor, seleccionado, foco, linha, coluna);
+            if (compacto) {
+                setBorder(seleccionado && coluna == 0 ? BORDA_CELULA_POS_SELECCIONADA : BORDA_CELULA_POS);
+            }
             int modelo = tabela.convertColumnIndexToModel(coluna);
             if (modelo >= 3) {
                 setHorizontalAlignment(SwingConstants.RIGHT);
@@ -277,13 +346,15 @@ final class VendaComponentes {
         j.txtTotalPagarGeral = new Mostrador(Tema.VALOR, Tema.TEXTO);
         j.txtTotalPagarGeral.getAccessibleContext().setAccessibleName("Total geral");
 
+        // no POS o visor é mais estreito
+        final int larguraExtenso = j.isModoPOS() ? 200 : 250;
         j.lbValorPorExtenco = new JLabel() {
             @Override
             public void setText(String texto) {
                 // o valor por extenso pode ser longo: deixar quebrar a linha
                 super.setText(texto == null || texto.isEmpty() || texto.startsWith("<html>")
                         ? texto
-                        : "<html><div style='width:250px'>" + texto + "</div></html>");
+                        : "<html><div style='width:" + larguraExtenso + "px'>" + texto + "</div></html>");
             }
         };
         j.lbValorPorExtenco.setFont(Tema.NOTA);

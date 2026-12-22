@@ -1735,7 +1735,7 @@ ALTER TABLE `tb_dados_instituicao` ADD COLUMN `segundo_monitor` enum('Abrir','Es
 -- @coluna tb_dados_instituicao|alterar_preco
 ALTER TABLE `tb_dados_instituicao` ADD COLUMN `alterar_preco` enum('Bloquear','Permitir') DEFAULT 'Bloquear' AFTER `segundo_monitor`;
 -- @coluna tb_dados_instituicao|tela_venda
-ALTER TABLE `tb_dados_instituicao` ADD COLUMN `tela_venda` enum('NORMAL','LATEST') DEFAULT 'NORMAL' AFTER `alterar_preco`;
+ALTER TABLE `tb_dados_instituicao` ADD COLUMN `tela_venda` enum('NORMAL','LATEST','POS') DEFAULT 'NORMAL' AFTER `alterar_preco`;
 -- @coluna tb_dados_instituicao|hora_fecho_geral
 ALTER TABLE `tb_dados_instituicao` ADD COLUMN `hora_fecho_geral` time DEFAULT '08:00:00' AFTER `tela_venda`;
 -- @coluna tb_dados_instituicao|envio_cozinha
@@ -4516,8 +4516,8 @@ ALTER TABLE `tb_dados_instituicao` MODIFY COLUMN `impressora_caixa` varchar(45) 
 ALTER TABLE `tb_dados_instituicao` MODIFY COLUMN `segundo_monitor` enum('Abrir','Esconder') DEFAULT 'Esconder';
 -- @tipo tb_dados_instituicao|alterar_preco|enum('Bloquear','Permitir')|YES|Bloquear
 ALTER TABLE `tb_dados_instituicao` MODIFY COLUMN `alterar_preco` enum('Bloquear','Permitir') DEFAULT 'Bloquear';
--- @tipo tb_dados_instituicao|tela_venda|enum('NORMAL','LATEST')|YES|NORMAL
-ALTER TABLE `tb_dados_instituicao` MODIFY COLUMN `tela_venda` enum('NORMAL','LATEST') DEFAULT 'NORMAL';
+-- @tipo tb_dados_instituicao|tela_venda|enum('NORMAL','LATEST','POS')|YES|NORMAL
+ALTER TABLE `tb_dados_instituicao` MODIFY COLUMN `tela_venda` enum('NORMAL','LATEST','POS') DEFAULT 'NORMAL';
 -- @tipo tb_dados_instituicao|hora_fecho_geral|time|YES|08:00:00
 ALTER TABLE `tb_dados_instituicao` MODIFY COLUMN `hora_fecho_geral` time DEFAULT '08:00:00';
 -- @tipo tb_dados_instituicao|envio_cozinha|varchar(12)|NO|Automatico
@@ -6392,7 +6392,8 @@ CREATE TABLE IF NOT EXISTS `movimentacao` (
   `custo_medio` decimal(15,2) DEFAULT '0.00',
   `usuario_id` int(11) NOT NULL,
   `armazem_id` int(11) DEFAULT NULL,
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  KEY `idx_movimentacao_produto_data` (`produto_id`,`data_mov`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 CREATE TABLE IF NOT EXISTS `multa_servico` (
@@ -6847,7 +6848,8 @@ CREATE TABLE IF NOT EXISTS `stock_diario` (
   `quantidade` int(11) NOT NULL,
   `data_registro` date NOT NULL,
   `armazem_id` int(11) NOT NULL,
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  KEY `idx_stock_diario_produto_armazem_data` (`produto_id`,`armazem_id`,`data_registro`)
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 CREATE TABLE IF NOT EXISTS `tb_acerto` (
@@ -7004,7 +7006,7 @@ CREATE TABLE IF NOT EXISTS `tb_dados_instituicao` (
   `impressora_caixa` varchar(45) DEFAULT NULL,
   `segundo_monitor` enum('Abrir','Esconder') DEFAULT 'Esconder',
   `alterar_preco` enum('Bloquear','Permitir') DEFAULT 'Bloquear',
-  `tela_venda` enum('NORMAL','LATEST') DEFAULT 'NORMAL',
+  `tela_venda` enum('NORMAL','LATEST','POS') DEFAULT 'NORMAL',
   `hora_fecho_geral` time DEFAULT '08:00:00',
   `envio_cozinha` varchar(12) NOT NULL DEFAULT 'Automatico',
   PRIMARY KEY (`idDadosInsitiuicao`)
@@ -8138,6 +8140,8 @@ ALTER TABLE `mensalidade_multa` ADD KEY `idx_cliente` (`cliente_id`);
 ALTER TABLE `mensalidade_multa` ADD KEY `idx_data` (`data`);
 -- @indice modelo|fk_modelo_marca1_idx|fk_marca
 ALTER TABLE `modelo` ADD KEY `fk_modelo_marca1_idx` (`fk_marca`);
+-- @indice movimentacao|idx_movimentacao_produto_data|produto_id,data_mov
+ALTER TABLE `movimentacao` ADD KEY `idx_movimentacao_produto_data` (`produto_id`,`data_mov`);
 -- @indice notas|assinatura_UNIQUE|assinatura
 ALTER TABLE `notas` ADD UNIQUE KEY `assinatura_UNIQUE` (`assinatura`);
 -- @indice notas|fk_tb_venda_tb_usuario1|codigo_usuario
@@ -8222,6 +8226,8 @@ ALTER TABLE `servico_retencao` ADD KEY `fk_prods_idx` (`fk_produto`);
 ALTER TABLE `servico_retencao` ADD KEY `fk_retencao_idx` (`fk_retencao`);
 -- @indice tb_acerto|Fk_produto|idProduto
 ALTER TABLE `tb_acerto` ADD KEY `Fk_produto` (`idProduto`);
+-- @indice stock_diario|idx_stock_diario_produto_armazem_data|produto_id,armazem_id,data_registro
+ALTER TABLE `stock_diario` ADD KEY `idx_stock_diario_produto_armazem_data` (`produto_id`,`armazem_id`,`data_registro`);
 -- @indice tb_acerto|Fk_user|idUsuario
 ALTER TABLE `tb_acerto` ADD KEY `Fk_user` (`idUsuario`);
 -- @indice tb_acerto|Fk_armazem|idArmazemFK

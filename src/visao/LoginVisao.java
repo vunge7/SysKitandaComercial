@@ -1649,6 +1649,8 @@ public class LoginVisao extends javax.swing.JFrame {
                     if (login != null) {
                         login.focarUtilizador();
                     }
+                    // a primeira factura não espera pelo carregamento do JasperReports
+                    util.AquecimentoTalao.iniciar();
                 }
             }
 

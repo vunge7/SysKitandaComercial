@@ -9,7 +9,7 @@ import visao.venda.VendaModernaVisao;
 /**
  * Abre a tela de vendas configurada em tb_dados_instituicao.tela_venda.
  * NORMAL (ou valor nulo/desconhecido) -> FormVendaResponsivaVisaoTop;
- * LATEST -> VendaModernaVisao.
+ * LATEST -> VendaModernaVisao; POS -> VendaModernaVisao em modo POS.
  */
 public final class TelaVendaUtil {
 
@@ -28,8 +28,11 @@ public final class TelaVendaUtil {
 
     public static void abrir(int codUtilizador) throws SQLException {
         BDConexao conexao = BDConexao.getInstancia();
-        if (getTelaConfigurada(conexao) == TelaVenda.LATEST) {
+        TelaVenda tela = getTelaConfigurada(conexao);
+        if (tela == TelaVenda.LATEST) {
             new VendaModernaVisao(codUtilizador, conexao).setVisible(true);
+        } else if (tela == TelaVenda.POS) {
+            new VendaModernaVisao(codUtilizador, conexao, true).setVisible(true);
         } else {
             new FormVendaResponsivaVisaoTop(codUtilizador, conexao).setVisible(true);
         }
