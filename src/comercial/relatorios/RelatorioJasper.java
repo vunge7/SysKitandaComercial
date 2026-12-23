@@ -64,7 +64,6 @@ public final class RelatorioJasper {
         try {
             JasperViewer v = new JasperViewer(preencher(nome, param, linhas), false);
             v.setTitle(titulo);
-            v.setExtendedState(java.awt.Frame.MAXIMIZED_BOTH);
             v.setVisible(true);
         } catch (Exception e) {
             e.printStackTrace();

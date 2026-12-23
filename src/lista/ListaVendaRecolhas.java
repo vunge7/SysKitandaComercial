@@ -115,6 +115,20 @@ public class ListaVendaRecolhas {
 
     }
 
+    private ListaVendaRecolhas() {
+    }
+
+    /** Só o talão do cliente (ex.: proforma em formato talão), sem a via da lavandaria. */
+    public static void mostrarSoCliente(int codigo, Abreviacao doc_abrevicao, String status_documento) {
+        ListaVendaRecolhas talao = new ListaVendaRecolhas();
+        talao.codigo = codigo;
+        talao.doc_breviacao = doc_abrevicao;
+        talao.status_documento = status_documento;
+        talao.performance = false;
+        talao.a5 = true;
+        talao.mostrarRecolhaCliente();
+    }
+
     private void printReportToPrinter(String report, String impressora) throws JRException {
         /*obtendo a conexão*/
         java.sql.Connection connection = conexao.getConnectionAtiva();

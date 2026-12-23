@@ -150,6 +150,15 @@ public final class Mensagem {
                 == JOptionPane.YES_OPTION;
     }
 
+    /**
+     * Pergunta com três botões e textos à escolha. Devolve YES_OPTION, NO_OPTION ou
+     * CANCEL_OPTION (CLOSED_OPTION se fechar com Esc ou no X).
+     */
+    public static int simNaoCancelar(Component pai, String titulo, String texto, String sim, String nao, String cancelar) {
+        return janela(pai, Tipo.PERGUNTA, titulo, texto, new String[]{cancelar, nao, sim},
+                new int[]{JOptionPane.CANCEL_OPTION, JOptionPane.NO_OPTION, JOptionPane.YES_OPTION});
+    }
+
     /** Pergunta Sim/Não com o título «Confirmar». */
     public static boolean confirmar(Component pai, String texto) {
         return confirmar(pai, Tipo.PERGUNTA, Tipo.PERGUNTA.titulo, texto, "Sim", "Não");

@@ -16,7 +16,7 @@ import javax.swing.Timer;
 /**
  * Visão dos relatórios (iReport / JasperReports) mais confortável e
  * responsiva, para TODOS os relatórios do sistema de uma só vez: as janelas do
- * JasperViewer abrem maximizadas, com o zoom "ajustar à largura" (que volta a
+ * JasperViewer abrem numa janela normal, centrada (já não maximizadas), com o zoom "ajustar à largura" (que volta a
  * ajustar quando a janela muda de tamanho), e com o ícone e o título do
  * negócio. Não mexe nos relatórios nem em quem os abre.
  *
@@ -60,7 +60,12 @@ public final class RelatoriosWeb {
                 if (t == null || t.trim().isEmpty() || t.toLowerCase().contains("jasperviewer")) {
                     f.setTitle("Kitanda  ·  " + Tema.area() + "  ·  Relatório");
                 }
-                f.setExtendedState(f.getExtendedState() | Frame.MAXIMIZED_BOTH);
+                // já não abre maximizado (tapava o ponto de venda e os operadores de caixa
+                // não estavam habituados): janela normal, centrada; pode maximizar-se à mão
+                if ((f.getExtendedState() & Frame.ICONIFIED) == 0) {
+                    f.setExtendedState(Frame.NORMAL);
+                    tamanhoNormal(f);
+                }
             }
             final Component viewer = procurarViewer(w);
             if (viewer == null) {
@@ -79,6 +84,18 @@ public final class RelatoriosWeb {
         } catch (RuntimeException e) {
             e.printStackTrace(); // nunca impede de ver o relatório
         }
+    }
+
+    /** Até 900 px de largura e 85% da altura útil (sem a barra de tarefas), ao centro do ecrã. */
+    private static void tamanhoNormal(Window w) {
+        java.awt.GraphicsConfiguration gc = w.getGraphicsConfiguration();
+        java.awt.Rectangle ecra = gc.getBounds();
+        java.awt.Insets barra = Toolkit.getDefaultToolkit().getScreenInsets(gc);
+        int largura = ecra.width - barra.left - barra.right;
+        int altura = ecra.height - barra.top - barra.bottom;
+        int lw = Math.min(900, (int) (largura * 0.65));
+        int lh = (int) (altura * 0.85);
+        w.setBounds(ecra.x + barra.left + (largura - lw) / 2, ecra.y + barra.top + (altura - lh) / 2, lw, lh);
     }
 
     /** O componente do visualizador (o que tem setFitWidthZoomRatio). */

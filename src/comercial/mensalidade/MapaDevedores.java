@@ -209,7 +209,6 @@ public final class MapaDevedores {
             JasperPrint print = preencher(nome, param, linhas);
             JasperViewer v = new JasperViewer(print, false);
             v.setTitle(titulo);
-            v.setExtendedState(java.awt.Frame.MAXIMIZED_BOTH);
             v.setVisible(true);
         } catch (Exception e) {
             e.printStackTrace();

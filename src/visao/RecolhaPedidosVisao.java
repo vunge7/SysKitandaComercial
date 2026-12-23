@@ -2965,6 +2965,9 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
         emitirSemAGT();
     }
 
+    /** Formato escolhido ao emitir a proforma: A4 (SIM) ou talão da recolha (NÃO). */
+    private static boolean proformaA4 = true;
+
     /** Proforma com série FE para o ano (em "series"): numera-se por ela. */
     private static boolean proformaComSerie() {
         return getIdDocumento() == DVML.DOC_FACTURA_PROFORMA_PP && getIdSerie() > 0;
@@ -3299,6 +3302,12 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
             // como no "Processar (a crédito)": sem cliente a proforma falhava sem dizer porquê
             if (validar() && MetodosUtil.licencaValidada(conexao)) {
 
+                int formato = util.ui.Mensagem.simNaoCancelar(this, "Factura Proforma",
+                        "Pretendes emitir a Factura Proforma em formato A4?", "SIM", "NÃO", "CANCELAR");
+                if (formato != JOptionPane.YES_OPTION && formato != JOptionPane.NO_OPTION) {
+                    return; // cancelado (ou Esc / X): nada é emitido e os itens ficam no ecrã
+                }
+                proformaA4 = formato == JOptionPane.YES_OPTION;
                 procedimento_processar_factura_proforma();
                 dispose();
 
@@ -5839,6 +5848,9 @@ public class RecolhaPedidosVisao extends javax.swing.JFrame {
             if ((getIdDocumento() == DOC_FACTURA_RECIBO_FR)) {
                 ListaVendaRecolhas listaVendaCliente = new ListaVendaRecolhas(venda.getCodigo(), abreviacao, false, true, "Original");
 
+            } else if (getIdDocumento() == DVML.DOC_FACTURA_PROFORMA_PP && !proformaA4) {
+                // "NÃO" na pergunta do formato: só o talão do cliente (sem a via da lavandaria)
+                ListaVendaRecolhas.mostrarSoCliente(venda.getCodigo(), abreviacao, "Original");
             } else {
 
                 ListaVenda1 listaVenda1 = new ListaVenda1(venda.getCodigo(), abreviacao, false, true, "", motivos_isentos);
