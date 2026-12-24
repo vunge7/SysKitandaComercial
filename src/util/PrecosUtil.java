@@ -26,9 +26,55 @@ import java.util.Date;
 public class PrecosUtil
 {
 
+    /**
+     * Grava o preço de venda alterado à mão. Com dois preços muda só o escalão
+     * (retalho ou grosso) a que a quantidade pertence; com um só preço muda ambos.
+     *
+     * São sempre gravados os dois registos, com o grosso no fim: o formulário de
+     * Produtos assume que o último registo de tb_preco é o do grosso.
+     *
+     * @return false se o produto não tiver preço ou se alguma gravação falhar
+     */
+    public static boolean actualizarPrecoVendaEscalao( int idProduto, double qtd,
+            BigDecimal precoVenda,
+            boolean doisPrecos,
+            PrecosController precosController )
+    {
+        TbPreco retalho = precosController.getLastIdPrecoByIdProduto( idProduto, 0 );
+        if ( retalho == null )
+        {
+            return false;
+        }
+        TbPreco grosso = getGrosso( idProduto, retalho, precosController );
+        boolean qtdDeGrosso = grosso != null && qtd >= grosso.getQtdBaixo();
+
+        if ( !doisPrecos || !qtdDeGrosso )
+        {
+            retalho.setPrecoVenda( precoVenda );
+        }
+        if ( grosso != null && ( !doisPrecos || qtdDeGrosso ) )
+        {
+            grosso.setPrecoVenda( precoVenda );
+        }
+
+        return precosController.salvar( retalho )
+                && ( grosso == null || precosController.salvar( grosso ) );
+    }
+
+    /** Preço grosso em vigor: o do escalão a seguir ao do retalho (null se não houver). */
+    private static TbPreco getGrosso( int idProduto, TbPreco retalho, PrecosController precosController )
+    {
+        return precosController.getLastIdPrecoByIdProduto( idProduto, retalho.getQtdAlto() + 1d );
+    }
+
+    /**
+     * Com dois preços, o precoVenda é o do retalho: o grosso conserva o seu preço
+     * de venda e a quantidade a partir da qual se aplica.
+     */
     public static void actualizarPreco( int idUsuario, int idProduto,
             BigDecimal precoCompra,
             BigDecimal precoVenda,
+            boolean doisPrecos,
             PrecosController precosControllerLocal,
             BDConexao conexao )
     {
@@ -38,6 +84,20 @@ public class PrecosUtil
         BigDecimal ganhoRetalho = BigDecimal.ZERO;
 
         BigDecimal ganhoGrosso = BigDecimal.ZERO;
+        BigDecimal precoVendaGrosso = precoVenda;
+        int qtdGrosso = (int) DVML.QTD_DEFAULT;
+
+        TbPreco retalhoAntigo = doisPrecos ? precosControllerLocal.getLastIdPrecoByIdProduto( idProduto, 0 ) : null;
+        TbPreco grossoAntigo = retalhoAntigo != null ? getGrosso( idProduto, retalhoAntigo, precosControllerLocal ) : null;
+        if ( grossoAntigo != null )
+        {
+            qtdGrosso = grossoAntigo.getQtdBaixo();
+            if ( grossoAntigo.getPrecoVenda() != null && grossoAntigo.getPrecoVenda().signum() > 0 )
+            {
+                precoVendaGrosso = grossoAntigo.getPrecoVenda();
+                ganhoGrosso = grossoAntigo.getPercentagemGanho();
+            }
+        }
 
         // ---------------- RETALHO ----------------
         TbPreco preco_novo_retalho = new TbPreco();
@@ -49,7 +109,7 @@ public class PrecosUtil
         preco_novo_retalho.setPrecoCompra( precoCompra );
         preco_novo_retalho.setPrecoVenda( precoVenda );
         preco_novo_retalho.setQtdBaixo( 0 );
-        preco_novo_retalho.setQtdAlto( (int) DVML.QTD_DEFAULT - 1 );
+        preco_novo_retalho.setQtdAlto( qtdGrosso - 1 );
         preco_novo_retalho.setPrecoAnterior( 0d );
         preco_novo_retalho.setRetalho( true );
 
@@ -70,12 +130,12 @@ public class PrecosUtil
             TbPreco preco_novo_grosso = new TbPreco();
             preco_novo_grosso.setData( new Date() );
             preco_novo_grosso.setHora( new Date() );
-            preco_novo_grosso.setPercentagemGanho( ganhoRetalho );
+            preco_novo_grosso.setPercentagemGanho( ganhoGrosso );
             preco_novo_grosso.setFkProduto( new TbProduto( idProduto ) );
             preco_novo_grosso.setFkUsuario( new TbUsuario( idUsuario ) );
             preco_novo_grosso.setPrecoCompra( precoCompra );
-            preco_novo_grosso.setPrecoVenda( precoVenda );
-            preco_novo_grosso.setQtdBaixo( (int) DVML.QTD_DEFAULT );
+            preco_novo_grosso.setPrecoVenda( precoVendaGrosso );
+            preco_novo_grosso.setQtdBaixo( qtdGrosso );
             preco_novo_grosso.setQtdAlto( 214748364 );
             preco_novo_grosso.setPrecoAnterior( 0d );
             preco_novo_grosso.setRetalho( true );

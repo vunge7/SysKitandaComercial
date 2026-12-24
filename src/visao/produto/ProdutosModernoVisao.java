@@ -1400,7 +1400,12 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
                 Vector<String> armazens = armazensController.getVector();
                 for (String designacaoArmazem : armazens) {
                     TbArmazem armazem = (TbArmazem) armazensController.findByName(designacaoArmazem);
-                    procedimento_registrar_stock(produto.getCodigo(), armazem.getCodigo());
+                    if (armazem == null) {
+                        throw new Exception("o armazém \"" + designacaoArmazem + "\" não foi encontrado");
+                    }
+                    if (!procedimento_registrar_stock(produto, armazem.getCodigo(), conexaoTransaction)) {
+                        throw new Exception("não foi possível criar o stock no armazém \"" + designacaoArmazem + "\"");
+                    }
                 }
             }
 
@@ -1413,7 +1418,9 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
             e.printStackTrace();
             DocumentosController.rollback(conexaoTransaction);
             produto = null;
-            util.ui.Mensagem.showMessageDialog(null, "Falha ao registrar o produto: " + e.getMessage()
+            String motivo = e.getMessage() != null ? e.getMessage()
+                    : "erro interno (" + e.getClass().getSimpleName() + ")"; // antes aparecia "null"
+            util.ui.Mensagem.showMessageDialog(null, "Falha ao registrar o produto: " + motivo
                     + ".\nNada foi gravado; corrija e tente de novo.", "Falha", JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -2020,7 +2027,17 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
         preco.setPrecoCompra(new BigDecimal(lerValor(txtPrecoCompra.getText())));
 
         if (ck_produto.isSelected()) {
-            preco.setPercentagemGanho(new BigDecimal(txtPercentagemGanhoRetalho.getText()));
+            // a margem é preenchida com String.format no Locale pt_AO ("7,70") ou
+            // fica vazia; new BigDecimal(texto) rebentava e abortava o registo.
+            // É só informativa: se não for um número, grava 0.
+            BigDecimal margem;
+            try {
+                double m = lerValor(txtPercentagemGanhoRetalho.getText());
+                margem = Double.isNaN(m) || Double.isInfinite(m) ? BigDecimal.ZERO : BigDecimal.valueOf(m);
+            } catch (Exception e) {
+                margem = BigDecimal.ZERO;
+            }
+            preco.setPercentagemGanho(margem);
 
         } else {
             preco.setPercentagemGanho(new BigDecimal("0"));
@@ -2369,10 +2386,11 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
         }
 
         boolean isStocavel = ck_produto.isSelected();
+        int qtdGrosso = (int) lerValor(txtQtdGrosso.getText()); // "10", "10.0" ou "10,0"
         /*PRIMEIRO PRECO RETALHO*/
         setDadosPreco();
         preco.setQtdBaixo(0);
-        preco.setQtdAlto(Integer.parseInt(txtQtdGrosso.getText()) - 1);
+        preco.setQtdAlto(qtdGrosso - 1);
 //        BigDecimal precoVenda = new BigDecimal( lerValor( isStocavel ? txtPrecoVendaRetalho.getText() : "0.0" ) );
         BigDecimal precoVenda = new BigDecimal(lerValor(isStocavel ? txtPrecoVendaRetalho.getText() : "0.0"));
 //        BigDecimal precoVendaGrosso = new BigDecimal( lerValor( isStocavel ? txtPrecoVendaGrosso.getText() : "0.0" ) );
@@ -2382,19 +2400,20 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
 
         try {
             preco.setPrecoVenda(isStocavel ? precoVenda : precoCompra);
-            precosControllerLocal.salvar(preco);
+            if (!precosControllerLocal.salvar(preco)) {
+                return false;
+            }
             /*SEGUNDO PRECO GROSSO*/
             setDadosPreco();
 //        preco.setQtdBaixo( (int) DVML.QTD_DEFAULT );
-            preco.setQtdBaixo(Integer.parseInt(txtQtdGrosso.getText()));
+            preco.setQtdBaixo(qtdGrosso);
             preco.setQtdAlto(214748364);
 
             preco.setPrecoVenda(isStocavel ? precoVendaGrosso : precoCompra);
-            precosControllerLocal.salvar(preco);
-
-            return true;
+            return precosControllerLocal.salvar(preco);
 
         } catch (Exception e) {
+            e.printStackTrace();
         }
         return false;
 
@@ -2942,28 +2961,30 @@ public class ProdutosModernoVisao extends javax.swing.JFrame {
         }
     }
 
-    private static void procedimento_registrar_stock(int idProduto, int idArmazem) {
-        if (!stoksController.existe_stock(idProduto, idArmazem)) {
-            TbProduto produto_local = produtosController.findByCod(idProduto);
-            boolean registrar_stock = registrar_stock(idArmazem,
-                    produto_local,
-                    0,
-                    0,
-                    0,
-                    stoksController);
-            if (registrar_stock) {
-                MovimentacaoController.registrarMovimento(
-                        idProduto,
-                        idArmazem,
-                        idUser,
-                        new BigDecimal(0),
-                        "CRIAÇÃO DE ARTIGO",
-                        "ENTRADA",
-                        conexao
-                );
-
-            }
+    /**
+     * Cria o stock (quantidade 0) do artigo acabado de gravar num armazém, dentro
+     * da transacção do registo: o artigo vem já gravado (não se volta a ler com
+     * os controllers estáticos) e tudo usa a ligação da transacção, para que uma
+     * falha desfaça também o stock e a movimentação.
+     */
+    private static boolean procedimento_registrar_stock(TbProduto produtoGravado, int idArmazem, BDConexao conexaoTx) {
+        StoksController stocksTx = new StoksController(conexaoTx);
+        if (stocksTx.existe_stock(produtoGravado.getCodigo(), idArmazem)) {
+            return true;
         }
+        if (!registrar_stock(idArmazem, produtoGravado, 0, 0, 0, stocksTx)) {
+            return false;
+        }
+        MovimentacaoController.registrarMovimento(
+                produtoGravado.getCodigo(),
+                idArmazem,
+                idUser,
+                new BigDecimal(0),
+                "CRIAÇÃO DE ARTIGO",
+                "ENTRADA",
+                conexaoTx
+        );
+        return true;
     }
 
     private static boolean registrar_stock(int idArmazem,

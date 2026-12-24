@@ -1206,15 +1206,23 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
         BigDecimal percetagemGanho = new BigDecimal(pGanho);
 
         // Atualiza apenas se houve mudança
-        if (!novoPreco.equals(precoAntigoRetalho.getPrecoCompra())) {
-            TbPreco novoRetalho = clonarPreco(precoAntigoRetalho, novoPreco, percetagemGanho, precoVenda);
-            precosControllerLocal.salvar(novoRetalho);
-            System.out.println("Preço retalho atualizado (" + idProduto + ")");
+        if (novoPreco.equals(precoAntigoRetalho.getPrecoCompra())
+                && (precoAntigoGrosso == null || novoPreco.equals(precoAntigoGrosso.getPrecoCompra()))) {
+            return;
         }
 
-        if (precoAntigoGrosso != null && !novoPreco.equals(precoAntigoGrosso.getPrecoCompra())) {
-            TbPreco novoGrosso = clonarPreco(precoAntigoGrosso, novoPreco, percetagemGanho, precoVenda);
-            precosControllerLocal.salvar(novoGrosso);
+        // Gravam-se sempre os dois, com o grosso no fim: o formulário de Produtos
+        // assume que o último registo de tb_preco é o do grosso.
+        precosControllerLocal.salvar(clonarPreco(precoAntigoRetalho, novoPreco, percetagemGanho, precoVenda));
+        System.out.println("Preço retalho atualizado (" + idProduto + ")");
+
+        if (precoAntigoGrosso != null) {
+            // Com dois preços, o preço de venda da compra é o do retalho: o grosso mantém o seu
+            boolean doisPrecos = dadosInstituicao != null
+                    && "sim".equalsIgnoreCase(dadosInstituicao.getUsarDoisPrecos());
+            precosControllerLocal.salvar(clonarPreco(precoAntigoGrosso, novoPreco,
+                    doisPrecos ? precoAntigoGrosso.getPercentagemGanho() : percetagemGanho,
+                    doisPrecos ? precoAntigoGrosso.getPrecoVenda() : precoVenda));
             System.out.println("Preço grosso atualizado (" + idProduto + ")");
         }
     }

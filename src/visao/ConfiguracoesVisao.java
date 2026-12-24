@@ -1407,7 +1407,7 @@ public class ConfiguracoesVisao extends javax.swing.JDialog {
     // End of variables declaration//GEN-END:variables
 
     private final javax.swing.JComboBox<String> cmbTelaVenda = new javax.swing.JComboBox<>(
-            new String[]{util.TelaVenda.NORMAL.name(), util.TelaVenda.LATEST.name()});
+            new String[]{util.TelaVenda.NORMAL.name(), util.TelaVenda.LATEST.name(), util.TelaVenda.POS.name()});
 
     /**
      * Acrescenta, fora do código gerado, o campo "Tela de Venda" no rodapé.
@@ -1423,7 +1423,8 @@ public class ConfiguracoesVisao extends javax.swing.JDialog {
         javax.swing.JPanel rodape = new javax.swing.JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT, 12, 8));
         javax.swing.JLabel lb = new javax.swing.JLabel("Tela de Venda:");
         lb.setFont(new java.awt.Font("Lucida Grande", 1, 14));
-        cmbTelaVenda.setToolTipText("NORMAL = tela de vendas clássica; LATEST = tela de vendas moderna");
+        cmbTelaVenda.setToolTipText("<html>NORMAL = tela de vendas clássica<br>LATEST = tela de vendas moderna<br>"
+                + "POS = tela compacta para ecrãs 1024×768 ou menores</html>");
         rodape.add(lb);
         rodape.add(cmbTelaVenda);
 

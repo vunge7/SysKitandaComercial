@@ -277,6 +277,11 @@ public final class ComponentesWeb {
             detalhe.setFont(EstiloUI.FONTE.deriveFont((float) v[5]));
         }
 
+        /** Muda o título do indicador (ex.: "Vendas de hoje" / "As minhas vendas de hoje"). */
+        public void setLegenda(String texto) {
+            legenda.setText(texto);
+        }
+
         public void setValor(String v, String textoDetalhe) {
             valor.setText(v);
             ajustarFonteValor();

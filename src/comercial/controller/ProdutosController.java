@@ -150,7 +150,8 @@ public class ProdutosController implements EntidadeFactory {
                 + "INNER JOIN tb_stock s ON s.cod_produto_codigo = p.codigo "
                 + "WHERE s.dataEntrada BETWEEN ? AND ?";
 
-        try (Connection conn = BDConexao.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+        Connection conn = BDConexao.getConnection(); // ligação partilhada: não fechar
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setTimestamp(1, java.sql.Timestamp.valueOf(inicio.atStartOfDay()));
             ps.setTimestamp(2, java.sql.Timestamp.valueOf(fim.atTime(23, 59, 59)));
@@ -202,7 +203,8 @@ public class ProdutosController implements EntidadeFactory {
                 + "INNER JOIN tb_stock s ON s.cod_produto_codigo = p.codigo "
                 + "WHERE s.dataEntrada BETWEEN ? AND ?";
 
-        try (Connection conn = BDConexao.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+        Connection conn = BDConexao.getConnection(); // ligação partilhada: não fechar
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setTimestamp(1, java.sql.Timestamp.valueOf(inicio.atStartOfDay()));
             ps.setTimestamp(2, java.sql.Timestamp.valueOf(fim.atTime(23, 59, 59)));
@@ -1449,7 +1451,8 @@ public class ProdutosController implements EntidadeFactory {
                 + "LEFT JOIN tb_stock s ON s.cod_produto_codigo = p.codigo "
                 + "AND s.dataEntrada BETWEEN ? AND ?";
 
-        try (Connection conn = BDConexao.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+        Connection conn = BDConexao.getConnection(); // ligação partilhada: não fechar
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setTimestamp(1, java.sql.Timestamp.valueOf(inicio.atStartOfDay()));
             ps.setTimestamp(2, java.sql.Timestamp.valueOf(fim.atTime(23, 59, 59)));

@@ -39,6 +39,8 @@ public class BalcaoLavandaria extends JPanel {
 
     private final Window dono;
     private final int idUser;
+    /** Vendas mostradas: as do utilizador, ou de todos se for administrador. */
+    private final int filtroVendas;
     private final Runnable abrirEntregas;
     /** Chamado depois de ver o caixa: true = aberto (a recolha liga / desliga o "Cobrar"). */
     private final java.util.function.Consumer<Boolean> caixaMudou;
@@ -69,6 +71,7 @@ public class BalcaoLavandaria extends JPanel {
         super(new BorderLayout());
         this.dono = dono;
         this.idUser = idUser;
+        this.filtroVendas = PainelLavandaria.filtroPara(idUser);
         this.abrirEntregas = abrirEntregas;
         this.caixaMudou = caixaMudou;
         setOpaque(false);
@@ -289,7 +292,7 @@ public class BalcaoLavandaria extends JPanel {
             @Override
             protected PainelLavandaria.Dados doInBackground() throws Exception {
                 try (Connection cn = BDConexao.novaLigacao()) {
-                    return PainelLavandaria.ler(cn, idUser);
+                    return PainelLavandaria.ler(cn, filtroVendas);
                 }
             }
 

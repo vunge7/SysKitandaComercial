@@ -84,6 +84,7 @@ import tesouraria.novo.controller.ContaController;
 import tesouraria.novo.controller.ContaMovimentosController;
 import tesouraria.novo.util.MetodosUtilTS;
 import util.BDConexao;
+import util.PrecosUtil;
 import util.DVML;
 import util.DVML.Abreviacao;
 import static util.DVML.CASAS_DECIMAIS;
@@ -2532,7 +2533,11 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
         // TODO add your handling code here:
         if (table.getSelectedColumn() == 3 || table.getSelectedColumn() == 4 || table.getSelectedColumn() == 5) {
             System.out.println("Preparar para actualiza a Qtd......");
-            actualizarPreco();
+            // Só a coluna do preço grava preço. Ao mudar a quantidade, a linha ainda
+            // tem o preço do escalão anterior e gravá-lo estragava o preço grosso.
+            if (table.getSelectedColumn() == 3) {
+                actualizarPreco();
+            }
 //            util.ui.Mensagem.showMessageDialog( null, "Preparar para actualizar qtd" );
             actualizarQtdTable();
         }
@@ -3776,7 +3781,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
                 item.setMotivoIsensao(getMotivoIsensao(idProduto));
                 item.setCodigoIsensao(MetodosUtil.getCodigoRegime(idProduto));
                 item.setTotal(new BigDecimal(CfMethods.parseMoedaFormatada(table.getModel().getValueAt(i, 10).toString())));
-                item.setFkPreco(precosController.getLastIdPrecoByIdProduto(idProduto, item.getQuantidade()));
+                item.setFkPreco(precoProduto);
                 item.setDataServico(new Date());
                 item.setFkLugares((TbLugares) lugaresController.findById(DVML.LUGAR_BALCAO));
                 item.setFkMesas((TbMesas) mesasController.findById(DVML.MESA_BALCAO));
@@ -7471,6 +7476,14 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
 
         System.out.println("PREÇO SEM IVA:  " + precoSemIva);
 
+        // O evento também dispara ao abrir a célula: sem alteração não se grava nada
+        double qtd = Double.parseDouble(table.getValueAt(table.getSelectedRow(), 4).toString());
+        Double precoEmVigor = getPreco(idProduto, qtd);
+        if (precoEmVigor != null
+                && CfMethods.formatarComoMoeda(precoEmVigor).equals(CfMethods.formatarComoMoeda(precoSemIva))) {
+            return;
+        }
+
         // A célula do preço tem de ficar SEMPRE no formato de moeda (vírgula decimal).
         // Antes gravava-se o BigDecimal cru ("701.7500000"), que o
         // CfMethods.parseMoedaFormatada (pt-PT: ponto = milhares) lia como
@@ -7478,114 +7491,28 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
         table.setValueAt(CfMethods.formatarComoMoeda(precoSemIva), table.getSelectedRow(), 3);
 
         actualizarPrecoVendaManual(idProduto,
-                precoSemIva.doubleValue(),
+                qtd,
+                precoSemIva,
                 precosController);
     }
 
-    private static void actualizarPrecoVendaManual(int idProduto, Double precoVenda, PrecosController precosControllerLocal) {
+    /** Grava o preço alterado à mão; com dois preços, só no escalão (retalho ou grosso) da quantidade. */
+    private static void actualizarPrecoVendaManual(int idProduto, double qtd, BigDecimal precoVenda, PrecosController precosControllerLocal) {
 
-        Vector<TbPreco> vectorDoisPrecoAnterior = new Vector<>();
-        conexaoTransaction = BDConexao.getInstancia();
-        DocumentosController.start(conexaoTransaction);
-
-        System.out.println("ID PRODUTO: " + idProduto);
-
-        int idPrecoRetalho = PrecosController.getLastIdPrecoByIdProdutoIntAndQTD(idProduto, 0d, conexaoTransaction);
-        System.out.println("ID RETALHO: " + idPrecoRetalho);
-        TbPreco precoAntigoRetalho = (TbPreco) precosControllerLocal.findById(idPrecoRetalho);
-
-        System.out.println("PRECO RETALHO: " + precoAntigoRetalho);
-
-        int idPrecoGrosso = PrecosController.getLastIdPrecoByIdProdutoIntAndPrecoAntigoQtdAlto(idProduto, precoAntigoRetalho.getQtdAlto() + 1, conexaoTransaction);
-        TbPreco precoAntigoGrosso = (TbPreco) precosControllerLocal.findById(idPrecoGrosso);
-        System.out.println("ID GROSSO: " + idPrecoGrosso);
-        System.out.println("PRECO GROSSO: " + precoAntigoGrosso);
-
-        TbPreco preco_novo_retalho = new TbPreco();
-
-        preco_novo_retalho.setData(precoAntigoRetalho.getData());
-        preco_novo_retalho.setHora(precoAntigoRetalho.getHora());
-        preco_novo_retalho.setPercentagemGanho(precoAntigoRetalho.getPercentagemGanho());
-
-        preco_novo_retalho.setFkProduto(precoAntigoRetalho.getFkProduto());
-        preco_novo_retalho.setFkUsuario(precoAntigoRetalho.getFkUsuario());
-        preco_novo_retalho.setPrecoCompra(precoAntigoRetalho.getPrecoCompra());
-        preco_novo_retalho.setPrecoVenda(new BigDecimal(precoVenda));
-        preco_novo_retalho.setQtdBaixo(precoAntigoRetalho.getQtdBaixo());
-        preco_novo_retalho.setQtdAlto(precoAntigoRetalho.getQtdAlto());
-        preco_novo_retalho.setPrecoAnterior(precoAntigoRetalho.getPrecoAnterior());
-        preco_novo_retalho.setRetalho(precoAntigoRetalho.getRetalho());
-
-        System.out.println("HORA RETALHO: " + preco_novo_retalho.getHora());
-        System.out.println("DATA RETAHO: " + preco_novo_retalho.getData());
-
+        boolean doisPrecos = "sim".equalsIgnoreCase(dadosInstituicao.getUsarDoisPrecos());
+        BDConexao ligacao = BDConexao.getInstancia();
+        DocumentosController.start(ligacao);
         try {
-            precosControllerLocal.salvar(preco_novo_retalho);
-            DocumentosController.commit(conexaoTransaction);
-            conexaoTransaction.close();
-//            precoDao.create(preco_novo_retalho);
-            System.out.println("Preco de compra retalho actualizado na venda");
-        } catch (Exception e) {
-            DocumentosController.rollback(conexaoTransaction);
-            e.printStackTrace();
-            System.err.println("Falha ao actualizar o preço retalho na venda");
-        }
-
-        conexaoTransaction = BDConexao.getInstancia();
-        DocumentosController.start(conexaoTransaction);
-        try {
-            //        preco_novo_grosso = precoAntigoGrosso;
-            TbPreco preco_novo_grosso = new TbPreco();
-
-            preco_novo_grosso.setData(precoAntigoGrosso.getData());
-            preco_novo_grosso.setHora(precoAntigoGrosso.getHora());
-            preco_novo_grosso.setPercentagemGanho(precoAntigoGrosso.getPercentagemGanho());
-
-            preco_novo_grosso.setFkProduto(precoAntigoGrosso.getFkProduto());
-            preco_novo_grosso.setFkUsuario(precoAntigoGrosso.getFkUsuario());
-            preco_novo_grosso.setPrecoCompra(precoAntigoGrosso.getPrecoCompra());
-            preco_novo_grosso.setPrecoVenda(new BigDecimal(precoVenda));
-            preco_novo_grosso.setQtdBaixo(precoAntigoGrosso.getQtdBaixo());
-            preco_novo_grosso.setQtdAlto(precoAntigoGrosso.getQtdAlto());
-            preco_novo_grosso.setPrecoAnterior(precoAntigoGrosso.getPrecoAnterior());
-            preco_novo_grosso.setRetalho(precoAntigoGrosso.getRetalho());
-
-            System.out.println("HORA GROSSO: " + precoAntigoGrosso.getHora());
-            System.out.println("DATA GROSSO: " + precoAntigoGrosso.getData());
-
-            precosControllerLocal.salvar(preco_novo_grosso);
-
-            DocumentosController.commit(conexaoTransaction);
-            conexaoTransaction.close();
-//            precoDao.create(preco_novo_grosso);
-            System.out.println("Preco de compra grosso actualizado na compra");
-        } catch (Exception e) {
-            DocumentosController.rollback(conexaoTransaction);
-            e.printStackTrace();
-            System.err.println("Falha ao actualizar o preço grosso na compra");
-        }
-
-        if (!existeProdutoPrecoLista(idProduto)) {
-            vectorDoisPrecoAnterior.add(precoAntigoRetalho);
-            vectorDoisPrecoAnterior.add(precoAntigoGrosso);
-            System.err.println("Adicionei o preco retalho antigo " + precoAntigoRetalho.getPrecoVenda().doubleValue());
-            System.err.println("Adicionei o preco grosso antigo " + precoAntigoGrosso.getPrecoVenda().doubleValue());
-
-            listaPrecoTemp.add(vectorDoisPrecoAnterior);
-        }
-
-    }
-
-    private static boolean existeProdutoPrecoLista(int idProduto) {
-
-        for (int i = 0; i < listaPrecoTemp.size(); i++) {
-            Vector<TbPreco> get = listaPrecoTemp.get(i);
-            if (get.get(0).getFkProduto().getCodigo() == idProduto) {
-                return true;
+            if (PrecosUtil.actualizarPrecoVendaEscalao(idProduto, qtd, precoVenda, doisPrecos, precosControllerLocal)) {
+                DocumentosController.commit(ligacao);
+            } else {
+                DocumentosController.rollback(ligacao);
+                System.err.println("Falha ao actualizar o preço na venda. Produto: " + idProduto);
             }
-
+        } catch (Exception e) {
+            DocumentosController.rollback(ligacao);
+            e.printStackTrace();
         }
-        return false;
 
     }
 

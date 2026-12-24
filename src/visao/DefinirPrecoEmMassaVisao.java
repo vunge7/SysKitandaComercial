@@ -7,6 +7,7 @@ package visao;
 
 import java.sql.Connection;
 import comercial.controller.ArmazensController;
+import comercial.controller.DadosInstituicaoController;
 import comercial.controller.ImpostosController;
 import comercial.controller.PrecosController;
 import comercial.controller.ProdutosController;
@@ -636,6 +637,9 @@ public class DefinirPrecoEmMassaVisao extends javax.swing.JFrame
 
     private void procedimentoAplicar()
     {
+        dadosInstituicao = (TbDadosInstituicao) new DadosInstituicaoController( conexao ).findById( 1 );
+        boolean doisPrecos = dadosInstituicao != null
+                && "sim".equalsIgnoreCase( dadosInstituicao.getUsarDoisPrecos() );
         DefaultTableModel modelo = (DefaultTableModel) tabela.getModel();
         for ( int i = 0; i < modelo.getRowCount(); i++ )
         {
@@ -657,6 +661,7 @@ public class DefinirPrecoEmMassaVisao extends javax.swing.JFrame
                         idProduto,
                         precoCompra,
                         precoVenda,
+                        doisPrecos,
                         precosController, conexao );
             }
 

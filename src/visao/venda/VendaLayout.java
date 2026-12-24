@@ -50,7 +50,7 @@ import static visao.design.Formularios.transparente;
  * O Tab segue sempre a ordem lógica (ver {@link #instalarOrdemTab()}),
  * qualquer que seja a disposição.
  */
-final class VendaLayout {
+final class VendaLayout implements DisposicaoVenda {
 
     private static final int QUEBRA_MEDIA = 980;
     private static final int QUEBRA_PRODUTO = 600;
@@ -78,7 +78,8 @@ final class VendaLayout {
         this.j = janela;
     }
 
-    void montar() {
+    @Override
+    public void montar() {
         cliente = criarCartaoCliente();
         documento = criarCartaoDocumento();
         tipoDocumento = criarCartaoTipoDocumento();
@@ -109,7 +110,8 @@ final class VendaLayout {
     /**
      * Painel de lotes (só farmácia): entra como cartão na coluna do total.
      */
-    void mostrarLotes(PainelLotesVenda painel) {
+    @Override
+    public void mostrarLotes(PainelLotesVenda painel) {
         painel.setBorder(BorderFactory.createEmptyBorder());
         lotes = new Cartao(null, Tema.AVISO);
         lotes.setLayout(new BorderLayout());

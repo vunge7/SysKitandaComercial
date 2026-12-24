@@ -4,6 +4,7 @@ import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -22,6 +23,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JPanel;
 import javax.swing.SwingWorker;
@@ -39,9 +41,10 @@ import javax.swing.Timer;
  * menu está aberto. 2026-11-17.
  *
  * <p>
- * Só conta as vendas do utilizador em sessão (tb_venda.codigo_usuario): cada
- * utilizador vê apenas as suas vendas, mesmo havendo outros com caixa aberta.
- * 2026-12-06.
+ * O painel só aparece a administradores ({@link #podeVer}), que vêem as vendas
+ * de todos os utilizadores; o selector no topo permite ver só as próprias ou as
+ * de um utilizador (tb_venda.codigo_usuario). As contas de mesa em aberto são
+ * sempre as de todos. 2026-12-22.
  */
 public final class PainelNegocio extends JPanel {
 
@@ -59,19 +62,27 @@ public final class PainelNegocio extends JPanel {
         INT.setDecimalFormatSymbols(s);
     }
 
+    /** Filtro "todos os utilizadores". */
+    public static final int TODOS = 0;
+
     private final boolean restaurante;
     private final int idUsuario;
+    /** Utilizador cujas vendas se mostram; {@link #TODOS} = todos. */
+    private int filtro = TODOS;
+    private boolean listaLida;
+    private final JComboBox<Utilizador> cbUtilizador = new JComboBox<>();
     private final ComponentesWeb.CartaoKpi kpiHoje;
     private final ComponentesWeb.CartaoKpi kpiMedio;
     private final ComponentesWeb.CartaoKpi kpiMes;
     private final ComponentesWeb.CartaoKpi kpiQuarto;
     private final GraficoDias grafico = new GraficoDias();
     private final TopProdutos top = new TopProdutos();
+    private final ComponentesWeb.Cartao cartaoGrafico;
     private final ComponentesWeb.Cartao cartaoTop;
 
     /**
      * @param restaurante mostra as contas de mesa em aberto no 4.º indicador
-     * @param idUsuario utilizador em sessão: só as vendas dele entram nos indicadores
+     * @param idUsuario administrador em sessão (opção "As minhas vendas" do selector)
      */
     public PainelNegocio(boolean restaurante, int idUsuario) {
         super(new BorderLayout(0, 14));
@@ -80,16 +91,30 @@ public final class PainelNegocio extends JPanel {
         setOpaque(false);
         setBorder(javax.swing.BorderFactory.createEmptyBorder(0, 0, 18, 0));
 
-        kpiHoje = new ComponentesWeb.CartaoKpi("Kz", "As minhas vendas de hoje", ComponentesWeb.VERDE).compacto();
+        kpiHoje = new ComponentesWeb.CartaoKpi("Kz", "Vendas de hoje", ComponentesWeb.VERDE).compacto();
         kpiMedio = new ComponentesWeb.CartaoKpi("Ø", "Talão médio de hoje", ComponentesWeb.AZUL_VIVO).compacto();
-        kpiMes = new ComponentesWeb.CartaoKpi("#", "As minhas vendas do mês", ComponentesWeb.ROXO).compacto();
+        kpiMes = new ComponentesWeb.CartaoKpi("#", "Vendas do mês", ComponentesWeb.ROXO).compacto();
         kpiQuarto = restaurante
                 ? new ComponentesWeb.CartaoKpi(ComponentesWeb.CartaoKpi.PESSOA, "Contas de mesa abertas", ComponentesWeb.LARANJA).compacto()
                 : new ComponentesWeb.CartaoKpi(ComponentesWeb.CartaoKpi.VISTO, "Documentos emitidos hoje", ComponentesWeb.CIANO).compacto();
         JPanel kpis = FormularioWeb.grelha(200, 4, kpiHoje, kpiMedio, kpiMes, kpiQuarto);
-        add(kpis, BorderLayout.NORTH);
 
-        ComponentesWeb.Cartao cartaoGrafico = new ComponentesWeb.Cartao("As minhas vendas · últimos 7 dias", SERIE, new BorderLayout());
+        cbUtilizador.addItem(new Utilizador(TODOS, "Todos os utilizadores"));
+        cbUtilizador.addItem(new Utilizador(idUsuario, "As minhas vendas"));
+        FormularioWeb.combo(cbUtilizador);
+        cbUtilizador.setPreferredSize(new Dimension(260, cbUtilizador.getPreferredSize().height));
+        cbUtilizador.setToolTipText("Escolha de quem são as vendas mostradas");
+        cbUtilizador.addActionListener(e -> mudarUtilizador());
+        JPanel escolha = ComponentesWeb.transparente(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        escolha.add(FormularioWeb.dica("Vendas de"));
+        escolha.add(cbUtilizador);
+
+        JPanel topo = ComponentesWeb.transparente(new BorderLayout(0, 8));
+        topo.add(escolha, BorderLayout.NORTH);
+        topo.add(kpis, BorderLayout.CENTER);
+        add(topo, BorderLayout.NORTH);
+
+        cartaoGrafico = new ComponentesWeb.Cartao("Vendas · últimos 7 dias", SERIE, new BorderLayout());
         cartaoGrafico.getCorpo().add(grafico, BorderLayout.CENTER);
         cartaoTop = new ComponentesWeb.Cartao("Mais vendidos hoje", ComponentesWeb.VERDE, new BorderLayout());
         cartaoTop.getCorpo().add(top, BorderLayout.CENTER);
@@ -126,6 +151,56 @@ public final class PainelNegocio extends JPanel {
     }
 
     // =====================================================================
+    // SELECTOR DE UTILIZADOR
+    // =====================================================================
+    private static final class Utilizador {
+
+        final int codigo;
+        final String nome;
+
+        Utilizador(int codigo, String nome) {
+            this.codigo = codigo;
+            this.nome = nome;
+        }
+
+        @Override
+        public String toString() {
+            return nome;
+        }
+    }
+
+    private void mudarUtilizador() {
+        Utilizador u = (Utilizador) cbUtilizador.getSelectedItem();
+        if (u == null || u.codigo == filtro) {
+            return;
+        }
+        filtro = u.codigo;
+        String vendas = filtro == idUsuario ? "As minhas vendas" : "Vendas";
+        kpiHoje.setLegenda(vendas + " de hoje");
+        kpiMes.setLegenda(vendas + " do mês");
+        cartaoGrafico.getTitulo().setText(vendas + " · últimos 7 dias");
+        actualizar();
+    }
+
+    /** Os outros utilizadores com vendas registadas, por nome. */
+    private static List<Utilizador> lerUtilizadores(int idUsuario) throws Exception {
+        List<Utilizador> lista = new ArrayList<>();
+        Connection cn = util.BDConexao.getConexao(); // partilhada: não se fecha
+        try (PreparedStatement ps = cn.prepareStatement("SELECT u.codigo, TRIM(CONCAT(COALESCE(u.nome, ''), ' ', COALESCE(u.sobreNome, ''))) AS nome_completo"
+                + " FROM tb_usuario u WHERE u.codigo <> ? AND EXISTS (SELECT 1 FROM tb_venda v WHERE v.codigo_usuario = u.codigo)"
+                + " ORDER BY nome_completo")) {
+            ps.setInt(1, idUsuario);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    String nome = rs.getString(2);
+                    lista.add(new Utilizador(rs.getInt(1), nome == null || nome.isEmpty() ? "Utilizador " + rs.getInt(1) : nome));
+                }
+            }
+        }
+        return lista;
+    }
+
+    // =====================================================================
     // DADOS
     // =====================================================================
     static final class Dados {
@@ -140,21 +215,48 @@ public final class PainelNegocio extends JPanel {
         boolean topSeteDias;
     }
 
-    /** FR e FT não eliminadas, só do utilizador em sessão (1.º parâmetro de cada consulta). */
-    private static final String VENDA_VALIDA = " v.codigo_usuario = ? AND v.fk_documento IN (1, 2)"
+    /** FR e FT não eliminadas. */
+    private static final String VENDA_VALIDA = " v.fk_documento IN (1, 2)"
             + " AND (v.status_eliminado IS NULL OR v.status_eliminado = 'false') ";
 
+    /** Condição do utilizador; vazia para todos (assim cada caso usa o seu índice). */
+    private static String doUtilizador(int id) {
+        return id == TODOS ? "" : " AND v.codigo_usuario = " + id;
+    }
+
     public void actualizar() {
+        final int pedido = filtro;
+        final boolean lerLista = !listaLida;
+        listaLida = true;
         new SwingWorker<Dados, Void>() {
+            private List<Utilizador> utilizadores;
+
             @Override
             protected Dados doInBackground() throws Exception {
-                return ler(restaurante, idUsuario);
+                if (lerLista) {
+                    try {
+                        utilizadores = lerUtilizadores(idUsuario);
+                    } catch (Exception e) { // o painel funciona com as duas primeiras opções
+                        e.printStackTrace();
+                    }
+                }
+                return ler(restaurante, pedido);
             }
 
             @Override
             protected void done() {
+                if (utilizadores != null) {
+                    for (Utilizador u : utilizadores) {
+                        cbUtilizador.addItem(u);
+                    }
+                } else if (lerLista) {
+                    listaLida = false; // tenta de novo na próxima actualização
+                }
                 try {
-                    mostrar(get());
+                    Dados d = get();
+                    if (pedido == filtro) { // senão, entretanto escolheu-se outro utilizador
+                        mostrar(d);
+                    }
                 } catch (Exception e) {
                     e.printStackTrace();
                 }
@@ -190,10 +292,9 @@ public final class PainelNegocio extends JPanel {
         // últimos 7 dias (os dias sem vendas ficam a zero)
         double[] porDia = new double[7];
         try (PreparedStatement ps = cn.prepareStatement("SELECT DATE(v.dataVenda), COALESCE(SUM(v.total_venda), 0) FROM tb_venda v"
-                + " WHERE" + VENDA_VALIDA + " AND v.dataVenda >= ? AND v.dataVenda < ? GROUP BY DATE(v.dataVenda)")) {
-            ps.setInt(1, idUsuario);
-            ps.setTimestamp(2, new Timestamp(seteDias.getTime()));
-            ps.setTimestamp(3, new Timestamp(amanha.getTime()));
+                + " WHERE" + VENDA_VALIDA + doUtilizador(idUsuario) + " AND v.dataVenda >= ? AND v.dataVenda < ? GROUP BY DATE(v.dataVenda)")) {
+            ps.setTimestamp(1, new Timestamp(seteDias.getTime()));
+            ps.setTimestamp(2, new Timestamp(amanha.getTime()));
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     if (rs.getDate(1) == null) {
@@ -238,10 +339,9 @@ public final class PainelNegocio extends JPanel {
 
     private static double[] soma(Connection cn, int idUsuario, Date de, Date ate) throws Exception {
         try (PreparedStatement ps = cn.prepareStatement("SELECT COALESCE(SUM(v.total_venda), 0), COUNT(*) FROM tb_venda v"
-                + " WHERE" + VENDA_VALIDA + " AND v.dataVenda >= ? AND v.dataVenda < ?")) {
-            ps.setInt(1, idUsuario);
-            ps.setTimestamp(2, new Timestamp(de.getTime()));
-            ps.setTimestamp(3, new Timestamp(ate.getTime()));
+                + " WHERE" + VENDA_VALIDA + doUtilizador(idUsuario) + " AND v.dataVenda >= ? AND v.dataVenda < ?")) {
+            ps.setTimestamp(1, new Timestamp(de.getTime()));
+            ps.setTimestamp(2, new Timestamp(ate.getTime()));
             try (ResultSet rs = ps.executeQuery()) {
                 return rs.next() ? new double[]{rs.getDouble(1), rs.getDouble(2)} : new double[2];
             }
@@ -253,11 +353,10 @@ public final class PainelNegocio extends JPanel {
                 + " SUM(iv.quantidade), SUM(iv.total) FROM tb_item_venda iv"
                 + " INNER JOIN tb_venda v ON v.codigo = iv.codigo_venda"
                 + " LEFT JOIN tb_produto p ON p.codigo = iv.codigo_produto"
-                + " WHERE" + VENDA_VALIDA + " AND v.dataVenda >= ? AND v.dataVenda < ?"
+                + " WHERE" + VENDA_VALIDA + doUtilizador(idUsuario) + " AND v.dataVenda >= ? AND v.dataVenda < ?"
                 + " GROUP BY nome ORDER BY SUM(iv.total) DESC LIMIT 5")) {
-            ps.setInt(1, idUsuario);
-            ps.setTimestamp(2, new Timestamp(de.getTime()));
-            ps.setTimestamp(3, new Timestamp(ate.getTime()));
+            ps.setTimestamp(1, new Timestamp(de.getTime()));
+            ps.setTimestamp(2, new Timestamp(ate.getTime()));
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     d.produtos.add(rs.getString(1));

@@ -31,6 +31,7 @@ import util.BDConexao;
 import util.ui.ComponentesWeb;
 import util.ui.EstiloUI;
 import util.ui.FormularioWeb;
+import util.ui.PainelNegocio;
 
 /**
  * Painel do dia da lavandaria: recolhas, peças por entregar, prontas para hoje,
@@ -41,7 +42,8 @@ import util.ui.FormularioWeb;
  * loja não a têm); a entrega é a nota EL (documento 14).
  *
  * Recolhas, peças e facturado de hoje são só do utilizador em sessão
- * (tb_venda.codigo_usuario): cada utilizador vê apenas as suas vendas. As peças
+ * (tb_venda.codigo_usuario): cada utilizador vê apenas as suas vendas, excepto o
+ * administrador, que vê as de todos ({@link #filtroPara}, 2026-12-22). As peças
  * por entregar continuam a ser de todos (qualquer um pode fazer a entrega).
  * As taxas Urgente / Expresso não contam como peças. 2026-12-06.
  */
@@ -75,12 +77,16 @@ public class PainelLavandaria extends JPanel {
 
     /**
      * abrirEntrega recebe o nº da recolha (FR / FT) a entregar; idUsuario = utilizador
-     * em sessão (as recolhas e o facturado de hoje são só os dele).
+     * em sessão (as recolhas e o facturado de hoje são só os dele; de todos se for administrador).
      */
     public PainelLavandaria(int idUsuario, Consumer<String> abrirEntrega) {
         super(new BorderLayout(0, 12));
         this.abrirEntrega = abrirEntrega;
-        this.idUsuario = idUsuario;
+        this.idUsuario = filtroPara(idUsuario);
+        if (this.idUsuario == PainelNegocio.TODOS) {
+            kRecolhas.setLegenda("Recolhas hoje");
+            kFacturado.setLegenda("Facturado hoje");
+        }
         setOpaque(false);
 
         JPanel kpis = FormularioWeb.grelha(150, 6, kRecolhas, kPorEntregar, kHoje, kAtraso, kEntregas, kFacturado);
@@ -205,11 +211,16 @@ public class PainelLavandaria extends JPanel {
         public final List<Object[]> lista = new ArrayList<>();
     }
 
-    /** idUsuario = utilizador em sessão: recolhas, peças e facturado de hoje são só os dele. */
+    /** Filtro das vendas para o utilizador em sessão: todos se for administrador, senão só ele. */
+    public static int filtroPara(int idUsuario) {
+        return PainelNegocio.podeVer(idUsuario) ? PainelNegocio.TODOS : idUsuario;
+    }
+
+    /** Recolhas, peças e facturado de hoje são só os de idUsuario; PainelNegocio.TODOS = de todos. */
     public static Dados ler(Connection cn, int idUsuario) throws Exception {
         Dados d = new Dados();
         String base = " FROM tb_item_venda i JOIN tb_venda v ON v.codigo = i.codigo_venda WHERE" + LAVANDARIA;
-        String doUtilizador = " AND v.codigo_usuario = " + idUsuario;
+        String doUtilizador = idUsuario == PainelNegocio.TODOS ? "" : " AND v.codigo_usuario = " + idUsuario;
         // peças = quantidades (medidas em metros contam 1), sem as taxas Urgente / Expresso
         String pecas = "COALESCE(SUM(CASE WHEN p.designacao LIKE 'Taxa de Urg%ncia 50' OR p.designacao = 'Taxa Expresso 100' THEN 0"
                 + " WHEN i.quantidade <= 0 THEN 0 WHEN i.quantidade = FLOOR(i.quantidade) THEN i.quantidade ELSE 1 END), 0)";

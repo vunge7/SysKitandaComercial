@@ -54,9 +54,12 @@ public class StoksController implements EntidadeFactory {
                 + "preco_venda_grosso, dataEntrada, qtd_grosso, preco_venda_fabrica"
                 + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
-        // a ligação é partilhada: não pode ir no try(...), que a fecharia e desfaria a
-        // transacção de quem chama (o artigo novo desaparecia a meio da gravação)
-        try (PreparedStatement ps = conexao.getConnectionAtiva().prepareStatement(sql)) {
+        // A ligação é a partilhada (a do controller, ou a BDConexao.getInstancia()):
+        // NÃO pode ir para o try-with-resources. Fechá-la desfazia a transacção em
+        // curso (ex.: o registo do produto gravava o artigo, o stock fechava a ligação
+        // e o Connector/J fazia rollback de tudo).
+        Connection conn = conexao != null ? conexao.getConnectionAtiva() : BDConexao.getConnection();
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setInt(1, stock.getCodProdutoCodigo().getCodigo());
             ps.setDouble(2, stock.getQuantidadeExistente());

@@ -126,14 +126,15 @@ public class ListaVenda1
     private HashMap getParamentros()
     {
         HashMap hashMap = new HashMap();
+        TbVenda venda = vendaDao.findTbVenda( codigo );
         hashMap.put( "CODIGO_VENDA", this.codigo );
-        hashMap.put( "DOCUMENTO", vendaDao.findTbVenda( codigo ).getFkDocumento().getDesignacao() );
+        hashMap.put( "DOCUMENTO", venda.getFkDocumento().getDesignacao() );
         hashMap.put( "SOFTWARE_VERSION", VERSION_SOFTWARE );
         hashMap.put( "SOFTWARE_NAME", NAME_SOFTWARE );
-        hashMap.put( "REF_COD_FACT", getRefCodFact( vendaDao.findTbVenda( codigo ).getRefCodFact() ) );
+        hashMap.put( "REF_COD_FACT", getRefCodFact( venda.getRefCodFact() ) );
         hashMap.put( "STATUS_DOCUMENTO", this.status_documento );
         hashMap.put( "MOTIVO_ISENCAO", this.motivo_isencao );
-        hashMap.put( "NIF_CLIENTE_CONSOMIDOR_FINAL", setConsumidorFinal( vendaDao.findTbVenda( codigo ) ) );
+        hashMap.put( "NIF_CLIENTE_CONSOMIDOR_FINAL", setConsumidorFinal( venda ) );
 //        hashMap.put( "REGIME", dadosInstituicao.getRegime() );
         return hashMap;
 
@@ -152,7 +153,6 @@ public class ListaVenda1
 
         try
         {
-            JasperFillManager.fillReport( obterCaminho, getParamentros(), getConexao() );
             JasperPrint jasperPrint = JasperFillManager.fillReport( obterCaminho, getParamentros(), getConexao() );
             if ( jasperPrint.getPages().size() >= 1 )
             {
@@ -252,7 +252,6 @@ public class ListaVenda1
 
         try
         {
-            JasperFillManager.fillReport( obterCaminho, getParamentros(), getConexao() );
             JasperPrint jasperPrint = JasperFillManager.fillReport( obterCaminho, getParamentros(), getConexao() );
             if ( jasperPrint.getPages().size() >= 1 )
             {
