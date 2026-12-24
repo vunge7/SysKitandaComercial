@@ -54,7 +54,9 @@ public class StoksController implements EntidadeFactory {
                 + "preco_venda_grosso, dataEntrada, qtd_grosso, preco_venda_fabrica"
                 + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
-        try (Connection conn = BDConexao.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+        // a ligação é partilhada: não pode ir no try(...), que a fecharia e desfaria a
+        // transacção de quem chama (o artigo novo desaparecia a meio da gravação)
+        try (PreparedStatement ps = conexao.getConnectionAtiva().prepareStatement(sql)) {
 
             ps.setInt(1, stock.getCodProdutoCodigo().getCodigo());
             ps.setDouble(2, stock.getQuantidadeExistente());
