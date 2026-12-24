@@ -884,6 +884,12 @@ public class CardexVisao extends javax.swing.JFrame
 
         if ( ckArtigo.isSelected() )
         {
+            if ( Objects.isNull( produtoLocal ) )
+            {
+                util.ui.Mensagem.showMessageDialog( null, "Escolha primeiro o artigo." );
+                return;
+            }
+
             hashMap.put( "DATA_01", dcDataInicio.getDate() );
             hashMap.put( "DATA_02", dcDataFim.getDate() );
             hashMap.put( "ID_PRODUTO", produtoLocal.getCodigo() );

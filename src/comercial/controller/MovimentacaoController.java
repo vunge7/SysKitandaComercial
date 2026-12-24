@@ -227,7 +227,7 @@ public class MovimentacaoController
                 + "WHERE m.produto_id=? "
                 + "AND m.armazem_id=? "
                 + "AND DATE(m.data_mov) BETWEEN ? AND ? "
-                + "ORDER BY m.data_mov ASC";
+                + "ORDER BY m.data_mov ASC, m.id ASC";
 
         System.out.println( "SQL => " + sql );
         System.out.println( "Parametros => produtoId=" + produtoId

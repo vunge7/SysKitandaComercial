@@ -1,512 +1,125 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Created with Jaspersoft Studio version 6.20.6.final using JasperReports Library version 6.20.6-5c96b6aa8a39ac1dc6b6bea4b81168e16dd39231  -->
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="cardex" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" isSummaryWithPageHeaderAndFooter="true" uuid="0de43986-9be5-410e-aaa3-7f1419d0abca">
-	<property name="ireport.scriptlethandling" value="0"/>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="cardex" pageWidth="595" pageHeight="842" columnWidth="535" leftMargin="30" rightMargin="30" topMargin="28" bottomMargin="20" isSummaryWithPageHeaderAndFooter="true">
 	<property name="ireport.encoding" value="UTF-8"/>
-	<property name="ireport.zoom" value="1.4019755979255695"/>
-	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
-	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
-	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="479"/>
-	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="521"/>
 	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="CNN_COMERCIAL"/>
-	<property name="com.jaspersoft.studio.unit." value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
-	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
-	<import value="net.sf.jasperreports.engine.*"/>
-	<import value="java.util.*"/>
-	<import value="net.sf.jasperreports.engine.data.*"/>
-	<style name="cliente_style" mode="Transparent" forecolor="#000000">
-		<conditionalStyle>
-			<conditionExpression><![CDATA[$P{NIF_CLIENTE_CONSOMIDOR_FINAL}.equals("Consumidor Final")]]></conditionExpression>
-			<style mode="Opaque" forecolor="#FFFFFF" backcolor="#FFFFFF"/>
-		</conditionalStyle>
-	</style>
-	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
-		<defaultValueExpression><![CDATA["../relatorios/"]]></defaultValueExpression>
-	</parameter>
 	<parameter name="DATA_01" class="java.util.Date"/>
 	<parameter name="DATA_02" class="java.util.Date"/>
 	<parameter name="ID_PRODUTO" class="java.lang.Integer"/>
 	<parameter name="ID_ARMAZEM" class="java.lang.Integer"/>
 	<queryString>
-		<![CDATA[select 
-	m.id,
-	m.tipo,
-	p.codigo,
+		<![CDATA[select
 	a.designacao as armazem,
 	p.designacao as artigo,
+	m.tipo,
 	m.documento,
 	m.data_mov,
 	m.quantidade_anterior,
 	m.quantidade,
-	quantidade_actual,
+	m.quantidade_actual,
 	u.nome as usuario_nome,
-	d.nome  as nome,
+	d.nome as empresa,
 	d.enderecos as enderecos,
 	d.nif as nif,
 	d.telefone as telefone,
 	d.email as email
 from movimentacao m
 inner join tb_produto p on p.codigo = m.produto_id
-inner join tb_usuario u on u.codigo = m.usuario_id
+left join tb_usuario u on u.codigo = m.usuario_id
 inner join tb_armazem a on a.codigo = m.armazem_id
 join tb_dados_instituicao d
-where  
-	m.produto_id  = $P{ID_PRODUTO} and 
-	m.armazem_id  = $P{ID_ARMAZEM} and
-	date(m.data_mov) between  $P{DATA_01} and $P{DATA_02};]]>
+where m.produto_id = $P{ID_PRODUTO}
+	and m.armazem_id = $P{ID_ARMAZEM}
+	and date(m.data_mov) between date($P{DATA_01}) and date($P{DATA_02})
+order by m.data_mov asc, m.id asc]]>
 	</queryString>
-	<field name="id" class="java.lang.Integer">
-		<property name="com.jaspersoft.studio.field.name" value="id"/>
-		<property name="com.jaspersoft.studio.field.label" value="id"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="movimentacao"/>
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
-	<field name="tipo" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="tipo"/>
-		<property name="com.jaspersoft.studio.field.label" value="tipo"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="movimentacao"/>
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
-	<field name="codigo" class="java.lang.Integer">
-		<property name="com.jaspersoft.studio.field.name" value="codigo"/>
-		<property name="com.jaspersoft.studio.field.label" value="codigo"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="tb_produto"/>
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
-	<field name="armazem" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="designacao"/>
-		<property name="com.jaspersoft.studio.field.label" value="armazem"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="tb_armazem"/>
-	</field>
-	<field name="artigo" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="designacao"/>
-		<property name="com.jaspersoft.studio.field.label" value="artigo"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="tb_produto"/>
-	</field>
-	<field name="documento" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="documento"/>
-		<property name="com.jaspersoft.studio.field.label" value="documento"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="movimentacao"/>
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
-	<field name="data_mov" class="java.sql.Timestamp">
-		<property name="com.jaspersoft.studio.field.name" value="data_mov"/>
-		<property name="com.jaspersoft.studio.field.label" value="data_mov"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="movimentacao"/>
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
-	<field name="quantidade_anterior" class="java.math.BigDecimal">
-		<property name="com.jaspersoft.studio.field.name" value="quantidade_anterior"/>
-		<property name="com.jaspersoft.studio.field.label" value="quantidade_anterior"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="movimentacao"/>
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
-	<field name="quantidade" class="java.math.BigDecimal">
-		<property name="com.jaspersoft.studio.field.name" value="quantidade"/>
-		<property name="com.jaspersoft.studio.field.label" value="quantidade"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="movimentacao"/>
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
-	<field name="quantidade_actual" class="java.math.BigDecimal">
-		<property name="com.jaspersoft.studio.field.name" value="quantidade_actual"/>
-		<property name="com.jaspersoft.studio.field.label" value="quantidade_actual"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="movimentacao"/>
-		<fieldDescription><![CDATA[]]></fieldDescription>
-	</field>
-	<field name="usuario_nome" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="nome"/>
-		<property name="com.jaspersoft.studio.field.label" value="usuario_nome"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="tb_usuario"/>
-	</field>
-	<field name="nome" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="nome"/>
-		<property name="com.jaspersoft.studio.field.label" value="nome"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="tb_dados_instituicao"/>
-	</field>
-	<field name="enderecos" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="enderecos"/>
-		<property name="com.jaspersoft.studio.field.label" value="enderecos"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="tb_dados_instituicao"/>
-	</field>
-	<field name="nif" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="nif"/>
-		<property name="com.jaspersoft.studio.field.label" value="nif"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="tb_dados_instituicao"/>
-	</field>
-	<field name="telefone" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="telefone"/>
-		<property name="com.jaspersoft.studio.field.label" value="telefone"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="tb_dados_instituicao"/>
-	</field>
-	<field name="email" class="java.lang.String">
-		<property name="com.jaspersoft.studio.field.name" value="email"/>
-		<property name="com.jaspersoft.studio.field.label" value="email"/>
-		<property name="com.jaspersoft.studio.field.tree.path" value="tb_dados_instituicao"/>
-	</field>
+	<field name="armazem" class="java.lang.String"/>
+	<field name="artigo" class="java.lang.String"/>
+	<field name="tipo" class="java.lang.String"/>
+	<field name="documento" class="java.lang.String"/>
+	<field name="usuario_nome" class="java.lang.String"/>
+	<field name="data_mov" class="java.sql.Timestamp"/>
+	<field name="quantidade_anterior" class="java.math.BigDecimal"/>
+	<field name="quantidade" class="java.math.BigDecimal"/>
+	<field name="quantidade_actual" class="java.math.BigDecimal"/>
+	<field name="empresa" class="java.lang.String"/>
+	<field name="enderecos" class="java.lang.String"/>
+	<field name="nif" class="java.lang.String"/>
+	<field name="telefone" class="java.lang.String"/>
+	<field name="email" class="java.lang.String"/>
+	<variable name="entradas" class="java.math.BigDecimal" calculation="Sum"><variableExpression><![CDATA[("ENTRADA".equals($F{tipo}) ? $F{quantidade} : $F{quantidade}.negate()).max(java.math.BigDecimal.ZERO)]]></variableExpression><initialValueExpression><![CDATA[java.math.BigDecimal.ZERO]]></initialValueExpression></variable>
+	<variable name="saidas" class="java.math.BigDecimal" calculation="Sum"><variableExpression><![CDATA[("ENTRADA".equals($F{tipo}) ? $F{quantidade} : $F{quantidade}.negate()).negate().max(java.math.BigDecimal.ZERO)]]></variableExpression><initialValueExpression><![CDATA[java.math.BigDecimal.ZERO]]></initialValueExpression></variable>
+	<variable name="dia_entradas" class="java.math.BigDecimal" resetType="Group" resetGroup="dia" calculation="Sum"><variableExpression><![CDATA[("ENTRADA".equals($F{tipo}) ? $F{quantidade} : $F{quantidade}.negate()).max(java.math.BigDecimal.ZERO)]]></variableExpression><initialValueExpression><![CDATA[java.math.BigDecimal.ZERO]]></initialValueExpression></variable>
+	<variable name="dia_saidas" class="java.math.BigDecimal" resetType="Group" resetGroup="dia" calculation="Sum"><variableExpression><![CDATA[("ENTRADA".equals($F{tipo}) ? $F{quantidade} : $F{quantidade}.negate()).negate().max(java.math.BigDecimal.ZERO)]]></variableExpression><initialValueExpression><![CDATA[java.math.BigDecimal.ZERO]]></initialValueExpression></variable>
+	<group name="dia" isReprintHeaderOnEachPage="true" minHeightToStartNewPage="60"><groupExpression><![CDATA[new java.text.SimpleDateFormat("yyyy-MM-dd").format($F{data_mov})]]></groupExpression>
+		<groupHeader>
+		<band height="22">
+			<rectangle><reportElement mode="Opaque" x="0" y="4" width="535" height="18" forecolor="#F1F5F9" backcolor="#F1F5F9"/><graphicElement><pen lineWidth="0.0"/></graphicElement></rectangle>
+			<textField isBlankWhenNull="true" pattern="dd-MM-yyyy"><reportElement x="5" y="4" width="150" height="18" forecolor="#0F172A"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true"/></textElement><textFieldExpression><![CDATA[$F{data_mov}]]></textFieldExpression></textField>
+			<textField isBlankWhenNull="true" evaluationTime="Group" evaluationGroup="dia"><reportElement x="250" y="4" width="140" height="18" forecolor="#0F172A"/><textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="Arial" size="8" isBold="true"/></textElement><textFieldExpression><![CDATA["Entradas  " + new java.text.DecimalFormat("#,##0.##").format($V{dia_entradas})]]></textFieldExpression></textField>
+			<textField isBlankWhenNull="true" evaluationTime="Group" evaluationGroup="dia"><reportElement x="395" y="4" width="135" height="18" forecolor="#0F172A"/><textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="Arial" size="8" isBold="true"/></textElement><textFieldExpression><![CDATA["Saídas  " + new java.text.DecimalFormat("#,##0.##").format($V{dia_saidas})]]></textFieldExpression></textField>
+		</band>
+		</groupHeader>
+	</group>
 	<title>
-		<band height="157">
-			<textField>
-				<reportElement x="0" y="145" width="235" height="12" uuid="6da24997-0719-4145-bde1-7f70273ff08a"/>
-				<textElement markup="html">
-					<font fontName="Times New Roman"/>
-				</textElement>
-				<textFieldExpression><![CDATA["<b>Email:</b> " +$F{email}]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement x="0" y="101" width="297" height="12" uuid="07136421-22dc-44de-9e01-cc72b3896220"/>
-				<textElement markup="html">
-					<font fontName="Times New Roman" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{nome}]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement x="0" y="134" width="235" height="12" uuid="cc5410b1-252e-40a4-895d-d153fd3a8639"/>
-				<textElement markup="html">
-					<font fontName="Times New Roman" isBold="false"/>
-				</textElement>
-				<textFieldExpression><![CDATA["<b>Telefone:</b> " +$F{telefone}]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement x="0" y="112" width="297" height="12" uuid="df8fb775-f383-4b42-a264-acb08e616f4e"/>
-				<textElement markup="html">
-					<font fontName="Times New Roman" isBold="false"/>
-				</textElement>
-				<textFieldExpression><![CDATA["<b>Endereço:</b> " +$F{enderecos}]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement x="0" y="123" width="235" height="12" uuid="3b1bf6ae-91bf-4f1d-9e0a-068017cbfdfd"/>
-				<textElement markup="html">
-					<font fontName="Times New Roman" isBold="false"/>
-				</textElement>
-				<textFieldExpression><![CDATA["<b>NIF:</b> " +$F{nif}]]></textFieldExpression>
-			</textField>
-			<image>
-				<reportElement x="-1" y="4" width="216" height="97" uuid="a48272bb-edc1-4c9e-8b49-d21c2367f147"/>
-				<imageExpression><![CDATA["../relatorios/logo_dvml.png"]]></imageExpression>
-			</image>
+		<band height="180">
+			<image scaleImage="RetainShape" hAlign="Left" vAlign="Top" onErrorType="Blank"><reportElement x="0" y="0" width="92" height="72" forecolor="#0F172A"/><imageExpression><![CDATA["../relatorios/logo_dvml.png"]]></imageExpression></image>
+			<textField isBlankWhenNull="true"><reportElement x="102" y="0" width="228" height="15" forecolor="#0F172A"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="10" isBold="true"/></textElement><textFieldExpression><![CDATA[$F{empresa}]]></textFieldExpression></textField>
+			<textField isBlankWhenNull="true"><reportElement x="102" y="17" width="228" height="55" forecolor="#475569"/><textElement textAlignment="Left" verticalAlignment="Top"><font fontName="Arial" size="8"/></textElement><textFieldExpression><![CDATA[(($F{nif} == null || $F{nif}.trim().isEmpty()) ? "" : "NIF " + $F{nif}.trim() + "\n") + (($F{enderecos} == null || $F{enderecos}.trim().isEmpty()) ? "" : $F{enderecos}.trim() + "\n") + (($F{telefone} == null || $F{telefone}.trim().isEmpty()) ? "" : $F{telefone}.trim() + "\n") + (($F{email} == null || $F{email}.trim().isEmpty()) ? "" : $F{email}.trim())]]></textFieldExpression></textField>
+			<staticText><reportElement x="335" y="0" width="200" height="20" forecolor="#0F172A"/><textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="Arial" size="16" isBold="true"/></textElement><text><![CDATA[Cardex do artigo]]></text></staticText>
+			<textField isBlankWhenNull="true"><reportElement x="335" y="21" width="200" height="14" forecolor="#475569"/><textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="Arial" size="9"/></textElement><textFieldExpression><![CDATA[new java.text.SimpleDateFormat("dd-MM-yyyy").format($P{DATA_01}).equals(new java.text.SimpleDateFormat("dd-MM-yyyy").format($P{DATA_02})) ? new java.text.SimpleDateFormat("dd-MM-yyyy").format($P{DATA_01}) : new java.text.SimpleDateFormat("dd-MM-yyyy").format($P{DATA_01}) + " a " + new java.text.SimpleDateFormat("dd-MM-yyyy").format($P{DATA_02})]]></textFieldExpression></textField>
+			<line><reportElement x="0" y="80" width="535" height="1" forecolor="#0F172A"/><graphicElement><pen lineWidth="1.0"/></graphicElement></line>
+			<staticText><reportElement x="0" y="90" width="60" height="11" forecolor="#475569"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="8"/></textElement><text><![CDATA[Artigo]]></text></staticText>
+			<textField isBlankWhenNull="true" isStretchWithOverflow="true"><reportElement x="0" y="102" width="370" height="18" forecolor="#0F172A"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="13" isBold="true"/></textElement><textFieldExpression><![CDATA[$F{artigo}]]></textFieldExpression></textField>
+			<staticText><reportElement x="385" y="90" width="150" height="11" forecolor="#475569"/><textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="Arial" size="8"/></textElement><text><![CDATA[Armazém]]></text></staticText>
+			<textField isBlankWhenNull="true" isStretchWithOverflow="true"><reportElement x="385" y="102" width="150" height="18" forecolor="#0F172A"/><textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="Arial" size="10"/></textElement><textFieldExpression><![CDATA[$F{armazem}]]></textFieldExpression></textField>
+			<line><reportElement positionType="Float" x="0" y="127" width="535" height="1" forecolor="#E2E8F0"/><graphicElement><pen lineWidth="0.5"/></graphicElement></line>
+			<staticText><reportElement positionType="Float" x="0" y="134" width="128" height="11" forecolor="#475569"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="8"/></textElement><text><![CDATA[Saldo inicial]]></text></staticText>
+			<textField isBlankWhenNull="true" pattern="#,##0.##"><reportElement positionType="Float" x="0" y="146" width="128" height="20" forecolor="#0F172A"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="15"/></textElement><textFieldExpression><![CDATA[$F{quantidade_anterior}]]></textFieldExpression></textField>
+			<staticText><reportElement positionType="Float" x="136" y="134" width="128" height="11" forecolor="#475569"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="8"/></textElement><text><![CDATA[Entradas]]></text></staticText>
+			<textField isBlankWhenNull="true" evaluationTime="Report" pattern="#,##0.##"><reportElement positionType="Float" x="136" y="146" width="128" height="20" forecolor="#15803D"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="15"/></textElement><textFieldExpression><![CDATA[$V{entradas}]]></textFieldExpression></textField>
+			<staticText><reportElement positionType="Float" x="272" y="134" width="128" height="11" forecolor="#475569"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="8"/></textElement><text><![CDATA[Saídas]]></text></staticText>
+			<textField isBlankWhenNull="true" evaluationTime="Report" pattern="#,##0.##"><reportElement positionType="Float" x="272" y="146" width="128" height="20" forecolor="#DC2626"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="15"/></textElement><textFieldExpression><![CDATA[$V{saidas}]]></textFieldExpression></textField>
+			<staticText><reportElement positionType="Float" x="407" y="134" width="128" height="11" forecolor="#475569"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="8"/></textElement><text><![CDATA[Saldo final]]></text></staticText>
+			<textField isBlankWhenNull="true" evaluationTime="Report" pattern="#,##0.##"><reportElement positionType="Float" x="407" y="146" width="128" height="20" forecolor="#0F172A"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="15" isBold="true"/></textElement><textFieldExpression><![CDATA[$F{quantidade_actual}]]></textFieldExpression></textField>
+			<line><reportElement positionType="Float" x="0" y="171" width="535" height="1" forecolor="#E2E8F0"/><graphicElement><pen lineWidth="0.5"/></graphicElement></line>
 		</band>
 	</title>
 	<pageHeader>
-		<band height="55">
-			<textField>
-				<reportElement key="element-91" x="0" y="8" width="323" height="23" forecolor="#000000" uuid="f531c9da-3e27-4362-8383-64cff09191a9"/>
-				<box leftPadding="2"/>
-				<textElement verticalAlignment="Top" markup="html">
-					<font fontName="Times New Roman" size="14" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{artigo}]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement x="424" y="3" width="80" height="12" uuid="b30ce18f-a3e6-4e8e-9f7c-113dccb2a2d7"/>
-				<textElement textAlignment="Right" markup="html">
-					<font fontName="Arial"/>
-				</textElement>
-				<textFieldExpression><![CDATA["Pág. <b>"+$V{PAGE_NUMBER}+"</b> de "]]></textFieldExpression>
-			</textField>
-			<textField evaluationTime="Report">
-				<reportElement x="507" y="3" width="27" height="12" uuid="e8522079-d5b8-4c89-b982-cf6c2876f445"/>
-				<textElement markup="html">
-					<font fontName="Arial" isBold="false"/>
-				</textElement>
-				<textFieldExpression><![CDATA[" <b>" + $V{PAGE_NUMBER} +"</b>"]]></textFieldExpression>
-			</textField>
-			<staticText>
-				<reportElement x="0" y="0" width="25" height="10" uuid="d6829627-7118-471b-b8bb-8b722570bd40"/>
-				<box leftPadding="2"/>
-				<textElement verticalAlignment="Middle">
-					<font fontName="Arial" size="7" isItalic="true"/>
-				</textElement>
-				<text><![CDATA[Artigo:]]></text>
-			</staticText>
-			<textField>
-				<reportElement key="element-91" x="1" y="43" width="116" height="12" forecolor="#000000" uuid="369c2d03-85d4-4fa7-be13-a085f603bf59"/>
-				<box leftPadding="2"/>
-				<textElement verticalAlignment="Top" markup="html">
-					<font fontName="Times New Roman" size="10" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{armazem}]]></textFieldExpression>
-			</textField>
-			<staticText>
-				<reportElement x="1" y="32" width="36" height="10" uuid="a9e69ee2-1cff-475b-a79a-9f5675b48613"/>
-				<box leftPadding="2"/>
-				<textElement verticalAlignment="Middle">
-					<font fontName="Arial" size="7" isItalic="true"/>
-				</textElement>
-				<text><![CDATA[Armazém:]]></text>
-			</staticText>
-			<textField pattern="dd-MM-yyyy">
-				<reportElement key="element-91" x="136" y="42" width="66" height="12" forecolor="#000000" uuid="3c0af847-52ad-4588-abbd-c7dd3c1d25ec"/>
-				<box leftPadding="2"/>
-				<textElement verticalAlignment="Top" markup="html">
-					<font fontName="Times New Roman" size="10" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$P{DATA_01}]]></textFieldExpression>
-			</textField>
-			<staticText>
-				<reportElement x="136" y="33" width="36" height="10" uuid="7a8a83b1-90cd-4111-b53e-e15ec4637b8a"/>
-				<box leftPadding="2"/>
-				<textElement verticalAlignment="Middle">
-					<font fontName="Arial" size="7" isItalic="true"/>
-				</textElement>
-				<text><![CDATA[De:]]></text>
-			</staticText>
-			<textField pattern="dd-MM-yyyy">
-				<reportElement key="element-91" x="205" y="42" width="66" height="12" forecolor="#000000" uuid="ad01b2d9-6e2a-483d-8f2c-ac6610512566"/>
-				<box leftPadding="2"/>
-				<textElement verticalAlignment="Top" markup="html">
-					<font fontName="Times New Roman" size="10" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$P{DATA_02}]]></textFieldExpression>
-			</textField>
-			<staticText>
-				<reportElement x="205" y="33" width="36" height="10" uuid="dc1f3177-4f5c-40d0-936f-8568c6d472ed"/>
-				<box leftPadding="2"/>
-				<textElement verticalAlignment="Middle">
-					<font fontName="Arial" size="7" isItalic="true"/>
-				</textElement>
-				<text><![CDATA[a:]]></text>
-			</staticText>
+		<band height="20"><printWhenExpression><![CDATA[$V{PAGE_NUMBER} > 1]]></printWhenExpression>
+			<textField isBlankWhenNull="true"><reportElement x="0" y="0" width="370" height="14" forecolor="#0F172A"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="9" isBold="true"/></textElement><textFieldExpression><![CDATA[$F{artigo}]]></textFieldExpression></textField>
+			<textField isBlankWhenNull="true"><reportElement x="385" y="0" width="150" height="14" forecolor="#475569"/><textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="Arial" size="8"/></textElement><textFieldExpression><![CDATA[$F{armazem}]]></textFieldExpression></textField>
 		</band>
 	</pageHeader>
 	<columnHeader>
-		<band height="24">
-			<staticText>
-				<reportElement mode="Opaque" x="492" y="1" width="63" height="23" backcolor="#EDEDED" uuid="585dd21c-020f-4e8e-a10e-ff86da1ef0a1">
-					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="0838ed24-59de-48f0-b585-a2748495edda"/>
-					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
-					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
-				</reportElement>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font fontName="SansSerif" size="8" isBold="true"/>
-					<paragraph leftIndent="5" rightIndent="5"/>
-				</textElement>
-				<text><![CDATA[Qtd. Final]]></text>
-			</staticText>
-			<staticText>
-				<reportElement mode="Opaque" x="25" y="1" width="112" height="23" backcolor="#EDEDED" uuid="fecd39ad-0a1c-4eb1-a16f-771782a192fd">
-					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="237dae25-43ea-42fb-89a8-bcc73008d28e"/>
-					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
-					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
-				</reportElement>
-				<textElement verticalAlignment="Middle">
-					<font fontName="SansSerif" size="8" isBold="true"/>
-					<paragraph leftIndent="5" rightIndent="5"/>
-				</textElement>
-				<text><![CDATA[Usuário]]></text>
-			</staticText>
-			<staticText>
-				<reportElement mode="Opaque" x="349" y="1" width="76" height="23" backcolor="#EDEDED" uuid="d9ea4a76-22b3-41ed-a851-ee2e359b9571">
-					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="bec712c6-7175-40b4-add0-f8f0d665c9e7"/>
-					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
-					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
-					<property name="com.jaspersoft.studio.unit.width" value="px"/>
-				</reportElement>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font fontName="SansSerif" size="8" isBold="true"/>
-					<paragraph leftIndent="5" rightIndent="5"/>
-				</textElement>
-				<text><![CDATA[Qtd. Anterior]]></text>
-			</staticText>
-			<staticText>
-				<reportElement mode="Opaque" x="425" y="1" width="67" height="23" backcolor="#EDEDED" uuid="480e80d8-1a6c-4742-ab79-fa8c0ff2f8b4">
-					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="fcb4f1d9-13a6-4ce2-bf2f-f03facd52041"/>
-					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
-					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
-				</reportElement>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font fontName="SansSerif" size="8" isBold="true"/>
-					<paragraph leftIndent="5" rightIndent="5"/>
-				</textElement>
-				<text><![CDATA[Qtd ]]></text>
-			</staticText>
-			<staticText>
-				<reportElement mode="Opaque" x="193" y="1" width="63" height="23" backcolor="#EDEDED" uuid="8d7d9c2c-d0a0-4d50-84a5-bc6d6b81e880">
-					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="237dae25-43ea-42fb-89a8-bcc73008d28e"/>
-					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
-					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
-				</reportElement>
-				<textElement verticalAlignment="Middle">
-					<font fontName="SansSerif" size="8" isBold="true"/>
-					<paragraph leftIndent="5" rightIndent="5"/>
-				</textElement>
-				<text><![CDATA[Doc.]]></text>
-			</staticText>
-			<staticText>
-				<reportElement mode="Opaque" x="0" y="1" width="25" height="23" backcolor="#EDEDED" uuid="bf1de5a0-1571-4dbc-a4f8-ad49ee9160c3">
-					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="237dae25-43ea-42fb-89a8-bcc73008d28e"/>
-					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
-					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
-				</reportElement>
-				<textElement verticalAlignment="Middle">
-					<font fontName="SansSerif" size="8" isBold="true"/>
-					<paragraph leftIndent="5" rightIndent="5"/>
-				</textElement>
-				<text><![CDATA[id]]></text>
-			</staticText>
-			<staticText>
-				<reportElement mode="Opaque" x="137" y="1" width="56" height="23" backcolor="#EDEDED" uuid="5682d6f0-8d53-404f-a9fb-1e098d608d28">
-					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="237dae25-43ea-42fb-89a8-bcc73008d28e"/>
-					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
-					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
-				</reportElement>
-				<textElement verticalAlignment="Middle">
-					<font fontName="SansSerif" size="8" isBold="true"/>
-					<paragraph leftIndent="5" rightIndent="5"/>
-				</textElement>
-				<text><![CDATA[Tipo]]></text>
-			</staticText>
-			<staticText>
-				<reportElement mode="Opaque" x="256" y="1" width="93" height="23" backcolor="#EDEDED" uuid="f11f5691-febf-4902-8987-9c7c0aa3d08b">
-					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="237dae25-43ea-42fb-89a8-bcc73008d28e"/>
-					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
-					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
-				</reportElement>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font fontName="SansSerif" size="8" isBold="true"/>
-					<paragraph leftIndent="5" rightIndent="5"/>
-				</textElement>
-				<text><![CDATA[Data]]></text>
-			</staticText>
+		<band height="17">
+			<staticText><reportElement x="5" y="0" width="50" height="14" forecolor="#475569"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="8" isBold="true"/></textElement><text><![CDATA[Hora]]></text></staticText>
+			<staticText><reportElement x="55" y="0" width="125" height="14" forecolor="#475569"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="8" isBold="true"/></textElement><text><![CDATA[Documento]]></text></staticText>
+			<staticText><reportElement x="180" y="0" width="145" height="14" forecolor="#475569"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="8" isBold="true"/></textElement><text><![CDATA[Utilizador]]></text></staticText>
+			<staticText><reportElement x="325" y="0" width="65" height="14" forecolor="#475569"/><textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="Arial" size="8" isBold="true"/></textElement><text><![CDATA[Qtd. anterior]]></text></staticText>
+			<staticText><reportElement x="390" y="0" width="70" height="14" forecolor="#475569"/><textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="Arial" size="8" isBold="true"/></textElement><text><![CDATA[Movimento]]></text></staticText>
+			<staticText><reportElement x="460" y="0" width="70" height="14" forecolor="#475569"/><textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="Arial" size="8" isBold="true"/></textElement><text><![CDATA[Saldo]]></text></staticText>
+			<line><reportElement x="0" y="15" width="535" height="1" forecolor="#475569"/><graphicElement><pen lineWidth="0.5"/></graphicElement></line>
 		</band>
 	</columnHeader>
 	<detail>
-		<band height="12" splitType="Stretch">
-			<textField>
-				<reportElement x="25" y="0" width="112" height="12" uuid="f0174727-c327-4489-bfa9-ddd573e6cd14">
-					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="237dae25-43ea-42fb-89a8-bcc73008d28e"/>
-					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
-					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
-					<property name="com.jaspersoft.studio.unit.height" value="px"/>
-					<property name="com.jaspersoft.studio.unit.y" value="px"/>
-				</reportElement>
-				<textElement verticalAlignment="Middle">
-					<font fontName="SansSerif" size="8"/>
-					<paragraph leftIndent="5" rightIndent="5"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{usuario_nome}]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement x="349" y="0" width="76" height="12" uuid="53127fc7-0a6e-41c5-8025-0dea25765c54">
-					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="bec712c6-7175-40b4-add0-f8f0d665c9e7"/>
-					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
-					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
-					<property name="com.jaspersoft.studio.unit.height" value="px"/>
-					<property name="com.jaspersoft.studio.unit.width" value="px"/>
-					<property name="com.jaspersoft.studio.unit.y" value="px"/>
-				</reportElement>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font fontName="SansSerif" size="8"/>
-					<paragraph leftIndent="5" rightIndent="5"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{quantidade_anterior}]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement x="425" y="0" width="67" height="12" uuid="6fcb60fb-9f05-47ee-8ab3-f1ed5cef61ea">
-					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="fcb4f1d9-13a6-4ce2-bf2f-f03facd52041"/>
-					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
-					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
-					<property name="com.jaspersoft.studio.unit.height" value="px"/>
-					<property name="com.jaspersoft.studio.unit.y" value="px"/>
-				</reportElement>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font fontName="SansSerif" size="8"/>
-					<paragraph leftIndent="5" rightIndent="5"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{quantidade}]]></textFieldExpression>
-			</textField>
-			<textField pattern="dd-MM-yyyy HH:mm:ss">
-				<reportElement x="256" y="0" width="93" height="12" uuid="fe4cb494-0aa6-4d94-b950-6bfa7fca7910">
-					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="0838ed24-59de-48f0-b585-a2748495edda"/>
-					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
-					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
-					<property name="com.jaspersoft.studio.unit.width" value="px"/>
-					<property name="com.jaspersoft.studio.unit.height" value="px"/>
-					<property name="com.jaspersoft.studio.unit.y" value="px"/>
-				</reportElement>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font fontName="SansSerif" size="8"/>
-					<paragraph leftIndent="5" rightIndent="5"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{data_mov}]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement x="492" y="0" width="63" height="12" uuid="fd116323-0cad-4a6e-afa4-486545542af3">
-					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="fcb4f1d9-13a6-4ce2-bf2f-f03facd52041"/>
-					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
-					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
-					<property name="com.jaspersoft.studio.unit.height" value="px"/>
-					<property name="com.jaspersoft.studio.unit.y" value="px"/>
-				</reportElement>
-				<textElement textAlignment="Center" verticalAlignment="Middle">
-					<font fontName="SansSerif" size="8"/>
-					<paragraph leftIndent="5" rightIndent="5"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{quantidade_actual}]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement x="137" y="0" width="56" height="12" uuid="08e2afa2-7405-4de1-832d-5f2f7b6b0145">
-					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="237dae25-43ea-42fb-89a8-bcc73008d28e"/>
-					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
-					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
-					<property name="com.jaspersoft.studio.unit.height" value="px"/>
-					<property name="com.jaspersoft.studio.unit.y" value="px"/>
-				</reportElement>
-				<textElement verticalAlignment="Middle">
-					<font fontName="SansSerif" size="8"/>
-					<paragraph leftIndent="5" rightIndent="5"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{tipo}]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement x="0" y="0" width="25" height="12" uuid="192acc3f-e1ad-402c-afaf-a2eccf445531">
-					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="237dae25-43ea-42fb-89a8-bcc73008d28e"/>
-					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
-					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
-					<property name="com.jaspersoft.studio.unit.height" value="px"/>
-					<property name="com.jaspersoft.studio.unit.y" value="px"/>
-				</reportElement>
-				<textElement verticalAlignment="Middle">
-					<font fontName="SansSerif" size="8"/>
-					<paragraph leftIndent="5" rightIndent="5"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{id}]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement x="193" y="0" width="63" height="12" uuid="1e05ba80-7f4c-4690-8854-d4af253ca984">
-					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="237dae25-43ea-42fb-89a8-bcc73008d28e"/>
-					<property name="com.jaspersoft.studio.unit.leftIndent" value="px"/>
-					<property name="com.jaspersoft.studio.unit.rightIndent" value="px"/>
-					<property name="com.jaspersoft.studio.unit.height" value="px"/>
-					<property name="com.jaspersoft.studio.unit.y" value="px"/>
-				</reportElement>
-				<textElement verticalAlignment="Middle">
-					<font fontName="SansSerif" size="8"/>
-					<paragraph leftIndent="5" rightIndent="5"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{documento}]]></textFieldExpression>
-			</textField>
+		<band height="17" splitType="Prevent">
+			<textField isBlankWhenNull="true" pattern="HH:mm:ss"><reportElement x="5" y="0" width="50" height="16" forecolor="#0F172A"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="8"/></textElement><textFieldExpression><![CDATA[$F{data_mov}]]></textFieldExpression></textField>
+			<textField isBlankWhenNull="true" isStretchWithOverflow="true"><reportElement x="55" y="0" width="122" height="16" forecolor="#0F172A"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="8"/></textElement><textFieldExpression><![CDATA[$F{documento}]]></textFieldExpression></textField>
+			<textField isBlankWhenNull="true" isStretchWithOverflow="true"><reportElement x="180" y="0" width="142" height="16" forecolor="#0F172A"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="8"/></textElement><textFieldExpression><![CDATA[$F{usuario_nome}]]></textFieldExpression></textField>
+			<textField isBlankWhenNull="true" pattern="#,##0.##"><reportElement x="325" y="0" width="65" height="16" forecolor="#475569"/><textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="Arial" size="8"/></textElement><textFieldExpression><![CDATA[$F{quantidade_anterior}]]></textFieldExpression></textField>
+			<textField isBlankWhenNull="true" pattern="+#,##0.##;-#,##0.##"><reportElement x="390" y="0" width="70" height="16" forecolor="#15803D"><printWhenExpression><![CDATA[("ENTRADA".equals($F{tipo}) ? $F{quantidade} : $F{quantidade}.negate()).signum() >= 0]]></printWhenExpression></reportElement><textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="Arial" size="8" isBold="true"/></textElement><textFieldExpression><![CDATA[("ENTRADA".equals($F{tipo}) ? $F{quantidade} : $F{quantidade}.negate())]]></textFieldExpression></textField>
+			<textField isBlankWhenNull="true" pattern="+#,##0.##;-#,##0.##"><reportElement x="390" y="0" width="70" height="16" forecolor="#DC2626"><printWhenExpression><![CDATA[("ENTRADA".equals($F{tipo}) ? $F{quantidade} : $F{quantidade}.negate()).signum() < 0]]></printWhenExpression></reportElement><textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="Arial" size="8" isBold="true"/></textElement><textFieldExpression><![CDATA[("ENTRADA".equals($F{tipo}) ? $F{quantidade} : $F{quantidade}.negate())]]></textFieldExpression></textField>
+			<textField isBlankWhenNull="true" pattern="#,##0.##"><reportElement x="460" y="0" width="70" height="16" forecolor="#0F172A"/><textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="Arial" size="8" isBold="true"/></textElement><textFieldExpression><![CDATA[$F{quantidade_actual}]]></textFieldExpression></textField>
+			<line><reportElement positionType="FixRelativeToBottom" x="0" y="16" width="535" height="1" forecolor="#E2E8F0"/><graphicElement><pen lineWidth="0.5"/></graphicElement></line>
 		</band>
 	</detail>
-	<columnFooter>
-		<band splitType="Stretch"/>
-	</columnFooter>
-	<lastPageFooter>
-		<band height="55">
-			<staticText>
-				<reportElement key="staticText-9" x="0" y="40" width="554" height="15" forecolor="#000000" uuid="324a568c-5516-418c-8104-15fb62a0faed"/>
-				<textElement markup="html">
-					<font fontName="Times New Roman" isBold="false"/>
-				</textElement>
-				<text><![CDATA[Software de gestão comercial, desenvolvido e assistido pela DVML-COMERCIAL,Lda / Contactos: 940537124 - 923409284]]></text>
-			</staticText>
+	<pageFooter>
+		<band height="22">
+			<line><reportElement x="0" y="4" width="535" height="1" forecolor="#E2E8F0"/><graphicElement><pen lineWidth="0.5"/></graphicElement></line>
+			<staticText><reportElement x="0" y="8" width="330" height="12" forecolor="#475569"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="6"/></textElement><text><![CDATA[Software de gestão comercial, desenvolvido e assistido pela DVML-COMERCIAL, Lda. Contactos: 940537124 / 923409284]]></text></staticText>
+			<textField isBlankWhenNull="true"><reportElement x="330" y="8" width="125" height="12" forecolor="#475569"/><textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="Arial" size="6"/></textElement><textFieldExpression><![CDATA["Impresso em " + new java.text.SimpleDateFormat("dd-MM-yyyy HH:mm").format(new java.util.Date())]]></textFieldExpression></textField>
+			<textField isBlankWhenNull="true"><reportElement x="456" y="8" width="65" height="12" forecolor="#475569"/><textElement textAlignment="Right" verticalAlignment="Middle"><font fontName="Arial" size="7"/></textElement><textFieldExpression><![CDATA["Pág. " + $V{PAGE_NUMBER} + " de "]]></textFieldExpression></textField>
+			<textField isBlankWhenNull="true" evaluationTime="Report"><reportElement x="521" y="8" width="14" height="12" forecolor="#475569"/><textElement textAlignment="Left" verticalAlignment="Middle"><font fontName="Arial" size="7"/></textElement><textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression></textField>
 		</band>
-	</lastPageFooter>
+	</pageFooter>
 </jasperReport>
