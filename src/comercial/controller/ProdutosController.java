@@ -39,6 +39,15 @@ import static util.MetodosUtil.normalizarDesignacao;
  */
 public class ProdutosController implements EntidadeFactory {
 
+    /**
+     * Último preço de retalho em cada produto (GROUP BY fk_produto): escalão que
+     * começa em 0, senão em 1, senão o último. O último registo de tb_preco é o
+     * do grosso e não pode aparecer como preço de venda.
+     */
+    private static final String SQL_ID_PRECO_RETALHO
+            = "COALESCE(MAX(IF(qtd_baixo = 0, pk_preco, NULL)), "
+            + "MAX(IF(qtd_baixo = 1, pk_preco, NULL)), MAX(pk_preco))";
+
     private BDConexao conexao;
 
     public ProdutosController(BDConexao conexao) {
@@ -1272,7 +1281,7 @@ public class ProdutosController implements EntidadeFactory {
                 + "    SELECT pr1.fk_produto, pr1.preco_compra, pr1.preco_venda, pr1.preco_medio "
                 + "    FROM tb_preco pr1 "
                 + "    INNER JOIN ( "
-                + "        SELECT fk_produto, MAX(pk_preco) AS max_preco "
+                + "        SELECT fk_produto, " + SQL_ID_PRECO_RETALHO + " AS max_preco "
                 + "        FROM tb_preco "
                 + "        GROUP BY fk_produto "
                 + "    ) pr2 ON pr1.fk_produto = pr2.fk_produto AND pr1.pk_preco = pr2.max_preco "
@@ -1322,7 +1331,7 @@ public class ProdutosController implements EntidadeFactory {
                 + "    SELECT pr1.fk_produto, pr1.preco_compra, pr1.preco_venda, pr1.preco_medio "
                 + "    FROM tb_preco pr1 "
                 + "    INNER JOIN ( "
-                + "        SELECT fk_produto, MAX(pk_preco) AS max_preco "
+                + "        SELECT fk_produto, " + SQL_ID_PRECO_RETALHO + " AS max_preco "
                 + "        FROM tb_preco "
                 + "        GROUP BY fk_produto "
                 + "    ) pr2 ON pr1.fk_produto = pr2.fk_produto AND pr1.pk_preco = pr2.max_preco "
@@ -1510,7 +1519,7 @@ public class ProdutosController implements EntidadeFactory {
                 + "    SELECT pr1.fk_produto, pr1.preco_compra, pr1.preco_venda, pr1.preco_medio "
                 + "    FROM tb_preco pr1 "
                 + "    INNER JOIN ( "
-                + "        SELECT fk_produto, MAX(pk_preco) AS max_preco "
+                + "        SELECT fk_produto, " + SQL_ID_PRECO_RETALHO + " AS max_preco "
                 + "        FROM tb_preco "
                 + "        GROUP BY fk_produto "
                 + "    ) pr2 ON pr1.fk_produto = pr2.fk_produto AND pr1.pk_preco = pr2.max_preco "

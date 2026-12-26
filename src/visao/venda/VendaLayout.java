@@ -338,7 +338,7 @@ final class VendaLayout implements DisposicaoVenda {
         geral.add(j.lbCodigoProduto5, BorderLayout.WEST);
         geral.add(j.txtTotalPagarGeral, BorderLayout.CENTER);
 
-        JComponent desconto = celula(j.lbDescontoFinanceiro, j.sp_desconto_financeiro);
+        JComponent desconto = celula(j.lbDescontoFinanceiro, ModoDesconto.de(j.sp_desconto_financeiro).comCampo());
         seguirVisibilidade(j.sp_desconto_financeiro, desconto);
 
         JPanel secundarias = transparente(new GridLayout(1, 2, 10, 0));
@@ -389,7 +389,8 @@ final class VendaLayout implements DisposicaoVenda {
                 j.cmbSubFamilia, j.cmbProduto, j.cmbArmazem, j.txtQuatindade,
                 j.btn_adicionar, j.btn_remover, j.table,
                 // tipo de documento + pagamento
-                j.cmbTipoDocumento, j.sp_desconto_financeiro, j.btnFormaPagamento, j.btnProcessar, j.jButton1, j.jButton2,
+                j.cmbTipoDocumento, j.sp_desconto_financeiro,
+                ModoDesconto.de(j.sp_desconto_financeiro).kwanzas, ModoDesconto.de(j.sp_desconto_financeiro).percentagem, j.btnFormaPagamento, j.btnProcessar, j.jButton1, j.jButton2,
                 // rodapé
                 j.btn_abertura_dia_venda, j.btn_fecho_dia_venda, j.jButton6, j.btnCancelar);
         // ao abrir, o foco vai para o código de barras (leitura imediata)

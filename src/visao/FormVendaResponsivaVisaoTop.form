@@ -714,7 +714,7 @@
                                               <EmptySpace max="-2" attributes="0"/>
                                               <Component id="lbDescontoFinanceiro" min="-2" pref="44" max="-2" attributes="0"/>
                                               <EmptySpace max="-2" attributes="0"/>
-                                              <Component id="sp_desconto_financeiro" min="-2" pref="88" max="-2" attributes="0"/>
+                                              <Component id="sp_desconto_financeiro" min="-2" pref="170" max="-2" attributes="0"/>
                                               <EmptySpace max="-2" attributes="0"/>
                                               <Component id="jButton6" min="-2" pref="40" max="-2" attributes="0"/>
                                               <EmptySpace max="-2" attributes="0"/>

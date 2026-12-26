@@ -116,8 +116,6 @@ public class LoginVisao extends javax.swing.JFrame {
     private TbDadosInstituicao d;
 //    private int idUser;
     private boolean contagem = true;
-    private Timer logoutTimer;
-    private final int TIMEOUT = 60 * 60 * 1000; // 60 minutos em milissegundos
     private int id_user, id_empresa;
     private javax.swing.Timer piscarTimer;
 
@@ -186,7 +184,7 @@ public class LoginVisao extends javax.swing.JFrame {
             verificarEnvioEmail();
         } catch (Exception e) {
         }
-        iniciarMonitoramento();
+        util.SessaoInactiva.parar(); // há um login à vista: a contagem de inactividade pára
         iniciarPiscarLabelJLDataFecho();
         if (bdDesactualizada) {
             BTnSair.setVisible(true);
@@ -821,6 +819,12 @@ public class LoginVisao extends javax.swing.JFrame {
         pswSenha.requestFocusInWindow();
     }
 
+    /** Chamado quando a sessão anterior terminou por inactividade (util.SessaoInactiva). */
+    public void avisarSessaoTerminada(String texto) {
+        mostrarErroAcesso(texto);
+        focarUtilizador();
+    }
+
     /**
      * O cursor começa sempre a piscar no campo do utilizador. Pedir o foco no
      * construtor não chega: o ecrã de arranque (sempre por cima) ainda está à
@@ -906,8 +910,8 @@ public class LoginVisao extends javax.swing.JFrame {
     }
 
     /**
-     * Sair: a cópia de segurança corre em segundo plano e a aplicação espera que
-     * termine (com aviso), em vez de a interface ficar parada no mysqldump.
+     * Sair: o sistema desaparece logo do ecrã e a cópia de segurança termina em
+     * segundo plano, sem o utilizador a ver.
      */
     private void sairDoSistema() {
         setVisible(false);
@@ -990,7 +994,7 @@ public class LoginVisao extends javax.swing.JFrame {
         } catch (Exception e) {
         }
 
-        iniciarMonitoramento();
+        util.SessaoInactiva.parar(); // há um login à vista: a contagem de inactividade pára
 
     }
 
@@ -1339,6 +1343,7 @@ public class LoginVisao extends javax.swing.JFrame {
                             "tb_usuario", SessaoUtil.getCodUsuario(), "Terminou a sessão (troca de utilizador)");
                 }
                 SessaoUtil.iniciar(usuario);
+                util.SessaoInactiva.iniciar(); // 8 minutos sem operação: volta ao login
                 LogActividadeUtil.registar(LogActividadeUtil.MODULO_SISTEMA, LogActividadeUtil.LOGIN,
                         "tb_usuario", usuario.getCodigo(), "Entrou no sistema");
                 AuditoriaJanelas.instalar();
@@ -1651,6 +1656,8 @@ public class LoginVisao extends javax.swing.JFrame {
                     }
                     // a primeira factura não espera pelo carregamento do JasperReports
                     util.AquecimentoTalao.iniciar();
+                    // PC desligado antes de a última cópia de segurança terminar: repete-se agora
+                    BackupUsb.retomarSeFicouPorTerminar();
                 }
             }
 
@@ -2305,59 +2312,6 @@ public class LoginVisao extends javax.swing.JFrame {
 
     }
 
-    private void iniciarMonitoramento() {
-        resetTimer();
-
-        // Adiciona um listener global para detectar atividades do usuário
-        KeyboardFocusManager.getCurrentKeyboardFocusManager().addKeyEventDispatcher((KeyEvent e)
-                -> {
-            resetTimer();
-            return false;
-        });
-
-        Toolkit.getDefaultToolkit().addAWTEventListener((AWTEvent event)
-                -> {
-            if (event.getID() == MouseEvent.MOUSE_MOVED
-                    || event.getID() == MouseEvent.MOUSE_CLICKED
-                    || event.getID() == MouseEvent.MOUSE_PRESSED) {
-                resetTimer();
-            }
-        }, AWTEvent.MOUSE_MOTION_EVENT_MASK | AWTEvent.MOUSE_EVENT_MASK);
-    }
-
-    private void resetTimer() {
-        if (logoutTimer != null) {
-            logoutTimer.cancel();
-        }
-
-        logoutTimer = new Timer();
-        logoutTimer.schedule(new TimerTask() {
-            @Override
-            public void run() {
-                SwingUtilities.invokeLater(()
-                        -> {
-                    //util.ui.Mensagem.showMessageDialog( null, "Sessão expirada! Voltando para o login." );
-                    conexao.close();
-                    logo_out();
-                });
-            }
-        }, TIMEOUT);
-    }
-
-    public static void logo_out() {
-//        EntityManagerFactory emf = JPAEntityMannagerFactoryUtil.em;
-//        UsuarioDao usuarioDao = new UsuarioDao( emf );
-//        EmpresaDao empresaDao = new EmpresaDao( emf );
-//        TbUsuario usuario = usuarioDao.findTbUsuario( id_user );
-//        Empresa empresa = empresaDao.findEmpresa( id_empresa );
-        MetodosUtil.fechar_todas_janelas();
-        MetodosUtil.actualizarEstadoLog("OFF");
-        conexao.close();
-        new LoginVisao(BDConexao.getInstancia()).setVisible(true);
-
-//        new LoginVisao(BDConexao.getInstancia().getConnectionAtiva()).setVisible(true);
-    }
-    
     private void aplicarTemaLogin() {
     try {
         BDConexao con = BDConexao.getInstancia();

@@ -349,6 +349,16 @@ final class VendaComponentes {
         // no POS o visor é mais estreito
         final int larguraExtenso = j.isModoPOS() ? 200 : 250;
         j.lbValorPorExtenco = new JLabel() {
+            private int altura;
+
+            /** Altura já reservada para o texto maior: o desconto e os botões por baixo não saltam. */
+            @Override
+            public java.awt.Dimension getPreferredSize() {
+                java.awt.Dimension d = super.getPreferredSize();
+                altura = Math.max(altura, Math.max(d.height, (j.isModoPOS() ? 3 : 2) * getFontMetrics(getFont()).getHeight()));
+                return new java.awt.Dimension(d.width, altura);
+            }
+
             @Override
             public void setText(String texto) {
                 // o valor por extenso pode ser longo: deixar quebrar a linha
@@ -361,9 +371,9 @@ final class VendaComponentes {
         j.lbValorPorExtenco.setForeground(Tema.SUCESSO_TEXTO);
         j.lbValorPorExtenco.setVerticalAlignment(SwingConstants.TOP);
 
-        j.lbDescontoFinanceiro = rotulo("Desconto financeiro (%)");
+        j.lbDescontoFinanceiro = rotulo("Desconto financeiro");
         j.sp_desconto_financeiro = new SpinnerModerno();
-        j.sp_desconto_financeiro.setToolTipText("Desconto financeiro sobre o total da venda");
+        j.sp_desconto_financeiro.setToolTipText("Desconto sobre o total da venda: em kwanzas (Kz) ou em percentagem (%)");
         dimensionar(j.sp_desconto_financeiro, 110, Tema.ALTURA_CAMPO);
     }
 

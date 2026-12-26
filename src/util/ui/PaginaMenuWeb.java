@@ -287,7 +287,7 @@ public final class PaginaMenuWeb {
         return principais.toString().startsWith(q) || todas.toString().startsWith(q);
     }
 
-    private static String normalizar(String s) {
+    static String normalizar(String s) {
         if (s == null) {
             return "";
         }
@@ -350,6 +350,11 @@ public final class PaginaMenuWeb {
             g2.dispose();
             super.paintComponent(g);
         }
+    }
+
+    /** Esconde a busca da barra lateral (páginas que têm a sua própria pesquisa). */
+    public void semBusca() {
+        busca.setVisible(false);
     }
 
     /** Item lateral que desliza a área principal até à secção indicada. */

@@ -8,6 +8,7 @@
 		<defaultValueExpression><![CDATA["../relatorios/"]]></defaultValueExpression>
 	</parameter>
 	<parameter name="TotalPedido" class="java.lang.Double"/>
+	<parameter name="Desconto" class="java.lang.Double"/>
 	<queryString>
 		<![CDATA[SELECT
      tb_dados_instituicao.`nome` AS tb_dados_instituicao_nome,
@@ -218,7 +219,7 @@ GROUP BY
 		</band>
 	</lastPageFooter>
 	<summary>
-		<band height="23" splitType="Stretch">
+		<band height="55" splitType="Stretch">
 			<line>
 				<reportElement uuid="8afacee0-d8c7-4343-b398-022e16c2d9f7" x="0" y="0" width="180" height="1"/>
 				<graphicElement>
@@ -238,6 +239,42 @@ GROUP BY
 					<font fontName="Times New Roman" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$P{TotalPedido}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="63" y="23" width="53" height="16" isRemoveLineWhenBlank="true">
+					<printWhenExpression><![CDATA[$P{Desconto} != null && $P{Desconto} > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Times New Roman" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Desconto :]]></text>
+			</staticText>
+			<textField pattern="#,##0.00">
+				<reportElement x="116" y="23" width="64" height="16" isRemoveLineWhenBlank="true">
+					<printWhenExpression><![CDATA[$P{Desconto} != null && $P{Desconto} > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Times New Roman" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{Desconto}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="63" y="39" width="53" height="16" isRemoveLineWhenBlank="true">
+					<printWhenExpression><![CDATA[$P{Desconto} != null && $P{Desconto} > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Times New Roman" isBold="true"/>
+				</textElement>
+				<text><![CDATA[A pagar :]]></text>
+			</staticText>
+			<textField pattern="#,##0.00">
+				<reportElement x="116" y="39" width="64" height="16" isRemoveLineWhenBlank="true">
+					<printWhenExpression><![CDATA[$P{Desconto} != null && $P{Desconto} > 0]]></printWhenExpression>
+				</reportElement>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font fontName="Times New Roman" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{TotalPedido} - $P{Desconto}]]></textFieldExpression>
 			</textField>
 		</band>
 	</summary>

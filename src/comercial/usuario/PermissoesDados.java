@@ -95,7 +95,7 @@ public final class PermissoesDados
                 .i( "Notas de Entrega/Levantamento", "Notas de entrega / levantamento" )
                 .i( "Gestao de Mesas", "Gestão de mesas" )
                 .i( "Pedidos Cancelados" )
-                .i( "Activar Desconto", "Activar desconto na venda" )
+                .i( PermissoesMenu.ACTIVAR_DESCONTO, "Activar desconto na venda" )
                 .i( "Percentagem de Desconto", "Percentagem de desconto" )
                 .i( PermissoesMenu.GUIA_TRANSPORTE, "Guia de transporte" )
                 .i( PermissoesMenu.ALTERACAO_GUIA, "Alteração da guia de transporte" )

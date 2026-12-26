@@ -67,6 +67,9 @@ public final class PermissoesMenu
     public static final String RELATORIO_QUEBRAS = "Relatorio Quebras";
     public static final String QTD_DETALHADO = "Relatorio Detalhado de Quantidades Vendidos";
 
+    /** Desconto financeiro nas telas de venda (já existia em tb_permissao, sem efeito até 2026-12-24). */
+    public static final String ACTIVAR_DESCONTO = "Activar Desconto";
+
     /** Grupos e descrições que o ecrã de permissões mostra no separador "Outras opções". */
     public static final Map<String, String[]> GRUPOS = new LinkedHashMap<>();
 

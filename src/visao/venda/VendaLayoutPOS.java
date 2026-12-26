@@ -614,7 +614,7 @@ final class VendaLayoutPOS implements DisposicaoVenda {
         }
         adicionarLinha(caixa, y++, linha(celula(rotulo("Formato de impressão"), formatos), 1));
 
-        JComponent desconto = celula(j.lbDescontoFinanceiro, j.sp_desconto_financeiro);
+        JComponent desconto = celula(j.lbDescontoFinanceiro, ModoDesconto.de(j.sp_desconto_financeiro).comCampo());
         seguirVisibilidade(j.sp_desconto_financeiro, desconto);
         adicionarUltima(caixa, y, linha(desconto, 1));
         return caixa;
@@ -660,6 +660,7 @@ final class VendaLayoutPOS implements DisposicaoVenda {
                 j.ck_A4, j.ck_Duplicada, j.ck_simplificada, j.ck_simplificada_A7,
                 j.ck_ComVirgula, j.ck_S_A6, j.ck_simplificada_O, j.ck_simplificada_O_S,
                 j.sp_desconto_financeiro,
+                ModoDesconto.de(j.sp_desconto_financeiro).kwanzas, ModoDesconto.de(j.sp_desconto_financeiro).percentagem,
                 // rodapé
                 j.btn_abertura_dia_venda, j.btn_fecho_dia_venda, j.jButton6, j.btnCancelar);
         ordem.definirInicial(j.txtCodigoBarra);

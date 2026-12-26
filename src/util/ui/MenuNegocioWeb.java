@@ -107,6 +107,8 @@ public final class MenuNegocioWeb {
             }
         }
 
+        cartaoRelatorios(pagina, barra, nome, perfil);
+
         // ---- sair
         if (sair != null) {
             JButton b = new JButton("Sair"); // texto "Sair": o BotoesSair dá-lhe o padrão vermelho, como nos outros menus
@@ -128,6 +130,33 @@ public final class MenuNegocioWeb {
         }
         janela.setJMenuBar(null);
         pagina.montar(janela, "SysKitanda  ·  " + area, 5);
+    }
+
+    /** Cartão "Relatórios e Mapas": janela com os relatórios da barra (e os fechos) por secções. */
+    private static void cartaoRelatorios(PaginaMenuWeb pagina, JMenuBar barra, String nome, String perfil) {
+        List<JMenu> menus = new ArrayList<>();
+        boolean temRelatorios = false;
+        for (int i = 0; i < barra.getMenuCount(); i++) {
+            JMenu m = barra.getMenu(i);
+            if (m == null || !m.isVisible()) {
+                continue;
+            }
+            if (RelatoriosMapasVisao.TITULO.equals(nomeGrupo(m.getText()))) {
+                menus.add(m);
+                temRelatorios = true;
+            } else if (comercial.caixa.MenuFechos.TITULO.equals(m.getText())) {
+                menus.add(m);
+            }
+        }
+        if (!temRelatorios) {
+            return;
+        }
+        final JMenu[] origem = menus.toArray(new JMenu[0]);
+        JButton b = new JButton(RelatoriosMapasVisao.TITULO);
+        b.addActionListener(e -> RelatoriosMapasVisao.abrir(nome, perfil, origem));
+        b.setEnabled(RelatoriosMapasVisao.temAcesso(origem));
+        pagina.cartao(b, MenuWeb.Simbolo.GRAFICO, RelatoriosMapasVisao.TITULO,
+                "Vendas, stock, compras, listas e documentos");
     }
 
     /** Procura um item pelo texto (para escolher os cartões sem conhecer o nome da variável). */

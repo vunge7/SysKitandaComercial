@@ -204,6 +204,17 @@ public class VendaPOSVisao extends javax.swing.JFrame {
 
         // aspecto web (como a Recolha e a Gestão de Mesas), sobre os mesmos componentes e eventos
         util.ui.LayoutSeguro.aplicar(this, "Venda POS", this::montarLayoutWeb);
+        registarVendaPendurada();
+    }
+
+    /** A venda fica pendurada se a sessão terminar por inactividade e volta quando o utilizador reabre este ecrã. */
+    private void registarVendaPendurada() {
+        util.VendaPendurada.de(this, id_usuario, table, 2)
+                .campo("cliente", cmbCliente)
+                .campo("nome", txtNomeConsumidorFinal)
+                .campo("nif", txtNifClientePesquisa)
+                .totais(VendaPOSVisao::setTotalGeral)
+                .registar();
     }
 
     // =====================================================================

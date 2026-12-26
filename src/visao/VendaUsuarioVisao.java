@@ -289,6 +289,36 @@ public class VendaUsuarioVisao extends javax.swing.JFrame {
 //
 //        //Abre no segundo monitor, se existir
 //        MetodosUtil.abrirNoSegundoMonitor(telaCliente);
+        visao.venda.DescontoAoEscrever.instalar(sp_desconto_financeiro);
+        visao.venda.ModoDesconto.de(sp_desconto_financeiro).noLugarDoCampo(new org.netbeans.lib.awtextra.AbsoluteConstraints(140, 10, 340, 30)).aoMudar(this::tratar_desconto);
+        registarVendaPendurada();
+    }
+
+    /** A venda fica pendurada se a sessão terminar por inactividade e volta quando o utilizador reabre este ecrã. */
+    private void registarVendaPendurada() {
+        util.VendaPendurada.de(this, cod_usuario, table, 1)
+                .documento(cmbTipoDocumento)
+                .campo("armazem", cmbArmazem)
+                .campo("cliente", cmbCliente)
+                .campo("nome", txtNomeConsumidorFinal)
+                .campo("nif", txtNifClientePesquisa)
+                .campo("referencia", txtReferencia)
+                .campo("obs", txtObs)
+                .campo("matricula", txtMatricula)
+                .campo("marca", txtMarca)
+                .campo("quilometros", txtKilometragem)
+                .campo("motorista", txtMotorista)
+                .campo("carta", txtNumeroCarta)
+                .campo("vencimento", dc_data_vencimento)
+                .campo("descontoPercentagem", visao.venda.ModoDesconto.de(sp_desconto_financeiro).percentagem)
+                .campo("desconto", sp_desconto_financeiro)
+                .totais(() -> {
+                    setTotalPagar();
+                    setTotalRetencao();
+                    calculaTotalIVA();
+                    valor_por_extenco();
+                })
+                .registar();
     }
 
     public VendaUsuarioVisao(int cod_usuario, BDConexao conexao, String docPadraoPersonalizado) throws SQLException {
@@ -1826,6 +1856,7 @@ public class VendaUsuarioVisao extends javax.swing.JFrame {
                     return; // Se houver erro, não abre forma de pagamento
                 }
 
+                visao.venda.DescontoAoEscrever.confirmar(sp_desconto_financeiro); // desconto escrito e ainda por confirmar
                 new FormaPagamentoVisao(this, rootPaneCheckingEnabled, null, DVML.VENDA_PONTUAL, BDConexao.getInstancia()).setVisible(true);
             } else {
                 util.ui.Mensagem.showMessageDialog(null, "Caro usuário, adicione itens na tabela");
@@ -3194,7 +3225,7 @@ public class VendaUsuarioVisao extends javax.swing.JFrame {
         try {
             double desconto = 0.0;
             double total_pagar = getTotalPagar();
-            double valor_desconto_geral = (double) sp_desconto_financeiro.getValue();
+            double valor_desconto_geral = getDescontoFinanceiro();
 
             if (valor_desconto_geral > total_pagar) {
                 util.ui.Mensagem.showMessageDialog(null, "O desconto global não pode ser maior que o total à pagar.", "AVISO", JOptionPane.WARNING_MESSAGE);
@@ -5803,10 +5834,9 @@ public class VendaUsuarioVisao extends javax.swing.JFrame {
 //
 //        return desconto_comercial;
 //    }
+    /** Sempre em kwanzas, mesmo quando se escreveu uma percentagem. */
     private static double getDescontoFinanceiro() {
-        double desconto_economico = 0d;
-        desconto_economico = Double.parseDouble(sp_desconto_financeiro.getValue().toString());
-        return desconto_economico;
+        return visao.venda.ModoDesconto.emKwanzas(sp_desconto_financeiro, getTotalPagar());
     }
 
     private static double getTotalAOARetencoes() {
@@ -6053,7 +6083,9 @@ public class VendaUsuarioVisao extends javax.swing.JFrame {
     }
 
     private void setActivarDescontoFinanceiro(String desconto_financeiro) {
-        if (desconto_financeiro.equalsIgnoreCase("Activar")) {
+        // ligado nas configurações da empresa e com a permissão "Activar desconto na venda"
+        if ("Activar".equalsIgnoreCase(desconto_financeiro)
+                && util.PermissoesMenu.tem(cod_usuario, util.PermissoesMenu.ACTIVAR_DESCONTO)) {
             sp_desconto_financeiro.setVisible(true);
             lbDescontoFinanceiro.setVisible(true);
 

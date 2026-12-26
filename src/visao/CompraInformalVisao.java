@@ -185,6 +185,35 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
         // Os campos do kit visual usam um tom suave desta cor e o anel de foco.
         visao.design.Tema.definirCorNegocio(TemaNegocioUtil.corDoNegocio(ehFarmacia));
         repaint();
+        registarCompraPendurada();
+    }
+
+    /** A compra fica pendurada se a sessão terminar por inactividade e volta quando o utilizador reabre este ecrã. */
+    private void registarCompraPendurada() {
+        util.VendaPendurada.de(this, cod_usuario, tableCompra, 1)
+                .nome("compra")
+                .campo("armazem", cmbArmazem)
+                .campo("fornecedor", cmbFornecedor)
+                .totais(() -> {
+                    mostrar_proximo_codigo_documento(); // o total por extenso precisa do documento
+                    actualizar_total();
+                })
+                .extra(() -> {
+                    HashMap<String, Object> x = new HashMap<>();
+                    // a lista mostra sempre um nome; só conta se o utilizador o escolheu
+                    x.put("fornecedor", fornecedor == null ? null : String.valueOf(cmbFornecedor.getSelectedItem()));
+                    fornecedor = null;
+                    return x;
+                }, x -> {
+                    if (x.get("fornecedor") != null
+                            && x.get("fornecedor").equals(String.valueOf(cmbFornecedor.getSelectedItem()))) {
+                        // pelo evento da lista: chamar mostrar_fornecedor directamente repõe o primeiro fornecedor
+                        cmbFornecedor.setSelectedItem(cmbFornecedor.getSelectedItem());
+                    } else {
+                        fornecedor = null; // já não existe: ao gravar é pedido outra vez
+                    }
+                })
+                .registar();
     }
 
     public void busca_permissao() {
@@ -1430,7 +1459,7 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
             txtCodBarra.requestFocus();
             return;
         }
-        preco = precosController.getLastIdPrecoByIdProdutos(produto.getCodigo());
+        preco = precosController.getPrecoRetalho(produto.getCodigo());
 
         if (produto.getCodigo() != 0) {
             lb_produto.setText(produto.getDesignacao());
@@ -1500,7 +1529,7 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
             txtCodigoInterno.requestFocus();
             return;
         }
-        preco = precosController.getLastIdPrecoByIdProdutos(codigoInternoInt);
+        preco = precosController.getPrecoRetalho(codigoInternoInt);
         if (produto.getCodigo() != 0) {
             lb_produto.setText(produto.getDesignacao());
             prepararCamposLote(produto); // lote e validade activos logo que o produto é escolhido
@@ -2206,7 +2235,7 @@ public class CompraInformalVisao extends javax.swing.JFrame implements Runnable 
 //    }
     public static void busca_produto_by_cod_interno_compra(int codProduto) {
         produto = (TbProduto) produtosController.findById(codProduto);
-        preco = (TbPreco) precosController.getLastIdPrecoByIdProdutos(codProduto);
+        preco = precosController.getPrecoRetalho(codProduto);
 
         if (produto.getCodigo() != 0) {
             spPrecoCompra.setValue(preco.getPrecoCompra());

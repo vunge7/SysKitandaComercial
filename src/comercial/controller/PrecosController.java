@@ -231,14 +231,24 @@ public class PrecosController implements EntidadeFactory
 
     }
 
+    /**
+     * SQL do último preço do escalão da quantidade. Os escalões são inteiros
+     * (0-5, 6-...): 5,5 não cabia em nenhum e o preço vinha a zero; conta-se a
+     * parte inteira, por isso só é grosso ao atingir a quantidade de grosso.
+     * Abaixo de 1, os produtos com o retalho a começar em 1 usam esse escalão.
+     */
+    private static String sqlIdPrecoDoEscalao( int idProduto, double qtd )
+    {
+        long inteira = (long) Math.floor( qtd );
+        return "SELECT COALESCE( MAX( IF( " + inteira + " BETWEEN qtd_baixo AND qtd_alto, pk_preco, NULL ) ), "
+                + "MAX( IF( " + inteira + " = 0 AND qtd_baixo = 1, pk_preco, NULL ) ) ) AS MAXIMO "
+                + "FROM tb_preco WHERE fk_produto = " + idProduto;
+    }
+
     public TbPreco getLastIdPrecoByIdProduto( int idProduto, double qtd )
     {
 
-        String sql = "SELECT * FROM tb_preco WHERE pk_preco = ( "
-                + "	SELECT MAX(pk_preco) as maximo_id  "
-                + "	FROM tb_preco  "
-                + "	WHERE fk_produto = " + idProduto + " AND " + qtd + " BETWEEN qtd_baixo AND qtd_alto "
-                + ")";
+        String sql = "SELECT * FROM tb_preco WHERE pk_preco = ( " + sqlIdPrecoDoEscalao( idProduto, qtd ) + " )";
         ResultSet result = conexao.executeQuery( sql );
         TbPreco preco = null;
         try
@@ -306,11 +316,7 @@ public class PrecosController implements EntidadeFactory
     {
 
 //        String FIND__BY_CODIGO = "SELECT MAX(pk_preco) as maximo_id, p.*  FROM tb_preco p WHERE p.fk_produto = " + idProduto + " AND " + qtd + "BETWEEN p.qtd_baixo AND p.qtd_alto";
-        String FIND__BY_CODIGO = "SELECT * FROM tb_preco WHERE pk_preco = ( "
-                + "	SELECT MAX(pk_preco) as maximo_id  "
-                + "	FROM tb_preco  "
-                + "	WHERE fk_produto = " + idProduto + " AND " + qtd + " BETWEEN qtd_baixo AND qtd_alto "
-                + ")";
+        String FIND__BY_CODIGO = "SELECT * FROM tb_preco WHERE pk_preco = ( " + sqlIdPrecoDoEscalao( idProduto, qtd ) + " )";
         ResultSet result = conexao.executeQuery( FIND__BY_CODIGO );
         TbPreco preco = null;
         try
@@ -357,10 +363,21 @@ public class PrecosController implements EntidadeFactory
 
     }
 
+    /**
+     * Preço de retalho em vigor. O último registo de tb_preco é o do grosso:
+     * getLastIdPrecoByIdProdutos( id ) não serve para mostrar ou regravar o
+     * preço de venda do retalho nos produtos com dois preços.
+     */
+    public TbPreco getPrecoRetalho( int idProduto )
+    {
+        TbPreco retalho = getLastIdPrecoByIdProduto( idProduto, 0 );
+        return retalho != null ? retalho : getLastIdPrecoByIdProdutos( idProduto );
+    }
+
     public static int getLastIdPrecoByIdProdutoIntAndQTD( int idProduto, double qtd, BDConexao conexao )
     {
 
-        String sql = "SELECT MAX(pk_preco) AS MAXIMO FROM tb_preco p WHERE p.fk_produto = " + idProduto + " AND " + qtd + " BETWEEN p.qtd_baixo AND p.qtd_alto";
+        String sql = sqlIdPrecoDoEscalao( idProduto, qtd );
 
         System.out.println( sql );
         ResultSet result = conexao.executeQuery( sql );

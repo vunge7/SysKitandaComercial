@@ -152,7 +152,7 @@ public class PrecoDao extends TbPrecoJpaController
         EntityManager em = getEntityManager();
         Query query = em.createQuery( "SELECT MAX(p.pkPreco) FROM TbPreco p WHERE   p.fkProduto.codigo = :idProduto AND  :qtd BETWEEN p.qtdBaixo AND p.qtdAlto " )
                 .setParameter( "idProduto", idProduto )
-                .setParameter( "qtd", qtd );
+                .setParameter( "qtd", Math.floor( qtd ) );
 
         List<Integer> result = query.getResultList();
         em.close();

@@ -63,7 +63,7 @@ public class ListarRelatorioDiario extends javax.swing.JFrame {
         this.conexao = conexao;
 
         // aspecto web e responsivo (padrão dos relatórios)
-        util.ui.RelatorioWeb.aplicar( this, "Vendas por Intervalo de Datas", "Ver e imprimir as vendas entre duas datas" );
+        util.ui.RelatorioWeb.aplicar( this, "Quantidades de Produtos Vendidos", "Saber quanto se vendeu de cada produto" );
     }
 
     //SELECT distinct  SUM(total_venda) as soma FROM tb_venda WHERE codigo_usuario = 4;

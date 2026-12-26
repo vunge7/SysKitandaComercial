@@ -387,7 +387,7 @@ public class RelatorioLavandariaVisao extends javax.swing.JFrame
     {//GEN-HEADEREND:event_jButton6ActionPerformed
         try
         {
-            new ListarRelatorioVenda( this.conexao, id_user ).setVisible(true);
+            new comercial.relatorios.VendasGeraisVisao( this.conexao, id_user ).setVisible(true);
         }
         catch ( Exception e )
         {

@@ -50,13 +50,24 @@ public class SingleInstanceManager {
      */
     private static void listenForInstanceRequests() {
         new Thread(() -> {
-            while (true) {
+            while (!serverSocket.isClosed()) {
                 try (Socket socket = serverSocket.accept()) {
                     // Pedido de nova instância → encerra a aplicação antiga
                     System.exit(0);
                 } catch (Exception ignored) {}
             }
         }).start();
+    }
+
+    /**
+     * A sair, só à espera da cópia de segurança: deixa abrir o sistema de novo.
+     */
+    static void libertar() {
+        try {
+            if (serverSocket != null) {
+                serverSocket.close();
+            }
+        } catch (IOException ignored) {}
     }
 
     /**

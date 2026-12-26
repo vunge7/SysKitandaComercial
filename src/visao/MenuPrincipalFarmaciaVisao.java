@@ -1798,7 +1798,7 @@ public class MenuPrincipalFarmaciaVisao extends javax.swing.JFrame {
     {//GEN-HEADEREND:event_jmTodasVendasActionPerformed
 
         try {
-            new ListarRelatorioVenda(this.conexao, cod_utilizador).setVisible(true);
+            new comercial.relatorios.VendasGeraisVisao(this.conexao, cod_utilizador).setVisible(true);
         } catch (Exception e) {
             e.printStackTrace();
         }

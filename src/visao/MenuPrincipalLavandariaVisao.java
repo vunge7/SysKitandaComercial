@@ -1523,7 +1523,7 @@ public class MenuPrincipalLavandariaVisao extends javax.swing.JFrame
     private void jMenuItem1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem1ActionPerformed
         // TODO add your handling code here:
         MetodosUtil.actualizarEstadoLog( "OFF" );
-        // a cópia corre em segundo plano; ao sair espera que termine (com aviso), como no login
+        // a cópia corre em segundo plano; o sistema desaparece logo, como no login
         util.BackupUsb.iniciarEmSegundoPlano();
         util.BackupUsb.sairDaAplicacao();
 
@@ -1889,7 +1889,7 @@ public class MenuPrincipalLavandariaVisao extends javax.swing.JFrame
 
         try
         {
-            new ListarRelatorioVenda( this.conexao, cod_utilizador ).setVisible(true);
+            new comercial.relatorios.VendasGeraisVisao( this.conexao, cod_utilizador ).setVisible(true);
         }
         catch ( Exception e )
         {

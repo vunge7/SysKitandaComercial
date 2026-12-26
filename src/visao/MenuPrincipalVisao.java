@@ -197,8 +197,15 @@ public class MenuPrincipalVisao extends javax.swing.JFrame {
                 "Processar recibos de factura" );
         pagina.cartao( espelho( jMenuItem17 ), util.ui.MenuWeb.Simbolo.GRAFICO, "Inventário",
                 "Existências por armazém" );
-        pagina.cartao( espelho( jmTodasVendas ), simbolos[3], "Relatório de Vendas",
-                "Vendas por intervalo de datas" );
+        // janela com todos os relatórios por secções (como no hotel): os mesmos itens e permissões do menu
+        final javax.swing.JMenu menuFechos = comercial.caixa.MenuFechos.adicionarABarra( null, this, cod_utilizador );
+        final String nomeUtilizador = nome, perfilUtilizador = perfil;
+        javax.swing.JButton relatorios = new javax.swing.JButton( "Relatórios e Mapas" );
+        relatorios.addActionListener( e -> util.ui.RelatoriosMapasVisao.abrir( nomeUtilizador, perfilUtilizador,
+                jmenuRelatorios, menuFechos ) );
+        relatorios.setEnabled( util.ui.RelatoriosMapasVisao.temAcesso( jmenuRelatorios, menuFechos ) );
+        pagina.cartao( relatorios, simbolos[3], "Relatórios e Mapas",
+                "Vendas, stock, compras, listas e documentos" );
 
         // ---- mensalidades (Ginásio, Centro Infantil, Prestação de Serviço): devedores e alertas de renovação
         if ( comercial.mensalidade.Mensalidades.activo() )
@@ -2093,7 +2100,7 @@ public class MenuPrincipalVisao extends javax.swing.JFrame {
     {//GEN-HEADEREND:event_jmTodasVendasActionPerformed
 
         try {
-            new ListarRelatorioVenda(this.conexao, cod_utilizador).setVisible(true);
+            new comercial.relatorios.VendasGeraisVisao(this.conexao, cod_utilizador).setVisible(true);
         } catch (Exception e) {
             e.printStackTrace();
         }

@@ -1420,7 +1420,7 @@ public class CompraVisao extends javax.swing.JFrame implements Runnable
         System.err.println( "busca_produto_by_cod_barra: " );
 //        produto = ( TbProduto ) produtosController.findById( codBarraInt );
         produto = ( TbProduto ) produtosController.findByCodBarra( codBarra );
-        preco = precosController.getLastIdPrecoByIdProdutos( produto.getCodigo() );
+        preco = precosController.getPrecoRetalho( produto.getCodigo() );
 
         if ( produto.getCodigo() != 0 )
         {
@@ -1476,7 +1476,7 @@ public class CompraVisao extends javax.swing.JFrame implements Runnable
         String codInternoString = txtCodigoInterno.getText();
         Integer codigoInternoInt = ( codInternoString.isEmpty() ? 0 : Integer.parseInt( codInternoString ) );
         System.err.println( "busca_produto_by_cod_barra: " );
-        preco = precosController.getLastIdPrecoByIdProdutos( codigoInternoInt );
+        preco = precosController.getPrecoRetalho( codigoInternoInt );
         System.err.println( "codInternoString: " + codInternoString );
         produto = ( TbProduto ) produtosController.findByIdStatus(codigoInternoInt );
         if ( produto.getCodigo() != 0 )
@@ -2296,7 +2296,7 @@ public class CompraVisao extends javax.swing.JFrame implements Runnable
     public static void busca_produto_by_cod_interno_compra( int codProduto )
     {
         produto = ( TbProduto ) produtosController.findById( codProduto );
-        preco = ( TbPreco ) precosController.getLastIdPrecoByIdProdutos( codProduto );
+        preco = precosController.getPrecoRetalho( codProduto );
         if ( produto.getCodigo() != 0 )
         {
             spPrecoCompra.setValue( preco.getPrecoCompra() );

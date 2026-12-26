@@ -199,6 +199,8 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
      */
     public NovaGestaoPedidosVisao(String mesa, String lugar, int idUser, int id_armazem, BDConexao conexao) {
 
+        spDesconto = null; // o da mesa anterior não conta para esta
+        lugarEmFacturacao = 0;
         initComponents();
         setLocationRelativeTo(null);
         cmbMoeda.setVisible(false);
@@ -346,6 +348,7 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
 
         // aspecto de POS web (como no SysKitandaHotel), sobre o initComponents
         util.ui.LayoutSeguro.aplicar( this, "Pedidos da mesa", this::montarLayoutWeb );
+        retomarDesconto();
 
 //        jPanelLugares.setVisible( rbNao_lugar.isSelected() );
     }
@@ -665,7 +668,15 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
         botoesConta.add( contas, java.awt.BorderLayout.NORTH );
         botoesConta.add( cobrar, java.awt.BorderLayout.SOUTH );
         JPanel rodapeConta = util.ui.ComponentesWeb.transparente( new java.awt.BorderLayout( 0, 8 ) );
-        rodapeConta.add( visor, java.awt.BorderLayout.NORTH );
+        // o desconto fica por cima do visor: o valor por extenso muda de altura e não o empurra
+        JPanel blocoTotal = util.ui.ComponentesWeb.transparente( new java.awt.BorderLayout( 0, 6 ) );
+        javax.swing.JComponent linhaDesconto = criarLinhaDesconto();
+        if ( linhaDesconto != null )
+        {
+            blocoTotal.add( linhaDesconto, java.awt.BorderLayout.NORTH );
+        }
+        blocoTotal.add( visor, java.awt.BorderLayout.CENTER );
+        rodapeConta.add( blocoTotal, java.awt.BorderLayout.NORTH );
         rodapeConta.add( botoesConta, java.awt.BorderLayout.SOUTH );
 
         util.ui.ComponentesWeb.Cartao cartaoConta = new util.ui.ComponentesWeb.Cartao( "Conta da mesa",
@@ -933,6 +944,164 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
     private JLabel lbFaixaLugar;
     private boolean lugaresAgendados;
 
+    // =====================================================================
+    // DESCONTO DA CONTA (em kwanzas ou percentagem), como nas telas de venda
+    // =====================================================================
+    /** null se o desconto estiver desligado nas configurações ou o utilizador não tiver a permissão. */
+    private static javax.swing.JSpinner spDesconto;
+    /** Pedido -> {percentagem?, valor}: não se perde ao fechar e reabrir a mesa (ex.: pagamento cancelado). */
+    private static final java.util.Map<Integer, Object[]> DESCONTO_DO_PEDIDO = new java.util.HashMap<>();
+    /** Conta dividida: desconto em kwanzas da mesa ainda por dar, e o que saiu na última factura de um lugar. */
+    private static double descontoPorRepartir, descontoCobrado;
+
+    private javax.swing.JComponent criarLinhaDesconto()
+    {
+        if ( !"Activar".equalsIgnoreCase( dadosInstituicao.getDescontoFinanceiro() )
+                || !util.PermissoesMenu.tem( idUser, util.PermissoesMenu.ACTIVAR_DESCONTO ) )
+        {
+            return null;
+        }
+        spDesconto = new visao.design.SpinnerModerno();
+        spDesconto.setModel( CfMethodsSwing.criarSpinnerDoubleModel( 0.0, 10000000000.00, 0.0 ) );
+        spDesconto.setPreferredSize( new java.awt.Dimension( 130, 34 ) );
+        spDesconto.setToolTipText( "Desconto sobre o total da conta: em kwanzas (Kz) ou em percentagem (%)" );
+        visao.venda.DescontoAoEscrever.instalar( spDesconto );
+        visao.venda.ModoDesconto modo = visao.venda.ModoDesconto.de( spDesconto );
+        spDesconto.addChangeListener( e -> tratarDesconto() );
+        modo.aoMudar( () -> tratarDesconto() );
+        JLabel rotulo = new JLabel( "Desconto" );
+        util.ui.ComponentesWeb.rotulo( rotulo );
+        JPanel linha = util.ui.ComponentesWeb.transparente( new java.awt.BorderLayout( 10, 0 ) );
+        linha.add( rotulo, java.awt.BorderLayout.WEST );
+        linha.add( modo.comCampo(), java.awt.BorderLayout.CENTER );
+        return linha;
+    }
+
+    /** Assume o desconto escrito e ainda por confirmar. */
+    private static void confirmarDesconto()
+    {
+        if ( spDesconto != null )
+        {
+            visao.venda.DescontoAoEscrever.confirmar( spDesconto );
+        }
+    }
+
+    private static boolean descontoEmPercentagem()
+    {
+        return spDesconto != null && visao.venda.ModoDesconto.de( spDesconto ).percentagem.isSelected();
+    }
+
+    private static void limparDesconto()
+    {
+        spDesconto.setModel( CfMethodsSwing.criarSpinnerDoubleModel( 0.0, 10000000000.00, 0.0 ) );
+    }
+
+    private static void tratarDesconto()
+    {
+        if ( getDescontoFinanceiro() > totalSemDesconto( 0 ) + 0.005 )
+        {
+            util.ui.Mensagem.showMessageDialog( null, "O desconto não pode ser maior que o total a pagar.", "Desconto",
+                    JOptionPane.WARNING_MESSAGE );
+            limparDesconto();
+        }
+        setTotalPagar();
+        valor_por_extenco();
+        if ( lugarEmFacturacao == 0 )
+        {
+            guardarDesconto( ( ( Number ) spDesconto.getValue() ).doubleValue() );
+        }
+    }
+
+    private static void guardarDesconto( double valor )
+    {
+        int pedido = pedidoAbertoDaMesa();
+        if ( pedido > 0 )
+        {
+            DESCONTO_DO_PEDIDO.put( pedido, new Object[]
+            {
+                descontoEmPercentagem(), valor
+            } );
+        }
+    }
+
+    /** Ao reabrir a mesa volta o desconto que a conta tinha. */
+    private void retomarDesconto()
+    {
+        if ( spDesconto == null )
+        {
+            return;
+        }
+        Object[] d = DESCONTO_DO_PEDIDO.get( pedidoAbertoDaMesa() );
+        if ( d != null && ( Double ) d[ 1 ] > 0 )
+        {
+            boolean percentagem = ( Boolean ) d[ 0 ];
+            double valor = ( Double ) d[ 1 ];
+            visao.venda.ModoDesconto.de( spDesconto ).percentagem.setSelected( percentagem );
+            if ( percentagem || valor <= totalSemDesconto( 0 ) )
+            {
+                spDesconto.setValue( valor );
+            }
+        }
+    }
+
+    /** Soma da tabela (com IVA), sem desconto; lugar 0 = todas as linhas. */
+    private static double totalSemDesconto( int lugar )
+    {
+        DefaultTableModel modelo = ( DefaultTableModel ) jTable1.getModel();
+        double total = 0;
+        for ( int i = 0; i < modelo.getRowCount(); i++ )
+        {
+            if ( lugar == 0 || lugaresController.getIdByDescricao( modelo.getValueAt( i, 1 ).toString() ) == lugar )
+            {
+                total += CfMethods.parseMoedaFormatada( modelo.getValueAt( i, 4 ).toString() );
+            }
+        }
+        return total;
+    }
+
+    /** Parte de um lugar no desconto em kwanzas da mesa, na proporção do consumo (o último fica com o resto). */
+    private static double parteDoLugar( double descontoMesa, java.util.Map<Integer, Object[]> consumo, int pkLugar )
+    {
+        Object[] deste = consumo.get( pkLugar );
+        double total = 0;
+        for ( Object[] v : consumo.values() )
+        {
+            total += ( Double ) v[ 2 ];
+        }
+        if ( deste == null || total <= 0 )
+        {
+            return 0;
+        }
+        return consumo.size() == 1 ? descontoMesa : Math.round( descontoMesa * ( Double ) deste[ 2 ] / total * 100 ) / 100.0;
+    }
+
+    /** Desconto a mostrar na conta impressa antes de facturar (da mesa, ou de um lugar). */
+    private static double descontoNaConta( double total, int pkLugar )
+    {
+        if ( spDesconto == null )
+        {
+            return 0;
+        }
+        confirmarDesconto();
+        if ( descontoEmPercentagem() )
+        {
+            return visao.venda.ModoDesconto.emKwanzas( spDesconto, total );
+        }
+        double daMesa = lugarEmFacturacao > 0 ? descontoPorRepartir : getDescontoFinanceiro();
+        return Math.min( total, pkLugar == 0 ? daMesa : parteDoLugar( daMesa, consumoPorLugar( pedidoAbertoDaMesa() ), pkLugar ) );
+    }
+
+    /** Durante a cobrança por lugar o desconto está repartido: não se mexe nele. */
+    private static void bloquearDesconto( boolean bloquear )
+    {
+        if ( spDesconto != null )
+        {
+            spDesconto.setEnabled( !bloquear );
+            visao.venda.ModoDesconto.de( spDesconto ).kwanzas.setEnabled( !bloquear );
+            visao.venda.ModoDesconto.de( spDesconto ).percentagem.setEnabled( !bloquear );
+        }
+    }
+
     private static JButton[] botoesLugarWeb()
     {
         return new JButton[]
@@ -1129,7 +1298,7 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
         }
         try
         {
-            ListaPedidos.mostrarContaLugar( pedido, pkLugar, ( Double ) v[ 2 ], idUser );
+            ListaPedidos.mostrarContaLugar( pedido, pkLugar, ( Double ) v[ 2 ], descontoNaConta( ( Double ) v[ 2 ], pkLugar ), idUser );
         }
         catch ( Exception e )
         {
@@ -1192,6 +1361,7 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
     /** "Dividir conta" e Facturar com mais de um lugar ocupado: abre o ecrã de divisão. */
     private void abrirDivisaoConta( boolean semDivisaoSegueMesaToda )
     {
+        confirmarDesconto();
         if ( lugarEmFacturacao > 0 )
         {
             util.ui.Mensagem.showMessageDialog( this, "Já está a cobrar a conta por lugar (veja a faixa por cima da tabela).",
@@ -1253,9 +1423,20 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
     /** Mostra só o lugar e abre o pagamento por lugar; ao fechar, continua a divisão. */
     private void cobrarLugar( int pkLugar, boolean sequencia )
     {
+        if ( lugarEmFacturacao == 0 )
+        {
+            descontoPorRepartir = descontoEmPercentagem() ? 0 : getDescontoFinanceiro();
+        }
+        double parte = parteDoLugar( descontoPorRepartir, consumoPorLugar( pedidoAbertoDaMesa() ), pkLugar );
         lugarEmFacturacao = pkLugar;
         lugaresEmSequencia = sequencia;
+        descontoCobrado = 0;
+        bloquearDesconto( true );
         mostrarSoLugar( pkLugar );
+        if ( spDesconto != null && !descontoEmPercentagem() )
+        {
+            spDesconto.setValue( Math.min( parte, totalSemDesconto( 0 ) ) );
+        }
         actualizarFaixaLugar();
         if ( !exite_pedido_lugar( pkLugar ) )
         {
@@ -1344,6 +1525,11 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
             return;
         }
         lugaresCobrados++;
+        if ( spDesconto != null && !descontoEmPercentagem() )
+        {
+            descontoPorRepartir = Math.max( 0, Math.round( ( descontoPorRepartir - descontoCobrado ) * 100 ) / 100.0 );
+            guardarDesconto( descontoPorRepartir );
+        }
         if ( consumo.isEmpty() )
         {
             // mesa toda paga: fecha, como depois de uma factura normal
@@ -1371,6 +1557,11 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
         lugaresEmSequencia = false;
         lugaresCobrados = 0;
         actualizar();
+        bloquearDesconto( false );
+        if ( spDesconto != null && !descontoEmPercentagem() )
+        {
+            spDesconto.setValue( Math.min( descontoPorRepartir, totalSemDesconto( 0 ) ) ); // o que falta dar
+        }
         actualizarFaixaLugar();
     }
 
@@ -2907,6 +3098,7 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
 
             if (MetodosUtil.licencaValidada(conexao)) {
 
+                confirmarDesconto();
                 procedimento_processar_factura_consulta();
                 dispose();
 
@@ -2970,6 +3162,7 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
 
         if (validar()) {
             if (MetodosUtil.licencaValidada(conexao)) {
+                confirmarDesconto();
                 procedimento_converter_factura_FT();
                 dispose();
 //                procedimento_salvar();
@@ -4309,7 +4502,7 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
 
             //pedido.setStatusPedido(true);
             //pedidoDao.edit(pedido);
-            ListaPedidos listaPedidos = new ListaPedidos(pedido.getPkPedido(), totalPedidos);
+            ListaPedidos listaPedidos = new ListaPedidos(pedido.getPkPedido(), totalPedidos, descontoNaConta(totalPedidos, 0));
             //eliminar_toda_tabela(jTable1);
             //eliminar_toda_tabela(jTable1);
 
@@ -4333,6 +4526,10 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
 
     public void imprimirPedidosPorLugar(int opcao) {
 
+        if (getDescontoFinanceiro() > 0) {
+            imprimirContaLugarSemValidar(opcao); // este talão mostra o desconto
+            return;
+        }
         try {
             TbPedido pedido = pedidoDao.findTbPedido(pedidoDao.getLastPedidoByDefignacaoMesaFALSE(mesa));
             //TbPedido pedido = pedidoDao.findTbPedido(   pedidoDao.getLastPedidoByDefignacaoMesaFALSE(mesa)     );
@@ -4667,6 +4864,7 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
         //Total Ilíquido
         venda_local.setTotalGeral(new BigDecimal(getTotalIliquido(lugar)));
         venda_local.setDescontoComercial(new BigDecimal(getDescontoComercial(lugar)));
+        descontoCobrado = getDescontoFinanceiro(lugar);
         venda_local.setDescontoFinanceiro(new BigDecimal(getDescontoFinanceiro(lugar)));
         venda_local.setTotalIva(new BigDecimal(getTotalImposto(lugar)));
         venda_local.setTotalVenda(new BigDecimal(getTotalAOALiquido(lugar)));
@@ -5385,7 +5583,10 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
         for (int i = 0; i < modelo.getRowCount(); i++) {
             total_pagar += CfMethods.parseMoedaFormatada(modelo.getValueAt(i, 4).toString());
         }
-        txtTotalApagar.setText(CfMethods.formatarComoMoeda(total_pagar));
+        if (getDescontoFinanceiro() > total_pagar + 0.005) {
+            limparDesconto(); // tiraram-se artigos: o desconto já não cabe no total
+        }
+        txtTotalApagar.setText(CfMethods.formatarComoMoeda(total_pagar - getDescontoFinanceiro()));
 
     }
 
@@ -5403,7 +5604,7 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
             }
 
         }
-        txtTotalApagar.setText(CfMethods.formatarComoMoeda(total_pagar));
+        txtTotalApagar.setText(CfMethods.formatarComoMoeda(total_pagar - getDescontoFinanceiro(lugar)));
 //        txtTotalApagar.setText( String.valueOf( total_pagar ) );
 //        txtValorEntregue.setText( txtTotalApagar.getText() );
 //        valor_por_extenco();
@@ -6808,12 +7009,13 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
         return 0d;
     }
 
+    /** Sempre em kwanzas, mesmo quando se escreveu uma percentagem. */
     private static double getDescontoFinanceiro() {
-        return 0d;
+        return spDesconto == null ? 0d : visao.venda.ModoDesconto.emKwanzas(spDesconto, totalSemDesconto(0));
     }
 
     private static double getDescontoFinanceiro(int lugar) {
-        return 0d;
+        return spDesconto == null ? 0d : visao.venda.ModoDesconto.emKwanzas(spDesconto, totalSemDesconto(lugar));
     }
 
     private static double getTotalImposto() {

@@ -1744,7 +1744,7 @@ public class MenuPrincipalTransporteVisao extends javax.swing.JFrame
 
         try
         {
-            new ListarRelatorioVenda( this.conexao, cod_utilizador ).setVisible(true);
+            new comercial.relatorios.VendasGeraisVisao( this.conexao, cod_utilizador ).setVisible(true);
         }
         catch ( Exception e )
         {

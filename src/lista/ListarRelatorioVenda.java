@@ -89,7 +89,7 @@ public class ListarRelatorioVenda extends javax.swing.JFrame {
         }
 
         // aspecto web e responsivo (padrão dos relatórios)
-        util.ui.RelatorioWeb.aplicar( this, "Quantidades de Produtos Vendidos", "Saber quanto se vendeu de cada produto" );
+        util.ui.RelatorioWeb.aplicar( this, "Vendas por Intervalo de Datas", "Ver e imprimir as vendas entre duas datas" );
     }
 
     @SuppressWarnings("unchecked")

@@ -27,18 +27,20 @@ public class ListaPedidos {
    private int pk_pedido;
    private int pk_lugar;
    private double totalPedidos;
+   private double desconto;
   
  
     /**
      * Conta de um lugar (como no SysKitandaHotel): o mesmo talão do "Ver
      * Conta", só com o consumo por facturar desse lugar.
      */
-    public static boolean mostrarContaLugar(int pkPedido, int pkLugar, double totalLugar, int idUser) throws SQLException {
+    public static boolean mostrarContaLugar(int pkPedido, int pkLugar, double totalLugar, double desconto, int idUser) throws SQLException {
         Connection connection = BDConexao.getConexao();
         HashMap hashMap = new HashMap();
         hashMap.put("ID_PEDIDO", pkPedido);
         hashMap.put("ID_LUGAR", pkLugar);
         hashMap.put("TotalPedido", totalLugar);
+        hashMap.put("Desconto", desconto);
         hashMap.put("IdUser", idUser);
         File relatorio = new File("relatorios/pedido_A5_lugar.jasper").getAbsoluteFile();
         String caminho = relatorio.getAbsolutePath();
@@ -71,8 +73,12 @@ public class ListaPedidos {
         
     }
     public ListaPedidos(int pk_pedido, double totalPedidos) throws SQLException {
+        this(pk_pedido, totalPedidos, 0);
+    }
+
+    public ListaPedidos(int pk_pedido, double totalPedidos, double desconto) throws SQLException {
     
-   
+        this.desconto = desconto;
         this.pk_pedido = pk_pedido;
         this.totalPedidos = totalPedidos;
 
@@ -98,6 +104,7 @@ public class ListaPedidos {
        
         hashMap.put("ID_PEDIDO",  this.pk_pedido);
         hashMap.put("TotalPedido",  this.totalPedidos);
+        hashMap.put("Desconto",  this.desconto);
        
         
         //obter o path do relatorio

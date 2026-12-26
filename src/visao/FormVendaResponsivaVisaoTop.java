@@ -452,6 +452,49 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
 
         aplicarFolha();
 
+        visao.venda.DescontoAoEscrever.instalar(sp_desconto_financeiro);
+        visao.venda.ModoDesconto.de(sp_desconto_financeiro).noLugarDoCampo(null).aoMudar(this::tratar_desconto);
+        registarVendaPendurada();
+    }
+
+    /** A venda fica pendurada se a sessão terminar por inactividade e volta quando o utilizador reabre este ecrã. */
+    @SuppressWarnings("unchecked")
+    private void registarVendaPendurada() {
+        util.VendaPendurada.de(this, cod_usuario, table, 1)
+                .documento(cmbTipoDocumento)
+                .campo("armazem", cmbArmazem)
+                .campo("cliente", cmbCliente)
+                .campo("nome", txtNomeConsumidorFinal)
+                .campo("nif", txtNifClientePesquisa)
+                .campo("referencia", txtBuscaRef)
+                .campo("vencimento", dc_data_vencimento)
+                .campo("descontoPercentagem", visao.venda.ModoDesconto.de(sp_desconto_financeiro).percentagem)
+                .campo("desconto", sp_desconto_financeiro)
+                .totais(() -> {
+                    actualizaTotaisVerificacaoExistencia();
+                    setTotalPagarGeral();
+                })
+                .extra(() -> {
+                    java.util.HashMap<String, Object> x = new java.util.HashMap<>();
+                    x.put("pedidosGinasio", new java.util.LinkedHashMap<>(pedidosGinasioNaVenda));
+                    x.put("consultas", new ArrayList<>(consultaDoc));
+                    x.put("baixaStock", descontoStocavel);
+                    pedidosGinasioNaVenda.clear();
+                    consultaDoc.clear();
+                    descontoStocavel = true;
+                    statusConversao = false;
+                    return x;
+                }, x -> {
+                    pedidosGinasioNaVenda.clear();
+                    pedidosGinasioNaVenda.putAll((java.util.Map<Integer, Integer>) x.get("pedidosGinasio"));
+                    consultaDoc.clear();
+                    consultaDoc.addAll((List<String>) x.get("consultas"));
+                    descontoStocavel = (Boolean) x.get("baixaStock"); // a Consulta Mesa já baixou o stock
+                    if (!pedidosGinasioNaVenda.isEmpty()) {
+                        actualizarContadorPedidosGinasio();
+                    }
+                })
+                .registar();
     }
 
     // =====================================================================
@@ -1855,7 +1898,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
                                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                         .addComponent(lbDescontoFinanceiro, javax.swing.GroupLayout.PREFERRED_SIZE, 44, javax.swing.GroupLayout.PREFERRED_SIZE)
                                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                        .addComponent(sp_desconto_financeiro, javax.swing.GroupLayout.PREFERRED_SIZE, 88, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                        .addComponent(sp_desconto_financeiro, javax.swing.GroupLayout.PREFERRED_SIZE, 170, javax.swing.GroupLayout.PREFERRED_SIZE)
                                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                         .addComponent(jButton6, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -2403,6 +2446,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
     }//GEN-LAST:event_btnFormaPagamentoActionPerformed
 
     private void abrirFormaPagamento() {
+        visao.venda.DescontoAoEscrever.confirmar(sp_desconto_financeiro); // desconto escrito e ainda por confirmar
 
         jScrollPane1.repaint();
 
@@ -2436,7 +2480,8 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
     }
 
     private void btnProcessarActionPerformed( java.awt.event.ActionEvent evt )//GEN-FIRST:event_btnProcessarActionPerformed
-    {//GEN-HEADEREND:event_btnProcessarActionPerformed
+    {
+        visao.venda.DescontoAoEscrever.confirmar(sp_desconto_financeiro); // desconto escrito e ainda por confirmar//GEN-HEADEREND:event_btnProcessarActionPerformed
         if (validar() && validarClienteDoDocumento()) {
 
             removerUltimaLinhaVazia();
@@ -2762,12 +2807,18 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
         });
     }
 
+    /** Tipo de documento → código: é pedido várias vezes a cada mudança do total. */
+    private static final java.util.Map<String, Integer> ID_DOCUMENTO = new java.util.concurrent.ConcurrentHashMap<>();
+
     public static int getIdDocumento() {
         try {
-            String toString = cmbTipoDocumento.getSelectedItem().toString();
-            System.out.println("Designacao: " + toString);
-            Documento documentoLocal = documentosController.getDocumentoByDesignacao(cmbTipoDocumento.getSelectedItem().toString());
-            return documentoLocal.getPkDocumento();
+            String designacao = cmbTipoDocumento.getSelectedItem().toString();
+            Integer id = ID_DOCUMENTO.get(designacao);
+            if (id == null) {
+                id = documentosController.getDocumentoByDesignacao(designacao).getPkDocumento();
+                ID_DOCUMENTO.put(designacao, id);
+            }
+            return id;
         } catch (Exception e) {
             e.printStackTrace();
             return 0;
@@ -5508,8 +5559,17 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
 
         }
 
+        // desconto financeiro: sempre abatido, também depois de mexer nos artigos
+        double descontoFinanceiro = getDescontoFinanceiro();
+        if (descontoFinanceiro > 0 && descontoFinanceiro > totalPagar + 0.005) {
+            reset_desconto_global(); // tiraram-se artigos: o desconto já não cabe no total
+            descontoFinanceiro = 0;
+        }
+        totalPagar -= descontoFinanceiro;
+
         txtTotalPagar.setText(
                 CfMethods.formatarComoMoeda(totalPagar));
+        setTotalPagarGeral();
     }
 
 //    public static void setTotalPagar() {
@@ -5532,7 +5592,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
 //    private static void valor_por_extenco() {
 //        BigDecimal total = BigDecimal.valueOf(CfMethods.parseMoedaFormatada(txtTotalPagar.getText()));
     ////        BigDecimal total = CfMethods.parseMoedaFormatadaBigDecimal( txtTotalPagar.getText() );
-//        lbValorPorExtenco.setText(MetodosUtil.valorPorExtensoBigDecima(total, getMoeda().getDesignacao()));
+//        lbValorPorExtenco.setText(MetodosUtil.valorPorExtensoBigDecima(total, String.valueOf(cmbMoeda.getSelectedItem())));
 //    }
     private static void valor_por_extenco() {
 
@@ -5551,7 +5611,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
         lbValorPorExtenco.setText(
                 MetodosUtil.valorPorExtensoBigDecima(
                         total,
-                        getMoeda().getDesignacao()));
+                        String.valueOf(cmbMoeda.getSelectedItem())));
     }
 
     private static void valor_por_extenco(Moeda moeda) {
@@ -5559,10 +5619,9 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
         lbValorPorExtenco.setText(MetodosUtil.valorPorExtenso(CfMethods.parseMoedaFormatada(txtTotalPagar.getText()), moeda.getDesignacao()));
     }
 
+    /** Sempre em kwanzas, mesmo quando se escreveu uma percentagem. */
     private static double getDescontoFinanceiro() {
-        double desconto_economico = 0d;
-        desconto_economico = Double.parseDouble(sp_desconto_financeiro.getValue().toString());
-        return desconto_economico;
+        return visao.venda.ModoDesconto.emKwanzas(sp_desconto_financeiro, getTotalPagar());
     }
 
     private static double getTotalAOARetencoes() {
@@ -5891,7 +5950,9 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
     }
 
     private void setActivarDescontoFinanceiro(String desconto_financeiro) {
-        if (desconto_financeiro.equalsIgnoreCase("Activar")) {
+        // ligado nas configurações da empresa e com a permissão "Activar desconto na venda"
+        if ("Activar".equalsIgnoreCase(desconto_financeiro)
+                && util.PermissoesMenu.tem(cod_usuario, util.PermissoesMenu.ACTIVAR_DESCONTO)) {
             sp_desconto_financeiro.setVisible(true);
             lbDescontoFinanceiro.setVisible(true);
 
@@ -7869,32 +7930,14 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
 
     private void tratar_desconto() {
         try {
-            double desconto = 0.0;
-            double total_pagar = getTotalPagar();
-            double valor_desconto_geral = (double) sp_desconto_financeiro.getValue();
-
-            if (valor_desconto_geral > total_pagar) {
+            if (getDescontoFinanceiro() > getTotalPagar() + 0.005) {
                 util.ui.Mensagem.showMessageDialog(null, "O desconto global não pode ser maior que o total à pagar.", "AVISO", JOptionPane.WARNING_MESSAGE);
                 //reset desconto global
                 reset_desconto_global();
-                setTotalPagar();
                 sp_desconto_financeiro.requestFocus();
-            } else if (valor_desconto_geral == total_pagar) {
-                reset_valor_entregue();
-//                txtTroco.setText( "0.0" );
-
-                desconto = (total_pagar - valor_desconto_geral);
-                txtTotalPagar.setText(CfMethods.formatarComoMoeda(desconto));
-                valor_por_extenco();
-            } else {
-                desconto = (total_pagar - valor_desconto_geral);
-                txtTotalPagar.setText(CfMethods.formatarComoMoeda(desconto));
-                reset_valor_entregue();
-//                txtValorEntregue.setText( String.valueOf( desconto ) );
-//                txtTroco.setText( "0.0" );
-                valor_por_extenco();
-
             }
+            setTotalPagar(); // já abate o desconto e actualiza o total geral
+            valor_por_extenco();
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -7902,6 +7945,7 @@ TemaNegocioUtil.aplicarCorCampos(ehFarmacia,
     }
 
     private void procedimentoChamarFormaPagemnto() {
+        visao.venda.DescontoAoEscrever.confirmar(sp_desconto_financeiro); // desconto escrito e ainda por confirmar
         removerUltimaLinhaVazia();
 
         jScrollPane1.repaint();
