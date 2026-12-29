@@ -59,13 +59,13 @@ final class LerDocumentoDialogo {
     private LerDocumentoDialogo(Window dono, BiConsumer<LeitorDocumento.Documento, List<File>> aoLer) {
         this.aoLer = aoLer;
         JPanel ficheiro = FormularioWeb.cartao("Foto ou PDF do documento", UiRH.COR_RH, FormularioWeb.pilha(8,
-                FormularioWeb.dica("BI: o verso, com o QR Code nítido. Também pode largar aqui os ficheiros."),
+                FormularioWeb.dica("BI: a frente, o verso, ou os dois. Digitalização ou foto nítida. Também pode largar aqui os ficheiros."),
                 UiRH.linha(escolher), estado));
         JPanel escrito = FormularioWeb.cartao("Leitor de QR ou linhas do passaporte", ComponentesWeb.AZUL_VIVO, FormularioWeb.pilha(8,
                 FormularioWeb.dica("Aponte o leitor ao QR do BI, ou copie as duas linhas do fundo do passaporte (P<AGO...)."),
                 UiRH.rolagem(texto), UiRH.linha(usarTexto)));
         janela = UiRH.dialogo(dono, "Ler BI ou Passaporte", ficheiro, escrito, 640, 470,
-                UiRH.botao("Leitura por IA", ComponentesWeb.Variante.SECUNDARIO, "Endereço do serviço que lê a frente do BI", this::configurar),
+                UiRH.botao("Leitura por IA", ComponentesWeb.Variante.SECUNDARIO, "Serviço opcional, para documentos que não se consigam ler aqui", this::configurar),
                 UiRH.botao("Fechar", ComponentesWeb.Variante.PERIGO, null, this::fechar));
         TransferHandler largar = new TransferHandler() {
             @Override
@@ -116,7 +116,7 @@ final class LerDocumentoDialogo {
         entregar(d, Collections.emptyList());
     }
 
-    /** Primeiro o QR, neste computador; só sem QR é que se propõe o serviço de IA. */
+    /** Primeiro o QR, depois as letras da frente, sempre neste computador; só se nada servir é que se propõe a IA. */
     void ler(List<File> fs) {
         for (File f : fs) {
             if (!f.getName().toLowerCase(UiRH.PT).matches(".*\\.(jpe?g|png|pdf)")) {
@@ -124,13 +124,17 @@ final class LerDocumentoDialogo {
                 return;
             }
         }
-        boolean[] haQr = new boolean[1];
-        correr("A procurar o QR Code...", () -> {
+        correr("A ler o documento... alguns segundos.", () -> {
             for (File f : fs) {
                 String s = LeitorDocumento.qr(f);
-                haQr[0] |= s != null;
                 LeitorDocumento.Documento d = s == null ? null : LeitorDocumento.interpretar(s);
                 if (d != null && !d.vazio()) {
+                    return d;
+                }
+            }
+            for (File f : fs) {
+                LeitorDocumento.Documento d = LeitorDocumento.frente(f);
+                if (d != null) {
                     return d;
                 }
             }
@@ -139,7 +143,7 @@ final class LerDocumentoDialogo {
             if (d != null) {
                 entregar(d, fs);
             } else {
-                semQr(fs, haQr[0] ? "O QR Code foi lido, mas não traz os dados do BI." : "Não encontrei o QR Code. Tire a foto de perto, com boa luz e sem reflexos.");
+                semQr(fs, "Não consegui ler este documento. Digitalize a frente a 300 dpi, ou tire a foto de perto, com boa luz.");
             }
         });
     }

@@ -718,6 +718,12 @@ public class FichaWeb extends JFrame {
         if (d.porIA) {
             avisos.add("Lido por IA, que se pode enganar: confira letra a letra o número e as datas.");
         }
+        if (d.porTexto) {
+            avisos.add("Lido das letras do documento: confira com ele antes de passar" + (d.duvidas.isEmpty() ? "." : ", sobretudo " + String.join(", ", d.duvidas) + "."));
+            if (d.numero == null) {
+                avisos.add("Não consegui ler o número: escreva-o à mão.");
+            }
+        }
         if (LeitorDocumento.BI.equals(d.tipo) && !bi) {
             avisos.add("O número " + d.numero + " não tem o formato do BI (000000000LA000).");
         }

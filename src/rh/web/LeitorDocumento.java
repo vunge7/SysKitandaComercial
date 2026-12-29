@@ -69,6 +69,8 @@ final class LeitorDocumento {
         LocalDate nascimento, emissao, validade;
         /** Lido de letras impressas (e não de um QR): pode ter letras trocadas. */
         boolean porTexto;
+        /** Os campos em que as várias leituras não concordaram. */
+        final List<String> duvidas = new ArrayList<>();
         boolean porIA;
 
         boolean vazio() {
@@ -117,6 +119,8 @@ final class LeitorDocumento {
             }
         } catch (InvalidPasswordException e) {
             throw new IOException("O PDF " + f.getName() + " está protegido com palavra-passe.");
+        } catch (IOException e) {
+            throw new IOException("Não consigo abrir " + f.getName() + ": está estragado ou não é um PDF.", e);
         }
         return l;
     }
@@ -319,26 +323,70 @@ final class LeitorDocumento {
         return melhor;
     }
 
+    /** Lê a mesma imagem em vários tamanhos e fica, campo a campo, com o valor que mais se repete. */
     private static Documento frente(BufferedImage original) throws IOException {
-        Documento d = new Documento();
-        int volta = 0;
+        List<Documento> lidos = new ArrayList<>();
+        int volta = 0, melhor = 0;
         for (int graus : new int[]{0, 90, 270, 180}) { // fotografia de lado ou de pernas para o ar
-            juntar(d, deTexto(LeitorTexto.ler(rodada(original, graus, 2400), LeitorTexto.PAGINA)));
-            if (pontos(d) >= 3) {
+            Documento d = deTexto(LeitorTexto.ler(rodada(original, graus, 2400), LeitorTexto.PAGINA));
+            if (pontos(d) > melhor) {
+                melhor = pontos(d);
                 volta = graus;
+                lidos.clear();
+                lidos.add(d);
+            }
+            if (melhor >= 3 || PASSAPORTE.equals(d.tipo)) {
                 break;
             }
         }
-        if (pontos(d) == 0) {
+        if (melhor == 0) {
             return null;
         }
-        // o que ainda falta, com outros tamanhos e outra maneira de procurar as linhas
-        int[][] outras = {{2400, LeitorTexto.SOLTO}, {3400, LeitorTexto.COLUNA}, {1700, LeitorTexto.PAGINA}};
-        for (int i = 0; i < outras.length && !completo(d); i++) {
-            juntar(d, deTexto(LeitorTexto.ler(rodada(original, volta, outras[i][0]), outras[i][1])));
+        if (PASSAPORTE.equals(lidos.get(0).tipo)) {
+            return lidos.get(0); // os dígitos de controlo já confirmam
+        }
+        int[][] outras = {{1700, LeitorTexto.PAGINA}, {3500, LeitorTexto.PAGINA}, {2900, LeitorTexto.COLUNA}, {4400, LeitorTexto.PAGINA}, {2100, LeitorTexto.COLUNA}};
+        Documento d = escolher(lidos);
+        for (int i = 0; i < outras.length && !(pontos(d) == 7 && d.duvidas.isEmpty()); i++) {
+            Documento n = deTexto(LeitorTexto.ler(rodada(original, volta, outras[i][0]), outras[i][1]));
+            if (!PASSAPORTE.equals(n.tipo)) {
+                lidos.add(n);
+                d = escolher(lidos);
+            }
         }
         d.porTexto = true;
-        return pontos(d) >= 2 ? d : null;
+        return pontos(d) >= 3 ? d : null;
+    }
+
+    private static Documento escolher(List<Documento> l) {
+        Documento d = new Documento();
+        d.numero = votos(l, x -> x.numero, "o número", d);
+        d.tipo = d.numero == null ? null : BI;
+        d.nome = votos(l, x -> x.nome, "o nome", d);
+        d.nascimento = votos(l, x -> x.nascimento, "a data de nascimento", d);
+        d.sexo = votos(l, x -> x.sexo, null, d);
+        d.estadoCivil = votos(l, x -> x.estadoCivil, null, d);
+        d.emissao = votos(l, x -> x.emissao, "a data de emissão", d);
+        d.validade = votos(l, x -> x.validade, "a validade", d);
+        d.morada = votos(l, x -> x.morada, null, d);
+        return d;
+    }
+
+    /** O valor mais repetido; se só uma leitura o deu, ou se outro teve os mesmos votos, fica em dúvida. */
+    private static <T> T votos(List<Documento> l, java.util.function.Function<Documento, T> campo, String nome, Documento d) {
+        Map<T, Integer> m = new LinkedHashMap<>();
+        l.stream().map(campo).filter(java.util.Objects::nonNull).forEach(v -> m.merge(v, 1, Integer::sum));
+        T melhor = null;
+        for (T v : m.keySet()) {
+            melhor = melhor == null || m.get(v) > m.get(melhor) ? v : melhor;
+        }
+        if (nome != null && melhor != null) {
+            int n = m.get(melhor);
+            if (n < 2 || Collections.frequency(m.values(), n) > 1) {
+                d.duvidas.add(nome);
+            }
+        }
+        return melhor;
     }
 
     private static BufferedImage rodada(BufferedImage img, int graus, int lado) {
@@ -360,44 +408,25 @@ final class LeitorDocumento {
 
     private static int pontos(Documento d) {
         int n = 0;
-        for (Object o : new Object[]{d.numero, d.nome, d.nascimento, d.validade, d.sexo, d.estadoCivil}) {
+        for (Object o : new Object[]{d.numero, d.nome, d.nascimento, d.emissao, d.validade, d.sexo, d.estadoCivil}) {
             n += o == null ? 0 : 1;
         }
         return n;
     }
 
-    private static boolean completo(Documento d) {
-        return pontos(d) == 6 && d.emissao != null && d.morada != null || PASSAPORTE.equals(d.tipo);
-    }
-
-    /** Preenche em d só o que ainda falta. */
-    private static void juntar(Documento d, Documento n) {
-        if (d.numero == null) {
-            d.numero = n.numero;
-            d.tipo = n.tipo;
-        }
-        d.nome = d.nome == null ? n.nome : d.nome;
-        d.sexo = d.sexo == null ? n.sexo : d.sexo;
-        d.estadoCivil = d.estadoCivil == null ? n.estadoCivil : d.estadoCivil;
-        d.morada = d.morada == null ? n.morada : d.morada;
-        d.nascimento = d.nascimento == null ? n.nascimento : d.nascimento;
-        d.emissao = d.emissao == null ? n.emissao : d.emissao;
-        d.validade = d.validade == null ? n.validade : d.validade;
-    }
-
     /** Os rótulos impressos na frente, com folga para letras mal lidas. */
     private static final String[][] ROTULOS = {
         {"nome", "NOME\\s+COMP\\w*|NOME(?=\\s*:)"},
-        {"", "FIL[I1L]A[CG]\\w*|REP[UO]BLICA|CIDAD\\w+\\s+NACI\\w*|ALTURA(?:\\s*\\(?M\\)?)?"},
+        {"", "FI\\w{0,3}A[CG]\\w*|REP[UO]BLICA|CIDAD\\w+\\s+NACI\\w*|ALTURA(?:\\s*\\(?M\\)?)?"},
         {"numero", "(?:BILHETE\\s+DE\\s+)?IDENTIDADE\\s*N\\S{0,2}(?=[\\s:])"},
         {"morada", "RES[I1L]D[EA]NC\\w*"},
-        {"", "NATURAL(?:\\s+DE)?|PROV[I1L]NC\\w*(?:\\s+DE)?"},
+        {"", "NATUR\\w*(?:\\s+DE)?|PROV[I1L]NC\\w*(?:\\s+DE)?"},
         {"nascimento", "DATA\\s+(?:DE\\s+)?NASC\\w*"},
-        {"sexo", "SEXO"},
-        {"civil", "ESTADO\\s+C[I1L]V\\w*"},
+        {"", "SEXO"},
+        {"", "ESTADO\\s+C[I1L]V\\w*"},
         {"emissao", "EM[I1L]T[I1L]D\\w*(?:\\s+EM)?|DATA\\s+(?:DE\\s+)?EM[I1L]SS\\w*"},
         {"validade", "V[A4][L1I][I1L]D\\w*(?:\\s+AT\\w*)?"}};
-    private static final Pattern NUMERO_LIDO = Pattern.compile("(?<![A-Z0-9])([0-9OQDILSBZ]{9})\\s?([A-Z01]{2})\\s?([0-9OQDILSBZ]{3})(?![A-Z0-9])");
+    private static final Pattern NUMERO_LIDO = Pattern.compile("(?<![A-Z0-9])([0-9OQDILSBZ]{9})\\s?([A-Z01]{2})O?\\s?([0-9OQDILSBZ]{3})(?![A-Z0-9])");
     private static final Pattern DATA_LIDA = Pattern.compile("(?<![0-9])([0-9OIL]{2})\\s?[/.\\-|]\\s?([0-9OIL]{2})\\s?[/.\\-|]\\s?([0-9OIL]{4})(?![0-9])");
 
     static Documento deTexto(String lido) {
@@ -424,9 +453,13 @@ final class LeitorDocumento {
             }
         }
         Map<String, String> v = new LinkedHashMap<>();
+        boolean filiacao = false; // sem este rótulo, a linha a seguir ao nome pode já ser a do pai
         for (Map.Entry<Integer, String[]> e : onde.entrySet()) {
             Integer fim = onde.higherKey(e.getKey());
             int de = Integer.parseInt(e.getValue()[1]), ate = fim == null ? t.length() : fim;
+            if ("nome".equals(e.getValue()[0]) && fim != null) {
+                filiacao = m.startsWith("FI", fim);
+            }
             if (!e.getValue()[0].isEmpty() && ate > de) {
                 v.putIfAbsent(e.getValue()[0], t.substring(de, ate));
             }
@@ -436,16 +469,31 @@ final class LeitorDocumento {
         if (n.find()) {
             numero(d, algarismos(n.group(1)) + n.group(2).replace('0', 'O').replace('1', 'I') + algarismos(n.group(3)));
         }
-        d.nome = nomeLido(v.get("nome"));
+        d.nome = nomeLido(v.get("nome"), filiacao ? 2 : 1);
         d.morada = moradaLida(v.get("morada"));
-        d.nascimento = dataLida(v.get("nascimento"));
-        d.emissao = dataLida(v.get("emissao"));
-        d.validade = dataLida(v.get("validade"));
-        for (String p : maiusculas(v.getOrDefault("sexo", "")).split("[^A-Z]+")) {
-            d.sexo = d.sexo == null ? sexo(p) : d.sexo;
+        // FEMININO e SOLTEIRA não se confundem com mais nada: procuram-se no texto todo
+        Matcher x = Pattern.compile("(?<![A-Z])(FEM[I1L]N[I1L]NO|MASCUL[I1L]NO)").matcher(m);
+        d.sexo = x.find() ? x.group(1).startsWith("F") ? "Feminino" : "Masculino" : null;
+        x = Pattern.compile("(?<![A-Z])(SOLTEIR|CASAD|DIVORCIAD|VIUV|SEPARAD)[OA](?![A-Z])").matcher(m);
+        d.estadoCivil = x.find() ? x.group(1) : null;
+        // as três datas da frente, por ordem: nascimento, emissão e validade
+        java.util.TreeSet<LocalDate> datas = new java.util.TreeSet<>();
+        x = DATA_LIDA.matcher(m);
+        while (x.find()) {
+            LocalDate dt = data(x);
+            if (dt != null) {
+                datas.add(dt);
+            }
         }
-        Matcher c = Pattern.compile(CIVIL.pattern()).matcher(maiusculas(v.getOrDefault("civil", "")));
-        d.estadoCivil = c.find() ? c.group(1) : null;
+        if (datas.size() == 3) {
+            d.nascimento = datas.pollFirst();
+            d.emissao = datas.pollFirst();
+            d.validade = datas.pollFirst();
+        } else {
+            d.nascimento = dataLida(v.get("nascimento"));
+            d.emissao = dataLida(v.get("emissao"));
+            d.validade = dataLida(v.get("validade"));
+        }
         // datas fora de ordem são má leitura: antes em branco do que erradas
         LocalDate hoje = LocalDate.now();
         if (d.nascimento != null && (d.nascimento.isAfter(hoje) || d.nascimento.getYear() < 1900)) {
@@ -468,13 +516,18 @@ final class LeitorDocumento {
         return s.replaceAll("[OQD]", "0").replaceAll("[IL]", "1").replace('S', '5').replace('B', '8').replace('Z', '2');
     }
 
+    /** Só na linha do rótulo: na linha de baixo pode estar a data de outro. */
     private static LocalDate dataLida(String s) {
-        Matcher x = DATA_LIDA.matcher(s == null ? "" : maiusculas(s));
-        return x.find() ? data(algarismos(x.group(1)) + "/" + algarismos(x.group(2)) + "/" + algarismos(x.group(3))) : null;
+        Matcher x = DATA_LIDA.matcher(s == null ? "" : maiusculasSemCortar(s.split("[\\r\\n]", 2)[0]));
+        return x.find() ? data(x) : null;
+    }
+
+    private static LocalDate data(Matcher x) {
+        return data(algarismos(x.group(1)) + "/" + algarismos(x.group(2)) + "/" + algarismos(x.group(3)));
     }
 
     /** Só linhas de letras maiúsculas, que é como o nome vem impresso; o resto é sujidade do fundo. */
-    private static String nomeLido(String s) {
+    private static String nomeLido(String s, int linhas) {
         List<String> l = new ArrayList<>();
         for (String x : s == null ? new String[0] : s.split("[\\r\\n]+")) {
             StringBuilder b = new StringBuilder();
@@ -488,7 +541,7 @@ final class LeitorDocumento {
             } else if (!l.isEmpty()) {
                 break;
             }
-            if (l.size() == 2) {
+            if (l.size() == linhas) {
                 break;
             }
         }
