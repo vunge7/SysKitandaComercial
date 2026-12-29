@@ -28,7 +28,6 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
-import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import util.ui.ComponentesWeb;
@@ -171,7 +170,7 @@ public final class UiRH {
         if (x.contains("em gozo") || x.contains("defesa")) {
             return ComponentesWeb.AZUL_VIVO;
         }
-        if (x.contains("cancel") || x.contains("arquiv") || x.contains("gozadas")) {
+        if (x.equals("por abrir") || x.contains("cancel") || x.contains("arquiv") || x.contains("gozadas")) {
             return ComponentesWeb.CINZA;
         }
         return ComponentesWeb.VERDE;
@@ -225,16 +224,9 @@ public final class UiRH {
         return null;
     }
 
-    /** Abre a Ficha do Funcionário (formulário completo) já com o funcionário carregado. */
-    public static void abrirFicha(int idUser, int idEmpresa, String numero) {
-        rh.visao.FichaFuncionarioVisao ficha = new rh.visao.FichaFuncionarioVisao(idUser, idEmpresa, util.BDConexao.getInstancia());
-        ficha.setVisible(true);
-        if (numero != null && !numero.isEmpty()) {
-            SwingUtilities.invokeLater(() -> {
-                rh.visao.FichaFuncionarioVisao.txtNumeroFuncionarioPesquisa.setText(numero);
-                rh.visao.FichaFuncionarioVisao.txtNumeroFuncionarioPesquisa.postActionEvent();
-            });
-        }
+    /** Abre a Ficha do Funcionário (id 0 = em branco); aoGravar corre depois de cada gravação (pode ser null). */
+    public static void abrirFicha(int idUser, int idEmpresa, int idFuncionario, Runnable aoGravar) {
+        new FichaWeb(idUser, idEmpresa, idFuncionario, aoGravar).setVisible(true);
     }
 
     // ---------------------------------------------------------------- datas e números

@@ -455,7 +455,7 @@ public class NotasComprasDao extends NotasComprasJpaController
 
     public String getCodFactAnteiror( String cod_fact, BDConexao conexao )
     {
-        String sql = "SELECT cod_nota FROM kitanda_db.notas WHERE cod_nota <  '" + cod_fact + "' ORDER BY cod_nota DESC LIMIT 1";
+        String sql = "SELECT cod_nota FROM notas WHERE cod_nota <  '" + cod_fact + "' ORDER BY cod_nota DESC LIMIT 1";
         ResultSet result = conexao.executeQuery( sql );
 
         try

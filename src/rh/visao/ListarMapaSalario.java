@@ -56,6 +56,7 @@ public class ListarMapaSalario extends javax.swing.JFrame
     private AccessoArmazemDao accessoArmazemDao = new AccessoArmazemDao( emf );
     private String periodo = "", ano = "";
     private Date data;
+    private final javax.swing.JComboBox<String> cmbAno = new javax.swing.JComboBox<>();
 
     public ListarMapaSalario( int idUser, BDConexao conexao ) throws SQLException
     {
@@ -66,6 +67,16 @@ public class ListarMapaSalario extends javax.swing.JFrame
         setResizable( false );
         setLocationRelativeTo( null );
         confLabel();
+        // o ano ao lado do mês: sem ele os mapas misturavam os recibos do mesmo mês de vários anos
+        cmbAno.setModel( new DefaultComboBoxModel( ( Vector ) new dao.AnoDao( emf ).buscaTodos() ) );
+        cmbAno.setSelectedItem( String.valueOf( java.time.LocalDate.now().getYear() ) );
+        cmbAno.setFont( cmbPeriodo.getFont() );
+        javax.swing.JPanel mesAno = new javax.swing.JPanel( new java.awt.BorderLayout( 6, 0 ) );
+        mesAno.setOpaque( false );
+        ( ( javax.swing.GroupLayout ) cmbPeriodo.getParent().getLayout() ).replace( cmbPeriodo, mesAno );
+        mesAno.add( cmbPeriodo, java.awt.BorderLayout.CENTER );
+        mesAno.add( cmbAno, java.awt.BorderLayout.EAST );
+        pack();
 //        cmbPeriodo.setModel( new DefaultComboBoxModel( (Vector) mesRhDao.buscaTodos() ) );
 ////        String ano = String.valueOf( 1900 + date.getYear());
 //        String mes_actual = String.valueOf( new Date().getMonth() );
@@ -503,28 +514,28 @@ public class ListarMapaSalario extends javax.swing.JFrame
     private void procedimento_imprimir_Mapa_Completo()
     {
 
-        new ResumoMapa(String.valueOf( cmbPeriodo.getSelectedItem() ) );
+        new ResumoMapa(String.valueOf( cmbPeriodo.getSelectedItem() ), String.valueOf( cmbAno.getSelectedItem() ) );
 
     }
     
     private void procedimento_imprimir_Mapa_BANCo()
     {
 
-        new ResumoMapaBanco(String.valueOf( cmbPeriodo.getSelectedItem() ) );
+        new ResumoMapaBanco(String.valueOf( cmbPeriodo.getSelectedItem() ), String.valueOf( cmbAno.getSelectedItem() ) );
 
     }
     
     private void procedimento_imprimir_Mapa_INSS()
     {
 
-        new ResumoINSS(String.valueOf( cmbPeriodo.getSelectedItem() ) );
+        new ResumoINSS(String.valueOf( cmbPeriodo.getSelectedItem() ), String.valueOf( cmbAno.getSelectedItem() ) );
 
     }
     
     private void procedimento_imprimir_Mapa_IRT()
     {
 
-        new ResumoIRT(String.valueOf( cmbPeriodo.getSelectedItem() ) );
+        new ResumoIRT(String.valueOf( cmbPeriodo.getSelectedItem() ), String.valueOf( cmbAno.getSelectedItem() ) );
 
     }
 

@@ -4,8 +4,28 @@
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="PERIODO" class="java.lang.String"/>
+	<parameter name="ANO" class="java.lang.String"/>
 	<queryString>
-		<![CDATA[call rh_folha_salario_completa($P{PERIODO})]]>
+		<![CDATA[SELECT r.pk_recibo_rh AS id_recibo, f.numero_funcionario AS numero_funcrionario, f.idFuncionario AS id_funcionario,
+			f.nome AS nome_funcionario,
+			(SELECT c.iban FROM tb_conta c WHERE c.idFuncionarioFK = f.idFuncionario ORDER BY c.idContaPK LIMIT 1) AS conta_bancaria,
+			r.total_pago AS total_pago, r.total_desconto AS total_desconto, r.vencimento AS vencimento,
+			(SELECT SUM(i.remuneracao) FROM item_recibo_rh i WHERE i.fk_recibo_rh = r.pk_recibo_rh AND i.descricao LIKE 'Sub%') AS total_subsidio,
+			(SELECT SUM(i.desconto) FROM item_recibo_rh i WHERE i.fk_recibo_rh = r.pk_recibo_rh AND i.descricao LIKE 'Falt%') AS total_falta,
+			(SELECT SUM(i.desconto) FROM item_recibo_rh i WHERE i.fk_recibo_rh = r.pk_recibo_rh AND i.descricao LIKE 'ins%') AS total_seguranca_social,
+			(SELECT SUM(i.desconto) FROM item_recibo_rh i WHERE i.fk_recibo_rh = r.pk_recibo_rh AND (i.descricao LIKE 'irt%' OR i.descricao LIKE 'irps%')) AS total_irt,
+			COALESCE(r.base_inss, (SELECT SUM(i.remuneracao) - SUM(IF(i.descricao LIKE 'Falt%', i.desconto, 0)) FROM item_recibo_rh i
+				WHERE i.fk_recibo_rh = r.pk_recibo_rh AND i.descricao <> 'Abono Familiar'
+				AND i.descricao NOT IN (SELECT m.designcao FROM master_table m WHERE m.fk_master_table = 3)), r.vencimento) AS base_inss
+		FROM recibo_rh r
+		INNER JOIN tb_funcionario f ON f.idFuncionario = r.fk_funcionario
+		WHERE r.pk_recibo_rh IN (
+			SELECT MAX(x.pk_recibo_rh) FROM recibo_rh x
+			LEFT JOIN fecho_periodo p ON p.pk_fecho_periodo = x.fk_fecho_periodo
+			LEFT JOIN tb_ano a ON a.idAno = p.fk_ano
+			WHERE x.periodo = $P{PERIODO} AND COALESCE(a.descrisao, YEAR(x.data_hora)) = $P{ANO}
+			GROUP BY x.fk_funcionario)
+		ORDER BY f.nome ASC]]>
 	</queryString>
 	<field name="id_recibo" class="java.lang.Integer"/>
 	<field name="numero_funcrionario" class="java.lang.String"/>
@@ -25,6 +45,7 @@
 	<field name="total_falta" class="java.lang.Double"/>
 	<field name="total_seguranca_social" class="java.lang.Double"/>
 	<field name="total_irt" class="java.lang.Double"/>
+	<field name="base_inss" class="java.lang.Double"/>
 	<background>
 		<band splitType="Stretch"/>
 	</background>
@@ -46,7 +67,7 @@
 			<textField>
 				<reportElement uuid="0f3e1f72-d65d-4f1b-9fe5-415ba869637c" x="105" y="38" width="190" height="20"/>
 				<textElement/>
-				<textFieldExpression><![CDATA[$P{PERIODO}.toLowerCase()]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$P{PERIODO}.toLowerCase() + " de " + $P{ANO}]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement uuid="51b93896-178c-4e05-af3f-e4f56165a312" x="11" y="38" width="131" height="20"/>
@@ -138,7 +159,7 @@
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="12"/>
 				</textElement>
-				<text><![CDATA[S.S 3%]]></text>
+				<text><![CDATA[S.S Trab.]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="7c2c4296-b227-447d-b453-d27a0d2642b7" mode="Opaque" x="474" y="0" width="80" height="22" forecolor="#FFFFFF" backcolor="#666666"/>
@@ -152,7 +173,7 @@
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="12"/>
 				</textElement>
-				<text><![CDATA[S.S 8%]]></text>
+				<text><![CDATA[S.S Emp.]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="55495735-62d3-4e04-8a1a-d3bc0d663506" mode="Opaque" x="201" y="0" width="106" height="22" forecolor="#FFFFFF" backcolor="#666666"/>
@@ -220,7 +241,7 @@
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="10"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{vencimento}*0.08]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{base_inss}*0.08]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00" isBlankWhenNull="true">
 				<reportElement uuid="2237e7ba-8a61-42b2-ba46-7dc120500cef" x="201" y="0" width="106" height="13"/>

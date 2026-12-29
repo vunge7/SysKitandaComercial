@@ -74,7 +74,7 @@ public class SalarioDao extends TbSalarioJpaController
     {
 
         EntityManager em = getEntityManager();
-        Query query = em.createQuery( "SELECT t FROM TbSalario t WHERE  t.idFuncionarioFK.idFuncionario = :idFuncionario" )
+        Query query = em.createQuery( "SELECT t FROM TbSalario t WHERE  t.idFuncionarioFK.idFuncionario = :idFuncionario ORDER BY t.idSalarioFK DESC" )
                 .setParameter( "idFuncionario", idFuncionario );
         List<TbSalario> result = query.getResultList();
 
@@ -130,7 +130,7 @@ public class SalarioDao extends TbSalarioJpaController
     {
 
         EntityManager em = getEntityManager();
-        Query query = em.createQuery( "SELECT t FROM TbSalario t WHERE  t.idFuncionarioFK.idFuncionario = :idFuncionario" )
+        Query query = em.createQuery( "SELECT t FROM TbSalario t WHERE  t.idFuncionarioFK.idFuncionario = :idFuncionario ORDER BY t.idSalarioFK DESC" )
                 .setParameter( "idFuncionario", idFuncionario );
         List<TbSalario> result = query.getResultList();
         try

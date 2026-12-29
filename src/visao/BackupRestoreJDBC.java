@@ -13,7 +13,6 @@ import java.io.FileWriter;
 import java.io.PrintWriter;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
-import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.Statement;
@@ -49,9 +48,7 @@ private JPanel painelRestore;
     private String ultimoBackup;  // <<--- declara aqui
 
     // Configurações da BD
-    private final String url = "jdbc:mysql://localhost:3306/kitanda_db?useSSL=false";
-    private final String usuario = "root";
-    private final String senha = "DoV90x?#";
+    private static final String CABECALHO = "-- Base de dados: "; // 1.ª linha da cópia: de que base veio
 
     /**
      * Creates new form BackupRestoreJDBC
@@ -100,7 +97,6 @@ painelBackup.add(btnSairBackup);
 
         btnFazerBackup.addActionListener( e ->
         {
-            String nomeBanco = "kitanda_db"; // define aqui o nome do banco
             String caminhoArquivo = txtLocalBackup.getText().trim(); // diretório escolhido pelo usuário
 
             if ( caminhoArquivo.isEmpty() )
@@ -112,7 +108,7 @@ painelBackup.add(btnSairBackup);
             // acrescenta o nome do arquivo ao diretório
             String arquivoCompleto = caminhoArquivo + File.separator + "backup.sql";
 
-            fazerBackup( nomeBanco, arquivoCompleto );
+            fazerBackup( arquivoCompleto );
 
         } );
 
@@ -219,12 +215,19 @@ painelRestore.add(btnSairRestore);
         }
     }
 
-    public void fazerBackup( String nomeBanco, String caminhoArquivo )
+    /** Ligação à base em uso, sem o registo de actividade (uma reposição são milhares de linhas). */
+    private static Connection ligacaoDirecta() throws java.sql.SQLException
     {
-        try ( Connection conn = DriverManager.getConnection(
-                "jdbc:mysql://localhost:3306/" + nomeBanco + "?zeroDateTimeBehavior=convertToNull",
-                "root", "DoV90x?#" ) )
+        String[] b = util.BDConexao.baseEmUso();
+        return java.sql.DriverManager.getConnection( "jdbc:mysql://" + b[ 0 ] + ":" + b[ 1 ] + "/" + b[ 2 ]
+                + "?zeroDateTimeBehavior=convertToNull&useSSL=false", "root", "DoV90x?#" );
+    }
+
+    public void fazerBackup( String caminhoArquivo )
+    {
+        try ( Connection conn = ligacaoDirecta() ) // a base a que o sistema está ligado
         {
+            String nomeBanco = conn.getCatalog();
 
             Statement stmt = conn.createStatement();
             DatabaseMetaData meta = conn.getMetaData();
@@ -237,6 +240,8 @@ painelRestore.add(btnSairRestore);
 
             try ( BufferedWriter bw = new BufferedWriter( new FileWriter( caminhoArquivo ) ) )
             {
+                bw.write( CABECALHO + nomeBanco );
+                bw.newLine();
                 while ( tabelas.next() )
                 {
                     String tabela = tabelas.getString( "TABLE_NAME" );
@@ -266,6 +271,12 @@ painelRestore.add(btnSairRestore);
                                 // true/false para 1/0
                                 linha.append( (Boolean) valor ? 1 : 0 );
                             }
+                            else if ( valor instanceof byte[] )
+                            {
+                                // fotos e documentos: em hexadecimal, senão perdiam-se
+                                byte[] bytes = (byte[]) valor;
+                                linha.append( bytes.length == 0 ? "''" : "0x" + javax.xml.bind.DatatypeConverter.printHexBinary( bytes ) );
+                            }
                             else if ( valor instanceof java.sql.Timestamp || valor instanceof java.sql.Date )
                             {
                                 linha.append( "'" ).append( valor.toString() ).append( "'" );
@@ -293,7 +304,7 @@ painelRestore.add(btnSairRestore);
             // Atualiza variável do último backup
             ultimoBackup = caminhoArquivo;
 
-            util.ui.Mensagem.showMessageDialog( null, "✅ Backup concluído com sucesso!" );
+            util.ui.Mensagem.showMessageDialog( null, "✅ Backup de " + nomeBanco + " concluído com sucesso!" );
         }
         catch ( Exception e )
         {
@@ -334,8 +345,24 @@ painelRestore.add(btnSairRestore);
         System.out.println( "🔹 Último backup encontrado: " + ultimoBackup.getAbsolutePath() );
 
         // 🔹 Restaura o backup
-        try ( Connection conn = DriverManager.getConnection( url, usuario, senha ); BufferedReader reader = new BufferedReader( new FileReader( ultimoBackup ) ) )
+        try ( Connection conn = ligacaoDirecta(); BufferedReader reader = new BufferedReader( new FileReader( ultimoBackup ) ) )
         {
+
+            String primeira;
+            try ( BufferedReader r = new BufferedReader( new FileReader( ultimoBackup ) ) )
+            {
+                primeira = r.readLine();
+            }
+            String origem = primeira != null && primeira.startsWith( CABECALHO ) ? primeira.substring( CABECALHO.length() ).trim() : null;
+            String emUso = conn.getCatalog();
+            // apaga os dados actuais: diz sempre o que vai para onde
+            if ( !util.ui.ComponentesWeb.confirmarOperacao( this, "Repor cópia de segurança",
+                    "Os dados actuais da base " + emUso + " vão ser substituídos pelos do ficheiro:\n" + ultimoBackup.getAbsolutePath()
+                    + ( origem == null ? "\n\nATENÇÃO: o ficheiro não diz de que base é."
+                            : origem.equalsIgnoreCase( emUso ) ? "" : "\n\nATENÇÃO: esta cópia é de OUTRA base (" + origem + ")." ) ) )
+            {
+                return;
+            }
 
             Statement st = conn.createStatement();
             int count = 0;

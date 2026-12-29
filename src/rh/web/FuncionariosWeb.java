@@ -88,7 +88,7 @@ public class FuncionariosWeb extends JFrame {
         JPanel conteudo = UiRH.bloco(FormularioWeb.pilha(10, kpis, FormularioWeb.cartao("Filtros", ComponentesWeb.AZUL_VIVO, filtros)),
                 FormularioWeb.cartao("Funcionários", UiRH.COR_RH, lista));
 
-        JButton novo = UiRH.botao("Novo funcionário", ComponentesWeb.Variante.SUCESSO, "Abrir a ficha em branco", () -> UiRH.abrirFicha(idUser, idEmpresa, null));
+        JButton novo = UiRH.botao("Novo funcionário", ComponentesWeb.Variante.SUCESSO, "Abrir a ficha em branco", () -> UiRH.abrirFicha(idUser, idEmpresa, 0, this::carregar));
         JButton ficha = UiRH.botao("Abrir ficha", ComponentesWeb.Variante.PRIMARIO, "Ficha completa (duplo clique na linha)", this::abrirFicha);
         JButton historico = UiRH.botao("Histórico", ComponentesWeb.Variante.SECUNDARIO, "Tudo o que aconteceu com o funcionário", this::historico);
         JButton declaracao = UiRH.botao("Declaração de serviço (Word)", ComponentesWeb.Variante.SECUNDARIO,
@@ -201,7 +201,7 @@ public class FuncionariosWeb extends JFrame {
     private void abrirFicha() {
         DadosRH.Funcionario f = seleccionado();
         if (f != null) {
-            UiRH.abrirFicha(idUser, idEmpresa, f.numero);
+            UiRH.abrirFicha(idUser, idEmpresa, f.id, this::carregar);
         }
     }
 

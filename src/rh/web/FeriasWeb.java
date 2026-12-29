@@ -26,7 +26,8 @@ import util.ui.ComponentesWeb;
 import util.ui.FormularioWeb;
 
 /**
- * Férias: marcar (ou registar o pedido do funcionário), aprovar ou recusar,
+ * Férias: o mapa do ano (MapaFerias) para planear a equipa a arrastar, e um
+ * separador para marcar (ou registar o pedido do funcionário), aprovar ou recusar,
  * e ver o saldo de cada um no ano. Os dias são dias úteis (sem fins de
  * semana nem feriados). Grava em pedido_feria, que o salário já conhece.
  */
@@ -59,6 +60,8 @@ public class FeriasWeb extends JFrame {
     private final DefaultTableModel mSaldos = UiRH.modelo("Nº", "Funcionário", "Departamento", "Admissão", "Direito", "Marcadas", "Gozadas", "Saldo");
     private final JTable tSaldos = UiRH.tabela(mSaldos, 60, 230, 150, 95, 75, 80, 75, 75);
     private final JTabbedPane abas = new JTabbedPane();
+    private final JTabbedPane vistas = new JTabbedPane();
+    private final MapaFerias mapa = new MapaFerias(this);
     private final List<DadosRH.Ferias> visiveis = new ArrayList<>();
     private final List<DadosRH.Funcionario> visiveisSaldo = new ArrayList<>();
 
@@ -134,22 +137,32 @@ public class FeriasWeb extends JFrame {
         JPanel esquerda = FormularioWeb.cartao("Marcar férias", ComponentesWeb.VERDE, formulario);
         cbFunc.addActionListener(e -> resumo());
 
-        JPanel filtros = FormularioWeb.grelha(170, 3, ComponentesWeb.campo("Ano", cbAno), ComponentesWeb.campo("Mostrar", cbEstado),
+        JPanel filtros = FormularioWeb.grelha(170, 2, ComponentesWeb.campo("Mostrar", cbEstado),
                 ComponentesWeb.campo("Pesquisar", filtro));
         abas.addTab("Marcações e pedidos", UiRH.rolagem(tFerias));
         abas.addTab("Saldo por funcionário", UiRH.rolagem(tSaldos));
-        abas.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(13f));
-        JPanel lista = UiRH.bloco(FormularioWeb.pilha(8, FormularioWeb.grelha(150, 4, kGozo, kPedidos, kMarcadas, kPorMarcar), filtros), abas);
+        ComponentesWeb.abas(abas);
+        tFerias.getColumnModel().getColumn(3).setMinWidth(88);
+        tFerias.getColumnModel().getColumn(4).setMinWidth(88);
+        tFerias.getColumnModel().getColumn(6).setMinWidth(90);
+        tSaldos.getColumnModel().getColumn(3).setMinWidth(88);
+        JPanel lista = UiRH.bloco(filtros, abas);
         JPanel direita = FormularioWeb.cartao("Férias do ano", UiRH.COR_RH, lista);
 
         JPanel colunas = ComponentesWeb.transparente(new ComponentesWeb.ColunasResponsivas(new double[]{0.3, 0.7}, new int[]{300, 560}, 10));
         colunas.add(esquerda);
         colunas.add(direita);
 
-        JButton aprovar = UiRH.botao("Aprovar", ComponentesWeb.Variante.SUCESSO, "Aprovar os pedidos seleccionados", () -> mudarEstado(DadosRH.APROVADO));
-        JButton recusar = UiRH.botao("Recusar", ComponentesWeb.Variante.AVISO, "Recusar os pedidos seleccionados", () -> mudarEstado(DadosRH.RECUSADO));
+        ComponentesWeb.abas(vistas);
+        vistas.addTab("Mapa do ano", FormularioWeb.cartao("Quem está fora e quando", UiRH.COR_RH, mapa));
+        vistas.addTab("Marcar, aprovar e saldos", colunas);
+        JPanel topo = FormularioWeb.grelha(165, 5, FormularioWeb.cartao("Ano", ComponentesWeb.AZUL_VIVO, cbAno), kGozo, kPedidos, kMarcadas, kPorMarcar);
+
+        javax.swing.JLabel dica = FormularioWeb.dica(" ");
+        JButton aprovar = UiRH.botao("Aprovar", ComponentesWeb.Variante.SUCESSO, "Aprovar os pedidos seleccionados", () -> mudarEstado(seleccionadas(), DadosRH.APROVADO));
+        JButton recusar = UiRH.botao("Recusar", ComponentesWeb.Variante.AVISO, "Recusar os pedidos seleccionados", () -> mudarEstado(seleccionadas(), DadosRH.RECUSADO));
         JButton cancelar = UiRH.botao("Cancelar férias", ComponentesWeb.Variante.SECUNDARIO, "Anular férias marcadas (ficam no histórico)",
-                () -> mudarEstado(DadosRH.CANCELADO));
+                () -> mudarEstado(seleccionadas(), DadosRH.CANCELADO));
         JButton eliminar = UiRH.botao("Eliminar", ComponentesWeb.Variante.PERIGO, "Apagar um registo errado", this::eliminar);
         JButton direito = UiRH.botao("Alterar direito", ComponentesWeb.Variante.SECUNDARIO,
                 "Dias a que o funcionário seleccionado (no saldo) tem direito neste ano", this::alterarDireito);
@@ -157,12 +170,22 @@ public class FeriasWeb extends JFrame {
             TabelasRH.feriados(this);
             carregar();
         });
-        JButton mapa = UiRH.botao("Mapa (Excel)", ComponentesWeb.Variante.SECUNDARIO, "Exporta a lista que está à vista",
-                () -> UiRH.exportarExcel(this, abas.getSelectedIndex() == 0 ? tFerias : tSaldos,
-                        (abas.getSelectedIndex() == 0 ? "Mapa de ferias " : "Saldo de ferias ") + cbAno.getSelectedItem()));
-        UiRH.janela(this, "Férias", "Marque, aprove e acompanhe o saldo de cada funcionário", null, colunas,
-                FormularioWeb.dica("Duplo clique numa marcação para a alterar"), aprovar, recusar, cancelar, eliminar, direito, feriadosBt, mapa,
+        JButton excel = UiRH.botao("Mapa (Excel)", ComponentesWeb.Variante.SECUNDARIO, "Exporta a lista que está à vista",
+                () -> UiRH.exportarExcel(this, vistas.getSelectedIndex() == 0 ? mapa.paraExcel() : abas.getSelectedIndex() == 0 ? tFerias : tSaldos,
+                        (vistas.getSelectedIndex() == 0 ? "Mapa de ferias " : abas.getSelectedIndex() == 0 ? "Marcacoes de ferias " : "Saldo de ferias ") + cbAno.getSelectedItem()));
+        UiRH.janela(this, "Férias", "Marque, aprove e acompanhe o saldo de cada funcionário", null, UiRH.bloco(topo, vistas),
+                dica, aprovar, recusar, cancelar, eliminar, direito, feriadosBt, excel,
                 UiRH.sair(this));
+        FormularioWeb.ajustar(this, 1360, 900, 640, 520);
+        Runnable separador = () -> {
+            boolean noMapa = vistas.getSelectedIndex() == 0;
+            for (JButton b : new JButton[]{aprovar, recusar, cancelar, eliminar, direito}) {
+                b.setVisible(!noMapa);
+            }
+            dica.setText(noMapa ? "A linha vermelha é o dia de hoje" : "Duplo clique numa marcação para a alterar");
+        };
+        vistas.addChangeListener(e -> separador.run());
+        separador.run();
         carregar();
     }
 
@@ -172,6 +195,7 @@ public class FeriasWeb extends JFrame {
 
     private void carregar() {
         Object escolhido = cbFunc.getSelectedItem();
+        List<DadosRH.Ferias> noMapa = new ArrayList<>();
         ferias.clear();
         direitos.clear();
         try (Connection cn = DadosRH.ligacao()) {
@@ -181,6 +205,7 @@ public class FeriasWeb extends JFrame {
             direitos.putAll(DadosRH.direitos(cn, funcionarios, ano()));
             feriados = new LinkedHashMap<>(DadosRH.feriados(cn, ano()));
             feriados.putAll(DadosRH.feriados(cn, ano() + 1));
+            noMapa.addAll(DadosRH.feriasEntre(cn, MapaFerias.inicioDoMapa(ano()), MapaFerias.fimDoMapa(ano())));
         } catch (Exception e) {
             UiRH.erro(this, e);
         }
@@ -195,6 +220,11 @@ public class FeriasWeb extends JFrame {
         }
         mostrar();
         resumo();
+        Map<Integer, Integer> saldos = new HashMap<>();
+        for (DadosRH.Funcionario f : funcionarios) {
+            saldos.put(f.id, direitos.getOrDefault(f.id, 0) - marcados(f.id, null));
+        }
+        mapa.mostrar(ano(), funcionarios, noMapa, saldos, feriados);
     }
 
     /** Dias já marcados (contam para o saldo) por funcionário, sem a marcação em edição. */
@@ -339,43 +369,162 @@ public class FeriasWeb extends JFrame {
             UiRH.aviso(this, "Indique o primeiro e o último dia de férias.");
             return;
         }
-        int dias = diasUteis().size();
-        if (dias == 0) {
-            UiRH.aviso(this, "O período escolhido não tem dias úteis.");
-            return;
+        if (guardar(this, func, emEdicao, de, ate, rbPedido.isSelected() ? DadosRH.PEDIDO : DadosRH.APROVADO, txtObs.getText(), false)) {
+            limpar();
+            carregar();
         }
-        for (DadosRH.Ferias x : ferias) {
-            if (x != emEdicao && x.idFuncionario == func.id && x.conta() && !x.fim.isBefore(de) && !x.inicio.isAfter(ate)) {
-                UiRH.aviso(this, func.nome + " já tem férias de " + UiRH.data(x.inicio) + " a " + UiRH.data(x.fim)
-                        + " (" + x.situacao().toLowerCase(UiRH.PT) + ") que se sobrepõem a este período.");
-                return;
+    }
+
+    // ------------------------------------------------------------- regras
+    /** O que há a dizer sobre um período antes de o gravar. */
+    private static final class Verificacao {
+
+        String erro;
+        int dias, direito, usados;
+        final List<String> avisos = new ArrayList<>();
+
+        int saldo() {
+            return direito - usados - dias;
+        }
+    }
+
+    private int anoDe(DadosRH.Ferias edicao) {
+        return edicao == null ? ano() : edicao.ano;
+    }
+
+    private Verificacao verificar(DadosRH.Funcionario f, DadosRH.Ferias edicao, LocalDate de, LocalDate ate) {
+        Verificacao v = new Verificacao();
+        if (de == null || ate == null || ate.isBefore(de)) {
+            v.erro = "Indique o primeiro e o último dia de férias.";
+            return v;
+        }
+        java.util.Set<String> colegas = new java.util.TreeSet<>();
+        int faltas = 0;
+        try (Connection cn = DadosRH.ligacao()) {
+            Map<LocalDate, String> fer = new HashMap<>();
+            for (int a = de.getYear(); a <= ate.getYear(); a++) {
+                fer.putAll(DadosRH.feriados(cn, a));
             }
+            v.dias = CalendarioRH.diasUteis(de, ate, fer).size();
+            v.direito = DadosRH.direito(cn, f, anoDe(edicao));
+            for (DadosRH.Ferias x : DadosRH.ferias(cn, anoDe(edicao), f.id)) {
+                v.usados += x.conta() && (edicao == null || x.id != edicao.id) ? x.dias : 0;
+            }
+            // de qualquer ano: férias de 2026 gozadas em 2027 também ocupam os dias
+            for (DadosRH.Ferias x : DadosRH.feriasEntre(cn, de, ate)) {
+                if (edicao != null && x.id == edicao.id) {
+                    continue;
+                }
+                if (x.idFuncionario == f.id) {
+                    v.erro = f.nome + " já tem férias de " + UiRH.data(x.inicio) + " a " + UiRH.data(x.fim) + " (" + x.situacao().toLowerCase(UiRH.PT)
+                            + ") que se sobrepõem a este período.";
+                } else if (!f.departamento.isEmpty() && f.departamento.equals(x.departamento)) {
+                    colegas.add(x.funcionario);
+                }
+            }
+            for (DadosRH.Falta x : DadosRH.faltas(cn, de, ate, f.id)) {
+                faltas += x.justificada ? 0 : 1;
+            }
+        } catch (Exception e) {
+            throw UiRH.falha(e);
         }
-        int saldo = direitos.getOrDefault(func.id, 22) - marcados(func.id, emEdicao) - dias;
-        if (saldo < 0 && util.ui.Mensagem.showConfirmDialog(this, "Com esta marcação " + func.nome + " fica com " + (-saldo)
-                + (saldo == -1 ? " dia" : " dias") + " a mais do que o direito do ano.\nGravar mesmo assim?", "Férias",
-                JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE) != JOptionPane.YES_OPTION) {
-            return;
+        if (v.erro == null) {
+            v.erro = v.dias == 0 ? "O período escolhido não tem dias úteis."
+                    : f.admissao != null && de.isBefore(f.admissao) ? f.nome + " só foi admitido(a) em " + UiRH.data(f.admissao) + "." : null;
         }
-        DadosRH.Ferias f = emEdicao != null ? emEdicao : new DadosRH.Ferias();
+        if (v.saldo() < 0) {
+            v.avisos.add("Fica com " + -v.saldo() + (v.saldo() == -1 ? " dia" : " dias") + " a mais do que o direito de " + anoDe(edicao) + ".");
+        }
+        if (!colegas.isEmpty()) {
+            List<String> l = new ArrayList<>(colegas);
+            v.avisos.add("Também de férias em " + f.departamento + " nestes dias: " + String.join(", ", l.subList(0, Math.min(3, l.size())))
+                    + (l.size() > 3 ? " e mais " + (l.size() - 3) : "") + ".");
+        }
+        if (faltas > 0) {
+            v.avisos.add("Tem " + faltas + (faltas == 1 ? " falta injustificada" : " faltas injustificadas") + " nestes dias, que descontam no salário.");
+        }
+        return v;
+    }
+
+    /** Verifica e grava; false se não ficou gravado. avisosVistos: já estavam à vista de quem confirmou. */
+    private boolean guardar(java.awt.Component pai, DadosRH.Funcionario func, DadosRH.Ferias edicao, LocalDate de, LocalDate ate, String estado,
+            String obs, boolean avisosVistos) {
+        Verificacao v = verificar(func, edicao, de, ate);
+        if (v.erro != null) {
+            UiRH.aviso(pai, v.erro);
+            return false;
+        }
+        if (!avisosVistos && !v.avisos.isEmpty() && util.ui.Mensagem.showConfirmDialog(pai, func.nome + ":\n" + String.join("\n", v.avisos)
+                + "\n\nGravar mesmo assim?", "Férias", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE) != JOptionPane.YES_OPTION) {
+            return false;
+        }
+        DadosRH.Ferias f = new DadosRH.Ferias();
+        f.id = edicao == null ? 0 : edicao.id;
         f.idFuncionario = func.id;
         f.inicio = de;
         f.fim = ate;
-        f.dias = dias;
-        f.ano = ano();
-        f.observacao = txtObs.getText().trim();
-        f.estado = rbPedido.isSelected() ? DadosRH.PEDIDO : DadosRH.APROVADO;
+        f.dias = v.dias;
+        f.ano = anoDe(edicao);
+        f.observacao = obs.trim();
+        f.estado = estado;
         try (Connection cn = DadosRH.ligacao()) {
             int id = DadosRH.gravarFerias(cn, f, idUser);
-            if (DadosRH.APROVADO.equals(f.estado) && (emEdicao == null || !DadosRH.APROVADO.equals(emEdicao.estado))) {
-                DadosRH.mudarEstadoFerias(cn, id, DadosRH.APROVADO, idUser);
+            if (DadosRH.APROVADO.equals(estado) && (edicao == null || !DadosRH.APROVADO.equals(edicao.estado))) {
+                DadosRH.mudarEstadoFerias(cn, id, DadosRH.APROVADO, idUser); // fica registado quem aprovou
             }
         } catch (Exception e) {
-            UiRH.erro(this, e);
-            return;
+            throw UiRH.falha(e);
         }
-        limpar();
-        carregar();
+        return true;
+    }
+
+    /** Janela que o mapa abre depois de arrastar: datas ainda acertáveis, saldo e avisos à vista. */
+    void confirmar(DadosRH.Funcionario f, DadosRH.Ferias edicao, LocalDate de, LocalDate ate) {
+        com.toedter.calendar.JDateChooser i = UiRH.escolhaData(de), j = UiRH.escolhaData(ate);
+        JToggleButton marcar = new JToggleButton("Marcar (aprovadas)"), pedido = new JToggleButton("Pedido por aprovar");
+        ButtonGroup g = new ButtonGroup();
+        g.add(marcar);
+        g.add(pedido);
+        (edicao != null && DadosRH.PEDIDO.equals(edicao.estado) ? pedido : marcar).setSelected(true);
+        JTextField obs = new JTextField(edicao == null ? "" : edicao.observacao);
+        FormularioWeb.campoTexto(obs);
+        javax.swing.JLabel texto = FormularioWeb.dica(" ");
+        texto.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+        javax.swing.JDialog[] d = new javax.swing.JDialog[1];
+        JButton ok = UiRH.botao(edicao == null ? "Gravar férias" : "Gravar alteração", ComponentesWeb.Variante.SUCESSO, null, () -> {
+            if (guardar(d[0], f, edicao, UiRH.data(i.getDate()), UiRH.data(j.getDate()), pedido.isSelected() ? DadosRH.PEDIDO : DadosRH.APROVADO,
+                    obs.getText(), true)) {
+                d[0].dispose();
+                carregar();
+            }
+        });
+        Runnable ver = () -> {
+            Verificacao v = verificar(f, edicao, UiRH.data(i.getDate()), UiRH.data(j.getDate()));
+            StringBuilder s = new StringBuilder("<html>");
+            if (v.erro != null) {
+                s.append("<font color='#c62828'><b>").append(html(v.erro)).append("</b></font>");
+            } else {
+                s.append("<b>").append(v.dias).append(v.dias == 1 ? " dia útil" : " dias úteis").append("</b> · direito ").append(v.direito)
+                        .append(" · já marcados ").append(v.usados).append(" · ficam <b>").append(v.saldo()).append("</b>");
+                for (String a : v.avisos) {
+                    s.append("<br><font color='#b45309'>").append(html(a)).append("</font>");
+                }
+            }
+            texto.setText(s.append("</html>").toString());
+            ok.setEnabled(v.erro == null);
+        };
+        i.addPropertyChangeListener("date", e -> UiRH.executar(this, ver));
+        j.addPropertyChangeListener("date", e -> UiRH.executar(this, ver));
+        ver.run();
+        JPanel p = FormularioWeb.pilha(8, FormularioWeb.grelha(150, 2, ComponentesWeb.campo("Primeiro dia", i), ComponentesWeb.campo("Último dia", j)),
+                ComponentesWeb.campo("Situação", FormularioWeb.pilulas(marcar, pedido)), ComponentesWeb.campo("Observação (opcional)", obs));
+        d[0] = UiRH.dialogo(this, (edicao == null ? "Marcar férias — " : "Alterar férias — ") + f.nome, p, texto, 520, 400, ok,
+                UiRH.botao("Desistir", ComponentesWeb.Variante.PERIGO, null, () -> d[0].dispose()));
+        d[0].setVisible(true);
+    }
+
+    private static String html(String s) {
+        return s.replace("&", "&amp;").replace("<", "&lt;");
     }
 
     private List<DadosRH.Ferias> seleccionadas() {
@@ -392,8 +541,7 @@ public class FeriasWeb extends JFrame {
         return l;
     }
 
-    private void mudarEstado(String estado) {
-        List<DadosRH.Ferias> sel = seleccionadas();
+    void mudarEstado(List<DadosRH.Ferias> sel, String estado) {
         if (sel.isEmpty()) {
             return;
         }

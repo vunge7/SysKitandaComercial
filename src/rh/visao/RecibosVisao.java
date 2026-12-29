@@ -32,6 +32,7 @@ import entity.TbFuncionario;
 import entity.TbItemSubsidiosFuncionario;
 import java.sql.SQLException;
 import static util.MetodosUtil.*;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
@@ -100,13 +101,12 @@ public class RecibosVisao extends javax.swing.JFrame
         try
         {
             fechoPeriodo = getFechoPeriodo();
-
-            processar_salario_colectivo();
         }
         catch ( Exception e )
         {
             e.printStackTrace();
         }
+        vestir();
 
 //        txtNumeroFuncionario.getDocument().addDocumentListener( new DocumentListener()
 //        {
@@ -130,6 +130,292 @@ public class RecibosVisao extends javax.swing.JFrame
 //            }
 //
 //        } );
+    }
+
+    // =====================================================================
+    // ASPECTO (mesmo estilo dos outros ecrãs do RH); o cálculo não muda
+    // =====================================================================
+    private boolean vestido;
+    private boolean escolhendo;
+    private javax.swing.JComboBox<rh.web.DadosRH.Funcionario> escolha;
+    private java.util.List<rh.web.DadosRH.Funcionario> funcionarios = new ArrayList<>();
+    private final javax.swing.JLabel lbEstado = util.ui.FormularioWeb.dica( " " );
+    private final javax.swing.JLabel lbRecibo = util.ui.FormularioWeb.dica( " " );
+    private final util.ui.ComponentesWeb.CartaoKpi kFuncionarios = new util.ui.ComponentesWeb.CartaoKpi(
+            util.ui.ComponentesWeb.CartaoKpi.PESSOA, "Por processar", util.ui.ComponentesWeb.AZUL_VIVO ).compacto();
+    private final util.ui.ComponentesWeb.CartaoKpi kRemuneracoes = new util.ui.ComponentesWeb.CartaoKpi( "+", "Remunerações", util.ui.ComponentesWeb.VERDE ).compacto();
+    private final util.ui.ComponentesWeb.CartaoKpi kDescontos = new util.ui.ComponentesWeb.CartaoKpi( "-", "Descontos", util.ui.ComponentesWeb.VERMELHO ).compacto();
+    private final util.ui.ComponentesWeb.CartaoKpi kLiquido = new util.ui.ComponentesWeb.CartaoKpi( "Kz", "A pagar", util.ui.ComponentesWeb.ROXO ).compacto();
+
+    private void vestir()
+    {
+        try ( java.sql.Connection cn = rh.web.DadosRH.ligacao() )
+        {
+            funcionarios = rh.web.DadosRH.funcionarios( cn, false );
+        }
+        catch ( Exception e )
+        {
+            rh.web.UiRH.erro( this, e );
+        }
+        escolha = rh.web.UiRH.seletor( funcionarios );
+        escolha.addActionListener( e -> mostrarFuncionario( rh.web.UiRH.escolhido( escolha ) ) );
+        util.ui.FormularioWeb.combo( cmbPeriodo, cmbAno, cmbFormaPagamento );
+        util.ui.FormularioWeb.campoTexto( txtFuncao, txtSalario, txtTotalRemuneracao, txtTotalDescontos, txtTotalReceber );
+        for ( javax.swing.JTextField t : new javax.swing.JTextField[]
+        {
+            txtFuncao, txtSalario, txtTotalRemuneracao, txtTotalDescontos, txtTotalReceber
+        } )
+        {
+            t.setEditable( false );
+            t.setEnabled( true );
+            t.setHorizontalAlignment( t == txtFuncao ? javax.swing.JTextField.LEFT : javax.swing.JTextField.RIGHT );
+        }
+        txtTotalReceber.setFont( util.ui.EstiloUI.FONTE_NEGRITO.deriveFont( 15f ) );
+        txtTotalReceber.setForeground( util.ui.ComponentesWeb.VERDE.darker() );
+
+        util.ui.ComponentesWeb.botao( jButton4, util.ui.ComponentesWeb.Variante.SUCESSO, null, "Grava e mostra os recibos de todos os marcados" );
+        jButton4.setText( "Processar folha" );
+        jButton4.setIcon( null );
+        util.ui.ComponentesWeb.botao( btnProcessarReciboIndividual, util.ui.ComponentesWeb.Variante.PRIMARIO, null, "Grava e mostra só este recibo" );
+        btnProcessarReciboIndividual.setText( "Processar só este" );
+        btnProcessarReciboIndividual.setIcon( null );
+        util.ui.ComponentesWeb.botao( btnReimprimirIndividual, util.ui.ComponentesWeb.Variante.SECUNDARIO, null, "Abre a 2.ª via" );
+        btnReimprimirIndividual.setText( "Reimprimir recibo" );
+        btnReimprimirIndividual.setIcon( null );
+
+        javax.swing.JButton btnMeses = rh.web.UiRH.botao( "Abrir / fechar meses", util.ui.ComponentesWeb.Variante.SECUNDARIO, "O salário só se processa com o mês fechado",
+                () -> new rh.web.PeriodosWeb( idUsuario, String.valueOf( cmbAno.getSelectedItem() ), this::recarregar ).setVisible( true ) );
+        javax.swing.JButton btnMarcar = rh.web.UiRH.botao( "Marcar / desmarcar todos", util.ui.ComponentesWeb.Variante.SECUNDARIO, null, this::marcarTodos );
+        javax.swing.JButton btnMapas = rh.web.UiRH.botao( "Mapas e recibos do mês", util.ui.ComponentesWeb.Variante.SECUNDARIO, "Folha geral, banco, INSS, IRT e recibos",
+                () -> new rh.web.MapasWeb( String.valueOf( cmbPeriodo.getSelectedItem() ), String.valueOf( cmbAno.getSelectedItem() ) ).setVisible( true ) );
+        javax.swing.JButton btnActualizar = rh.web.UiRH.botao( "Actualizar", util.ui.ComponentesWeb.Variante.SECUNDARIO, "Voltar a calcular", this::recarregar );
+
+        jTable1.getSelectionModel().addListSelectionListener( e ->
+        {
+            int l = rh.web.UiRH.linha( jTable1 );
+            if ( !e.getValueIsAdjusting() && l >= 0 && l < jTable1.getModel().getRowCount() )
+            {
+                String numero = String.valueOf( jTable1.getModel().getValueAt( l, 1 ) );
+                for ( rh.web.DadosRH.Funcionario f : funcionarios )
+                {
+                    if ( f.numero.equals( numero ) )
+                    {
+                        mostrarFuncionario( f );
+                        return;
+                    }
+                }
+            }
+        } );
+        comercial.caixa.UiCaixa.tabela( tb_detalhes, new int[]
+        {
+            220, 110, 110
+        }, util.ui.ComponentesWeb.AZUL );
+        for ( int i = 0; i < 3; i++ )
+        {
+            tb_detalhes.getColumnModel().getColumn( i ).setMinWidth( 40 );
+            tb_detalhes.getColumnModel().getColumn( i ).setMaxWidth( Integer.MAX_VALUE );
+        }
+        aDireita( tb_detalhes, 1, 2 );
+
+        javax.swing.JPanel topo = util.ui.FormularioWeb.pilha( 10,
+                util.ui.FormularioWeb.cartao( "Mês a processar", util.ui.ComponentesWeb.AZUL_VIVO, util.ui.FormularioWeb.pilha( 6,
+                        util.ui.FormularioWeb.grelha( 180, 4,
+                                util.ui.ComponentesWeb.campo( "Mês", cmbPeriodo ), util.ui.ComponentesWeb.campo( "Ano", cmbAno ),
+                                util.ui.ComponentesWeb.campo( "Forma de pagamento", cmbFormaPagamento ),
+                                util.ui.ComponentesWeb.campo( " ", rh.web.UiRH.linha( btnMeses ) ) ), lbEstado ) ),
+                util.ui.FormularioWeb.grelha( 170, 4, kFuncionarios, kRemuneracoes, kDescontos, kLiquido ) );
+
+        javax.swing.JPanel folha = util.ui.ComponentesWeb.transparente( new java.awt.BorderLayout( 0, 8 ) );
+        folha.add( rh.web.UiRH.linha( btnMarcar ), java.awt.BorderLayout.NORTH );
+        javax.swing.JScrollPane rolagemFolha = rh.web.UiRH.rolagem( jTable1 );
+        rolagemFolha.setMinimumSize( new java.awt.Dimension( 200, 230 ) );
+        folha.add( rolagemFolha, java.awt.BorderLayout.CENTER );
+
+        javax.swing.JScrollPane linhas = rh.web.UiRH.rolagem( tb_detalhes );
+        linhas.setPreferredSize( new java.awt.Dimension( 300, 270 ) );
+        linhas.setMinimumSize( new java.awt.Dimension( 200, 230 ) );
+        javax.swing.JPanel recibo = util.ui.ComponentesWeb.transparente( new java.awt.BorderLayout( 0, 8 ) );
+        recibo.add( util.ui.FormularioWeb.pilha( 6, util.ui.ComponentesWeb.campo( "Funcionário (nº ou nome)", escolha ),
+                util.ui.FormularioWeb.grelha( 140, 2, util.ui.ComponentesWeb.campo( "Função", txtFuncao ), util.ui.ComponentesWeb.campo( "Salário base (Kz)", txtSalario ) ),
+                lbRecibo ), java.awt.BorderLayout.NORTH );
+        recibo.add( linhas, java.awt.BorderLayout.CENTER );
+        recibo.add( util.ui.FormularioWeb.pilha( 8,
+                util.ui.FormularioWeb.grelha( 105, 3, util.ui.ComponentesWeb.campo( "Remunerações", txtTotalRemuneracao ),
+                        util.ui.ComponentesWeb.campo( "Descontos", txtTotalDescontos ), util.ui.ComponentesWeb.campo( "A receber", txtTotalReceber ) ),
+                rh.web.UiRH.linha( btnProcessarReciboIndividual, btnReimprimirIndividual ) ), java.awt.BorderLayout.SOUTH );
+
+        javax.swing.JPanel colunas = util.ui.ComponentesWeb.transparente( new util.ui.ComponentesWeb.ColunasResponsivas(
+                new double[]
+                {
+                    0.60, 0.40
+                }, new int[]
+                {
+                    480, 380
+                }, 10 ) );
+        colunas.add( util.ui.FormularioWeb.cartao( "Folha do mês", rh.web.UiRH.COR_RH, folha ) );
+        colunas.add( util.ui.FormularioWeb.cartao( "Recibo do funcionário", util.ui.ComponentesWeb.VERDE, recibo ) );
+
+        javax.swing.JPanel conteudo = util.ui.ComponentesWeb.transparente( new java.awt.BorderLayout( 0, 10 ) );
+        conteudo.add( topo, java.awt.BorderLayout.NORTH );
+        conteudo.add( colunas, java.awt.BorderLayout.CENTER );
+        rh.web.UiRH.janela( this, "Processamento de Salários", "Confira a folha do mês, desmarque quem não entra e processe", null, conteudo,
+                util.ui.FormularioWeb.dica( "Carregue numa linha para ver o recibo" ), jButton4, btnMapas, btnActualizar, rh.web.UiRH.sair( this ) );
+        util.ui.FormularioWeb.ajustar( this, 1360, 920, 640, 520 );
+        vestido = true;
+        recarregar();
+    }
+
+    private static void aDireita( javax.swing.JTable t, int... colunas )
+    {
+        javax.swing.table.DefaultTableCellRenderer d = new javax.swing.table.DefaultTableCellRenderer()
+        {
+            @Override
+            protected void setValue( Object v )
+            {
+                // a moeda está no título: repeti-la em cada linha cortava os valores
+                super.setValue( v == null ? "" : v.toString().replace( "AOA", "" ).replace( "Kz", "" ).trim() );
+            }
+        };
+        d.setHorizontalAlignment( javax.swing.SwingConstants.RIGHT );
+        for ( int c : colunas )
+        {
+            t.getColumnModel().getColumn( c ).setCellRenderer( d );
+        }
+    }
+
+    /** Volta a calcular a folha do mês escolhido. */
+    private void recarregar()
+    {
+        setCursor( java.awt.Cursor.getPredefinedCursor( java.awt.Cursor.WAIT_CURSOR ) );
+        try
+        {
+            processar_salario_colectivo();
+            mostrarFuncionario( rh.web.UiRH.escolhido( escolha ) );
+        }
+        catch ( Exception e )
+        {
+            rh.web.UiRH.erro( this, e );
+        }
+        finally
+        {
+            setCursor( java.awt.Cursor.getDefaultCursor() );
+        }
+    }
+
+    /** A tabela da folha é refeita a cada cálculo: volta a pôr-lhe o aspecto e os totais. */
+    private void decorarFolha()
+    {
+        if ( jTable1.getColumnCount() == 7 )
+        {
+            jTable1.removeColumn( jTable1.getColumnModel().getColumn( 6 ) );
+            String[] titulos =
+            {
+                "", "Nº", "Nome", "Remunerações (Kz)", "Descontos (Kz)", "A receber (Kz)"
+            };
+            for ( int i = 0; i < titulos.length; i++ )
+            {
+                jTable1.getColumnModel().getColumn( i ).setHeaderValue( titulos[i] );
+            }
+            comercial.caixa.UiCaixa.tabela( jTable1, new int[]
+            {
+                36, 50, 190, 130, 110, 110
+            }, util.ui.ComponentesWeb.AZUL );
+            jTable1.getColumnModel().getColumn( 0 ).setMaxWidth( 44 );
+            aDireita( jTable1, 3, 4, 5 );
+            jTable1.setFillsViewportHeight( true );
+            jTable1.getModel().addTableModelListener( e -> totaisFolha() );
+        }
+        totaisFolha();
+    }
+
+    private void totaisFolha()
+    {
+        javax.swing.table.TableModel m = jTable1.getModel();
+        int marcados = 0, total = 0;
+        double[] soma = new double[3];
+        if ( m.getColumnCount() == 7 )
+        {
+            total = m.getRowCount();
+            for ( int i = 0; i < total; i++ )
+            {
+                if ( Boolean.TRUE.equals( m.getValueAt( i, 0 ) ) )
+                {
+                    marcados++;
+                    for ( int k = 0; k < 3; k++ )
+                    {
+                        soma[k] += CfMethods.parseMoedaFormatada( String.valueOf( m.getValueAt( i, 3 + k ) ) );
+                    }
+                }
+            }
+        }
+        kFuncionarios.setValor( String.valueOf( marcados ), marcados == total ? "todos marcados" : "marcados de " + total );
+        kRemuneracoes.setValor( rh.web.UiRH.moeda( soma[0] ), "dos marcados" );
+        kDescontos.setValor( rh.web.UiRH.moeda( soma[1] ), "IRT, INSS, faltas e outros" );
+        kLiquido.setValor( rh.web.UiRH.moeda( soma[2] ), "dos marcados" );
+
+        boolean pronto = fechoPeriodo != null && fechoPeriodo.getDataAbertura() != null && fechoPeriodo.getDataFecho() != null;
+        String mes = cmbPeriodo.getSelectedItem() + " de " + cmbAno.getSelectedItem();
+        lbEstado.setText( fechoPeriodo == null ? mes + " ainda não foi aberto. Use \"Abrir / fechar meses\"."
+                : !pronto ? mes + " está aberto desde " + rh.web.UiRH.data( dia( fechoPeriodo.getDataAbertura() ) ) + ". Feche-o para processar."
+                : total == 0 ? mes + ": todos os recibos já foram processados."
+                : mes + ": de " + rh.web.UiRH.data( dia( fechoPeriodo.getDataAbertura() ) ) + " a " + rh.web.UiRH.data( dia( fechoPeriodo.getDataFecho() ) ) + ", pronto a processar." );
+        lbEstado.setForeground( pronto ? util.ui.ComponentesWeb.VERDE.darker() : util.ui.ComponentesWeb.VERMELHO );
+        jButton4.setEnabled( pronto && marcados > 0 );
+    }
+
+    private static java.time.LocalDate dia( Date d )
+    {
+        return d == null ? null : new java.sql.Timestamp( d.getTime() ).toLocalDateTime().toLocalDate();
+    }
+
+    private void marcarTodos()
+    {
+        javax.swing.table.TableModel m = jTable1.getModel();
+        boolean algum = false;
+        for ( int i = 0; i < m.getRowCount() && m.getColumnCount() == 7; i++ )
+        {
+            algum |= !Boolean.TRUE.equals( m.getValueAt( i, 0 ) );
+        }
+        for ( int i = 0; i < m.getRowCount() && m.getColumnCount() == 7; i++ )
+        {
+            m.setValueAt( algum, i, 0 );
+        }
+    }
+
+    /** Mostra o recibo calculado do funcionário (null limpa). */
+    private void mostrarFuncionario( rh.web.DadosRH.Funcionario f )
+    {
+        if ( escolhendo )
+        {
+            return;
+        }
+        escolhendo = true;
+        try
+        {
+            limpar_dados_formulario();
+            if ( f != null )
+            {
+                escolha.setSelectedItem( f );
+                txtNumeroFuncionario.setText( f.numero );
+                buscaFuncionario( true, false );
+                txtNumeroFuncionario.setText( f.numero );
+            }
+            boolean pronto = f != null && tb_detalhes.getRowCount() > 0;
+            atualizarBtnProcessar();
+            btnProcessarReciboIndividual.setEnabled( pronto );
+            boolean feito = f != null && btnReimprimirIndividual.isVisible();
+            lbRecibo.setText( f == null ? "Escolha alguém na folha ou aqui." : feito ? "Recibo já processado neste mês."
+                    : pronto ? "Por processar." : "Sem recibo: o mês ainda não está fechado." );
+            lbRecibo.setForeground( feito ? util.ui.ComponentesWeb.VERDE.darker() : util.ui.ComponentesWeb.TEXTO_SUAVE );
+        }
+        catch ( RuntimeException e )
+        {
+            rh.web.UiRH.erro( this, e );
+        }
+        finally
+        {
+            escolhendo = false;
+        }
     }
 
     private void setComBoBoxFuncionario()
@@ -781,8 +1067,7 @@ public class RecibosVisao extends javax.swing.JFrame
     {//GEN-HEADEREND:event_btnProcessarReciboIndividualActionPerformed
 
         procedimento_salvar();
-        atualizarBtnProcessar();
-        processar_salario_colectivo();
+        recarregar();
 
     }//GEN-LAST:event_btnProcessarReciboIndividualActionPerformed
 
@@ -850,6 +1135,7 @@ public class RecibosVisao extends javax.swing.JFrame
     private void jButton4ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jButton4ActionPerformed
     {//GEN-HEADEREND:event_jButton4ActionPerformed
         procedimento_salvar_colectivo();
+        recarregar();
     }//GEN-LAST:event_jButton4ActionPerformed
 
     private void cmbAnoActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_cmbAnoActionPerformed
@@ -1014,7 +1300,7 @@ public class RecibosVisao extends javax.swing.JFrame
         {
             modelo.addRow( new Object[]
             {
-                "IRT (" + taxas_tributacao.getPercentagem() + "%)",
+                taxas_tributacao.getDescricao(),
                 CfMethods.formatarComoMoeda( 0d ),
                 CfMethods.formatarComoMoeda( irt )
 
@@ -1027,6 +1313,27 @@ public class RecibosVisao extends javax.swing.JFrame
 
         return desconto_irt;
 
+    }
+
+    /** 1.º dia do mês que se está a processar: é ele que escolhe a tabela do imposto. */
+    public static java.time.LocalDate mesDoSalario()
+    {
+        return java.time.LocalDate.of( Integer.parseInt( fechoPeriodo.getFkAno().getDescrisao().trim() ),
+                fechoPeriodo.getFkPeriodo().getPkMesRh(), 1 );
+    }
+
+    /** De 2027 em diante o imposto é o IRPS: sem a tabela dele registada, pergunta antes de usar a do IRT. */
+    private boolean confirmarImposto()
+    {
+        java.time.LocalDate irps = java.time.LocalDate.of( 2027, 1, 1 );
+        if ( mesDoSalario().isBefore( irps ) || !rh.web.ImpostoSalario.emVigor( mesDoSalario() ).inicio.isBefore( irps ) )
+        {
+            return true;
+        }
+        return util.ui.Mensagem.showConfirmDialog( this, "Ainda não há tabela do IRPS registada para 2027.\n"
+                + "O imposto vai ser calculado pela tabela do IRT de 2026.\n"
+                + "Registe a nova em Recursos Humanos > Configuração > Tabela do IRT / IRPS.\n\nProcessar mesmo assim?",
+                "Imposto sobre o salário", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE ) == JOptionPane.YES_OPTION;
     }
 
     public static double getIRT( TbFuncionario funcionario_local, double remunuracao_salarial )
@@ -1063,8 +1370,8 @@ public class RecibosVisao extends javax.swing.JFrame
     public static double adicionar_faltas( TbFuncionario funcionario, boolean individual )
     {
 
-//        List<TbFalta> itens = FaltaDao.getAllFaltasByBetweenDatasByIdFncionario( funcionario.getIdFuncionario(), fechoPeriodo.getDataAbertura(), fechoPeriodo.getDataFecho(), conexao, faltaDao );
-        List<TbFalta> itens = FaltaDao.getAllFaltasByBetweenDatasByIdFncionario( funcionario.getIdFuncionario(), fechoPeriodo.getDataAbertura(), fechoPeriodo.getDataFecho(), conexao, faltaDao );
+        // as justificadas não descontam (regra da tela de Faltas)
+        List<TbFalta> itens = FaltaDao.getAllFaltasByBetweenDatasByIdFncionario( funcionario.getIdFuncionario(), fechoPeriodo.getDataAbertura(), fechoPeriodo.getDataFecho(), false, conexao, faltaDao );
         double total_desconto_hora = 0d;
         if ( itens != null )
         {
@@ -1112,7 +1419,7 @@ public class RecibosVisao extends javax.swing.JFrame
     public static double getValorFaltas( TbFuncionario funcionario, boolean individual )
     {
 
-        List<TbFalta> itensFalta = FaltaDao.getAllFaltasByBetweenDatasByIdFncionario( funcionario.getIdFuncionario(), fechoPeriodo.getDataAbertura(), fechoPeriodo.getDataFecho(), conexao, faltaDao );
+        List<TbFalta> itensFalta = FaltaDao.getAllFaltasByBetweenDatasByIdFncionario( funcionario.getIdFuncionario(), fechoPeriodo.getDataAbertura(), fechoPeriodo.getDataFecho(), false, conexao, faltaDao );
         double desconto_hora = 0d;
         if ( !Objects.isNull( itensFalta ) )
         {
@@ -1193,42 +1500,34 @@ public class RecibosVisao extends javax.swing.JFrame
 
     }
 
-    public static double getTotalSubsidiosIncidenciaINSS( List<TbItemSubsidiosFuncionario> itemSubsidiosFuncionario, boolean individual )
+    /** Subsídios que pagam INSS, já sem a parte perdida por faltas. */
+    public static double getTotalSubsidiosIncidenciaINSS( TbFuncionario funcionario )
     {
-
-        double valor;
-        double total_subsidio = 0d;
-
-        if ( itemSubsidiosFuncionario.size() > 0 )
+        java.util.Set<Integer> isentos = rh.web.InssSalario.subsidiosIsentos();
+        List<TbItemSubsidiosFuncionario> pagam = new ArrayList<>();
+        for ( TbItemSubsidiosFuncionario item : funcionario.getTbItemSubsidiosFuncionarioList() )
         {
-            TbFuncionario funcionario_local = itemSubsidiosFuncionario.get( 0 ).getIdFuncionarioFK();
-            for ( int i = 0; i < itemSubsidiosFuncionario.size(); i++ )
+            if ( !isentos.contains( item.getIdSubsidioFK().getIdSubsidios() ) )
             {
-                TbItemSubsidiosFuncionario itemSubsidios = itemSubsidiosFuncionario.get( i );
-                if ( itemSubsidios.getIdSubsidioFK().getIncidencia_inss() )
-                {
-                    int dias_uteis_trabalho = funcionario_local.getFkModalidade().getDiasUteisTrabalho();
-                    double horas_de_faltas = FaltaDao.getNHoraIntervaloDatasFalta( funcionario_local,
-                            fechoPeriodo.getDataAbertura(),
-                            fechoPeriodo.getDataFecho(), conexao, faltaDao );
-                    valor = itemSubsidios.getValorSubsidio();
-                    valor = ( valor - FaltaDao.getDescontoSubsidio( valor,
-                            dias_uteis_trabalho,
-                            horas_de_faltas ) );
-
-                    total_subsidio += valor;
-                }
-                else
-                {
-                    valor = itemSubsidios.getValorSubsidio();
-                    total_subsidio += valor;
-                }
+                pagam.add( item );
             }
         }
+        return new MetodosUtil().getTotalSubsidio( funcionario, pagam );
+    }
 
-        subsidioList = ( Vector<TbItemSubsidiosFuncionario> ) itemSubsidiosFuncionario;
-        return total_subsidio;
+    /** Base do INSS: remuneração ilíquida (já sem faltas) menos o que a lei deixa de fora. */
+    public static double getBaseInss( TbFuncionario funcionario, double remuneracao_liquida )
+    {
+        return remuneracao_liquida
+                + getTotalSubsidiosIncidenciaINSS( funcionario )
+                + rh.web.InssSalario.extras( funcionario.getIdFuncionario(), fechoPeriodo.getDataAbertura(), fechoPeriodo.getDataFecho() );
+    }
 
+    private void guardarBaseInss( TbFuncionario funcionario )
+    {
+        double remuneracao_liquida = getSalarioBase( funcionario )
+                - FaltaDao.getDescontoRemuneracaoSalarialHora( funcionario, fechoPeriodo.getDataAbertura(), fechoPeriodo.getDataFecho(), conexao, faltaDao );
+        rh.web.InssSalario.guardarBase( reciboRhDao.getLastRecibo(), getBaseInss( funcionario, remuneracao_liquida ) );
     }
 
     private void limpar_tabela()
@@ -1240,6 +1539,11 @@ public class RecibosVisao extends javax.swing.JFrame
     {
         try
         {
+            // o número identifica; pelo nome, dois funcionários com o mesmo nome trocavam-se
+            if ( !txtNumeroFuncionario.getText().trim().isEmpty() )
+            {
+                return funcionarioDao.getFuncionarioByNumeroFuncionario( txtNumeroFuncionario.getText().trim() ).getIdFuncionario();
+            }
             return funcionarioDao.getIdFuncionarioByNome( ( String ) cmbFuncionarios.getSelectedItem() );
         }
         catch ( Exception e )
@@ -1284,31 +1588,26 @@ public class RecibosVisao extends javax.swing.JFrame
             double remuneracao_liquida, boolean individual )
     {
 
-        double remuneracoes_especies = getRemuneracoesEspecies( funcionario );
         double desconto_inss = 0d;
-        double salario_mais_subsidios = ( remuneracao_liquida
-                + getTotalSubsidiosIncidenciaINSS( funcionario.getTbItemSubsidiosFuncionarioList(),
-                        individual ) )
-                + remuneracoes_especies; // O Abono por lei não é incluido.
+        double taxa = rh.web.InssSalario.taxa( funcionario );
 
-        if ( funcionario.getDescontoSegurancaSocial().equals( "Sim" ) )
+        if ( taxa > 0 )
         {
+            double inss = getBaseInss( funcionario, remuneracao_liquida ) * taxa;
 
             if ( individual )
             {
                 modelo.addRow( new Object[]
                 {
-                    "Inss(3%)",
+                    rh.web.InssSalario.descricao( taxa ),
                     CfMethods.formatarComoMoeda( 0d ),
-                    //                    CfMethods.formatarComoMoeda( getSalarioBase( funcionario ) * 0.03 )
-                    CfMethods.formatarComoMoeda( salario_mais_subsidios * 0.03 )
+                    CfMethods.formatarComoMoeda( inss )
 
                 } );
             }
             else
             {
-//                desconto_inss += getSalarioBase( funcionario ) * 0.03;
-                desconto_inss += salario_mais_subsidios * 0.03;
+                desconto_inss += inss;
             }
 
         }
@@ -1458,7 +1757,10 @@ public class RecibosVisao extends javax.swing.JFrame
         {
             t.visualizar( jTable1, fechoPeriodo.getDataAbertura(), fechoPeriodo.getDataFecho(), conexao );
         }
-
+        if ( vestido )
+        {
+            decorarFolha();
+        }
     }
 
     private Integer getIdFormaPagamento()
@@ -1586,7 +1888,12 @@ public class RecibosVisao extends javax.swing.JFrame
                     {
                         if ( fechoPeriodoDao.existe_fecho( fechoPeriodo ) )
                         {
-                            salvar_recibo_rh();
+                            if ( confirmarImposto() )
+                            {
+                                // com as opções de agora, que podem ter mudado com a janela aberta
+                                procedimento_preencher_tabela( funcionarioDao.findTbFuncionario( getIdFuncionario() ) );
+                                salvar_recibo_rh();
+                            }
                         }
                         else
                         {
@@ -1607,6 +1914,27 @@ public class RecibosVisao extends javax.swing.JFrame
         }
     }
 
+    /** Recalcula a folha antes de gravar e mantém os funcionários que o utilizador desmarcou. */
+    private void actualizar_folha()
+    {
+        java.util.Set<String> desmarcados = new java.util.HashSet<>();
+        for ( int i = 0; i < jTable1.getRowCount(); i++ )
+        {
+            if ( !Boolean.parseBoolean( String.valueOf( jTable1.getModel().getValueAt( i, 0 ) ) ) )
+            {
+                desmarcados.add( String.valueOf( jTable1.getModel().getValueAt( i, 1 ) ) );
+            }
+        }
+        processar_salario_colectivo();
+        for ( int i = 0; i < jTable1.getRowCount(); i++ )
+        {
+            if ( desmarcados.contains( String.valueOf( jTable1.getModel().getValueAt( i, 1 ) ) ) )
+            {
+                jTable1.getModel().setValueAt( false, i, 0 );
+            }
+        }
+    }
+
     private void procedimento_salvar_colectivo()
     {
 
@@ -1624,6 +1952,11 @@ public class RecibosVisao extends javax.swing.JFrame
                     {
                         if ( fechoPeriodoDao.existe_fecho( fechoPeriodo ) )
                         {
+                            if ( !confirmarImposto() )
+                            {
+                                return;
+                            }
+                            actualizar_folha();
                             salvar_recibos_funcionario();
                             fechoPeriodo = null;
                             vencimento = 0;
@@ -1669,6 +2002,7 @@ public class RecibosVisao extends javax.swing.JFrame
         {
             reciboRhDao.create( reciboRh_local );
             salvar_item_recibo_rh_individual();
+            guardarBaseInss( reciboRh_local.getFkFuncionario() );
             this.fechoPeriodo = null;
             vencimento = 0;
             diasTrabalhado = 0;
@@ -1698,6 +2032,7 @@ public class RecibosVisao extends javax.swing.JFrame
         {
             reciboRhDao.create( reciboRh_local );
             salvar_item_recibo_rh( reciboRhDao.findReciboRh( reciboRhDao.getLastRecibo() ) );
+            guardarBaseInss( funcionario_local );
 
         }
         catch ( Exception e )
@@ -1927,7 +2262,11 @@ public class RecibosVisao extends javax.swing.JFrame
 //                    if ( item_subsidio.getIdSubsidioFK().getIdSubsidios() == DVML.ID_SUBSIDIO_TRANSPORTE
 //                            || item_subsidio.getIdSubsidioFK().getIdSubsidios() == DVML.ID_SUBSIDIO_ALIMENTACAO )
 //                    {
-                    valor -= FaltaDao.getDescontoSubsidio( valor, dias_uteis_trabalho, horas_de_faltas );
+                    // a mesma regra do ecrã: as faltas só reduzem os subsídios com incidência
+                    if ( item_subsidio.getIdSubsidioFK().getIncidencia_inss() )
+                    {
+                        valor -= FaltaDao.getDescontoSubsidio( valor, dias_uteis_trabalho, horas_de_faltas );
+                    }
 
                     //}
                     try
@@ -2137,13 +2476,12 @@ public class RecibosVisao extends javax.swing.JFrame
              * IRT (Imposto de Rendimento de Trabalho)
              */
             remuneracao_liquida = getSalarioBase( funcionario_local ) - FaltaDao.getDescontoRemuneracaoSalarialHora( funcionario_local, fechoPeriodo.getDataAbertura(), fechoPeriodo.getDataFecho(), conexao, faltaDao );
-            int percentagem = taxas_tributacao( remuneracao_liquida ).getPercentagem();
 
             double irt = getIRT( funcionario_local, remuneracao_liquida );
 
             if ( taxas_tributacao.getPercentagem() > 0 )
             {
-                descricao = "IRT (" + taxas_tributacao.getPercentagem() + "%)";
+                descricao = taxas_tributacao.getDescricao();
 //                valor = getIRT( funcionario_local, remuneracao_salarial );
 //                valor = getIRT( funcionario_local, remuneracao_salarial );
                 valor = CfMethods.parseMoedaFormatada( CfMethods.formatarComoMoeda( irt ) );
@@ -2166,17 +2504,11 @@ public class RecibosVisao extends javax.swing.JFrame
 
             }
 
-            if ( funcionario_local.getDescontoSegurancaSocial().equals( "Sim" ) )
+            double taxa_inss = rh.web.InssSalario.taxa( funcionario_local );
+            if ( taxa_inss > 0 )
             {
-                double remuneracoes_especies = getRemuneracoesEspecies( funcionario_local );
-                double salario_mais_subsidios = ( remuneracao_liquida
-                        + getTotalSubsidiosIncidenciaINSS(
-                                funcionario_local.getTbItemSubsidiosFuncionarioList(),
-                                false ) )
-                        + remuneracoes_especies; // O Abono por lei não é incluido.
-
-                descricao = "Inss(3%)";
-                valor = salario_mais_subsidios * 0.03;
+                descricao = rh.web.InssSalario.descricao( taxa_inss );
+                valor = getBaseInss( funcionario_local, remuneracao_liquida ) * taxa_inss;
                 valor = CfMethods.parseMoedaFormatada( CfMethods.formatarComoMoeda( valor ) );
 
                 try
@@ -2252,6 +2584,10 @@ public class RecibosVisao extends javax.swing.JFrame
         buscaFechoPeriodo();
         limpar_dados_formulario();
         esvaziar_tabela( jTable1 );
+        if ( vestido )
+        {
+            recarregar();
+        }
     }
 
     private void reimprimirReciboIndividual()

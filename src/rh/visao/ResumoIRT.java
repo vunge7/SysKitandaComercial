@@ -41,7 +41,7 @@ public  class ResumoIRT {
     private String periodo, ano;
 //    private int  pk_armazem, pk_fornecedor;
 
-    public ResumoIRT(String periodo) 
+    public ResumoIRT(String periodo, String ano) 
     {
     
         this.periodo = periodo;
@@ -61,7 +61,7 @@ public  class ResumoIRT {
      
         HashMap hashMap = new HashMap();
         hashMap.put("PERIODO", this.periodo );
-//        hashMap.put("ANO", this.ano );
+        hashMap.put("ANO", this.ano );
 //        hashMap.put("PARM_DATA_1", this.data_incio);      
 //        hashMap.put("PARM_DATA_2", this.data_fim);      
 //        hashMap.put("PARM_ID_ARMAZEM", this.pk_armazem);      

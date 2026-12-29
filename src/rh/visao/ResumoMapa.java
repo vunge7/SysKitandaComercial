@@ -41,7 +41,7 @@ public  class ResumoMapa {
     private String periodo, ano;
 //    private int  pk_armazem, pk_fornecedor;
 
-    public ResumoMapa(String periodo) 
+    public ResumoMapa(String periodo, String ano) 
     {
     
         this.periodo = periodo;
@@ -59,9 +59,14 @@ public  class ResumoMapa {
 
        //PARM_LUCRO
      
+        try (Connection cn = rh.web.DadosRH.ligacao()) {
+            // acrescenta as colunas que o mapa lê, se ainda faltarem
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
         HashMap hashMap = new HashMap();
         hashMap.put("PERIODO", this.periodo );
-//        hashMap.put("ANO", this.ano );
+        hashMap.put("ANO", this.ano );
 //        hashMap.put("PARM_DATA_1", this.data_incio);      
 //        hashMap.put("PARM_DATA_2", this.data_fim);      
 //        hashMap.put("PARM_ID_ARMAZEM", this.pk_armazem);      

@@ -751,7 +751,7 @@ public class ComprasDao extends ComprasJpaController
 
     public String getCodFactAnteiror( String cod_fact, BDConexao conexao )
     {
-        String sql = "SELECT cod_fact FROM kitanda_db.tb_venda WHERE cod_fact <  '" + cod_fact + "' ORDER BY cod_fact DESC LIMIT 1";
+        String sql = "SELECT cod_fact FROM tb_venda WHERE cod_fact <  '" + cod_fact + "' ORDER BY cod_fact DESC LIMIT 1";
         ResultSet result = conexao.executeQuery( sql );
 
         try

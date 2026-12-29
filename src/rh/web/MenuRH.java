@@ -50,23 +50,25 @@ public final class MenuRH {
         // ---- barra lateral
         pagina.grupo("Pessoas");
         pagina.item(lateral(funcionarios), "Funcionários");
-        item(pagina, a.ficha, "Ficha do Funcionário");
+        item(pagina, a.ficha, "Novo Funcionário (ficha)");
         pagina.grupo("Assiduidade e disciplina");
         pagina.item(lateral(faltas), "Faltas e Assiduidade");
         pagina.item(lateral(ferias), "Férias");
         pagina.item(lateral(disciplinar), "Processos Disciplinares");
         pagina.item(accao("Feriados", () -> TabelasRH.feriados(janela)), "Feriados");
         pagina.grupo("Salários");
-        item(pagina, a.recibos, "Recibos / Processamento");
+        item(pagina, a.recibos, "Processamento de Salários");
         item(pagina, a.outras, "Outras Operações");
-        item(pagina, a.mapas, "Mapas e Relatórios");
+        item(pagina, a.definicoes, "Abrir e fechar meses");
+        item(pagina, a.mapas, "Mapas do Salário");
         pagina.grupo("Configuração");
         pagina.item(accao("Definições do RH", () -> TabelasRH.definicoes(janela)), "Definições do RH (prazos, férias)");
-        item(pagina, a.tabelas, "Tabelas Dinâmicas");
-        item(pagina, a.definicoes, "Definições (salários)");
+        pagina.item(accao("Tabela do IRT / IRPS", () -> TabelasRH.imposto(janela)), "Tabela do IRT / IRPS");
+        pagina.item(accao("Subsídios e INSS", () -> TabelasRH.itensSalario(janela)), "Subsídios, abonos e INSS");
+        item(pagina, a.tabelas, "Lista à medida (Excel)");
         item(pagina, a.usuario, "Utilizadores");
         item(pagina, a.empresa, "Dados da Empresa");
-        item(pagina, a.configuracoes, "Configurações");
+        item(pagina, a.configuracoes, "Tabelas (funções, departamentos...)");
 
         // ---- indicadores (carregados em segundo plano)
         ComponentesWeb.CartaoKpi kActivos = new ComponentesWeb.CartaoKpi(ComponentesWeb.CartaoKpi.PESSOA, "Funcionários activos", ComponentesWeb.AZUL_VIVO).compacto();

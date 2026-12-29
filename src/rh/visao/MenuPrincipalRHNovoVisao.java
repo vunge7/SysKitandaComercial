@@ -226,30 +226,42 @@ public class MenuPrincipalRHNovoVisao extends javax.swing.JFrame
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jButton2ActionPerformed
     {//GEN-HEADEREND:event_jButton2ActionPerformed
         // TODO add your handling code here:
-        new FichaFuncionarioVisao( idUser, idEmpresa, BDConexao.getInstancia()).setVisible(true);
+        rh.web.UiRH.abrirFicha( idUser, idEmpresa, 0, null ); // ficha nova (rh.web.FichaWeb)
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jButton3ActionPerformed
     {//GEN-HEADEREND:event_jButton3ActionPerformed
-        new RecibosVisao( idUser, idEmpresa, BDConexao.getInstancia()).setVisible(true);
+        if ( !rh.web.UiRH.trazerParaFrente( RecibosVisao.class ) )
+        {
+            new RecibosVisao( idUser, idEmpresa, BDConexao.getInstancia() ).setVisible( true );
+        }
     }//GEN-LAST:event_jButton3ActionPerformed
 
     private void jButton4ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jButton4ActionPerformed
     {//GEN-HEADEREND:event_jButton4ActionPerformed
         // TODO add your handling code here:
-        new ExtraSalarioFuncionarioVisao( idUser, idEmpresa, BDConexao.getInstancia()).setVisible(true);
+        if ( !rh.web.UiRH.trazerParaFrente( rh.web.OperacoesWeb.class ) )
+        {
+            new rh.web.OperacoesWeb( idUser ).setVisible( true );
+        }
     }//GEN-LAST:event_jButton4ActionPerformed
 
     private void jButton5ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jButton5ActionPerformed
     {//GEN-HEADEREND:event_jButton5ActionPerformed
         // TODO add your handling code here:
-        new TabelasDinamicasVisao( conexao ).setVisible(true);
+        if ( !rh.web.UiRH.trazerParaFrente( rh.web.ListaMedidaWeb.class ) )
+        {
+            new rh.web.ListaMedidaWeb(  ).setVisible( true );
+        }
     }//GEN-LAST:event_jButton5ActionPerformed
 
     private void jButton6ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jButton6ActionPerformed
     {//GEN-HEADEREND:event_jButton6ActionPerformed
         // TODO add your handling code here:
-        new DefinicoesVisao( idUser, idEmpresa, BDConexao.getInstancia()).setVisible(true);
+        if ( !rh.web.UiRH.trazerParaFrente( rh.web.PeriodosWeb.class ) )
+        {
+            new rh.web.PeriodosWeb( idUser, null, null ).setVisible( true );
+        }
     }//GEN-LAST:event_jButton6ActionPerformed
 
     private void jButton9ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jButton9ActionPerformed
@@ -269,13 +281,9 @@ public class MenuPrincipalRHNovoVisao extends javax.swing.JFrame
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jButton1ActionPerformed
     {//GEN-HEADEREND:event_jButton1ActionPerformed
-        try
+        if ( !rh.web.UiRH.trazerParaFrente( rh.web.MapasWeb.class ) )
         {
-            new ListarMapaSalario(idUser, BDConexao.getInstancia()).setVisible(true);
-        }
-        catch ( Exception e )
-        {
-            e.printStackTrace();
+            new rh.web.MapasWeb( null, null ).setVisible( true );
         }
     }//GEN-LAST:event_jButton1ActionPerformed
 
@@ -287,7 +295,10 @@ public class MenuPrincipalRHNovoVisao extends javax.swing.JFrame
 
     private void jButton7ActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jButton7ActionPerformed
     {//GEN-HEADEREND:event_jButton7ActionPerformed
-        new Configuracoes( idUser ).setVisible(true);
+        if ( !rh.web.UiRH.trazerParaFrente( rh.web.TabelasWeb.class ) )
+        {
+            new rh.web.TabelasWeb(  ).setVisible( true );
+        }
     }//GEN-LAST:event_jButton7ActionPerformed
 
     public void busca_permissao()

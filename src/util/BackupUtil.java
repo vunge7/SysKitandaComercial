@@ -36,7 +36,7 @@ public class BackupUtil {
             String rodar_comando = "cmd /c mysqldump --single-transaction -uroot -pDoV90x?# "
                     + "--dump-date --triggers --add-drop-database --routines "
                     + "--skip-quote-names --skip-set-charset --add-locks --disable-keys "
-                    + "--databases kitanda_db > \"" + caminhoBackup + "\"";
+                    + "" + util.BDConexao.alvoDaCopia() + " > \"" + caminhoBackup + "\"";
 
             // Executa o comando
             Process rodarComandoWindows = rodarComandoWindows(rodar_comando, true);

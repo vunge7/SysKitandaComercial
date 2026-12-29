@@ -58,7 +58,7 @@ public class LogActividadeUtil
 
     /** Tabelas que nunca são registadas pela camada automática. */
     private static final Set<String> TABELAS_IGNORADAS = new HashSet<>( Arrays.asList(
-            "log_actividade", "log"
+            "log_actividade", "log", "rh_anexo_parte" // pedaços dos ficheiros: o registo fica em "anexos"
     ) );
 
     private static final String INSERT = "INSERT INTO log_actividade( "

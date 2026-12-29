@@ -1512,91 +1512,19 @@ public class MetodosUtil {
 //    NOVA TABELA IRT
 
     public static DadosIrt taxas_tributacao(double material_coletavel) {
+        return taxas_tributacao(material_coletavel, java.time.LocalDate.now());
+    }
 
+    /** Escalão da tabela em vigor no mês indicado (as tabelas estão em rh_imposto, ver rh.web.ImpostoSalario). */
+    public static DadosIrt taxas_tributacao(double material_coletavel, java.time.LocalDate mes) {
+        rh.web.ImpostoSalario.Tabela tabela = rh.web.ImpostoSalario.emVigor(mes);
+        rh.web.ImpostoSalario.Escalao e = tabela.escalao(material_coletavel);
         DadosIrt dados = new DadosIrt();
-//        if ( salario_base <= 70000 )
-        if (material_coletavel <= 70000) {
-            dados.setParcela_fixa(0);
-            dados.setPercentagem(0);
-            dados.setExcesso(0);
-            return dados;
-
-        } else if (material_coletavel >= 70001 && material_coletavel <= 100000) {
-            dados.setParcela_fixa(3000);
-            dados.setPercentagem(10);
-            dados.setExcesso(70000);
-            return dados;
-
-        } else if (material_coletavel >= 100001 && material_coletavel <= 150000) {
-            dados.setParcela_fixa(6000);
-            dados.setPercentagem(13);
-            dados.setExcesso(100000);
-            return dados;
-
-        } else if (material_coletavel >= 150001 && material_coletavel <= 200000) {
-            dados.setParcela_fixa(12500);
-            dados.setPercentagem(16);
-            dados.setExcesso(150000);
-            return dados;
-
-        } else if (material_coletavel >= 200001 && material_coletavel <= 300000) {
-            dados.setParcela_fixa(31250);
-            dados.setPercentagem(16);
-            dados.setExcesso(200000);
-            return dados;
-
-        } else if (material_coletavel >= 300001 && material_coletavel <= 500000) {
-            dados.setParcela_fixa(49250);
-            dados.setPercentagem(19);
-            dados.setExcesso(300000);
-            return dados;
-
-        } else if (material_coletavel >= 500001 && material_coletavel <= 1000000) {
-            dados.setParcela_fixa(87250);
-            dados.setPercentagem(20);
-            dados.setExcesso(500000);
-            return dados;
-
-        } else if (material_coletavel >= 1000001 && material_coletavel <= 1500000) {
-            dados.setParcela_fixa(187250);
-            dados.setPercentagem(21);
-            dados.setExcesso(1000000);
-            return dados;
-
-        } else if (material_coletavel >= 1500001 && material_coletavel <= 2000000) {
-            dados.setParcela_fixa(292000);
-            dados.setPercentagem(22);
-            dados.setExcesso(1500000);
-            return dados;
-
-        } else if (material_coletavel >= 2000001 && material_coletavel <= 2500000) {
-            dados.setParcela_fixa(402250);
-            dados.setPercentagem(23);
-            dados.setExcesso(2000000);
-            return dados;
-
-        } else if (material_coletavel >= 2500001 && material_coletavel <= 5000000) {
-            dados.setParcela_fixa(517250);
-            dados.setPercentagem(24);
-            dados.setExcesso(2500000);
-            return dados;
-
-        } else if (material_coletavel >= 5000001 && material_coletavel <= 10000000) {
-            dados.setParcela_fixa(1117250);
-            dados.setPercentagem(24);
-            dados.setExcesso(5000000);
-            return dados;
-
-        } else if (material_coletavel > 10000001) {
-            dados.setParcela_fixa(2342250);
-            dados.setPercentagem(25);
-            dados.setExcesso(10000000);
-            return dados;
-
-        }
-
+        dados.setNome(tabela.nome);
+        dados.setParcela_fixa(e.parcela);
+        dados.setPercentagem(e.taxa);
+        dados.setExcesso(e.acima);
         return dados;
-
     }
 //    public static DadosIrt taxas_tributacao( double salario_base )
 //    {
@@ -1715,8 +1643,8 @@ public class MetodosUtil {
 
     public static class DadosIrt {
 
-        private double parcela_fixa, excesso;
-        private int percentagem;
+        private double parcela_fixa, excesso, percentagem;
+        private String nome = "IRT";
 
         public DadosIrt() {
         }
@@ -1737,11 +1665,21 @@ public class MetodosUtil {
             this.excesso = excesso;
         }
 
-        public int getPercentagem() {
+        public void setNome(String nome) {
+            this.nome = nome;
+        }
+
+        /** "IRT (24,5%)" */
+        public String getDescricao() {
+            return nome + " (" + (percentagem == Math.rint(percentagem) ? String.valueOf((long) percentagem)
+                    : String.valueOf(percentagem).replace('.', ',')) + "%)";
+        }
+
+        public double getPercentagem() {
             return percentagem;
         }
 
-        public void setPercentagem(int percentagem) {
+        public void setPercentagem(double percentagem) {
             this.percentagem = percentagem;
         }
 
@@ -3078,7 +3016,7 @@ public class MetodosUtil {
     public static void fazerBackupAgora() {
         String data = new SimpleDateFormat(YYYYMMDD_HHMMSS).format(new Date());
 //        String rodar_camando = "cmd /c mysqldump -uroot -pDoV90x?# --dump-date --triggers --tables --routines --skip-quote-names --compact --skip-opt --skip-set-charset --hex-blob kitanda_db > \"..\\BD_BACKUP\\_database_backup_" + data + ".sql\"";
-        String rodar_camando = "cmd /c mysqldump --single-transaction -uroot -pDoV90x?# --dump-date --triggers --add-drop-database --routines --skip-quote-names --skip-set-charset --add-locks --disable-keys --databases kitanda_db > \"..\\BD_BACKUP\\_database_backup_" + data + ".sql\"";
+        String rodar_camando = "cmd /c mysqldump --single-transaction -uroot -pDoV90x?# --dump-date --triggers --add-drop-database --routines --skip-quote-names --skip-set-charset --add-locks --disable-keys " + util.BDConexao.alvoDaCopia() + " > \"..\\BD_BACKUP\\_database_backup_" + data + ".sql\"";
 //String rodar_camando = "cmd /c mysqldump --single-transaction=TRUE -uroot -pDoV90x?# --dump-date --triggers --add-drop-database  --routines --skip-quote-names --compact --skip-opt --skip-set-charset --hex-blob --add-locks --disable-keys --lock-tables  --databases kitanda_db > \"..\\BD_BACKUP\\_database_backup_" + data + ".sql\"";
         Process rodarComandoWindows = rodarComandoWindows(rodar_camando, true);
 
@@ -4499,29 +4437,6 @@ public class MetodosUtil {
         return null;
     }
 
-    public double getTotalFaltasSalarial(int idFuncionario) {
-
-        BDConexao conexaoLocal = BDConexao.getInstancia();
-        FechoPeriodo fechoPeriodo = fechoPeriodoDao.getFechoPeriodoByIdAnoAndPerido(getIdAno(), getIdPeriodo());
-        List<TbFalta> itens = FaltaDao.getAllFaltasByBetweenDatasByIdFncionario(
-                idFuncionario, fechoPeriodo.getDataAbertura(),
-                fechoPeriodo.getDataFecho(), conexaoLocal, faltaDao);
-        TbFuncionario funcionario = funcionarioDao.findTbFuncionario(idFuncionario);
-        double numero_faltas = 0d;
-        Iterator<TbFalta> iterator = itens.iterator();
-        double valor_hora = ResumoTrabalhoUtil.getValorHoraBySalario(emf,
-                funcionario,
-                conexaoLocal);
-
-        while (iterator.hasNext()) {
-            TbFalta next = iterator.next();
-            numero_faltas += next.getNFalta();
-        }
-        conexaoLocal.close();
-        return (valor_hora * numero_faltas);
-
-    }
-
     public double getTotalSubsidio(TbFuncionario funcionario_local, List<TbItemSubsidiosFuncionario> subsidios) {
         BDConexao conexaoLocal = BDConexao.getInstancia();
         double total = 0;
@@ -4550,71 +4465,39 @@ public class MetodosUtil {
         return total;
     }
 
-    public double getDescontoSubsidiosTributavel(TbFuncionario funcionario_local, List<TbItemSubsidiosFuncionario> subsidios) {
-
-        double total = 0, CONSTANTE = 30000;
-        double valor;
-
-        BDConexao conexaoLocal = BDConexao.getInstancia();
-        int dias_uteis_trabalho = funcionario_local.getFkModalidade().getDiasUteisTrabalho();
-        double horas_de_faltas = FaltaDao.getNHoraIntervaloDatasFalta(funcionario_local,
-                RecibosVisao.fechoPeriodo.getDataAbertura(),
-                RecibosVisao.fechoPeriodo.getDataFecho(), conexaoLocal, faltaDao);
-
-        for (TbItemSubsidiosFuncionario itemSubsidios : subsidios) {
-            valor = itemSubsidios.getValorSubsidio();
-            if (itemSubsidios.getIdSubsidioFK().getIncidencia_inss()
-                    && (itemSubsidios.getIdSubsidioFK().getIdSubsidios() == 1
-                    || itemSubsidios.getIdSubsidioFK().getIdSubsidios() == 2)) // subsidio que nao sao tributavel na totalidade.
-            {
-                if (valor <= CONSTANTE) {
-                    total += valor - FaltaDao.getDescontoSubsidio(valor,
-                            dias_uteis_trabalho,
-                            horas_de_faltas);
+    /**
+     * Parte isenta dos subsídios de alimentação e de transporte: até ao limite
+     * da tabela cada um; o que passar do limite é tributado.
+     */
+    public double getSubsidiosIsentos(TbFuncionario funcionario, List<TbItemSubsidiosFuncionario> subsidios, double limite) {
+        double total = 0;
+        if (Objects.nonNull(subsidios)) {
+            for (TbItemSubsidiosFuncionario s : subsidios) {
+                int id = s.getIdSubsidioFK().getIdSubsidios();
+                if (id == DVML.ID_SUBSIDIO_ALIMENTACAO || id == DVML.ID_SUBSIDIO_TRANSPORTE) {
+                    total += Math.min(limite, getTotalSubsidio(funcionario, java.util.Collections.singletonList(s)));
                 }
             }
-
         }
-
-        conexaoLocal.close();
         return total;
     }
 
+    /** salario_base já vem com as faltas descontadas. */
     public double calculo_irt(TbFuncionario funcionario, double salario_base, List<TbItemSubsidiosFuncionario> subsidios, double agregado_familiar) {
 
-        double valor_total_faltas = getTotalFaltasSalarial(funcionario.getIdFuncionario());
-        double remuneracoesEspecies = RecibosVisao.getRemuneracoesEspecies(funcionario);
-        double total_subsidios = getTotalSubsidio(funcionario, subsidios);
-        double abono_familia = (agregado_familiar > (salario_base * 0.05)) ? 0 : agregado_familiar;
+        java.time.LocalDate mes = RecibosVisao.mesDoSalario();
+        rh.web.ImpostoSalario.Tabela tabela = rh.web.ImpostoSalario.emVigor(mes);
 
-        double salario_iliquido = salario_base - valor_total_faltas + total_subsidios + remuneracoesEspecies;
-        double seguranca_social = (salario_iliquido * 0.03); //O agregado por lei nao poder ser adicionado para calcular o inss
-        salario_iliquido += agregado_familiar;
-//        double material_coletavel = salario_iliquido - seguranca_social - abono_familia + getTotalSubsidioTributavel( subsidios );
-        double desconto_susidios_tributaveis = getDescontoSubsidiosTributavel(funcionario, subsidios); //alimentacao e transporte
+        double salario_iliquido = salario_base + getTotalSubsidio(funcionario, subsidios) + RecibosVisao.getRemuneracoesEspecies(funcionario);
+        // abate-se o INSS realmente descontado (3%, 8% nos reformados, 0 a quem não desconta)
+        double taxaInss = rh.web.InssSalario.taxa(funcionario);
+        double seguranca_social = taxaInss > 0 ? RecibosVisao.getBaseInss(funcionario, salario_base) * taxaInss : 0;
+        double abono_tributado = (agregado_familiar > (salario_base * 0.05)) ? agregado_familiar : 0;
 
-        double material_coletavel = salario_iliquido - seguranca_social - abono_familia - desconto_susidios_tributaveis;
-        //seta os dados de taxa de tributação
-        RecibosVisao.taxas_tributacao = taxas_tributacao(material_coletavel);
-
-        double parcela_fixa = RecibosVisao.taxas_tributacao.parcela_fixa;
-        double excesso = RecibosVisao.taxas_tributacao.excesso;
-        double taxa = RecibosVisao.taxas_tributacao.percentagem;
-        taxa = taxa / 100;
-        double irt = (parcela_fixa + ((material_coletavel - excesso) * taxa));
-
-        System.out.println("*** SALARIO BASE: " + salario_base);
-        System.out.println("*** ABONO DE FAMILIA: " + abono_familia);
-        System.out.println("*** SALARIO ILIQUIDO: " + salario_iliquido);
-        System.out.println("*** DESCONTO SUBSIDIOS TRIBUTAVEL: " + desconto_susidios_tributaveis);
-        System.out.println("*** MATERIAL COLETAVEL: " + material_coletavel);
-        System.out.println("*** SEGURANCA SOCIAL: " + seguranca_social);
-        System.out.println("*** PARCELA FIXA: " + parcela_fixa);
-        System.out.println("*** EXCESSO: " + excesso);
-        System.out.println("*** TAXA: " + RecibosVisao.taxas_tributacao.percentagem);
-
-        return irt;
-
+        double material_coletavel = salario_iliquido - seguranca_social + abono_tributado
+                - getSubsidiosIsentos(funcionario, subsidios, tabela.isencaoSubsidio);
+        RecibosVisao.taxas_tributacao = taxas_tributacao(material_coletavel, mes);
+        return tabela.imposto(material_coletavel);
     }
 
     public static BigDecimal getTotalVendaIVASemIncluirDescontoForPayment(List<AmortizacaoDivida> list) {

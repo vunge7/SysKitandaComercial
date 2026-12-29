@@ -106,7 +106,7 @@ public class BDConexao
 
 
 
-            String url = "jdbc:mysql://" + ip + ":" + porta + "/kitanda_db_fe_lavam"
+            String url = "jdbc:mysql://" + ip + ":" + porta + "/kitanda_db_fe_lav"
 
                     + "?zeroDateTimeBehavior=convertToNull"
                     + "&useSSL=false"
@@ -193,6 +193,44 @@ public class BDConexao
                 + "?zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true"
                 + "&connectTimeout=5000&socketTimeout=120000";
         return AuditoriaJdbc.envolver( DriverManager.getConnection( url, "root", "DoV90x?#" ) );
+    }
+
+    // ===========================================================
+    // Servidor e base em uso (cópias de segurança)
+    // ===========================================================
+    /**
+     * { servidor, porta, base } a que o sistema está ligado neste momento. As
+     * cópias de segurança perguntam sempre aqui: o nome da base não se escreve
+     * em mais lado nenhum.
+     */
+    public static String[] baseEmUso() throws SQLException
+    {
+        BDConexao principal = getInstancia();
+        Connection ligacao = principal.getConnectionAtiva();
+        String bd = ligacao == null ? null : ligacao.getCatalog();
+        Vector<String> info = principal.leituraFicheiroSeguro();
+        if ( bd == null || bd.isEmpty() || info == null || info.isEmpty() )
+        {
+            throw new SQLException( "sem ligação à base de dados" );
+        }
+        return new String[]
+        {
+            info.get( 0 ).trim(), info.size() > 1 ? info.get( 1 ).trim() : "3306", bd
+        };
+    }
+
+    /** Opções do mysqldump para a base em uso. Sem ligação rebenta: não se dá por feita uma cópia que não se fez. */
+    public static String alvoDaCopia()
+    {
+        try
+        {
+            String[] b = baseEmUso();
+            return "-h" + b[ 0 ] + " -P" + b[ 1 ] + " --databases " + b[ 2 ];
+        }
+        catch ( SQLException e )
+        {
+            throw new IllegalStateException( "Cópia de segurança não feita: " + e.getMessage(), e );
+        }
     }
 
     // ===========================================================

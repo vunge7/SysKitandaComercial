@@ -291,7 +291,7 @@ public class FaltaDao extends TbFaltaJpaController
     {
         //List<TbFalta> itens = getAllFaltasByIdFncionario( funcionario.getIdFuncionario(), idAno, idMes, false, conexao );
 
-        List<TbFalta> itens = getAllFaltasByBetweenDatasByIdFncionario( funcionario.getIdFuncionario(), data_inicio, data_fim, conexao, faltaDao );
+        List<TbFalta> itens = getAllFaltasByBetweenDatasByIdFncionario( funcionario.getIdFuncionario(), data_inicio, data_fim, false, conexao, faltaDao ); // as justificadas não descontam
         double numero_faltas = 0d, valor_hora = 0d, desconto_hora = 0d;
         if ( itens != null )
         {
@@ -337,8 +337,7 @@ public class FaltaDao extends TbFaltaJpaController
 
     public static double getNHoraIntervaloDatasFalta( TbFuncionario funcionario, Date data_inicio, Date data_fim, BDConexao conexao, FaltaDao faltaDao )
     {
-       // List<TbFalta> itens = getAllFaltasByBetweenDatasByIdFncionario( funcionario.getIdFuncionario(), data_inicio, data_fim, false, conexao, faltaDao );
-        List<TbFalta> itens = getAllFaltasByBetweenDatasByIdFncionario( funcionario.getIdFuncionario(), data_inicio, data_fim, conexao, faltaDao );
+        List<TbFalta> itens = getAllFaltasByBetweenDatasByIdFncionario( funcionario.getIdFuncionario(), data_inicio, data_fim, false, conexao, faltaDao ); // as justificadas não descontam
         double numero_faltas = 0d;
         if ( itens != null )
         {

@@ -84,6 +84,7 @@ public class BackupUsb {
 
     public static void realizarBackup() {
         try {
+            String[] base = BDConexao.baseEmUso(); // antes de apagar a cópia anterior: sem ligação não se mexe em nada
             // 📌 Data e Hora
             String data = new SimpleDateFormat("yyyy-MM-dd").format(new Date());
             String hora = new SimpleDateFormat("HH-mm-ss").format(new Date());
@@ -99,11 +100,16 @@ public class BackupUsb {
                     pastaHora.mkdirs();
 
                     String arquivoBackup = pastaHora.getAbsolutePath() + "\\backup.sql";
-                    executarBackup(arquivoBackup);
+                    try {
+                        executarBackup(arquivoBackup, base);
 
-                    // 🔐 Encripta o ficheiro
-                    encriptarArquivo(new File(arquivoBackup), new File(arquivoBackup + ".enc"));
-                    new File(arquivoBackup).delete(); // remove original
+                        // 🔐 Encripta o ficheiro
+                        encriptarArquivo(new File(arquivoBackup), new File(arquivoBackup + ".enc"));
+                        new File(arquivoBackup).delete(); // remove original
+                    } catch (Exception e) {
+                        apagarExcepto(pastaHora, null); // uma pendrive com problemas não impede a cópia local
+                        e.printStackTrace();
+                    }
                 }
             }
 
@@ -112,22 +118,23 @@ public class BackupUsb {
             // ===============================
             String pastaProjeto = System.getProperty("user.dir") + "\\Before\\bd\\bk_automatico";
 
-            // 🔹 Limpa todos os backups anteriores
-            File dirProjeto = new File(pastaProjeto);
-            if (dirProjeto.exists()) {
-                apagarDiretorio(dirProjeto);
-            }
-
             // 🔹 Cria estrutura nova
             File pastaHoraProjeto = new File(pastaProjeto + "\\" + data + "\\" + hora);
             pastaHoraProjeto.mkdirs();
 
             String arquivoBackupProjeto = pastaHoraProjeto.getAbsolutePath() + "\\backup.sql";
-            executarBackup(arquivoBackupProjeto);
+            try {
+                executarBackup(arquivoBackupProjeto, base);
 
-            // 🔐 Encripta o ficheiro
-            encriptarArquivo(new File(arquivoBackupProjeto), new File(arquivoBackupProjeto + ".enc"));
-            new File(arquivoBackupProjeto).delete(); // remove original
+                // 🔐 Encripta o ficheiro
+                encriptarArquivo(new File(arquivoBackupProjeto), new File(arquivoBackupProjeto + ".enc"));
+                new File(arquivoBackupProjeto).delete(); // remove original
+            } catch (Exception e) {
+                apagarExcepto(pastaHoraProjeto, null); // incompleta: fica a cópia anterior
+                throw e;
+            }
+            // 🔹 Só com a nova pronta se apagam as anteriores
+            apagarExcepto(new File(pastaProjeto), pastaHoraProjeto);
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -137,21 +144,22 @@ public class BackupUsb {
     // ===============================
     // Método que executa o mysqldump
     // ===============================
-    private static void executarBackup(String arquivoBackup) throws IOException, InterruptedException {
+    private static void executarBackup(String arquivoBackup, String[] base) throws IOException, InterruptedException {
         String mysqldump = "C:\\Program Files (x86)\\MySQL\\MySQL Server 5.1\\bin\\mysqldump.exe";
 
         String usuario = "root";
         String senha = "DoV90x?#";
-        String banco = "kitanda_db";
 
         ProcessBuilder pb = new ProcessBuilder(
             mysqldump,
+            "-h", base[0],
+            "-P", base[1],
             "-u", usuario,
             "-p" + senha,
             "--routines",
             "--events",
             "--triggers",
-            "--databases", banco
+            "--databases", base[2]
         );
 
         pb.redirectErrorStream(true);
@@ -170,9 +178,9 @@ public class BackupUsb {
 
         int retorno = processo.waitFor();
         if (retorno == 0) {
-            System.out.println("✅ Backup criado em: " + arquivoBackup);
+            System.out.println("✅ Backup de " + base[2] + " criado em: " + arquivoBackup);
         } else {
-            System.out.println("❌ Erro ao criar backup em: " + arquivoBackup);
+            throw new IOException("mysqldump devolveu " + retorno + " ao copiar " + base[2]);
         }
     }
 
@@ -218,14 +226,17 @@ public class BackupUsb {
     // ===============================
     // Método utilitário para apagar diretórios
     // ===============================
-    private static void apagarDiretorio(File dir) {
-        if (dir.isDirectory()) {
-            for (File f : dir.listFiles()) {
-                apagarDiretorio(f);
+    /** Apaga a pasta toda menos a que se quer guardar (as pastas que a contêm ficam, por não estarem vazias). */
+    private static void apagarExcepto(File dir, File guardar) {
+        if (dir.equals(guardar)) {
+            return;
+        }
+        File[] filhos = dir.listFiles();
+        if (filhos != null) {
+            for (File f : filhos) {
+                apagarExcepto(f, guardar);
             }
         }
         dir.delete();
     }
 }
-
-

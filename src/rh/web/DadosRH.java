@@ -163,6 +163,11 @@ public final class DadosRH {
                         + " descricao TEXT NULL, fk_usuario INT NULL, KEY (fk_processo)) ENGINE=InnoDB DEFAULT CHARSET=utf8");
                 st.execute("CREATE TABLE IF NOT EXISTS rh_config (chave VARCHAR(60) NOT NULL PRIMARY KEY,"
                         + " valor VARCHAR(500) NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8");
+                // documentos da ficha: o ficheiro em pedaços (o MySQL só aceita 1 MB por comando, de origem)
+                st.execute("CREATE TABLE IF NOT EXISTS rh_anexo_parte (fk_anexo INT NOT NULL, parte INT NOT NULL,"
+                        + " dados MEDIUMBLOB NOT NULL, PRIMARY KEY (fk_anexo, parte)) ENGINE=InnoDB DEFAULT CHARSET=utf8");
+                ImpostoSalario.garantirEstrutura(cn, st);
+                InssSalario.garantirEstrutura(cn, st);
                 // férias: estado e aprovação (os pedidos antigos, sem estado, contam como aprovados)
                 for (String[] c : new String[][]{
                     {"estado", "VARCHAR(20) NULL"}, {"ano_referencia", "INT NULL"}, {"observacao", "VARCHAR(500) NULL"},
@@ -181,7 +186,26 @@ public final class DadosRH {
         }
     }
 
-    private static boolean temColuna(Connection cn, String tabela, String coluna) throws SQLException {
+    /** Anos em falta em tb_ano, do mais antigo que lá está até ao próximo. */
+    public static void garantirAnos(Connection cn) throws SQLException {
+        java.util.TreeSet<Integer> anos = new java.util.TreeSet<>();
+        try (Statement st = cn.createStatement(); ResultSet rs = st.executeQuery("SELECT descrisao FROM tb_ano WHERE descrisao REGEXP '^[0-9]{4}$'")) {
+            while (rs.next()) {
+                anos.add(rs.getInt(1));
+            }
+        }
+        int actual = LocalDate.now().getYear();
+        try (PreparedStatement ps = cn.prepareStatement("INSERT INTO tb_ano (descrisao) VALUES (?)")) {
+            for (int a = anos.isEmpty() ? actual : Math.min(anos.first(), actual); a <= actual + 1; a++) {
+                if (!anos.contains(a)) {
+                    ps.setString(1, String.valueOf(a));
+                    ps.executeUpdate();
+                }
+            }
+        }
+    }
+
+    static boolean temColuna(Connection cn, String tabela, String coluna) throws SQLException {
         try (PreparedStatement ps = cn.prepareStatement("SELECT COUNT(*) FROM information_schema.COLUMNS"
                 + " WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?")) {
             ps.setString(1, tabela);
@@ -286,7 +310,8 @@ public final class DadosRH {
 
     private static final String SQL_FUNCIONARIOS = "SELECT f.idFuncionario, f.numero_funcionario, f.nome, COALESCE(fn.designacao, ''),"
             + " COALESCE(d.designacao, ''), COALESCE(NULLIF(f.telefone, ''), f.telefone_1, ''), f.sexo, f.tipo_contrato,"
-            + " f.data_nascimento, f.data_inicio_contrato, f.data_fim_contrato,"
+            + " f.data_nascimento, LEAST(COALESCE(f.data_contrato, f.data_inicio_contrato),"
+            + " COALESCE(f.data_inicio_contrato, f.data_contrato)), f.data_fim_contrato,"
             + " COALESCE(f.data_validade_docID, f.data_validade_bi), f.activo, f.idStatusFK, f.conta_fechada,"
             + " (SELECT s.valor_tempo FROM tb_salario s WHERE s.idFuncionarioFK = f.idFuncionario ORDER BY s.idSalarioFK DESC LIMIT 1),"
             + " COALESCE(m.dias_uteis_trabalho, 22)"
@@ -509,6 +534,114 @@ public final class DadosRH {
         }
     }
 
+    /**
+     * Grava a folha do mês numa transacção. Devolve quantas novas não ficaram
+     * por o dia já ter falta (marcada entretanto noutro computador).
+     */
+    static int gravarFolha(Connection cn, List<Falta> novas, List<Falta> alteradas, List<Integer> apagadas) throws SQLException {
+        boolean auto = cn.getAutoCommit();
+        cn.setAutoCommit(false);
+        int saltadas = 0;
+        try (PreparedStatement ha = cn.prepareStatement("SELECT 1 FROM tb_falta WHERE idFuncionarioFK = ? AND data = ? AND idFaltaPK <> ? LIMIT 1");
+                PreparedStatement ins = cn.prepareStatement("INSERT INTO tb_falta (n_falta, data, descricao_falta, justificada_injustificada,"
+                        + " descricao_justificativa, data_justificativa, fk_tipo_falta, idFuncionarioFK, hora) VALUES (?, ?, ?, ?, ?, ?, ?, ?, '00:00:00')");
+                PreparedStatement upd = cn.prepareStatement("UPDATE tb_falta SET n_falta = ?, data = ?, descricao_falta = ?, justificada_injustificada = ?,"
+                        + " descricao_justificativa = ?, data_justificativa = IF(? IS NULL, NULL, COALESCE(data_justificativa, CURDATE())),"
+                        + " fk_tipo_falta = ? WHERE idFaltaPK = ?")) {
+            if (!apagadas.isEmpty()) {
+                eliminarFaltas(cn, apagadas);
+            }
+            List<Falta> todas = new ArrayList<>(alteradas);
+            todas.addAll(novas);
+            for (Falta f : todas) {
+                ha.setInt(1, f.idFuncionario);
+                ha.setDate(2, Date.valueOf(f.data));
+                ha.setInt(3, f.id);
+                if (f.id == 0) {
+                    try (ResultSet rs = ha.executeQuery()) {
+                        if (rs.next()) {
+                            saltadas++;
+                            continue;
+                        }
+                    }
+                }
+                PreparedStatement ps = f.id == 0 ? ins : upd;
+                ps.setDouble(1, f.horas);
+                ps.setDate(2, Date.valueOf(f.data));
+                ps.setString(3, f.descricao);
+                ps.setInt(4, f.justificada ? 1 : 0);
+                ps.setString(5, !f.justificada ? null : f.justificacao.trim().isEmpty() ? f.tipo : f.justificacao.trim());
+                ps.setDate(6, f.justificada ? Date.valueOf(LocalDate.now()) : null);
+                if (f.idTipo > 0) {
+                    ps.setInt(7, f.idTipo);
+                } else {
+                    ps.setNull(7, java.sql.Types.INTEGER);
+                }
+                ps.setInt(8, f.id == 0 ? f.idFuncionario : f.id);
+                ps.executeUpdate();
+            }
+            cn.commit();
+            return saltadas;
+        } catch (SQLException | RuntimeException e) {
+            cn.rollback();
+            throw e;
+        } finally {
+            cn.setAutoCommit(auto);
+        }
+    }
+
+    /** Muda uma falta já registada (dia, horas, tipo e notas). */
+    static void alterarFalta(Connection cn, Falta f) throws SQLException {
+        try (PreparedStatement ps = cn.prepareStatement("SELECT 1 FROM tb_falta WHERE idFuncionarioFK = ? AND data = ? AND idFaltaPK <> ? LIMIT 1")) {
+            ps.setInt(1, f.idFuncionario);
+            ps.setDate(2, Date.valueOf(f.data));
+            ps.setInt(3, f.id);
+            LocalDate antes;
+            try (PreparedStatement q = cn.prepareStatement("SELECT data FROM tb_falta WHERE idFaltaPK = ?")) {
+                q.setInt(1, f.id);
+                try (ResultSet rs = q.executeQuery()) {
+                    antes = rs.next() ? data(rs.getDate(1)) : null;
+                }
+            }
+            if (antes == null) {
+                throw new IllegalStateException("Esta falta já foi eliminada.");
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next() && !f.data.equals(antes)) {
+                    throw new IllegalStateException(f.funcionario + " já tem falta em " + UiRH.data(f.data) + ".");
+                }
+            }
+        }
+        List<Falta> uma = new ArrayList<>();
+        uma.add(f);
+        gravarFolha(cn, new ArrayList<>(), uma, new ArrayList<>());
+    }
+
+    /** Os meses do salário já processados de cada funcionário que tocam no intervalo: mexer nessas faltas não muda o recibo. */
+    static Map<Integer, List<LocalDate[]>> periodosComRecibo(Connection cn, LocalDate de, LocalDate ate) throws SQLException {
+        Map<Integer, List<LocalDate[]>> m = new java.util.HashMap<>();
+        try (PreparedStatement ps = cn.prepareStatement("SELECT DISTINCT r.fk_funcionario, p.data_abertura, p.data_fecho FROM recibo_rh r"
+                + " JOIN fecho_periodo p ON p.pk_fecho_periodo = r.fk_fecho_periodo WHERE DATE(p.data_abertura) <= ? AND DATE(p.data_fecho) >= ?")) {
+            ps.setDate(1, Date.valueOf(ate));
+            ps.setDate(2, Date.valueOf(de));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    m.computeIfAbsent(rs.getInt(1), k -> new ArrayList<>()).add(new LocalDate[]{data(rs.getDate(2)), data(rs.getDate(3))});
+                }
+            }
+        }
+        return m;
+    }
+
+    static boolean temRecibo(Map<Integer, List<LocalDate[]>> recibos, int idFuncionario, LocalDate dia) {
+        for (LocalDate[] p : recibos.getOrDefault(idFuncionario, new ArrayList<>())) {
+            if (!dia.isBefore(p[0]) && !dia.isAfter(p[1])) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static void eliminarFaltas(Connection cn, List<Integer> faltas) throws SQLException {
         try (PreparedStatement ps = cn.prepareStatement("DELETE FROM tb_falta WHERE idFaltaPK = ?")) {
             for (int id : faltas) {
@@ -548,18 +681,28 @@ public final class DadosRH {
     }
 
     public static List<Ferias> ferias(Connection cn, int ano, Integer idFuncionario) throws SQLException {
+        return lerFerias(cn, " WHERE COALESCE(p.ano_referencia, YEAR(p.data_inicio)) = ?" + (idFuncionario != null ? " AND p.fk_funcionario = ?" : ""),
+                idFuncionario != null ? new Object[]{ano, idFuncionario} : new Object[]{ano});
+    }
+
+    /** As férias (pedidas ou aprovadas) que tocam no intervalo, seja qual for o ano a que contam. */
+    static List<Ferias> feriasEntre(Connection cn, LocalDate de, LocalDate ate) throws SQLException {
+        List<Ferias> l = lerFerias(cn, " WHERE p.data_inicio <= ? AND p.data_fim >= ?", Date.valueOf(ate), Date.valueOf(de));
+        l.removeIf(f -> !f.conta());
+        return l;
+    }
+
+    private static List<Ferias> lerFerias(Connection cn, String onde, Object... valores) throws SQLException {
         List<Ferias> l = new ArrayList<>();
         String sql = "SELECT p.pk_pedido_feria, p.fk_funcionario, f.nome, f.numero_funcionario, COALESCE(d.designacao, ''),"
                 + " p.data_inicio, p.data_fim, COALESCE(p.dias_ferias, 0), COALESCE(p.estado, 'Aprovado'),"
                 + " COALESCE(p.ano_referencia, YEAR(p.data_inicio)), COALESCE(p.observacao, '')"
                 + " FROM pedido_feria p JOIN tb_funcionario f ON f.idFuncionario = p.fk_funcionario"
                 + " LEFT JOIN tb_departamento d ON d.pk_departamento = f.fk_departamento"
-                + " WHERE COALESCE(p.ano_referencia, YEAR(p.data_inicio)) = ?"
-                + (idFuncionario != null ? " AND p.fk_funcionario = ?" : "") + " ORDER BY p.data_inicio, f.nome";
+                + onde + " ORDER BY p.data_inicio, f.nome";
         try (PreparedStatement ps = cn.prepareStatement(sql)) {
-            ps.setInt(1, ano);
-            if (idFuncionario != null) {
-                ps.setInt(2, idFuncionario);
+            for (int i = 0; i < valores.length; i++) {
+                ps.setObject(i + 1, valores[i]);
             }
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {

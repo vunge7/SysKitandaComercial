@@ -36,8 +36,17 @@ public class AnoDao extends TbAnoJpaController
     
     public List<TbAno> buscaTodos()
     {
+        // o RH acrescenta sozinho os anos em falta (até ao próximo)
+        try ( java.sql.Connection cn = rh.web.DadosRH.ligacao() )
+        {
+            rh.web.DadosRH.garantirAnos( cn );
+        }
+        catch ( Exception e )
+        {
+            e.printStackTrace();
+        }
         EntityManager em = getEntityManager();
-        Query query = em.createQuery( "SELECT s.descrisao FROM TbAno s ORDER BY s.idAno DESC" );
+        Query query = em.createQuery( "SELECT s.descrisao FROM TbAno s ORDER BY s.descrisao DESC" );
         return query.getResultList();
     }
 

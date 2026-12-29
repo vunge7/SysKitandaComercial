@@ -4,8 +4,25 @@
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="PERIODO" class="java.lang.String"/>
+	<parameter name="ANO" class="java.lang.String"/>
 	<queryString>
-		<![CDATA[call rh_folha_salario_completa($P{PERIODO})]]>
+		<![CDATA[SELECT r.pk_recibo_rh AS id_recibo, f.numero_funcionario AS numero_funcrionario, f.idFuncionario AS id_funcionario,
+			f.nome AS nome_funcionario,
+			(SELECT c.iban FROM tb_conta c WHERE c.idFuncionarioFK = f.idFuncionario ORDER BY c.idContaPK LIMIT 1) AS conta_bancaria,
+			r.total_pago AS total_pago, r.total_desconto AS total_desconto, r.vencimento AS vencimento,
+			(SELECT SUM(i.remuneracao) FROM item_recibo_rh i WHERE i.fk_recibo_rh = r.pk_recibo_rh AND i.descricao LIKE 'Sub%') AS total_subsidio,
+			(SELECT SUM(i.desconto) FROM item_recibo_rh i WHERE i.fk_recibo_rh = r.pk_recibo_rh AND i.descricao LIKE 'Falt%') AS total_falta,
+			(SELECT SUM(i.desconto) FROM item_recibo_rh i WHERE i.fk_recibo_rh = r.pk_recibo_rh AND i.descricao LIKE 'ins%') AS total_seguranca_social,
+			(SELECT SUM(i.desconto) FROM item_recibo_rh i WHERE i.fk_recibo_rh = r.pk_recibo_rh AND (i.descricao LIKE 'irt%' OR i.descricao LIKE 'irps%')) AS total_irt
+		FROM recibo_rh r
+		INNER JOIN tb_funcionario f ON f.idFuncionario = r.fk_funcionario
+		WHERE r.pk_recibo_rh IN (
+			SELECT MAX(x.pk_recibo_rh) FROM recibo_rh x
+			LEFT JOIN fecho_periodo p ON p.pk_fecho_periodo = x.fk_fecho_periodo
+			LEFT JOIN tb_ano a ON a.idAno = p.fk_ano
+			WHERE x.periodo = $P{PERIODO} AND COALESCE(a.descrisao, YEAR(x.data_hora)) = $P{ANO}
+			GROUP BY x.fk_funcionario)
+		ORDER BY f.nome ASC]]>
 	</queryString>
 	<field name="id_recibo" class="java.lang.Integer"/>
 	<field name="numero_funcrionario" class="java.lang.String"/>
@@ -46,7 +63,7 @@
 			<textField>
 				<reportElement uuid="0f3e1f72-d65d-4f1b-9fe5-415ba869637c" x="200" y="38" width="190" height="20"/>
 				<textElement/>
-				<textFieldExpression><![CDATA[$P{PERIODO}.toLowerCase()]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$P{PERIODO}.toLowerCase() + " de " + $P{ANO}]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement uuid="51b93896-178c-4e05-af3f-e4f56165a312" x="11" y="38" width="189" height="20"/>

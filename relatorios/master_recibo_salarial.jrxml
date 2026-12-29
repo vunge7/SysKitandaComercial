@@ -17,8 +17,10 @@
      recibo_rh.`data_hora` AS recibo_rh_data_hora
 FROM
      `recibo_rh` recibo_rh
+     LEFT JOIN fecho_periodo p ON p.pk_fecho_periodo = recibo_rh.fk_fecho_periodo
+     LEFT JOIN tb_ano a ON a.idAno = p.fk_ano
 
-WHERE YEAR(recibo_rh.`data_hora`) = $P{ANO} AND recibo_rh.`periodo` = $P{PERIODO} GROUP BY recibo_rh.`fk_funcionario`]]>
+WHERE COALESCE(a.descrisao, YEAR(recibo_rh.`data_hora`)) = $P{ANO} AND recibo_rh.`periodo` = $P{PERIODO} GROUP BY recibo_rh.`fk_funcionario`]]>
 	</queryString>
 	<field name="recibo_rh_fk_funcionario" class="java.lang.Integer"/>
 	<field name="recibo_rh_periodo" class="java.lang.String"/>
