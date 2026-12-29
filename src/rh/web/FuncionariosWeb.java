@@ -90,6 +90,12 @@ public class FuncionariosWeb extends JFrame {
 
         JButton novo = UiRH.botao("Novo funcionário", ComponentesWeb.Variante.SUCESSO, "Abrir a ficha em branco", () -> UiRH.abrirFicha(idUser, idEmpresa, 0, this::carregar));
         JButton ficha = UiRH.botao("Abrir ficha", ComponentesWeb.Variante.PRIMARIO, "Ficha completa (duplo clique na linha)", this::abrirFicha);
+        JButton renovar = UiRH.botao("Renovar contrato", ComponentesWeb.Variante.SECUNDARIO, "Só para contratos a prazo", () -> {
+            DadosRH.Funcionario f = seleccionado();
+            if (f != null) {
+                ContratoRH.renovar(this, idUser, f.id, this::carregar);
+            }
+        });
         JButton historico = UiRH.botao("Histórico", ComponentesWeb.Variante.SECUNDARIO, "Tudo o que aconteceu com o funcionário", this::historico);
         JButton declaracao = UiRH.botao("Declaração de serviço (Word)", ComponentesWeb.Variante.SECUNDARIO,
                 "Declaração de que o funcionário trabalha na empresa, pronta a editar no Word", this::declaracao);
@@ -97,7 +103,7 @@ public class FuncionariosWeb extends JFrame {
                 () -> UiRH.exportarExcel(this, tabela, "Funcionários"));
         JButton actualizar = UiRH.botao("Actualizar", ComponentesWeb.Variante.SECUNDARIO, null, this::carregar);
         UiRH.janela(this, "Funcionários", "Pesquise, filtre e abra a ficha com um duplo clique", null, conteudo,
-                FormularioWeb.dica("Duplo clique abre a ficha completa"), novo, ficha, historico, declaracao, excel, actualizar, UiRH.sair(this));
+                FormularioWeb.dica("Duplo clique abre a ficha completa"), novo, ficha, renovar, historico, declaracao, excel, actualizar, UiRH.sair(this));
         carregar();
     }
 

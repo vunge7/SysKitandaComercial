@@ -85,9 +85,12 @@ public class FichaWeb extends JFrame {
     private final DefaultTableModel mAgregado = UiRH.modelo("Nome", "Nascimento", "Idade", "Abono (Kz)");
     private final JTable tAgregado = UiRH.tabela(mAgregado, 260, 110, 70, 130);
     // anexos
-    private final JComboBox<String> tipoAnexo = new JComboBox<>(new String[]{"", "Bilhete de Identidade", "Contrato", "Certificado / Diploma",
+    private final JComboBox<String> tipoAnexo = new JComboBox<>(new String[]{"", "Bilhete de Identidade", "Passaporte", "Contrato", "Certificado / Diploma",
         "Curriculum", "Atestado médico", "Registo criminal", "Declaração", "Outro"});
     private final List<DadosFicha.Anexo> anexos = new ArrayList<>();
+    /** Cópias do documento lido, à espera do Gravar (a ficha nova ainda não existe na base). */
+    private final List<File> porJuntar = new ArrayList<>();
+    private String tipoPorJuntar;
     private final DefaultTableModel mAnexos = UiRH.modelo("Tipo", "Ficheiro", "Tamanho", "Adicionado em");
     private final JTable tAnexos = UiRH.tabela(mAnexos, 170, 300, 90, 140);
 
@@ -131,7 +134,13 @@ public class FichaWeb extends JFrame {
 
         lbNome.setFont(util.ui.EstiloUI.FONTE_NEGRITO.deriveFont(17f));
         lbNome.setForeground(ComponentesWeb.TEXTO);
-        JPanel conteudo = UiRH.bloco(FormularioWeb.pilha(2, lbNome, lbFalta), abas);
+        JButton lerDocumento = UiRH.botao("Ler BI / Passaporte", ComponentesWeb.Variante.PRIMARIO, "Preenche a ficha com o QR Code do BI, uma foto ou um PDF",
+                () -> LerDocumentoDialogo.abrir(this, this::documentoLido));
+        JPanel topo = new JPanel(new BorderLayout(10, 0));
+        topo.setOpaque(false);
+        topo.add(FormularioWeb.pilha(2, lbNome, lbFalta), BorderLayout.CENTER);
+        topo.add(UiRH.linha(lerDocumento), BorderLayout.EAST);
+        JPanel conteudo = UiRH.bloco(topo, abas);
         JButton gravar = UiRH.botao("Gravar", ComponentesWeb.Variante.SUCESSO, "Grava a ficha toda", this::gravar);
         JButton novo = UiRH.botao("Novo funcionário", ComponentesWeb.Variante.PRIMARIO, "Ficha em branco", () -> {
             if (podeSair()) {
@@ -277,6 +286,7 @@ public class FichaWeb extends JFrame {
             UiRH.erro(this, e);
             return;
         }
+        porJuntar.clear();
         mostrar(f);
         mostrarAnexos();
         abas.setSelectedIndex(ABA_PESSOAL);
@@ -587,12 +597,18 @@ public class FichaWeb extends JFrame {
                     JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE) != JOptionPane.YES_OPTION) {
                 return;
             }
+            String donoDoc = f.numeroDocumento.isEmpty() ? null : DadosFicha.donoDoDocumento(cn, f.numeroDocumento, f.id);
+            if (donoDoc != null && util.ui.Mensagem.showConfirmDialog(this, "O documento " + f.numeroDocumento + " já está na ficha de " + donoDoc
+                    + ".\nGravar mesmo assim?", "Recursos Humanos", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE) != JOptionPane.YES_OPTION) {
+                return;
+            }
             f = DadosFicha.ler(cn, DadosFicha.gravar(cn, f, idUser, idEmpresa));
         } catch (Exception e) {
             UiRH.erro(this, e);
             return;
         }
         mostrar(f);
+        juntarLidos();
         if (aoGravar != null) {
             aoGravar.run();
         }
@@ -646,6 +662,113 @@ public class FichaWeb extends JFrame {
             mAnexos.addRow(new Object[]{a.tipo, a.ficheiro, a.tamanho == 0 ? "fora da base" : Math.max(1, a.tamanho / 1024) + " KB",
                 a.data == null ? "" : a.data.format(UiRH.DATA_HORA)});
         }
+    }
+
+    /** Depois de gravar a ficha: as cópias do documento lido entram em Documentos. */
+    private void juntarLidos() {
+        if (porJuntar.isEmpty()) {
+            return;
+        }
+        try (Connection cn = DadosRH.ligacao()) {
+            while (!porJuntar.isEmpty()) {
+                File f = porJuntar.remove(0); // se falhar, avisa uma vez e a ficha continua gravada
+                String n = f.getName();
+                byte[] dados = LeitorDocumento.paraGuardar(f, DadosFicha.MAX_ANEXO);
+                if (dados.length != f.length()) {
+                    n = n.replaceFirst("\\.[^.]*$", "") + ".jpg"; // foto reduzida
+                }
+                DadosFicha.gravarAnexo(cn, id, tipoPorJuntar, n.length() > 100 ? n.substring(n.length() - 100) : n, dados, idUser);
+            }
+            anexos.clear();
+            anexos.addAll(DadosFicha.anexos(cn, id));
+        } catch (Exception e) {
+            UiRH.erro(this, new IllegalStateException("A ficha ficou gravada, mas a cópia do documento não: " + e.getMessage()
+                    + "\nPode juntá-la no separador Documentos.", e));
+        }
+        mostrarAnexos();
+    }
+
+    // =====================================================================
+    // BI / PASSAPORTE
+    // =====================================================================
+    private void documentoLido(LeitorDocumento.Documento d, List<File> ficheiros) {
+        List<LerDocumentoDialogo.Proposta> ps = new ArrayList<>();
+        propor(ps, "Nome completo", d.nome, nome.getText(), () -> nome.setText(d.nome));
+        propor(ps, "Sexo", d.sexo, marcado(rbF, rbM), () -> marcar(d.sexo, rbF, rbM));
+        propor(ps, "Data de nascimento", d.nascimento, nascimento);
+        for (int i = 0; d.estadoCivil != null && i < estadoCivil.getItemCount(); i++) {
+            Opcao o = estadoCivil.getItemAt(i);
+            if (LeitorDocumento.maiusculas(o.nome).startsWith(d.estadoCivil)) {
+                propor(ps, "Estado civil", o.nome, estadoCivil.getSelectedItem() == null ? "" : ((Opcao) estadoCivil.getSelectedItem()).nome, () -> estadoCivil.setSelectedItem(o));
+                break;
+            }
+        }
+        propor(ps, "Documento", d.tipo, (String) documento.getSelectedItem(), () -> documento.setSelectedItem(d.tipo));
+        propor(ps, "Número", d.numero, numeroDocumento.getText(), () -> numeroDocumento.setText(d.numero));
+        propor(ps, "Emitido em", d.emissao, emissao);
+        propor(ps, "Válido até", d.validade, validade);
+        String m = d.morada != null && d.morada.length() > MAX_TEXTO ? d.morada.substring(0, MAX_TEXTO).trim() : d.morada;
+        propor(ps, "Morada", m, morada.getText(), () -> morada.setText(m));
+        boolean bi = LeitorDocumento.BI.equals(d.tipo) && LeitorDocumento.NUMERO_BI.matcher(d.numero).matches();
+        if (bi && nif.getText().trim().isEmpty()) {
+            propor(ps, "NIF (igual ao nº do BI)", d.numero, "", () -> nif.setText(d.numero));
+        }
+
+        List<String> avisos = new ArrayList<>();
+        if (d.porIA) {
+            avisos.add("Lido por IA, que se pode enganar: confira letra a letra o número e as datas.");
+        }
+        if (LeitorDocumento.BI.equals(d.tipo) && !bi) {
+            avisos.add("O número " + d.numero + " não tem o formato do BI (000000000LA000).");
+        }
+        if (d.validade != null && d.validade.isBefore(LocalDate.now())) {
+            avisos.add("O documento caducou em " + UiRH.data(d.validade) + ".");
+        }
+        if (d.nome != null && d.nome.length() > MAX_TEXTO) {
+            avisos.add("O nome tem " + d.nome.length() + " letras e a ficha aceita " + MAX_TEXTO + ": abrevie um dos nomes do meio.");
+        }
+        if (d.nome != null && !nome.getText().trim().isEmpty() && !parecido(d.nome, nome.getText())) {
+            avisos.add("Atenção: o nome lido não é o desta ficha. Será o documento de outra pessoa?");
+        }
+        try (Connection cn = DadosRH.ligacao()) {
+            String dono = d.numero == null ? null : DadosFicha.donoDoDocumento(cn, d.numero, id);
+            if (dono != null) {
+                avisos.add("Este documento já está na ficha de " + dono + ".");
+            }
+        } catch (Exception e) {
+            UiRH.erro(this, e);
+            return;
+        }
+        if (ps.isEmpty()) {
+            UiRH.info(this, "A ficha já tem tudo o que está no documento.");
+            return;
+        }
+        javax.swing.JCheckBox guardar = ficheiros.isEmpty() ? null : new javax.swing.JCheckBox("Guardar a cópia no separador Documentos, ao gravar a ficha", true);
+        if (LerDocumentoDialogo.conferir(this, ps, avisos, guardar)) {
+            porJuntar.clear();
+            if (guardar != null && guardar.isSelected()) {
+                porJuntar.addAll(ficheiros);
+                tipoPorJuntar = LeitorDocumento.PASSAPORTE.equals(d.tipo) ? "Passaporte" : "Bilhete de Identidade";
+            }
+            abas.setSelectedIndex(ABA_PESSOAL);
+            falta();
+        }
+    }
+
+    private static void propor(List<LerDocumentoDialogo.Proposta> ps, String campo, String lido, String actual, Runnable por) {
+        if (lido != null && !lido.equals(actual == null ? "" : actual.trim())) {
+            ps.add(new LerDocumentoDialogo.Proposta(campo, lido, actual, por));
+        }
+    }
+
+    private static void propor(List<LerDocumentoDialogo.Proposta> ps, String campo, LocalDate lida, com.toedter.calendar.JDateChooser c) {
+        propor(ps, campo, lida == null ? null : UiRH.data(lida), c.getDate() == null ? "" : UiRH.data(UiRH.data(c.getDate())), () -> c.setDate(UiRH.paraDate(lida)));
+    }
+
+    /** O primeiro nome e mais um em comum chegam (há fichas com nomes abreviados). */
+    static boolean parecido(String a, String b) {
+        List<String> x = java.util.Arrays.asList(LeitorDocumento.maiusculas(a).split("\\s+")), y = java.util.Arrays.asList(LeitorDocumento.maiusculas(b).split("\\s+"));
+        return x.get(0).equals(y.get(0)) && x.stream().filter(n -> n.length() > 3 && y.contains(n)).count() >= Math.min(2, Math.min(x.size(), y.size()));
     }
 
     private void juntarAnexo() {

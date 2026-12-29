@@ -274,6 +274,10 @@ public final class DadosFicha {
         return outro(cn, "nome", nome, excepto);
     }
 
+    static String donoDoDocumento(Connection cn, String numero, int excepto) throws SQLException {
+        return outro(cn, "ndocID", numero, excepto);
+    }
+
     private static String outro(Connection cn, String coluna, String valor, int excepto) throws SQLException {
         try (PreparedStatement ps = cn.prepareStatement("SELECT nome FROM tb_funcionario WHERE " + coluna + " = ? AND idFuncionario <> ? LIMIT 1")) {
             ps.setString(1, valor);
@@ -300,7 +304,11 @@ public final class DadosFicha {
             }
             int id = f.id > 0 ? alterar(cn, f) : inserir(cn, f, idUsuario, idEmpresa);
             // salário: um registo novo só quando o valor muda (o anterior fica no histórico)
-            if (f.id == 0 || Math.abs(salario(cn, id) - f.salario) > 0.004) {
+            double salarioAntes = f.id == 0 ? 0 : salario(cn, id);
+            if (f.id == 0 || Math.abs(salarioAntes - f.salario) > 0.004) {
+                if (Math.abs(salarioAntes - f.salario) > 0.004) {
+                    DadosRH.registarAlteracao(cn, id, "Salário base", salarioAntes, f.salario, f.id == 0 ? "Ficha nova" : "Alterado na ficha", idUsuario);
+                }
                 try (PreparedStatement ps = cn.prepareStatement("INSERT INTO tb_salario (valor_tempo, idFuncionarioFK) VALUES (?, ?)")) {
                     ps.setDouble(1, f.salario);
                     ps.setInt(2, id);
@@ -308,7 +316,9 @@ public final class DadosFicha {
                 }
             }
             gravarConta(cn, f, id);
-            if (!textoSubsidios(subsidios(cn, id)).equals(textoSubsidios(f.subsidios))) {
+            List<Subsidio> subsidiosAntes = subsidios(cn, id);
+            if (!textoSubsidios(subsidiosAntes).equals(textoSubsidios(f.subsidios))) {
+                registarSubsidios(cn, id, subsidiosAntes, f.subsidios, f.id == 0 ? "Ficha nova" : "Alterado na ficha", idUsuario);
                 apagar(cn, "tb_item_subsidios_funcionario", "idFuncionarioFK", id);
                 try (PreparedStatement ps = cn.prepareStatement(
                         "INSERT INTO tb_item_subsidios_funcionario (valor_subsidio, idSubsidioFK, idFuncionarioFK) VALUES (?, ?, ?)")) {
@@ -340,6 +350,21 @@ public final class DadosFicha {
             throw e;
         } finally {
             cn.setAutoCommit(auto);
+        }
+    }
+
+    private static void registarSubsidios(Connection cn, int id, List<Subsidio> antes, List<Subsidio> depois, String motivo, int idUsuario) throws SQLException {
+        java.util.Map<Opcao, double[]> m = new java.util.LinkedHashMap<>();
+        for (Subsidio s : antes) {
+            m.computeIfAbsent(s.tipo, k -> new double[2])[0] += s.valor;
+        }
+        for (Subsidio s : depois) {
+            m.computeIfAbsent(s.tipo, k -> new double[2])[1] += s.valor;
+        }
+        for (java.util.Map.Entry<Opcao, double[]> e : m.entrySet()) {
+            if (Math.abs(e.getValue()[0] - e.getValue()[1]) > 0.004) {
+                DadosRH.registarAlteracao(cn, id, e.getKey().nome, e.getValue()[0], e.getValue()[1], motivo, idUsuario);
+            }
         }
     }
 

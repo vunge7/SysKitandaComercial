@@ -106,16 +106,10 @@ public class TabelaFuncionario
                     double remunuracao_liquida = RecibosVisao.getSalarioBase( funcionario ) 
                             - FaltaDao.getDescontoRemuneracaoSalarialHora( funcionario, data_inicio, data_fim, conexao, faltaDao );
                     double salario_base = RecibosVisao.getSalarioBase( funcionario ) ;
-                    double remuneracoes = CfMethods.parseMoedaFormatada( CfMethods.formatarComoMoeda( getRemuneracoes( funcionario, salario_base ) ) );
+                    double remuneracoes = CfMethods.parseMoedaFormatada( RecibosVisao.kz( getRemuneracoes( funcionario, salario_base ) ) );
 
-                    double descontos = CfMethods.parseMoedaFormatada( CfMethods.formatarComoMoeda( getDesconto( funcionario, remunuracao_liquida ) ) );
+                    double descontos = CfMethods.parseMoedaFormatada( RecibosVisao.kz( getDesconto( funcionario, remunuracao_liquida ) ) );
                     double valor_receber = ( remuneracoes - descontos );
-
-                    if ( funcionario.getNumeroFuncionario().equals( "10" ) )
-                    {
-                        System.out.println( "Total Remunerações: " + remuneracoes );
-                        System.out.println( "Total Desconto: " + descontos );
-                    }
 
                     int ac = (int) funcionario.getActivo();
                     if ( ac == 1 )
@@ -134,9 +128,9 @@ public class TabelaFuncionario
 //                          FuncionarioDao.calcular_desconto_funcionario( funcionario, salarioDao, faltaDao, adiantamentoDao, data_inicio, data_fim, conexao );
 //                fila[7] = cmb;
 
-                    fila[3] = CfMethods.formatarComoMoeda( remuneracoes );
-                    fila[4] = CfMethods.formatarComoMoeda( descontos );
-                    fila[5] = CfMethods.formatarComoMoeda( valor_receber );
+                    fila[3] = RecibosVisao.kz( remuneracoes );
+                    fila[4] = RecibosVisao.kz( descontos );
+                    fila[5] = RecibosVisao.kz( valor_receber );
 
                     fila[6] = btn_visualizar;
 

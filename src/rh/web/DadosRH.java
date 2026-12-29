@@ -166,6 +166,10 @@ public final class DadosRH {
                 // documentos da ficha: o ficheiro em pedaços (o MySQL só aceita 1 MB por comando, de origem)
                 st.execute("CREATE TABLE IF NOT EXISTS rh_anexo_parte (fk_anexo INT NOT NULL, parte INT NOT NULL,"
                         + " dados MEDIUMBLOB NOT NULL, PRIMARY KEY (fk_anexo, parte)) ENGINE=InnoDB DEFAULT CHARSET=utf8");
+                // aumentos, subsídios e contratos: quem mudou, quando, de quanto para quanto
+                st.execute("CREATE TABLE IF NOT EXISTS rh_alteracao (pk INT NOT NULL AUTO_INCREMENT PRIMARY KEY, fk_funcionario INT NOT NULL,"
+                        + " data_hora DATETIME NOT NULL, item VARCHAR(120) NOT NULL, antes DOUBLE NULL, depois DOUBLE NULL,"
+                        + " motivo VARCHAR(250) NULL, fk_usuario INT NULL, KEY (fk_funcionario)) ENGINE=InnoDB DEFAULT CHARSET=utf8");
                 ImpostoSalario.garantirEstrutura(cn, st);
                 InssSalario.garantirEstrutura(cn, st);
                 // férias: estado e aprovação (os pedidos antigos, sem estado, contam como aprovados)
@@ -203,6 +207,21 @@ public final class DadosRH {
                 }
             }
         }
+    }
+
+    static int executar(Connection cn, String sql, Object... valores) throws SQLException {
+        try (PreparedStatement ps = cn.prepareStatement(sql)) {
+            for (int i = 0; i < valores.length; i++) {
+                ps.setObject(i + 1, valores[i]);
+            }
+            return ps.executeUpdate();
+        }
+    }
+
+    /** Fica no histórico do funcionário; antes e depois a null quando não é um valor (contratos). */
+    static void registarAlteracao(Connection cn, int idFuncionario, String item, Double antes, Double depois, String motivo, int idUsuario) throws SQLException {
+        executar(cn, "INSERT INTO rh_alteracao (fk_funcionario, data_hora, item, antes, depois, motivo, fk_usuario) VALUES (?, NOW(), ?, ?, ?, ?, ?)",
+                idFuncionario, item, antes, depois, motivo == null || motivo.isEmpty() ? null : motivo.length() > 250 ? motivo.substring(0, 250) : motivo, idUsuario);
     }
 
     static boolean temColuna(Connection cn, String tabela, String coluna) throws SQLException {
@@ -1059,6 +1078,17 @@ public final class DadosRH {
         } catch (SQLException e) {
             // sem recibos nesta base
         }
+        try (PreparedStatement ps = cn.prepareStatement("SELECT DATE(data_hora), item, antes, depois, COALESCE(motivo, '') FROM rh_alteracao"
+                + " WHERE fk_funcionario = ? ORDER BY pk DESC")) {
+            ps.setInt(1, f.id);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    String motivo = t(rs.getString(5));
+                    l.add(new String[]{String.valueOf(rs.getDate(1)), t(rs.getString(2)), rs.getObject(4) == null ? motivo
+                        : "de " + UiRH.moeda(rs.getDouble(3)) + " para " + UiRH.moeda(rs.getDouble(4)) + " Kz" + (motivo.isEmpty() ? "" : " · " + motivo)});
+                }
+            }
+        }
         try (PreparedStatement ps = cn.prepareStatement("SELECT data_previo, numero_dias_aviso FROM previo_aviso WHERE fk_funcionario = ?")) {
             ps.setInt(1, f.id);
             try (ResultSet rs = ps.executeQuery()) {
@@ -1088,8 +1118,15 @@ public final class DadosRH {
 
         public final int gravidade;
         public final String texto, area;
+        /** De quem é o aviso (0 = de vários ou de ninguém em particular). */
+        public final int idFuncionario;
 
         Alerta(int gravidade, String texto, String area) {
+            this(gravidade, texto, area, 0);
+        }
+
+        Alerta(int gravidade, String texto, String area, int idFuncionario) {
+            this.idFuncionario = idFuncionario;
             this.gravidade = gravidade;
             this.texto = texto;
             this.area = area;
@@ -1113,11 +1150,11 @@ public final class DadosRH {
                 if (dias < 0) {
                     ind.contratosATerminar++;
                     alertas.add(new Alerta(2, "Contrato de " + f.nome + " terminou em " + UiRH.data(f.fimContrato)
-                            + " e o funcionário continua activo", "contratos"));
+                            + " e o funcionário continua activo", "contratos", f.id));
                 } else if (dias <= 30) {
                     ind.contratosATerminar++;
                     alertas.add(new Alerta(dias <= 7 ? 2 : 1, "Contrato de " + f.nome + " termina "
-                            + (dias == 0 ? "hoje" : "em " + dias + (dias == 1 ? " dia" : " dias")) + " (" + UiRH.data(f.fimContrato) + ")", "contratos"));
+                            + (dias == 0 ? "hoje" : "em " + dias + (dias == 1 ? " dia" : " dias")) + " (" + UiRH.data(f.fimContrato) + ")", "contratos", f.id));
                 }
             }
             if (f.validadeDoc != null) {
@@ -1125,17 +1162,17 @@ public final class DadosRH {
                 if (dias <= 60) {
                     ind.documentosAExpirar++;
                     alertas.add(new Alerta(dias < 0 ? 2 : 1, "Documento de identificação de " + f.nome
-                            + (dias < 0 ? " caducou em " : " caduca em ") + UiRH.data(f.validadeDoc), "funcionarios"));
+                            + (dias < 0 ? " caducou em " : " caduca em ") + UiRH.data(f.validadeDoc), "funcionarios", f.id));
                 }
             }
             if (f.nascimento != null && f.nascimento.getMonthValue() == hoje.getMonthValue()) {
                 ind.aniversariantesMes++;
                 if (f.nascimento.getDayOfMonth() == hoje.getDayOfMonth()) {
-                    alertas.add(new Alerta(0, "Hoje é o aniversário de " + f.nome, "funcionarios"));
+                    alertas.add(new Alerta(0, "Hoje é o aniversário de " + f.nome, "funcionarios", f.id));
                 }
             }
             if (f.salario <= 0) {
-                alertas.add(new Alerta(1, f.nome + " não tem salário base definido", "funcionarios"));
+                alertas.add(new Alerta(1, f.nome + " não tem salário base definido", "funcionarios", f.id));
             }
         }
         try (PreparedStatement ps = cn.prepareStatement("SELECT COUNT(DISTINCT fk_funcionario) FROM pedido_feria"

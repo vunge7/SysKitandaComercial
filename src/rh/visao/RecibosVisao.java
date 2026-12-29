@@ -1274,7 +1274,7 @@ public class RecibosVisao extends javax.swing.JFrame
         TbFuncionario funcionario_local = funcionarioDao.findTbFuncionario( idFuncionario );
         cmbFuncionarios.setSelectedItem( funcionario_local.getNome() );
         txtFuncao.setText( funcionario_local.getFkFuncao().getDesignacao() );
-        txtSalario.setText( CfMethods.formatarComoMoeda(
+        txtSalario.setText( kz(
                 ( salarioDao.getLastSalario( funcionario_local.getIdFuncionario() ) != null ) ? salarioDao.getLastSalario( funcionario_local.getIdFuncionario() ).getValorTempo() : 0d
         ) );
 
@@ -1301,14 +1301,14 @@ public class RecibosVisao extends javax.swing.JFrame
             modelo.addRow( new Object[]
             {
                 taxas_tributacao.getDescricao(),
-                CfMethods.formatarComoMoeda( 0d ),
-                CfMethods.formatarComoMoeda( irt )
+                kz( 0d ),
+                kz( irt )
 
             } );
         }
         else
         {
-            desconto_irt += getIRT( funcionario_local, remunueracao_salarial );
+            desconto_irt += centimos( irt );
         }
 
         return desconto_irt;
@@ -1361,10 +1361,27 @@ public class RecibosVisao extends javax.swing.JFrame
         modelo.addRow( new Object[]
         {
             "Vencimento",
-            CfMethods.formatarComoMoeda( remuneracao_liquida ),
-            CfMethods.formatarComoMoeda( 0d )
+            kz( remuneracao_liquida ),
+            kz( 0d )
         } );
 
+    }
+
+    /** Cada linha do recibo ao cêntimo: assim o total é sempre a soma do que está escrito. */
+    public static double centimos( double v )
+    {
+        return java.math.BigDecimal.valueOf( v ).setScale( 2, java.math.RoundingMode.HALF_UP ).doubleValue();
+    }
+
+    public static String kz( double v )
+    {
+        return CfMethods.formatarComoMoeda( centimos( v ) );
+    }
+
+    /** Igual no recibo individual e no colectivo. Tem de começar por "Falt": os mapas procuram assim. */
+    private static String descricaoFaltas( double horas, double valorHora )
+    {
+        return "Faltas injustificadas (" + rh.web.UiRH.moeda( horas ).replaceAll( ",?0+$", "" ) + " h x " + rh.web.UiRH.moeda( valorHora ) + ")";
     }
 
     public static double adicionar_faltas( TbFuncionario funcionario, boolean individual )
@@ -1379,7 +1396,6 @@ public class RecibosVisao extends javax.swing.JFrame
             double numero_faltas = 0d, valor_hora = 0d, desconto_hora = 0d;
             valor_hora = ResumoTrabalhoUtil.getValorHoraBySalario( emf, funcionario, conexao );
             System.out.println( "Valor Hora: " + valor_hora );
-            String descricao_falta = "Faltas" + "(";
             Iterator<TbFalta> iterator = itens.iterator();
 
             while ( iterator.hasNext() )
@@ -1388,9 +1404,8 @@ public class RecibosVisao extends javax.swing.JFrame
                 numero_faltas += next.getNFalta();
 
             }
-            System.out.println( "Numero de falta: " + numero_faltas );
-            desconto_hora = CfMethods.parseMoedaFormatada( CfMethods.formatarComoMoeda( valor_hora * numero_faltas ) );
-            descricao_falta += numero_faltas + ") - " + CfMethods.formatarComoMoeda( valor_hora );
+            desconto_hora = CfMethods.parseMoedaFormatada( kz( valor_hora * numero_faltas ) );
+            String descricao_falta = descricaoFaltas( numero_faltas, valor_hora );
 
             if ( !itens.isEmpty() )
             {
@@ -1400,8 +1415,8 @@ public class RecibosVisao extends javax.swing.JFrame
                     modelo.addRow( new Object[]
                     {
                         descricao_falta,
-                        CfMethods.formatarComoMoeda( 0d ),
-                        CfMethods.formatarComoMoeda( desconto_hora )
+                        kz( 0d ),
+                        kz( desconto_hora )
 
                     } );
                 }
@@ -1433,7 +1448,7 @@ public class RecibosVisao extends javax.swing.JFrame
                 numero_faltas += next.getNFalta();
 
             }
-            desconto_hora = CfMethods.parseMoedaFormatada( CfMethods.formatarComoMoeda( valor_hora * numero_faltas ) );
+            desconto_hora = CfMethods.parseMoedaFormatada( kz( valor_hora * numero_faltas ) );
 
         }
         return desconto_hora;
@@ -1461,7 +1476,7 @@ public class RecibosVisao extends javax.swing.JFrame
             double horas_de_faltas = FaltaDao.getNHoraIntervaloDatasFalta( funcionario_local,
                     fechoPeriodo.getDataAbertura(),
                     fechoPeriodo.getDataFecho(), conexao, faltaDao );
-            double aux_valor, desconto;
+            double desconto;
 
             for ( int i = 0; i < itemSubsidiosFuncionario.size(); i++ )
             {
@@ -1469,7 +1484,6 @@ public class RecibosVisao extends javax.swing.JFrame
 
                 descricao = itemSubsidio.getIdSubsidioFK().getDescricao();
                 valor = itemSubsidio.getValorSubsidio();
-                aux_valor = valor;
 
                 desconto = itemSubsidio.getIdSubsidioFK().getIncidencia_inss()
                         ? FaltaDao.getDescontoSubsidio( valor, dias_uteis_trabalho, horas_de_faltas )
@@ -1481,15 +1495,15 @@ public class RecibosVisao extends javax.swing.JFrame
                 {
                     modelo.addRow( new Object[]
                     {
-                        descricao + "(" + CfMethods.formatarComoMoeda( aux_valor ) + ")",
-                        CfMethods.formatarComoMoeda( valor ),
-                        CfMethods.formatarComoMoeda( 0d )
+                        descricao,
+                        kz( valor ),
+                        kz( 0d )
 
                     } );
                 }
                 else
                 {
-                    total_subsidio += valor;
+                    total_subsidio += centimos( valor );
                 }
 
             }
@@ -1600,14 +1614,14 @@ public class RecibosVisao extends javax.swing.JFrame
                 modelo.addRow( new Object[]
                 {
                     rh.web.InssSalario.descricao( taxa ),
-                    CfMethods.formatarComoMoeda( 0d ),
-                    CfMethods.formatarComoMoeda( inss )
+                    kz( 0d ),
+                    kz( inss )
 
                 } );
             }
             else
             {
-                desconto_inss += inss;
+                desconto_inss += centimos( inss );
             }
 
         }
@@ -1641,7 +1655,7 @@ public class RecibosVisao extends javax.swing.JFrame
             total_remuneracao += CfMethods.parseMoedaFormatada( String.valueOf( modelo.getValueAt( i, 1 ) ) );
 
         }
-        txtTotalRemuneracao.setText( CfMethods.formatarComoMoeda( total_remuneracao ) );
+        txtTotalRemuneracao.setText( kz( total_remuneracao ) );
         return total_remuneracao;
 
     }
@@ -1657,7 +1671,7 @@ public class RecibosVisao extends javax.swing.JFrame
             // total_descontos += Double.parseDouble( String.valueOf( modelo.getValueAt( i, 2 ) ) );
             total_descontos += CfMethods.parseMoedaFormatada( String.valueOf( modelo.getValueAt( i, 2 ) ) );
         }
-        txtTotalDescontos.setText( CfMethods.formatarComoMoeda( total_descontos ) );
+        txtTotalDescontos.setText( kz( total_descontos ) );
         return total_descontos;
 
     }
@@ -1670,7 +1684,7 @@ public class RecibosVisao extends javax.swing.JFrame
         // double total_descontos = Double.parseDouble( txtTotalDescontos.getText() );
         double total_descontos = CfMethods.parseMoedaFormatada( txtTotalDescontos.getText() );
         double total_receber = total_remuneracao - total_descontos;
-        txtTotalReceber.setText( CfMethods.formatarComoMoeda( total_receber ) );
+        txtTotalReceber.setText( kz( total_receber ) );
 
         return total_receber;
 
@@ -1785,8 +1799,8 @@ public class RecibosVisao extends javax.swing.JFrame
                 modelo.addRow( new Object[]
                 {
                     allRemuneracoes.get( i ).getFkMasterTable().getDesigncao(),
-                    CfMethods.formatarComoMoeda( allRemuneracoes.get( i ).getValor() ),
-                    CfMethods.formatarComoMoeda( 0d )
+                    kz( allRemuneracoes.get( i ).getValor() ),
+                    kz( 0d )
 
                 } );
             }
@@ -1829,8 +1843,8 @@ public class RecibosVisao extends javax.swing.JFrame
                 modelo.addRow( new Object[]
                 {
                     "Abono Familiar",
-                    CfMethods.formatarComoMoeda( total ),
-                    CfMethods.formatarComoMoeda( 0d )
+                    kz( total ),
+                    kz( 0d )
 
                 } );
             }
@@ -1860,8 +1874,8 @@ public class RecibosVisao extends javax.swing.JFrame
                 modelo.addRow( new Object[]
                 {
                     allRemuneracoes.get( i ).getFkMasterTable().getDesigncao(),
-                    CfMethods.formatarComoMoeda( 0d ),
-                    CfMethods.formatarComoMoeda( allRemuneracoes.get( i ).getValor() )
+                    kz( 0d ),
+                    kz( allRemuneracoes.get( i ).getValor() )
 
                 } );
             }
@@ -2231,7 +2245,7 @@ public class RecibosVisao extends javax.swing.JFrame
                 item = new ItemReciboRh();
 
                 valor = getSalarioBase( funcionario_local );
-                valor = CfMethods.parseMoedaFormatada( CfMethods.formatarComoMoeda( valor ) );
+                valor = CfMethods.parseMoedaFormatada( kz( valor ) );
 
                 descricao = "Vencimento";
                 item.setDescricao( descricao );
@@ -2273,7 +2287,7 @@ public class RecibosVisao extends javax.swing.JFrame
                     {
                         item = new ItemReciboRh();
                         item.setDescricao( descricao );
-                        valor = CfMethods.parseMoedaFormatada( CfMethods.formatarComoMoeda( valor ) );
+                        valor = CfMethods.parseMoedaFormatada( kz( valor ) );
                         item.setRemuneracao( valor );
                         item.setDesconto( 0d );
                         item.setFkReciboRh( reciboRh );
@@ -2306,7 +2320,7 @@ public class RecibosVisao extends javax.swing.JFrame
                         valor = allRemuneracoes.get( i ).getValor();
 
                         item.setDescricao( descricao );
-                        valor = CfMethods.parseMoedaFormatada( CfMethods.formatarComoMoeda( valor ) );
+                        valor = CfMethods.parseMoedaFormatada( kz( valor ) );
                         item.setRemuneracao( valor );
                         item.setDesconto( 0d );
                         item.setFkReciboRh( reciboRh );
@@ -2341,7 +2355,7 @@ public class RecibosVisao extends javax.swing.JFrame
                         valor = allAbonos.get( i ).getValor();
 
                         item.setDescricao( descricao );
-                        valor = CfMethods.parseMoedaFormatada( CfMethods.formatarComoMoeda( valor ) );
+                        valor = CfMethods.parseMoedaFormatada( kz( valor ) );
                         item.setRemuneracao( valor );
                         item.setDesconto( 0d );
                         item.setFkReciboRh( reciboRh );
@@ -2377,7 +2391,7 @@ public class RecibosVisao extends javax.swing.JFrame
                         descricao = "Abono Familiar";
 
                         item.setDescricao( descricao );
-                        valor = CfMethods.parseMoedaFormatada( CfMethods.formatarComoMoeda( total ) );
+                        valor = CfMethods.parseMoedaFormatada( kz( total ) );
                         item.setRemuneracao( valor );
                         item.setDesconto( 0d );
                         item.setFkReciboRh( reciboRh );
@@ -2415,7 +2429,7 @@ public class RecibosVisao extends javax.swing.JFrame
                         item = new ItemReciboRh();
                         descricao = allAbonos.get( i ).getFkMasterTable().getDesigncao();
                         valor = allAbonos.get( i ).getValor();
-                        valor = CfMethods.parseMoedaFormatada( CfMethods.formatarComoMoeda( valor ) );
+                        valor = CfMethods.parseMoedaFormatada( kz( valor ) );
                         item.setDescricao( descricao );
                         item.setRemuneracao( 0d );
                         item.setDesconto( valor );
@@ -2438,7 +2452,6 @@ public class RecibosVisao extends javax.swing.JFrame
             List<TbFalta> itens = FaltaDao.getAllFaltasByBetweenDatasByIdFncionario( funcionario_local.getIdFuncionario(), fechoPeriodo.getDataAbertura(), fechoPeriodo.getDataFecho(), false, conexao, faltaDao );
             double valor_hora = ResumoTrabalhoUtil.getValorHoraBySalario( emf, funcionario_local, conexao );
             double numero_faltas = 0d, desconto_hora = 0d;
-            String descricao_falta = "Faltas" + "(";
             if ( !itens.isEmpty() )
             {
                 Iterator<TbFalta> iterator = itens.iterator();
@@ -2450,14 +2463,13 @@ public class RecibosVisao extends javax.swing.JFrame
                 }
 
                 desconto_hora = ( valor_hora * numero_faltas );
-                valor_hora = CfMethods.parseMoedaFormatada( CfMethods.formatarComoMoeda( valor_hora ) );
-                descricao_falta += numero_faltas + ") - " + valor_hora;
+                String descricao_falta = descricaoFaltas( numero_faltas, valor_hora );
 
                 try
                 {
                     item = new ItemReciboRh();
                     valor = desconto_hora;
-                    valor = CfMethods.parseMoedaFormatada( CfMethods.formatarComoMoeda( valor ) );
+                    valor = CfMethods.parseMoedaFormatada( kz( valor ) );
 
                     item.setDescricao( descricao_falta );
                     item.setRemuneracao( 0d );
@@ -2484,7 +2496,7 @@ public class RecibosVisao extends javax.swing.JFrame
                 descricao = taxas_tributacao.getDescricao();
 //                valor = getIRT( funcionario_local, remuneracao_salarial );
 //                valor = getIRT( funcionario_local, remuneracao_salarial );
-                valor = CfMethods.parseMoedaFormatada( CfMethods.formatarComoMoeda( irt ) );
+                valor = CfMethods.parseMoedaFormatada( kz( irt ) );
 
                 try
                 {
@@ -2509,7 +2521,7 @@ public class RecibosVisao extends javax.swing.JFrame
             {
                 descricao = rh.web.InssSalario.descricao( taxa_inss );
                 valor = getBaseInss( funcionario_local, remuneracao_liquida ) * taxa_inss;
-                valor = CfMethods.parseMoedaFormatada( CfMethods.formatarComoMoeda( valor ) );
+                valor = CfMethods.parseMoedaFormatada( kz( valor ) );
 
                 try
                 {

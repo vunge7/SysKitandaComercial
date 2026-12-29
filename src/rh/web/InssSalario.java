@@ -89,7 +89,7 @@ public final class InssSalario {
     }
 
     public static String descricao(double taxa) {
-        return "Inss(" + Math.round(taxa * 100) + "%)";
+        return "INSS (" + Math.round(taxa * 100) + "%)";
     }
 
     /** Códigos dos subsídios que não pagam INSS. */

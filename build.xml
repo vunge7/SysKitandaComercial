@@ -75,5 +75,9 @@
         <copy todir="${dist.dir}/ajuda" failonerror="false">
             <fileset dir="ajuda"/>
         </copy>
+        <!-- leitor da frente do BI (rh.web.LeitorTexto): vai para dist/ocr -->
+        <copy todir="${dist.dir}/ocr" failonerror="false">
+            <fileset dir="ocr"/>
+        </copy>
     </target>
 </project>

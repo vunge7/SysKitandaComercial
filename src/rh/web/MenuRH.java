@@ -59,6 +59,7 @@ public final class MenuRH {
         pagina.grupo("Salários");
         item(pagina, a.recibos, "Processamento de Salários");
         item(pagina, a.outras, "Outras Operações");
+        pagina.item(abre("Salários e Subsídios", () -> new SalariosWeb(idUser), SalariosWeb.class), "Salários e Subsídios (todos)");
         item(pagina, a.definicoes, "Abrir e fechar meses");
         item(pagina, a.mapas, "Mapas do Salário");
         pagina.grupo("Configuração");
@@ -83,12 +84,19 @@ public final class MenuRH {
         JList<DadosRH.Alerta> lAlertas = new JList<>(mAlertas);
         lAlertas.setCellRenderer(new RendererAlerta());
         lAlertas.setVisibleRowCount(6);
-        lAlertas.setToolTipText("Duplo clique abre o ecrã correspondente");
+        lAlertas.setToolTipText("Duplo clique abre a ficha da pessoa ou o ecrã do aviso");
+        Runnable[] recarregar = {null};
+        JButton renovar = UiRH.botao("Renovar contrato", ComponentesWeb.Variante.PRIMARIO, "Renova o contrato do aviso escolhido",
+                () -> ContratoRH.renovar(janela, idUser, lAlertas.getSelectedValue().idFuncionario, recarregar[0]));
+        renovar.setEnabled(false);
+        lAlertas.addListSelectionListener(e -> renovar.setEnabled(lAlertas.getSelectedValue() != null && "contratos".equals(lAlertas.getSelectedValue().area)));
         lAlertas.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent e) {
                 DadosRH.Alerta al = lAlertas.getSelectedValue();
-                if (e.getClickCount() == 2 && al != null) {
+                if (e.getClickCount() == 2 && al != null && al.idFuncionario > 0) {
+                    UiRH.executar(janela, () -> UiRH.abrirFicha(idUser, idEmpresa, al.idFuncionario, recarregar[0]));
+                } else if (e.getClickCount() == 2 && al != null) {
                     ("ferias".equals(al.area) ? ferias : "disciplinar".equals(al.area) ? disciplinar : funcionarios).doClick();
                 }
             }
@@ -101,7 +109,7 @@ public final class MenuRH {
         corpoAlertas.add(lbAlertas, BorderLayout.NORTH);
         corpoAlertas.add(rolAlertas, BorderLayout.CENTER);
         JButton actualizar = UiRH.botao("Actualizar", ComponentesWeb.Variante.SECUNDARIO, null, null);
-        corpoAlertas.add(UiRH.linha(actualizar), BorderLayout.SOUTH);
+        corpoAlertas.add(UiRH.linha(renovar, actualizar), BorderLayout.SOUTH);
 
         Runnable carregar = () -> new SwingWorker<DadosRH.Indicadores, Void>() {
             final List<DadosRH.Alerta> alertas = new ArrayList<>();
@@ -140,6 +148,7 @@ public final class MenuRH {
                 }
             }
         }.execute();
+        recarregar[0] = carregar;
         actualizar.addActionListener(e -> carregar.run());
         // ao voltar de um ecrã do RH, os números acompanham (no máximo de 20 em 20 segundos)
         long[] ultimo = {System.currentTimeMillis()};
