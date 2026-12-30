@@ -358,7 +358,8 @@ public class FicheiroSAFTSistemaVisao extends javax.swing.JFrame
         AGT_SAFT_ADDRESS_DETAIL = getStringValida( dadosDadosInstituicao.getEnderecos() );
         AGT_SAFT_CITY = getStringValida( "Luanda" );
         AGT_SAFT_COUNTRY = "AO";
-        AGT_SAFT_FISCAL_YEAR = anoEconomicoDao.getLastObject().getDesignacao();
+        // o ano do período pedido: em Janeiro gera-se ainda o ficheiro de Dezembro
+        AGT_SAFT_FISCAL_YEAR = new java.text.SimpleDateFormat( "yyyy" ).format( saftDataMinimaJDateChoose.getDate() );
         AGT_SAFT_START_DATE = formateDate( YYYY_MM_DD, saftDataMinimaJDateChoose.getDate() );
         AGT_SAFT_END_DATE = formateDate( YYYY_MM_DD, saftDataMaximaJDateChooser.getDate() );
         AGT_SAFT_CURRENCY_CODE = "AOA";

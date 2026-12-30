@@ -31,12 +31,10 @@ import comercial.controller.DadosInstituicaoController;
 import comercial.controller.DescontosController;
 import comercial.controller.DocumentosController;
 import comercial.controller.FamiliasController;
-import comercial.controller.FichaTecnicaController;
 import comercial.controller.FormaPagamentoController;
 import comercial.controller.FormaPagamentoItemController;
 import comercial.controller.GruposController;
 import comercial.controller.ItemVendasController;
-import comercial.controller.LinhaFichaTecnicaController;
 import comercial.controller.LocalController;
 import comercial.controller.LugaresController;
 import comercial.controller.MesasController;
@@ -136,8 +134,6 @@ public class VendasPraticasVisao extends javax.swing.JFrame
     private static VendasController vendasController;
     private static ItemVendasController itemVendasController;
     private static StoksController stocksController;
-    private static FichaTecnicaController fichaTecnicaController;
-    private static LinhaFichaTecnicaController linhaFichaTecnicaController;
     private static TipoProdutosController tipoProdutosController;
     private static FormaPagamentoController formaPagamentoController;
     private static TbStock stock_local;
@@ -237,8 +233,6 @@ public class VendasPraticasVisao extends javax.swing.JFrame
         armazensAccessoController = new ArmazensAccessoController( VendasPraticasVisao.conexao );
         usuariosController = new UsuariosController( VendasPraticasVisao.conexao );
         moedasController = new MoedasController( VendasPraticasVisao.conexao );
-        fichaTecnicaController = new FichaTecnicaController( VendasPraticasVisao.conexao );
-        linhaFichaTecnicaController = new LinhaFichaTecnicaController( VendasPraticasVisao.conexao );
         dadosInstituicao = (TbDadosInstituicao) dadosInstituicaoController.findById( 1 );
         caixasController = new CaixasController( conexao );
         rbArmazem1.setVisible( false );
@@ -3916,60 +3910,21 @@ public class VendasPraticasVisao extends javax.swing.JFrame
 
     private static boolean possivelVender()
     {
-        boolean possivelVender = true;
+        java.util.Map<Integer, Double> pratos = new java.util.LinkedHashMap<>();
         DefaultTableModel modelo = (DefaultTableModel) jTable1.getModel();
         for ( int i = 0; i < jTable1.getRowCount(); i++ )
         {
             TbProduto produtoLocal = (TbProduto) produtosController.findByDesignacao( modelo.getValueAt( i, 2 ).toString() );
-            FichaTecnica fichaTecnica = fichaTecnicaController.getFichaByRefeicao( produtoLocal.getCodigo() );
-            if ( Objects.nonNull( fichaTecnica ) )//existe ficha tecnica
-            {
-                List<LinhaFichaTecnica> linhasFichaTecnica = linhaFichaTecnicaController.listarTodosByCodigoFichaTecnica( fichaTecnica.getId() );
-                int qtd = Integer.parseInt( modelo.getValueAt( i, 3 ).toString() );
-                if ( possivelAdicionar( qtd, fichaTecnica.getPrato(), linhasFichaTecnica ) )
-                {
-                    possivelVender = possivelVender && true;
-                }
-                else
-                {
-                    possivelVender = possivelVender && false;
-                }
-            }
-            else
-            {
-                possivelVender = possivelVender && true;
-            }
+            pratos.merge( produtoLocal.getCodigo(), Double.parseDouble( modelo.getValueAt( i, 3 ).toString() ), Double::sum );
         }
-        return possivelVender;
-    }
-
-    private static void actualizarQtdIngredientes( FichaTecnica fichaTecnica, double qtdPrato )
-    {
-        BDConexao conexaoLocal = BDConexao.getInstancia();
-        if ( Objects.nonNull( fichaTecnica ) )//existe ficha tecnica
-        {
-            List<LinhaFichaTecnica> linhasFichaTecnica = linhaFichaTecnicaController.listarTodosByCodigoFichaTecnica( fichaTecnica.getId() );
-            for ( LinhaFichaTecnica l : linhasFichaTecnica )
-            {
-                double qtdExistente = 0d;
-                try
-                {
-                    qtdExistente = conexaoLocal.getQuantidade_Existente_Publico( l.getIgrendienteId(), DVML.ARMAZEM_DEFAUTL );
-                    double qtdActualizar = (l.getQtdBruto() * qtdPrato);
-                    actualizar_quantidade( l.getIgrendienteId(), qtdActualizar, DVML.ARMAZEM_DEFAUTL );
-                }
-                catch ( Exception e )
-                {
-                    e.printStackTrace();
-                }
-            }
-        }
-        conexaoLocal.close();
+        return comercial.restaurante.FichaConsumo.podeVender( null, conexao.getConnectionAtiva(), pratos );
     }
 
     public static void salvarItemvenda( TbVenda venda )
     {
         itemVendasController = new ItemVendasController( conexaoTransaction );
+        // os itens e o stock (produtos e ingredientes) gravam-se todos ou nenhum
+        DocumentosController.start( conexaoTransaction );
         DefaultTableModel modelo = (DefaultTableModel) jTable1.getModel();
         boolean efectuada = true;
         int idProduto = 0;
@@ -4031,15 +3986,6 @@ public class VendasPraticasVisao extends javax.swing.JFrame
                 {
                     stock_local = stocksController.getStockByIdProdutoAndIdArmazem( itemVenda.getCodigoProduto().getCodigo(), getCodigoArmazem() );
                 }
-                else
-                {
-                    dadosInstituicao = dadosInstituicaoController.findByCodigo( 1 );
-                    if ( dadosInstituicao.getTipoFichaTecnica().equals( "B" ) )
-                    {
-                        FichaTecnica fichaTecnica = fichaTecnicaController.getFichaByRefeicao( produto_local.getCodigo() );
-                        actualizarQtdIngredientes( fichaTecnica, qtd );
-                    }
-                }
 //                stock_local = stockDao.get_stock_by_id_produto_and_id_armazem( idProduto, id_armazem );
 //                stock_local = stockDao.get_stock_by_id_produto_and_id_armazem( itemVenda.getCodigoProduto().getCodigo(), id_armzem );
                 if ( !Objects.isNull( stock_local ) )
@@ -4066,12 +4012,18 @@ public class VendasPraticasVisao extends javax.swing.JFrame
             }
         }
 
-        if ( efectuada )
+        if ( !efectuada )
         {
+            DocumentosController.rollback( conexaoTransaction );
+        }
+        else
+        {
+            comercial.restaurante.FichaConsumo.consumirVenda( conexaoTransaction.getConnectionAtiva(), venda.getCodigo(), true );
+            DocumentosController.commit( conexaoTransaction );
+            comercial.restaurante.FichaConsumo.mostrarAvisos();
             util.ui.Mensagem.showMessageDialog( null, "Factura efectuada com sucesso!.." );
             txtQuantidade.setBackground( Color.BLUE );
 
-            DocumentosController.commit( conexaoTransaction );
             TbPedido pedido = pedidoDao.findTbPedido( pedidoDao.getLastPedidoByDefignacaoMesaFALSE( getMesa() ) );
             PedidoDao.eliminarPedido( pedido, conexao ); // Elimina o pedido
 
@@ -7675,29 +7627,11 @@ public class VendasPraticasVisao extends javax.swing.JFrame
 
         if ( produtoLocal.getStocavel().equals( "false" ) )
         {
-            TbDadosInstituicao dadosInstituicaoLocal = dadosInstituicaoController.findByCodigo( 1 );
-            if ( dadosInstituicaoLocal.getNegocio().equals( "Restaurante" ) )
-            {
-                int qtd = Integer.parseInt( txtQuantidade.getText() );
-                FichaTecnica fichaTecnica = fichaTecnicaController.getFichaByRefeicao( produtoLocal.getCodigo() );
-                if ( Objects.nonNull( fichaTecnica ) )//existe ficha tecnica
-                {
-                    List<LinhaFichaTecnica> linhasFichaTecnica = linhaFichaTecnicaController.listarTodosByCodigoFichaTecnica( fichaTecnica.getId() );
-                    if ( possivelAdicionar( qtd, fichaTecnica.getPrato(), linhasFichaTecnica ) )
-                    {
-                        procedimento_salvar_pedidos_iten_pedidos( designacao );
-                    }
-                }
-                else
-                {
-                    procedimento_salvar_pedidos_iten_pedidos( designacao );
-                }
-            }
-            else
+            if ( comercial.restaurante.FichaConsumo.podeVender( null, conexao.getConnectionAtiva(), produtoLocal.getCodigo(),
+                    Double.parseDouble( txtQuantidade.getText() ) ) )
             {
                 procedimento_salvar_pedidos_iten_pedidos( designacao );
             }
-
         }
 
         else if ( qtd_possivel( designacao, Double.parseDouble( txtQuantidade.getText() ) ) )
@@ -7941,49 +7875,6 @@ public class VendasPraticasVisao extends javax.swing.JFrame
     public static boolean validar_qtd_zero()
     {
         return Double.parseDouble( txtQuantidade.getText() ) == 0;
-    }
-
-    private static boolean possivelAdicionar( int qtdPrato, String prato, List<LinhaFichaTecnica> linhasFichaTecnica )
-    {
-        boolean possivel = true;
-        String msg = "O prato: " + prato + " não poder ser vendido, porque o(s) ingrediente(s): \n";
-
-        BDConexao conexaoLocal = BDConexao.getInstancia();
-        for ( LinhaFichaTecnica l : linhasFichaTecnica )
-        {
-
-            double qtdExistente = 0;
-            try
-            {
-                qtdExistente = conexaoLocal.getQuantidade_Existente_Publico( l.getIgrendienteId(), DVML.ARMAZEM_DEFAUTL );
-            }
-            catch ( Exception e )
-            {
-                e.printStackTrace();
-            }
-
-            if ( qtdExistente < ( qtdPrato * l.getQtdBruto() ) )
-            {
-                msg += " " + l.getIgrendienteDesignacao() + ",";
-                possivel = possivel && false;
-            }
-            else
-            {
-                possivel = possivel && true;
-            }
-
-        }
-
-        System.out.println( "POSSIVEL: " + possivel );
-        if ( !possivel )
-        {
-            msg += " não existe(em) no stock.";
-            util.ui.Mensagem.showMessageDialog( null, msg );
-        }
-
-        conexaoLocal.close();
-
-        return possivel;
     }
 
 //    private static boolean activo_qtd()

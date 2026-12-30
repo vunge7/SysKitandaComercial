@@ -33,7 +33,6 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
-import javax.swing.JTabbedPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.JToggleButton;
@@ -93,7 +92,8 @@ public class PermissoesVisao extends JFrame
     private final JComboBox<Object> cmbCopiar = new JComboBox<Object>();
     private final JLabel lbEstado = new JLabel();
     private final JButton btGravar = new JButton( "Gravar" );
-    private final JTabbedPane abas = new JTabbedPane();
+    private final JLabel lbArmazens = FormularioWeb.dica( " " );
+    private final JButton btArmazens = new JButton( "Todos" );
     private final JPanel grelha;
 
     private final List<CartaoGrupo> cartoes = new ArrayList<CartaoGrupo>();
@@ -165,7 +165,7 @@ public class PermissoesVisao extends JFrame
             }
         } );
         JScrollPane rolagemLista = new JScrollPane( tabela );
-        rolagemLista.setPreferredSize( new Dimension( 300, 420 ) );
+        rolagemLista.setPreferredSize( new Dimension( 300, 230 ) );
         rolagemLista.setBorder( BorderFactory.createLineBorder( ComponentesWeb.LINHA ) );
         rolagemLista.getViewport().setBackground( Color.WHITE );
         txtPesquisaUtilizador.getDocument().addDocumentListener( new Mudanca( this::recarregarLista ) );
@@ -266,27 +266,53 @@ public class PermissoesVisao extends JFrame
         this.semResultados = semResultados;
 
         // ------------------------------------------------------------ armazéns
-        JPanel listaArmazens = FormularioWeb.grelha( 240, 4 );
+        // sempre à vista, por baixo do utilizador escolhido (num separador passavam despercebidos)
+        JPanel listaArmazens = ComponentesWeb.transparente( new GridLayout( 0, 1, 0, 0 ) );
         for ( Map.Entry<Integer, String> a : PermissoesDados.armazens().entrySet() )
         {
             JCheckBox cb = novaOpcao( a.getValue(), ComponentesWeb.CIANO );
+            cb.setToolTipText( a.getValue() );
             armazens.put( a.getKey(), cb );
             listaArmazens.add( cb );
         }
-        JPanel paginaArmazens = FormularioWeb.pilha( 10,
-                FormularioWeb.cartao( "Armazéns a que o utilizador tem acesso", ComponentesWeb.CIANO,
-                        armazens.isEmpty() ? FormularioWeb.dica( "Não há armazéns cadastrados." ) : listaArmazens ),
-                FormularioWeb.dica( "<html>Em multi-armazém, o utilizador só vende e movimenta stock nos armazéns marcados.</html>" ) );
-        paginaArmazens.setBorder( BorderFactory.createEmptyBorder( 8, 2, 2, 2 ) );
+        JPanel corpoArmazens = ComponentesWeb.transparente( new BorderLayout( 0, 4 ) );
+        if ( armazens.isEmpty() )
+        {
+            corpoArmazens.add( FormularioWeb.dica( "Não há armazéns cadastrados." ), BorderLayout.CENTER );
+        }
+        else
+        {
+            JPanel encosto = ComponentesWeb.transparente( new BorderLayout() );
+            encosto.add( listaArmazens, BorderLayout.NORTH );
+            JScrollPane rolagemArmazens = ComponentesWeb.rolagemVertical( encosto );
+            int altura = Math.min( listaArmazens.getPreferredSize().height, 5 * listaArmazens.getPreferredSize().height / armazens.size() );
+            rolagemArmazens.setPreferredSize( new Dimension( 240, altura + 2 ) );
+            corpoArmazens.add( rolagemArmazens, BorderLayout.CENTER );
+            corpoArmazens.add( lbArmazens, BorderLayout.SOUTH );
+        }
+        ComponentesWeb.Cartao cartaoArmazens = new ComponentesWeb.Cartao( "Acesso aos armazéns", ComponentesWeb.CIANO, new BorderLayout() );
+        cartaoArmazens.getCorpo().add( corpoArmazens, BorderLayout.CENTER );
+        btArmazens.setFont( ComponentesWeb.fonte( Font.BOLD, 12f ) );
+        btArmazens.setForeground( ComponentesWeb.CIANO );
+        btArmazens.setContentAreaFilled( false );
+        btArmazens.setBorderPainted( false );
+        btArmazens.setFocusPainted( false );
+        btArmazens.setBorder( BorderFactory.createEmptyBorder( 2, 4, 2, 4 ) );
+        btArmazens.setCursor( Cursor.getPredefinedCursor( Cursor.HAND_CURSOR ) );
+        btArmazens.setVisible( armazens.size() > 1 );
+        btArmazens.addActionListener( e -> alternarArmazens() );
+        cartaoArmazens.adicionarAccao( btArmazens );
 
-        ComponentesWeb.abas( abas );
-        abas.addTab( "Opções dos menus", ComponentesWeb.rolagemVertical( paginaOpcoes ) );
-        abas.addTab( "Armazéns", ComponentesWeb.rolagemVertical( paginaArmazens ) );
-        abas.setPreferredSize( new Dimension( 760, 470 ) );
+        JPanel esquerda = ComponentesWeb.transparente( new BorderLayout( 0, 10 ) );
+        esquerda.add( cartaoLista, BorderLayout.CENTER );
+        esquerda.add( cartaoArmazens, BorderLayout.SOUTH );
+
+        JScrollPane rolagemOpcoes = ComponentesWeb.rolagemVertical( paginaOpcoes );
+        rolagemOpcoes.setPreferredSize( new Dimension( 760, 430 ) );
 
         JPanel direita = ComponentesWeb.transparente( new BorderLayout( 0, 10 ) );
         direita.add( cartaoResumo, BorderLayout.NORTH );
-        direita.add( abas, BorderLayout.CENTER );
+        direita.add( rolagemOpcoes, BorderLayout.CENTER );
 
         // ------------------------------------------------------------ acções
         FormularioWeb.botaoSalvar( btGravar, "Gravar as permissões (Ctrl+S)" );
@@ -306,8 +332,8 @@ public class PermissoesVisao extends JFrame
         lbEstado.setFont( ComponentesWeb.fonte( Font.BOLD, 12.5f ) );
 
         FormularioWeb.montar( this,
-                FormularioWeb.cabecalho( "Permissões", "O que cada utilizador pode abrir nos menus do sistema", null ),
-                FormularioWeb.listaEFormulario( cartaoLista, direita ),
+                FormularioWeb.cabecalho( "Permissões", "O que cada utilizador pode abrir nos menus e em que armazéns trabalha", null ),
+                FormularioWeb.listaEFormulario( esquerda, direita ),
                 FormularioWeb.barraAccoes( lbEstado, btRepor, btGravar, btFechar ),
                 "Permissões" );
         FormularioWeb.ajustar( this, 1366, 820, 820, 560 );
@@ -467,26 +493,39 @@ public class PermissoesVisao extends JFrame
         }
         int n = marcadas().size();
         progresso.definir( n, total );
-        int idx = abas.indexOfTab( "Armazéns" );
-        if ( idx < 0 )
-        {
-            for ( int i = 0; i < abas.getTabCount(); i++ )
-            {
-                if ( abas.getTitleAt( i ).startsWith( "Armazéns" ) )
-                {
-                    idx = i;
-                }
-            }
-        }
-        if ( idx >= 0 )
-        {
-            abas.setTitleAt( idx, "Armazéns (" + armazensMarcados().size() + ")" );
-        }
+        actualizarArmazens();
         if ( !fTodas.isSelected() )
         {
             filtrar();
         }
         actualizarEstado();
+    }
+
+    /** Aviso do cartão dos armazéns (sem nenhum, há vendas e relatórios que não abrem). */
+    private void actualizarArmazens()
+    {
+        int n = armazensMarcados().size();
+        btArmazens.setText( n == armazens.size() ? "Nenhum" : "Todos" );
+        lbArmazens.setForeground( n == 0 ? new Color( 185, 28, 28 ) : ComponentesWeb.TEXTO_SUAVE );
+        lbArmazens.setText( n == 0
+                ? "<html>Sem armazém: há vendas e relatórios que<br>este utilizador não consegue abrir.</html>"
+                : "<html>" + n + " de " + armazens.size() + " — só trabalha nos marcados.<br>&nbsp;</html>" );
+    }
+
+    private void alternarArmazens()
+    {
+        if ( codigo <= 0 )
+        {
+            return;
+        }
+        boolean marcar = armazensMarcados().size() < armazens.size();
+        aCarregar = true;
+        for ( JCheckBox cb : armazens.values() )
+        {
+            cb.setSelected( marcar );
+        }
+        aCarregar = false;
+        mudou();
     }
 
     private void actualizarEstado()

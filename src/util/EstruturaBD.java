@@ -61,6 +61,21 @@ public final class EstruturaBD {
         // aí vale a dataVenda, que era o que o sistema já usava
         {"data_registo", "DATETIME NULL"},};
 
+    /** Ficha técnica: uma activa por artigo, com as versões anteriores guardadas. */
+    private static final String[][] FICHA = {
+        // NULL = ficha anterior a esta versão, ainda por classificar (ver activarFichasAntigas)
+        {"activa", "TINYINT(1) NULL"},
+        {"versao", "INT NULL DEFAULT 1"},
+        // HORA = ingredientes saem na venda; LOTE = saem na Entrada de Pratos
+        {"tipo_consumo", "VARCHAR(10) NULL"},};
+    private static final String[][] LINHA_FICHA = {
+        {"unidade_receita", "VARCHAR(45) NULL"},
+        // quantidade da receita x factor = quantidade na unidade do stock
+        {"factor_stock", "DOUBLE NULL"},};
+    private static final String[][] COZINHA = {
+        {"armazem_cozinha", "INT NULL"},
+        {"falta_ingredientes", "VARCHAR(10) NULL DEFAULT 'Avisar'"},};
+
     private static volatile boolean feito;
 
     private EstruturaBD() {
@@ -112,8 +127,87 @@ public final class EstruturaBD {
                         + " qtd INT(10) UNSIGNED NOT NULL, qtd_devolvida INT(10) UNSIGNED NOT NULL DEFAULT '0',"
                         + " data_mov DATETIME NOT NULL, PRIMARY KEY (id)) ENGINE=InnoDB DEFAULT CHARSET=latin1");
             }
+            garantirFichaTecnica(cn);
         } catch (Exception e) {
             System.err.println("[EstruturaBD] não foi possível verificar a estrutura: " + e.getMessage());
+        }
+    }
+
+    /** Ficha técnica e consumo de ingredientes (comercial.restaurante.FichaConsumo). */
+    static void garantirFichaTecnica(Connection cn) throws Exception {
+        try (Statement st = cn.createStatement()) {
+            st.execute("CREATE TABLE IF NOT EXISTS ficha_tecnica ("
+                    + " id INT(10) UNSIGNED NOT NULL AUTO_INCREMENT, produto_id INT(10) UNSIGNED DEFAULT NULL,"
+                    + " data_criacao DATETIME DEFAULT NULL, usuario_id_criacao INT(10) UNSIGNED DEFAULT NULL,"
+                    + " data_actualizacao DATETIME DEFAULT NULL, usuario_id_actualizacao INT(10) UNSIGNED DEFAULT NULL,"
+                    + " custo_produto DECIMAL(30,2) DEFAULT NULL, percentagem_ganho DECIMAL(30,2) DEFAULT NULL,"
+                    + " custo_venda DECIMAL(30,2) DEFAULT NULL, photo BLOB, qtd_composto DOUBLE DEFAULT NULL,"
+                    + " prato VARCHAR(100) DEFAULT NULL, PRIMARY KEY (id)) ENGINE=InnoDB DEFAULT CHARSET=latin1");
+            st.execute("CREATE TABLE IF NOT EXISTS linha_ficha_tecnica ("
+                    + " id INT(10) UNSIGNED NOT NULL AUTO_INCREMENT, igrendiente_id INT(10) UNSIGNED DEFAULT NULL,"
+                    + " igrendiente_designacao VARCHAR(115) DEFAULT NULL, unidade VARCHAR(45) DEFAULT NULL,"
+                    + " preco_unitario DECIMAL(30,2) DEFAULT NULL, qtd_bruto DOUBLE DEFAULT NULL,"
+                    + " qtd_liquido DOUBLE DEFAULT NULL, factor_correcao DOUBLE DEFAULT NULL,"
+                    + " custo_total DECIMAL(30,2) DEFAULT NULL, ficha_tecnica_id INT(10) UNSIGNED DEFAULT NULL,"
+                    + " unidade_compra DOUBLE DEFAULT NULL, PRIMARY KEY (id)) ENGINE=InnoDB DEFAULT CHARSET=latin1");
+            st.execute("CREATE TABLE IF NOT EXISTS consumo_ingrediente ("
+                    + " id BIGINT NOT NULL AUTO_INCREMENT, data_mov DATETIME NOT NULL,"
+                    + " tipo VARCHAR(12) NOT NULL, id_venda INT NOT NULL DEFAULT 0, id_documento INT NOT NULL DEFAULT 0,"
+                    + " produto_id INT NOT NULL, ficha_id INT NOT NULL DEFAULT 0, ingrediente_id INT NOT NULL,"
+                    + " doses DOUBLE NOT NULL DEFAULT 0, quantidade DOUBLE NOT NULL DEFAULT 0,"
+                    + " perda DOUBLE NOT NULL DEFAULT 0, custo_unitario DECIMAL(30,6) NOT NULL DEFAULT 0,"
+                    + " custo_total DECIMAL(30,6) NOT NULL DEFAULT 0, tem_stock TINYINT(1) NOT NULL DEFAULT 1,"
+                    + " armazem_id INT NOT NULL, usuario_id INT NOT NULL DEFAULT 0, PRIMARY KEY (id),"
+                    + " KEY idx_consumo_venda (id_venda), KEY idx_consumo_ingrediente (ingrediente_id, data_mov)"
+                    + ") ENGINE=InnoDB DEFAULT CHARSET=utf8");
+        }
+        // A entrada de pratos tem vários artigos (tb_item_entradas) e não preenche o do
+        // cabeçalho; onde ele era obrigatório nenhuma entrada chegava a ser gravada.
+        try (Statement st = cn.createStatement();
+                ResultSet rs = st.executeQuery("SELECT COLUMN_TYPE FROM information_schema.COLUMNS"
+                        + " WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'tb_entrada'"
+                        + " AND COLUMN_NAME = 'idProduto' AND IS_NULLABLE = 'NO'")) {
+            if (rs.next()) {
+                String tipo = rs.getString(1);
+                try (Statement alterar = cn.createStatement()) {
+                    alterar.execute("ALTER TABLE tb_entrada MODIFY idProduto " + tipo + " NULL");
+                }
+            }
+        }
+        garantirColunas(cn, "tb_dados_instituicao", COZINHA);
+        garantirColunas(cn, "linha_ficha_tecnica", LINHA_FICHA);
+        garantirColunas(cn, "ficha_tecnica", FICHA);
+        activarFichasAntigas(cn);
+    }
+
+    /**
+     * Fichas anteriores às versões (activa NULL). Só fica activa a última de cada
+     * artigo, com ingredientes, se a empresa usava fichas (tipo A ou B) e se o
+     * nome do prato ainda é o do artigo: há bases em que o código passou para
+     * outro artigo e a venda de uma bebida abateria os ingredientes de um cachorro.
+     */
+    private static void activarFichasAntigas(Connection cn) throws Exception {
+        try (Statement st = cn.createStatement()) {
+            try (ResultSet rs = st.executeQuery("SELECT 1 FROM ficha_tecnica WHERE activa IS NULL LIMIT 1")) {
+                if (!rs.next()) {
+                    return;
+                }
+            }
+            String tipo = null;
+            try (ResultSet rs = st.executeQuery("SELECT tipo_ficha_tecnica FROM tb_dados_instituicao LIMIT 1")) {
+                tipo = rs.next() ? rs.getString(1) : null;
+            } catch (Exception e) {
+                System.err.println("[EstruturaBD] tipo_ficha_tecnica: " + e.getMessage());
+            }
+            if ("A".equals(tipo) || "B".equals(tipo)) {
+                int n = st.executeUpdate("UPDATE ficha_tecnica f JOIN (SELECT MAX(x.id) AS id FROM ficha_tecnica x"
+                        + " JOIN tb_produto p ON p.codigo = x.produto_id AND TRIM(p.designacao) = TRIM(x.prato)"
+                        + " WHERE x.activa IS NULL AND EXISTS (SELECT 1 FROM linha_ficha_tecnica l WHERE l.ficha_tecnica_id = x.id)"
+                        + " GROUP BY x.produto_id) u ON u.id = f.id"
+                        + " SET f.activa = 1, f.tipo_consumo = '" + ("A".equals(tipo) ? "LOTE" : "HORA") + "'");
+                System.out.println("[EstruturaBD] fichas técnicas activadas: " + n);
+            }
+            st.executeUpdate("UPDATE ficha_tecnica SET activa = 0 WHERE activa IS NULL");
         }
     }
 

@@ -2174,6 +2174,8 @@ public class VendaPOSVisao extends javax.swing.JFrame
 
         if ( efectuada )
         {
+            comercial.restaurante.FichaConsumo.consumirVenda( conexao.getConnectionAtiva(), last_cod, false );
+            comercial.restaurante.FichaConsumo.mostrarAvisos();
             registrar_forma_pagamento( last_cod );
             util.ui.Mensagem.showMessageDialog( null, "Factura efectuada com sucesso!.." );
 

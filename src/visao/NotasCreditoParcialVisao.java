@@ -2014,6 +2014,7 @@ if (c instanceof JComponent) {
         }
         if ( sucesso )
         {
+            comercial.restaurante.FichaConsumo.perguntarNotaCredito( this, conexao.getConnectionAtiva(), last_cod, documentoParm.getCodigo(), false );
             abreviacao = Abreviacao.ND;
             actualizar_cod_doc();
         }

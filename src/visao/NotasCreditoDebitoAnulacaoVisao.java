@@ -1458,6 +1458,7 @@ public class NotasCreditoDebitoAnulacaoVisao extends javax.swing.JFrame implemen
         }
         if ( sucesso )
         {
+            comercial.restaurante.FichaConsumo.perguntarNotaCredito( this, conexao.getConnectionAtiva(), last_cod, documentoParm.getCodigo(), true );
             abreviacao = Abreviacao.ND;
             actualizar_cod_doc();
         }

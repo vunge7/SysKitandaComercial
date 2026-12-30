@@ -1003,9 +1003,24 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
         new FacturasPendentesVisao(null, rootPaneCheckingEnabled, conexao).setVisible(true);
     }
 
+    private static boolean ingredientesChegam() {
+        java.util.Map<Integer, Double> pratos = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < table.getRowCount(); i++) {
+            try {
+                pratos.merge(Integer.parseInt(table.getModel().getValueAt(i, 0).toString()),
+                        Double.parseDouble(table.getModel().getValueAt(i, 4).toString()), Double::sum);
+            } catch (RuntimeException e) {
+                // linha ainda por preencher
+            }
+        }
+        return comercial.restaurante.FichaConsumo.podeVender(null, conexao.getConnectionAtiva(), pratos);
+    }
+
     private static void procedimentoActualizarStausConsulta() {
         for (String doc : consultaDoc) {
             vendasController.actualiarStatusConsulta(doc);
+            // o que a consulta abateu volta: a factura já abateu o seu
+            comercial.restaurante.FichaConsumo.anularConsulta(conexao.getConnectionAtiva(), doc);
         }
         consultaDoc.clear();
     }
@@ -3400,6 +3415,12 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             return;
         }
 
+        // ingredientes dos pratos (uma consulta de mesa já os tirou quando foi feita)
+        if (consultaDoc.isEmpty() && (getIdDocumento() == DOC_FACTURA_RECIBO_FR || getIdDocumento() == DOC_FACTURA_FT
+                || getIdDocumento() == DOC_FACTURA_CONSULTA_MESA) && !ingredientesChegam()) {
+            return;
+        }
+
         // Verifica se há algum erro lógico ou de transação anterior
 //        if ( transtorno() )
 //        {
@@ -3733,6 +3754,9 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
                 return false;
             }
 
+            // pratos com ficha técnica: saem os ingredientes
+            comercial.restaurante.FichaConsumo.consumirVenda(conexaoTransactionLocal.getConnectionAtiva(), idVendaGerada, false);
+
             // consultas de mesa convertidas nesta factura
             if (!consultaDoc.isEmpty() && getIdDocumento() != DOC_FACTURA_CONSULTA_MESA) {
                 procedimentoActualizarStausConsulta();
@@ -3757,6 +3781,7 @@ public class FormVendaResponsivaVisaoTop extends javax.swing.JFrame {
             pedidosGinasioNaVenda.clear();
             actualizarContadorPedidosGinasio();
             util.fe.EmissaoFE.mostrarAvisos();
+            comercial.restaurante.FichaConsumo.mostrarAvisos();
 
             if (emitidaOffline) {
                 util.ui.Mensagem.showMessageDialog(null,

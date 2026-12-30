@@ -1785,6 +1785,8 @@ public class ConverterProformaFacturaVisao extends javax.swing.JFrame implements
             {
                 registrar_forma_pagamento( cod_venda );
             }
+            comercial.restaurante.FichaConsumo.consumirVenda( conexao.getConnectionAtiva(), cod_venda, false );
+            comercial.restaurante.FichaConsumo.mostrarAvisos();
 
             util.ui.Mensagem.showMessageDialog( null, "Factura efectuada com sucesso!.." );
             List<TbProduto> lista_produto_isentos = new ArrayList<>();

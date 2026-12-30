@@ -140,7 +140,7 @@
                       <Table columnCount="4" rowCount="0">
                         <Column editable="false" title="Cod Prod" type="java.lang.Integer"/>
                         <Column editable="false" title="Designacao" type="java.lang.String"/>
-                        <Column editable="true" title="Qtd." type="java.lang.Integer"/>
+                        <Column editable="true" title="Qtd." type="java.lang.Double"/>
                         <Column editable="false" title="FichaId" type="java.lang.Object"/>
                       </Table>
                     </Property>

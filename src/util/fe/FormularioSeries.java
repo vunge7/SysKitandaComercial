@@ -38,6 +38,10 @@ public class FormularioSeries extends JFrame {
     private DadosInstituicaoController dadosInstituicaoController;
     private SeriesController seriesController;
     private DocumentosController documentosController;
+    /** Ano económico corrente: as séries são pedidas e gravadas para ele. */
+    private int idAno;
+    private String ano;
+    private final JLabel lblAno = new JLabel();
 
     // Simula lista de documentos: código - descrição
 // Lista completa de documentos baseada no decreto e práticas contábeis
@@ -110,6 +114,7 @@ public class FormularioSeries extends JFrame {
         seriesController = new SeriesController(conexao);
 
         documentosController = new DocumentosController(conexao);
+        carregarAno();
 
         JPanel painel = new JPanel(new BorderLayout());
 
@@ -138,6 +143,8 @@ public class FormularioSeries extends JFrame {
 
         painel.add(painelTopo, BorderLayout.NORTH);
         painel.add(scroll, BorderLayout.CENTER);
+        lblAno.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
+        painel.add(lblAno, BorderLayout.SOUTH);
 
         add(painel);
 
@@ -159,6 +166,42 @@ public class FormularioSeries extends JFrame {
 
     }
 
+    private void carregarAno() {
+        util.AnoEconomicoUtil.garantir();
+        try (java.sql.Connection cn = BDConexao.novaLigacao()) {
+            String[] actual = util.AnoEconomicoUtil.actual(cn);
+            if (actual != null) {
+                idAno = Integer.parseInt(actual[0]);
+                ano = actual[1].trim();
+                setTitle("Solicitação de Séries - " + ano);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    /** Documentos que tinham série no ano anterior e ainda não têm neste. */
+    private void mostrarEmFalta() {
+        if (ano == null) {
+            lblAno.setText("O ano económico corrente ainda não está aberto. Verifique a data do computador.");
+            return;
+        }
+        try (java.sql.Connection cn = BDConexao.novaLigacao()) {
+            List<String> faltam = util.AnoEconomicoUtil.seriesEmFalta(cn);
+            lblAno.setText("Séries de " + ano + (faltam.isEmpty() ? "" : ". Por solicitar: " + String.join(", ", faltam)));
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private boolean anoAberto() {
+        if (ano == null) {
+            util.ui.Mensagem.aviso(this, "O ano económico corrente ainda não está aberto.\n"
+                    + "Verifique a data do computador e volte a entrar no sistema.");
+        }
+        return ano != null;
+    }
+
     private void carregarCombo() {
         comboDocumentos.removeAllItems();
         for (String[] doc : documentos) {
@@ -167,26 +210,35 @@ public class FormularioSeries extends JFrame {
     }
 
     private void adicionarDocumento() {
-        System.out.println("Adicionado...");
+        if (!anoAberto()) {
+            return;
+        }
+        String designacao = txtPesquisa.getText().trim();
+        if (designacao.isEmpty()) {
+            util.ui.Mensagem.aviso(this, "Solicite primeiro a série à AGT.");
+            return;
+        }
 
         Series series = new Series();
-        series.setDesignacao(txtPesquisa.getText());
-        series.setFkAnoEconomico(7);
+        series.setDesignacao(designacao);
+        series.setFkAnoEconomico(idAno);
         series.setFkDocumento(getIdDocumento());
         if (seriesController.salvar(series)) {
             util.ui.Mensagem.showMessageDialog(null, "Série adicionada com sucesso!..");
 
+            txtPesquisa.setText("");
             preencherSeriesTabela();
 
         }
     }
 
     private void preencherSeriesTabela() {
+        mostrarEmFalta();
 
         try {
             DefaultTableModel modelo = (DefaultTableModel) tabelaSeries.getModel();
             modelo.setRowCount(0);
-            List<Series> listarPorDocumentoEAno = seriesController.listarPorDocumentoEAno(getIdDocumento(), 7);
+            List<Series> listarPorDocumentoEAno = seriesController.listarPorDocumentoEAno(getIdDocumento(), idAno);
 
             for (Series series : listarPorDocumentoEAno) {
 
@@ -227,9 +279,12 @@ public class FormularioSeries extends JFrame {
     }
 
     private void solictarSerie() {
+        if (!anoAberto()) {
+            return;
+        }
         String taxRegistrationNumber = dadosInstituicaoController.findByCodigo(1).getNif();;
         String establishmentNumber = dadosInstituicaoController.findByCodigo(1).getNumeroEstabelecimento();
-        String seriesYear = "2026";
+        String seriesYear = ano;
         String documentType = comboDocumentos.getSelectedItem()
                 .toString().replaceAll(" ", "").split("-")[0];
         System.out.println("TaxRegistrationNumber: " + taxRegistrationNumber);
@@ -257,6 +312,8 @@ public class FormularioSeries extends JFrame {
 
         } catch (Exception e) {
             e.printStackTrace();
+            util.ui.Mensagem.erro(this, "Não foi possível solicitar a série à AGT.\n"
+                    + "Verifique a ligação à Internet e tente de novo.");
         }
 
     }

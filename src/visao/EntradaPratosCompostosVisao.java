@@ -12,7 +12,6 @@ import comercial.controller.EntradasController;
 import comercial.controller.FamiliasController;
 import comercial.controller.FichaTecnicaController;
 import comercial.controller.ItemEntradasController;
-import comercial.controller.LinhaFichaTecnicaController;
 import comercial.controller.ProdutosController;
 import comercial.controller.StoksController;
 import comercial.controller.TipoProdutosController;
@@ -20,7 +19,6 @@ import comercial.controller.UnidadesController;
 import comercial.controller.UsuariosController;
 import entity.Familia;
 import entity.FichaTecnica;
-import entity.LinhaFichaTecnica;
 import entity.TbArmazem;
 import entity.TbDadosInstituicao;
 import entity.TbEntrada;
@@ -60,7 +58,6 @@ public class EntradaPratosCompostosVisao extends javax.swing.JFrame
     private static FichaTecnica fichaTecnica;
     private static TbProduto produtos;
     private static FichaTecnicaController fichaTecnicaController;
-    private static LinhaFichaTecnicaController linhafichaTecnicaController;
     private static StoksController stocksController;
     private static ArmazensController armazensController;
     private static TipoProdutosController tipoProdutoController;
@@ -98,12 +95,23 @@ public class EntradaPratosCompostosVisao extends javax.swing.JFrame
         itemEntradasController = new ItemEntradasController( EntradaPratosCompostosVisao.conexao );
         unidadesController = new UnidadesController( EntradaPratosCompostosVisao.conexao );
         fichaTecnicaController = new FichaTecnicaController( EntradaPratosCompostosVisao.conexao );
-        linhafichaTecnicaController = new LinhaFichaTecnicaController( EntradaPratosCompostosVisao.conexao );
         cmbSubFamilia.setModel( new DefaultComboBoxModel( fichaTecnicaController.getVectorFichaTecnicaCategoria() ) );
         cmbProduto.setModel( new DefaultComboBoxModel( fichaTecnicaController.getVectorFichaTecnica() ) );
         cmbArmazem.setModel( new DefaultComboBoxModel( armazensController.getVectorArmazemVenda() ) );
         modeloIngredientes = (DefaultTableModel) tabelaIngredientes.getModel();
         modeloIngredientes.setRowCount( 0 );
+        // armazém onde entram os pratos prontos (os ingredientes saem do armazém da cozinha)
+        cmbArmazem.setEnabled( true );
+        TbArmazem loja = (TbArmazem) armazensController.findById( DVML.ARMAZEM_LOJA );
+        if ( !Objects.isNull( loja ) )
+        {
+            cmbArmazem.setSelectedItem( loja.getDesignacao() );
+        }
+        if ( cmbProduto.getItemCount() == 0 )
+        {
+            util.ui.Mensagem.aviso( null, "Ainda não há pratos produzidos em lote.\n\n"
+                    + "Na ficha técnica do prato escolha \"Produzido em lote\"." );
+        }
     }
 
     /**
@@ -165,7 +173,7 @@ public class EntradaPratosCompostosVisao extends javax.swing.JFrame
         {
             Class[] types = new Class []
             {
-                java.lang.Integer.class, java.lang.String.class, java.lang.Integer.class, java.lang.Object.class
+                java.lang.Integer.class, java.lang.String.class, java.lang.Double.class, java.lang.Object.class
             };
             boolean[] canEdit = new boolean []
             {
@@ -484,7 +492,6 @@ public class EntradaPratosCompostosVisao extends javax.swing.JFrame
 
     private void btn_adicionarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btn_adicionarActionPerformed
 
-        criarStockPrato();
         adicionarProdutoATabelaPrincipalPeloBotao();
         scrolltable();
 
@@ -562,20 +569,32 @@ public class EntradaPratosCompostosVisao extends javax.swing.JFrame
     public static void adicionar_produto()
     {
 
-        if ( !existePratoTabela( getIdProduto() ) )
+        int idProduto = getIdProduto();
+        if ( idProduto == 0 || existePratoTabela( idProduto ) )
         {
-            FichaTecnica ficha_local = fichaTecnicaController.getFichaByRefeicao( getIdProduto() );
-            DefaultTableModel modelo = (DefaultTableModel) tabelaPratos.getModel();
-            modelo.addRow( new Object[]
-            {
-                getIdProduto(),
-                cmbProduto.getSelectedItem(),
-                txtQuatindade.getText(),
-                ficha_local.getId(),
-
-            } );
-            adicionarItensIngrediente( ficha_local, Double.parseDouble( txtQuatindade.getText() ) );
+            return;
         }
+        double doses;
+        try
+        {
+            doses = comercial.restaurante.FichaDados.numero( txtQuatindade.getText() );
+        }
+        catch ( NumberFormatException e )
+        {
+            doses = 0;
+        }
+        if ( doses <= 0 )
+        {
+            util.ui.Mensagem.aviso( null, "Indique quantas doses foram produzidas." );
+            return;
+        }
+        FichaTecnica ficha_local = fichaTecnicaController.getFichaByRefeicao( idProduto );
+        DefaultTableModel modelo = (DefaultTableModel) tabelaPratos.getModel();
+        modelo.addRow( new Object[]
+        {
+            idProduto, cmbProduto.getSelectedItem(), doses, ficha_local.getId()
+        } );
+        adicionarItensIngrediente( idProduto, doses );
     }
 
     private static boolean existePratoTabela( int id )
@@ -613,7 +632,15 @@ public class EntradaPratosCompostosVisao extends javax.swing.JFrame
 
     public static boolean salvar_entradas()
     {
+        if ( tabelaPratos.isEditing() )
+        {
+            tabelaPratos.getCellEditor().stopCellEditing();
+        }
         conexaoTransaction = BDConexao.getInstancia();
+        if ( !confirmarFaltas() )
+        {
+            return false;
+        }
         DocumentosController.start( conexaoTransaction );
 
         Date data_entrada = new Date();
@@ -621,7 +648,7 @@ public class EntradaPratosCompostosVisao extends javax.swing.JFrame
         TbEntrada entradalocal = new TbEntrada();
         entradalocal.setDataEntrada( data_entrada );
         entradalocal.setIdUsuario( new TbUsuario( cod_usuario ) );
-        entradalocal.setIdArmazemFK( (TbArmazem) armazensController.findById( DVML.ARMAZEM_LOJA ) );
+        entradalocal.setIdArmazemFK( new TbArmazem( getCodigoArmazem() ) );
         entradalocal.setStatusEliminado( "false" );
 
         try
@@ -635,7 +662,6 @@ public class EntradaPratosCompostosVisao extends javax.swing.JFrame
                 if ( Objects.isNull( last_entrada ) || last_entrada == 0 )
                 {
                     DocumentosController.rollback( conexaoTransaction );
-                    conexaoTransaction.close();
                     return false;
                 }
                 if ( !Objects.isNull( last_entrada ) )
@@ -650,10 +676,11 @@ public class EntradaPratosCompostosVisao extends javax.swing.JFrame
             }
             else
             {
-                System.out.println( "ERROR: Já existe entrada relacionada." );
+                DocumentosController.rollback( conexaoTransaction );
+                util.ui.Mensagem.erro( null, "A entrada não foi registada." );
             }
 
-            return true;
+            return false;
         }
         catch ( Exception e )
         {
@@ -662,100 +689,93 @@ public class EntradaPratosCompostosVisao extends javax.swing.JFrame
             e.printStackTrace();
             util.ui.Mensagem.showMessageDialog( null, "Falha ao Processar a Entrada", "FALHA", JOptionPane.ERROR_MESSAGE );
             DocumentosController.rollback( conexaoTransaction );
-            conexaoTransaction.close();
 
         }
         return false;
 
     }
 
-    private static boolean salvar_item_entrada( Integer cod_entrada )
+    /** Pratos da tabela: artigo → doses. */
+    private static java.util.Map<Integer, Double> getPratos()
     {
-        System.out.println( "Cod entrada no Item" + cod_entrada );
-        boolean sucesso = false;
-        if ( !MetodosUtil.tabela_vazia( tabelaPratos ) )
+        java.util.Map<Integer, Double> pratos = new java.util.LinkedHashMap<>();
+        for ( int i = 0; i < tabelaPratos.getRowCount(); i++ )
         {
-            ItemEntradasController itemEntradasControllerLocal = new ItemEntradasController( conexaoTransaction );
-            TbItemEntradas itemEntradas;
-            for ( int i = 0; i < tabelaPratos.getRowCount(); i++ )
+            Object qtd = tabelaPratos.getModel().getValueAt( i, 2 );
+            pratos.put( Integer.parseInt( tabelaPratos.getModel().getValueAt( i, 0 ).toString() ),
+                    qtd == null ? 0 : Double.parseDouble( qtd.toString() ) );
+        }
+        return pratos;
+    }
+
+    /** Uma só pergunta para todos os ingredientes que não chegam. */
+    private static boolean confirmarFaltas()
+    {
+        try
+        {
+            java.util.Map<Integer, Double> pratos = getPratos();
+            for ( double doses : pratos.values() )
             {
-                try
+                if ( doses <= 0 )
                 {
-                    double qtd = Double.parseDouble( String.valueOf( tabelaPratos.getModel().getValueAt( i, 2 ) ) );
-                    TbProduto produto_local = (TbProduto) produtosController
-                            .findById( Integer.parseInt( String.valueOf( tabelaPratos.getModel().getValueAt( i, 0 ) ) )
-                            );
-
-                    int fichaId = Integer.parseInt( tabelaPratos.getValueAt( i, 3 ).toString() );
-
-                    itemEntradas = new TbItemEntradas();
-                    itemEntradas.setIdProduto( produto_local );
-                    itemEntradas.setQuantidade( qtd );
-                    itemEntradas.setFkEntradas( new TbEntrada( cod_entrada ) );
-
-                    try
-                    {
-                        sucesso = sucesso || actualizarQtdIngredienteStock( fichaId );
-                        if ( sucesso )
-                        {
-                            //cria o item entrada
-                            if ( !itemEntradasController.salvar( itemEntradas ) )
-                            {
-                                DocumentosController.rollback( conexaoTransaction );
-                                conexaoTransaction.close();
-                                return false;
-                            }
-                            else
-                            {
-                                StoksController.adicionar_quantidades( produto_local.getCodigo(), qtd, DVML.ARMAZEM_LOJA, conexaoTransaction );
-                            }
-                        }
-
-                    }
-                    catch ( Exception e )
-                    {
-                        e.printStackTrace();
-                        DocumentosController.rollback( conexaoTransaction );
-                        conexaoTransaction.close();
-                        return false;
-                    }
-
-                }
-                catch ( Exception e )
-                {
-                    sucesso = false;
-                    e.printStackTrace();
-                    util.ui.Mensagem.showMessageDialog( null, "Falha ao registrar a entrada", "Falha", JOptionPane.ERROR_MESSAGE );
-                    DocumentosController.rollback( conexaoTransaction );
-                    conexaoTransaction.close();
+                    util.ui.Mensagem.aviso( null, "Há pratos sem quantidade." );
                     return false;
                 }
             }
-            if ( sucesso )
+            java.sql.Connection cn = conexaoTransaction.getConnectionAtiva();
+            List<String> faltam = comercial.restaurante.FichaConsumo.faltas( cn, pratos, comercial.restaurante.FichaConsumo.LOTE );
+            if ( faltam.isEmpty() )
             {
-                DocumentosController.commit( conexaoTransaction );
-                esvaziar_tabela();
-                esvaziar_tabela_ingrediente();
-                fichaTecnica = null;
-                util.ui.Mensagem.showMessageDialog( null, "Entrada efectuada com sucesso!.." );
-                // exibirRecibo();
-                conexaoTransaction.close();
                 return true;
             }
-            else
+            String texto = "Ingredientes sem stock suficiente na cozinha:\n\n• " + String.join( "\n• ", faltam );
+            if ( comercial.restaurante.FichaConsumo.bloqueiaSemStock( cn ) )
             {
+                util.ui.Mensagem.aviso( null, texto + "\n\nA entrada não pode ser feita." );
+                return false;
+            }
+            return util.ui.Mensagem.confirmar( null, texto + "\n\nO stock destes ingredientes fica negativo. Continuar?" );
+        }
+        catch ( SQLException e )
+        {
+            e.printStackTrace();
+            util.ui.Mensagem.erro( null, "Não foi possível verificar os ingredientes:\n" + e.getMessage() );
+            return false;
+        }
+    }
 
-                util.ui.Mensagem.showMessageDialog( null, "Impossivel registrar a entrada", "Falha", JOptionPane.ERROR_MESSAGE );
-                DocumentosController.rollback( conexaoTransaction );
-                conexaoTransaction.close();
-
+    /** Pratos, stock dos pratos e ingredientes gravam-se todos ou nenhum. */
+    private static boolean salvar_item_entrada( Integer cod_entrada )
+    {
+        try
+        {
+            ItemEntradasController itemEntradasControllerLocal = new ItemEntradasController( conexaoTransaction );
+            for ( java.util.Map.Entry<Integer, Double> prato : getPratos().entrySet() )
+            {
+                TbItemEntradas itemEntradas = new TbItemEntradas();
+                itemEntradas.setIdProduto( new TbProduto( prato.getKey() ) );
+                itemEntradas.setQuantidade( prato.getValue() );
+                itemEntradas.setFkEntradas( new TbEntrada( cod_entrada ) );
+                if ( !itemEntradasControllerLocal.salvar( itemEntradas ) )
+                {
+                    throw new SQLException( "o prato " + prato.getKey() + " não foi registado" );
+                }
+                comercial.restaurante.FichaConsumo.produzir( conexaoTransaction.getConnectionAtiva(), cod_entrada,
+                        prato.getKey(), prato.getValue(), getCodigoArmazem(), cod_usuario );
             }
         }
-        else
+        catch ( Exception e )
         {
-            util.ui.Mensagem.showMessageDialog( null, "Adiciona itens na tabela caro usuário", "AVISO", JOptionPane.WARNING_MESSAGE );
+            e.printStackTrace();
+            DocumentosController.rollback( conexaoTransaction );
+            util.ui.Mensagem.erro( null, "A entrada não foi registada:\n" + e.getMessage() );
+            return false;
         }
-        return false;
+        DocumentosController.commit( conexaoTransaction );
+        esvaziar_tabela();
+        esvaziar_tabela_ingrediente();
+        util.ui.Mensagem.sucesso( null, "Entrada efectuada com sucesso." );
+        return true;
     }
 
     public static boolean tabela_vazia( JTable tabela )
@@ -967,48 +987,27 @@ public class EntradaPratosCompostosVisao extends javax.swing.JFrame
 
     }
 
-    public static void adicionarItensIngrediente( FichaTecnica fichaTecnica, double qtd )
+    public static void adicionarItensIngrediente( int idProduto, double doses )
     {
-
         try
         {
-
-            List<LinhaFichaTecnica> lista = linhafichaTecnicaController.listarTodosByCodigoFichaTecnica( fichaTecnica.getId() );
-
-            for ( LinhaFichaTecnica linha : lista )
+            java.sql.Connection cn = conexao.getConnectionAtiva();
+            int cozinha = comercial.restaurante.FichaConsumo.armazemCozinha( cn );
+            for ( comercial.restaurante.FichaConsumo.Necessidade n
+                    : comercial.restaurante.FichaConsumo.necessidades( cn, idProduto, comercial.restaurante.FichaConsumo.LOTE ) )
             {
-                adicionarItemTabelaIngrediente( qtd, fichaTecnica.getId(), linha );
+                double existe = comercial.restaurante.FichaConsumo.existencia( cn, n.ingrediente, cozinha );
+                double precisa = n.porDose * doses;
+                modeloIngredientes.addRow( new Object[]
+                {
+                    n.ficha, n.ingrediente, n.designacao, n.unidade, existe, n.porDose, precisa, existe - precisa
+                } );
             }
-
         }
-        catch ( Exception ex )
+        catch ( SQLException ex )
         {
-            ex.printStackTrace();
             Logger.getLogger( EntradaPratosCompostosVisao.class.getName() ).log( Level.SEVERE, null, ex );
         }
-
-    }
-
-    private static void adicionarItemTabelaIngrediente( double qtdRefeicao, int fichaId, LinhaFichaTecnica linha )
-    {
-
-        double qtdExistente = stocksController.getQuantidadeProduto( linha.getIgrendienteId(), DVML.ARMAZEM_DEFAUTL );
-
-        double qtdBrutaFinal = ( linha.getQtdBruto() * qtdRefeicao );
-        double qtdFinal = qtdExistente - qtdBrutaFinal;
-
-        modeloIngredientes.addRow( new Object[]
-        {
-            fichaId,
-            linha.getIgrendienteId(),
-            linha.getIgrendienteDesignacao(),
-            linha.getUnidade(),
-            qtdExistente,
-            linha.getQtdBruto(),
-            qtdBrutaFinal,
-            qtdFinal
-
-        } );
     }
 
 //    public void adicionarItensIngrediente()
@@ -1069,6 +1068,10 @@ public class EntradaPratosCompostosVisao extends javax.swing.JFrame
     {
         DefaultTableModel modelo = (DefaultTableModel) tabelaPratos.getModel();
         int linhaSelecionada = tabelaPratos.getSelectedRow();
+        if ( linhaSelecionada < 0 )
+        {
+            return;
+        }
         int fichaId = Integer.valueOf( tabelaPratos.getValueAt( linhaSelecionada, 3 ).toString() );
 
         modelo.removeRow( linhaSelecionada );
@@ -1115,70 +1118,6 @@ public class EntradaPratosCompostosVisao extends javax.swing.JFrame
             }
         }
 
-    }
-
-    private static boolean actualizarQtdIngredienteStock( int fichaId )
-    {
-
-        int i = 0;
-        boolean sucesso = false;
-        while ( i < modeloIngredientes.getRowCount() )
-        {
-            int idLinhaIngredienteFihcaId = Integer.valueOf( modeloIngredientes.getValueAt( i, 0 ).toString() );
-            if ( idLinhaIngredienteFihcaId == fichaId )
-            {
-//                DefaultTableModel modeloLocal = (DefaultTableModel) tabelaIngredientes.getModel();
-//                modeloIngredientes.removeRow( i );
-
-                int ingredienteId = Integer.parseInt( modeloIngredientes.getValueAt( i, 1 ).toString() );
-                String ingredeinte = modeloIngredientes.getValueAt( i, 2 ).toString();
-                double qtdTotal = Double.parseDouble( modeloIngredientes.getValueAt( i, 6 ).toString() );
-                double qtdFinal = Double.parseDouble( modeloIngredientes.getValueAt( i, 7 ).toString() );
-
-                if ( qtdFinal <= 0 )
-                {
-                    int opcao = util.ui.Mensagem.showConfirmDialog( null, "Caro usuário o ingrediente " + ingredeinte + " não possui stock sufuente para dar entrada.\nAinda assim desejas continuar?Obs:O Stock estará negativo" );
-                    if ( opcao == JOptionPane.YES_OPTION )
-                    {
-                        sucesso = ( sucesso || true );
-                        StoksController.subtrair_quantidades( ingredienteId, qtdTotal, DVML.ARMAZEM_DEFAUTL, conexaoTransaction );
-                    }
-                    else
-                    {
-                        sucesso = ( sucesso || false );
-                    }
-                }
-                else
-                {
-//                    sucesso = ( sucesso || false );
-                    StoksController.subtrair_quantidades( ingredienteId, qtdTotal, DVML.ARMAZEM_DEFAUTL, conexaoTransaction );
-                }
-            }
-            i++;
-        }
-
-        return sucesso;
-
-    }
-
-    private static void criarStockPrato()
-    {
-        if ( !stocksController.existe_stock( getCodigoIdProduto(), DVML.ARMAZEM_LOJA ) )
-        {
-            TbStock stockLocal = new TbStock();
-            stockLocal.setDataEntrada( new Date() );
-            stockLocal.setQuantidadeExistente( 0d );
-            stockLocal.setStatus( "true" );
-            stockLocal.setPrecoVenda( new BigDecimal( MetodosUtil.convertToDouble( "0.0" ) ) );
-            stockLocal.setPrecoVendaGrosso( new BigDecimal( stockLocal.getPrecoVenda().doubleValue() ) );
-            stockLocal.setQtdGrosso( DVML.QTD_DEFAULT );
-            stockLocal.setQuantCritica( 0 );
-            stockLocal.setQuantBaixa( 0 );
-            stockLocal.setQuantidadeAntiga( 0d );
-            stockLocal.setCodArmazem( new TbArmazem( DVML.ARMAZEM_LOJA ) );
-            stockLocal.setCodProdutoCodigo( new TbProduto( getCodigoIdProduto() ) );
-            stocksController.salvar( stockLocal );
-        }
     }
 
 }

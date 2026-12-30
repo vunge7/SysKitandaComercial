@@ -65,6 +65,7 @@ public final class StockFE {
         }
         try {
             devolverStockDaVenda(conn, codigoVenda);
+            comercial.restaurante.FichaConsumo.anularVenda(conn, codigoVenda); // ingredientes das fichas técnicas
         } catch (SQLException e) {
             System.err.println("[FE] ATENÇÃO: não foi possível devolver o stock da venda " + codigoVenda + ": " + e.getMessage());
             e.printStackTrace();

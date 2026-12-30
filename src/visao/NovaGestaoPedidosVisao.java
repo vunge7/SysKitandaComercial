@@ -5043,6 +5043,7 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
                 {
                     actualizar_quantidade( ( int ) a[ 0 ], a[ 1 ] );
                 }
+                comercial.restaurante.FichaConsumo.consumirVenda( conexaoTransaction.getConnectionAtiva(), venda.getCodigo(), true );
                 TbPedido pedido = pedidoDao.findTbPedido( pedidoDao.getLastPedidoByDefignacaoMesaFALSE( mesa ) );
                 PedidoDao.eliminarPedido( pedido, conexaoTransaction ); // Elimina o pedido
             }
@@ -5099,6 +5100,7 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
     /** Depois do commit: aviso de offline, ou o polegar verde (a AGT "V" já teve o seu). */
     private static void avisoDepoisDeGravar( TbVenda venda, boolean offline )
     {
+        comercial.restaurante.FichaConsumo.mostrarAvisos();
         util.fe.EmissaoFE.mostrarAvisos();
         if ( offline )
         {
@@ -5324,6 +5326,7 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
         {
             actualizar_quantidade( ( int ) a[ 0 ], a[ 1 ] );
         }
+        comercial.restaurante.FichaConsumo.consumirVenda( conexaoTransaction.getConnectionAtiva(), venda.getCodigo(), false );
 
         if ( efectuada )
         {
@@ -5946,6 +5949,7 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
         {
             actualizar_quantidade( ( int ) a[ 0 ], a[ 1 ] );
         }
+        comercial.restaurante.FichaConsumo.consumirVenda( conexaoTransaction.getConnectionAtiva(), cod_venda, false );
 
         if ( efectuada )
         {
@@ -7996,6 +8000,9 @@ public class NovaGestaoPedidosVisao extends javax.swing.JFrame {
 //        if ( activo_um_lugar() )
 //        {
         if (qtd_possivel(produtoParm)) {
+            if (!comercial.restaurante.FichaConsumo.podeVender(null, conexao.getConnectionAtiva(), produtoParm.getCodigo(), 1)) {
+                return;
+            }
             try {
 
                 if (DVML.ENVIAR_COZINHA.equals(produtoParm.getCozinha())) {

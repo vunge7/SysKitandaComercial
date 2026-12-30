@@ -215,7 +215,7 @@ public class FichaTecnicaController implements EntidadeFactory
     public FichaTecnica findByDesignacao( String designacao )
     {
 
-        String FIND__BY_CODIGO = "SELECT * FROM ficha_tecnica f INNER JOIN tb_produto p ON p.codigo = f.produto_id WHERE p.designacao = '" + designacao + "'";
+        String FIND__BY_CODIGO = "SELECT * FROM ficha_tecnica f INNER JOIN tb_produto p ON p.codigo = f.produto_id AND f.activa = 1 WHERE p.designacao = '" + designacao + "'";
 //        String FIND__BY_CODIGO = "SELECT * FROM tb_produto WHERE designacao = '" + designacao + "'";
         ResultSet result = conexao.executeQuery( FIND__BY_CODIGO );
         FichaTecnica ficha = null;
@@ -238,7 +238,7 @@ public class FichaTecnicaController implements EntidadeFactory
     public FichaTecnica findByCodigo( int codigo )
     {
 
-        String FIND__BY_CODIGO = "SELECT * FROM ficha_tecnica f INNER JOIN tb_produto p ON p.codigo = f.produto_id WHERE f.produto_id = " + codigo;
+        String FIND__BY_CODIGO = "SELECT * FROM ficha_tecnica f INNER JOIN tb_produto p ON p.codigo = f.produto_id AND f.activa = 1 WHERE f.produto_id = " + codigo;
 //        String FIND__BY_CODIGO = "SELECT * FROM tb_produto WHERE designacao = '" + designacao + "'";
         ResultSet result = conexao.executeQuery( FIND__BY_CODIGO );
         FichaTecnica ficha = null;
@@ -260,7 +260,7 @@ public class FichaTecnicaController implements EntidadeFactory
 
     public Vector<String> getVectorFichaTecnica()
     {
-        String FIND_ALL = "SELECT p.designacao FROM ficha_tecnica f INNER JOIN tb_produto p ON p.codigo = f.produto_id ORDER BY p.designacao ASC";
+        String FIND_ALL = "SELECT p.designacao FROM ficha_tecnica f INNER JOIN tb_produto p ON p.codigo = f.produto_id AND f.activa = 1 AND f.tipo_consumo = 'LOTE' ORDER BY p.designacao ASC";
         ResultSet result = conexao.executeQuery( FIND_ALL );
         Vector<String> lista = new Vector<>();
         try
@@ -318,7 +318,7 @@ public class FichaTecnicaController implements EntidadeFactory
 //    }
     public Vector<String> getVectorFichaTecnicaCategoria()
     {
-        String FIND_ALL = "SELECT tp.designacao FROM ficha_tecnica f INNER JOIN tb_produto p ON p.codigo = f.produto_id INNER JOIN tb_tipo_produto tp ON tp.codigo = p.cod_Tipo_Produto GROUP BY tp.designacao ORDER BY p.designacao ASC";
+        String FIND_ALL = "SELECT tp.designacao FROM ficha_tecnica f INNER JOIN tb_produto p ON p.codigo = f.produto_id AND f.activa = 1 AND f.tipo_consumo = 'LOTE' INNER JOIN tb_tipo_produto tp ON tp.codigo = p.cod_Tipo_Produto GROUP BY tp.designacao ORDER BY p.designacao ASC";
 
         ResultSet result = conexao.executeQuery( FIND_ALL );
         Vector<String> lista = new Vector<>();
@@ -340,7 +340,7 @@ public class FichaTecnicaController implements EntidadeFactory
     public FichaTecnica getTipoFamiliaByDesignacao( String designacao )
     {
 
-        String FIND_BY_CODIGO = "SELECT tp.designacao FROM ficha_tecnica f INNER JOIN tb_produto p ON p.codigo = f.produto_id INNER JOIN tb_tipo_produto tp ON tp.codigo = p.cod_Tipo_Produto WHERE tp.designacao ='" + designacao + "'";
+        String FIND_BY_CODIGO = "SELECT tp.designacao FROM ficha_tecnica f INNER JOIN tb_produto p ON p.codigo = f.produto_id AND f.activa = 1 INNER JOIN tb_tipo_produto tp ON tp.codigo = p.cod_Tipo_Produto WHERE tp.designacao ='" + designacao + "'";
         ResultSet result = conexao.executeQuery( FIND_BY_CODIGO );
         FichaTecnica ficha_tecnica = null;
         try
@@ -372,7 +372,7 @@ public class FichaTecnicaController implements EntidadeFactory
 
     public Vector<String> getVectorByIdTipoProduto( int idTipoProduto )
     {
-        String FIND_ALL = "SELECT p.designacao FROM ficha_tecnica f INNER JOIN tb_produto p ON p.codigo = f.produto_id INNER JOIN tb_tipo_produto tp ON tp.codigo = p.cod_Tipo_Produto WHERE  p.cod_Tipo_Produto = " + idTipoProduto + " ORDER BY p.designacao ASC";
+        String FIND_ALL = "SELECT p.designacao FROM ficha_tecnica f INNER JOIN tb_produto p ON p.codigo = f.produto_id AND f.activa = 1 AND f.tipo_consumo = 'LOTE' INNER JOIN tb_tipo_produto tp ON tp.codigo = p.cod_Tipo_Produto WHERE  p.cod_Tipo_Produto = " + idTipoProduto + " ORDER BY p.designacao ASC";
 
         ResultSet result = conexao.executeQuery( FIND_ALL );
         Vector<String> lista = new Vector<>();
@@ -527,7 +527,7 @@ public class FichaTecnicaController implements EntidadeFactory
 
     public FichaTecnica getFichaByRefeicao( int codRefeicao )
     {
-        String FIND_BY_CODIGO = "SELECT * FROM ficha_tecnica f WHERE produto_id = " + codRefeicao;
+        String FIND_BY_CODIGO = "SELECT * FROM ficha_tecnica f WHERE produto_id = " + codRefeicao + " AND activa = 1";
         ResultSet result = conexao.executeQuery( FIND_BY_CODIGO );
         FichaTecnica ficha_tecnica = null;
         try
@@ -581,7 +581,7 @@ public class FichaTecnicaController implements EntidadeFactory
 
     public boolean existeFichaTecnicaRefeicao( int codigo )
     {
-        String sql = "SELECT *  FROM ficha_tecnica WHERE produto_id = " + codigo;
+        String sql = "SELECT *  FROM ficha_tecnica WHERE produto_id = " + codigo + " AND activa = 1";
         ResultSet rs = conexao.executeQuery( sql );
         try
         {
@@ -625,7 +625,7 @@ public class FichaTecnicaController implements EntidadeFactory
     public FichaTecnica getStockFichaTecnicaByIdProduto( int idProduto )
     {
 
-        String FIND__BY_CODIGO = "SELECT * FROM ficha_tecnica f INNER JOIN tb_produto p ON p.codigo = f.produto_id WHERE f.produto_id = " + idProduto;
+        String FIND__BY_CODIGO = "SELECT * FROM ficha_tecnica f INNER JOIN tb_produto p ON p.codigo = f.produto_id AND f.activa = 1 WHERE f.produto_id = " + idProduto;
         ResultSet result = conexao.executeQuery( FIND__BY_CODIGO );
         FichaTecnica ficha_tecnica = null;
         try

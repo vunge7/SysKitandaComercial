@@ -4805,6 +4805,7 @@ public class VendaUsuarioVisao extends javax.swing.JFrame
 
             // Salvar os itens da venda
             salvar_item_venda_comercial( idVendaGerada, conexaoTransactionLocal, stocksControllerLocal );
+            comercial.restaurante.FichaConsumo.consumirVenda( conexaoTransactionLocal.getConnectionAtiva(), idVendaGerada, false );
 
             // Registrar formas de pagamento
             if ( getIdDocumento() == DOC_FACTURA_RECIBO_FR )
@@ -4815,6 +4816,7 @@ public class VendaUsuarioVisao extends javax.swing.JFrame
 
             // Finaliza transação
             DocumentosController.commit( conexaoTransactionLocal );
+            comercial.restaurante.FichaConsumo.mostrarAvisos();
 
             util.ui.Mensagem.showMessageDialog( null, "Factura efectuada com sucesso!" );
 //            imprimir_factura( idVendaGerada ); // Imprime a factura

@@ -1064,6 +1064,10 @@ public void entrar_sistema() throws SQLException, UnknownHostException {
             e.printStackTrace();
         }
 
+        // antes de abrir as janelas: elas lêem o ano económico ao abrir
+        boolean administrador = usuario.getIdTipoUsuario().getIdTipoUsuario() == 1;
+        util.AnoEconomicoUtil.aoEntrar(administrador);
+
         // Encaminha o utilizador de acordo com o seu tipo
         switch (usuario.getIdTipoUsuario().getIdTipoUsuario()) {
 
@@ -1156,6 +1160,9 @@ public void entrar_sistema() throws SQLException, UnknownHostException {
 
         limpar();
         dispose();
+        if (administrador) {
+            util.AnoEconomicoUtil.avisarSeries();
+        }
 
     } finally {
 
@@ -1472,6 +1479,8 @@ public void entrar_sistema() throws SQLException, UnknownHostException {
     private void carregarAmbienteFE() {
         // antes de qualquer leitura JPA da ficha da empresa: colunas em falta fazem-na falhar
         util.EstruturaBD.garantir();
+        // passagem de ano: o sistema lança sozinho o novo ano económico
+        util.AnoEconomicoUtil.garantir();
         String ambiente = null;
         try {
             TbDadosInstituicao dados = dadosInstituicaoDao.findTbDadosInstituicao(1);

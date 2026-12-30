@@ -32,6 +32,10 @@ public class ConfiguracoesVisao extends javax.swing.JDialog
     private EntityManagerFactory emf = JPAEntityMannagerFactoryUtil.em;
     private DadosInstituicaoDao dadoIntituicaoDao = new DadosInstituicaoDao( emf );
     private TbDadosInstituicao dadoIntituicao;
+    private final java.util.List<Integer> codigosArmazem = new java.util.ArrayList<>();
+    private final javax.swing.JComboBox<String> cmbCozinha = new javax.swing.JComboBox<>();
+    private final javax.swing.JRadioButton rbAvisarFalta = new javax.swing.JRadioButton();
+    private final javax.swing.JRadioButton rbBloquearFalta = new javax.swing.JRadioButton();
 
     public ConfiguracoesVisao( java.awt.Frame parent, boolean modal )
     {
@@ -1451,7 +1455,7 @@ public class ConfiguracoesVisao extends javax.swing.JDialog
         {
             painelFichaTecnica.setVisible( false );
         }
-        setFichaTecnica( dadoIntituicao.getTipoFichaTecnica() );
+        montarFichaTecnica();
 
     }
 
@@ -1522,19 +1526,14 @@ public class ConfiguracoesVisao extends javax.swing.JDialog
                 return;
             }
         }
-        if ( dadoIntituicao.getNegocio().equals( "Restaurante" ) )
-        {
-            String tipoFichaTecnica = rbFichaA.isSelected() ? "A" : "B";
-            dadoIntituicao.setTipoFichaTecnica( tipoFichaTecnica );
-        }
-        else
-        {
-            dadoIntituicao.setTipoFichaTecnica( "Nenhum" );
-        }
-
         try
         {
             dadoIntituicaoDao.edit( dadoIntituicao );
+            if ( painelFichaTecnica.isVisible() && cmbCozinha.getSelectedIndex() >= 0 )
+            {
+                comercial.restaurante.FichaConsumo.gravarConfiguracao( util.BDConexao.getInstancia().getConnectionAtiva(),
+                        codigosArmazem.get( cmbCozinha.getSelectedIndex() ), rbBloquearFalta.isSelected() );
+            }
             util.ui.Mensagem.showMessageDialog( null, "Dados configurados com sucesso!...." );
         }
         catch ( Exception e )
@@ -1860,21 +1859,50 @@ public class ConfiguracoesVisao extends javax.swing.JDialog
         }
     }
 
-    private void setFichaTecnica( String tipoFicha )
+    /**
+     * O tipo A/B passou para cada ficha técnica (feito na hora ou em lote). Aqui
+     * fica só o que é igual para todas: de que armazém saem os ingredientes e o
+     * que fazer quando faltam.
+     */
+    private void montarFichaTecnica()
     {
-        System.out.println( "FICHA " + tipoFicha );
-        if ( tipoFicha.equalsIgnoreCase( "A" ) )
+        lbClienteConsumidorFinal17.setText( "Ficha técnica" );
+        rbAvisarFalta.setText( "Avisar e deixar vender" );
+        rbBloquearFalta.setText( "Não deixar vender" );
+        rbAvisarFalta.setFont( rbFichaA.getFont() );
+        rbBloquearFalta.setFont( rbFichaA.getFont() );
+        javax.swing.ButtonGroup g = new javax.swing.ButtonGroup();
+        g.add( rbAvisarFalta );
+        g.add( rbBloquearFalta );
+        rbAvisarFalta.setSelected( true );
+        try
         {
-            rbFichaA.setSelected( true );
+            java.sql.Connection cn = util.BDConexao.getInstancia().getConnectionAtiva();
+            int actual = comercial.restaurante.FichaConsumo.armazemCozinha( cn );
+            try ( java.sql.Statement st = cn.createStatement();
+                    java.sql.ResultSet rs = st.executeQuery( "SELECT codigo, designacao FROM tb_armazem ORDER BY codigo" ) )
+            {
+                while ( rs.next() )
+                {
+                    codigosArmazem.add( rs.getInt( 1 ) );
+                    cmbCozinha.addItem( rs.getString( 2 ) );
+                }
+            }
+            cmbCozinha.setSelectedIndex( codigosArmazem.indexOf( actual ) );
+            rbBloquearFalta.setSelected( comercial.restaurante.FichaConsumo.bloqueiaSemStock( cn ) );
         }
-        else if ( tipoFicha.equalsIgnoreCase( "B" ) )
+        catch ( java.sql.SQLException e )
         {
-            rbFichaB.setSelected( true );
+            e.printStackTrace();
         }
-        else
-        {
-            rbFichaNenhum.setSelected( true );
-        }
+        painelFichaTecnica.removeAll();
+        painelFichaTecnica.setLayout( new java.awt.GridLayout( 0, 1, 0, 3 ) );
+        painelFichaTecnica.add( lbClienteConsumidorFinal17 );
+        painelFichaTecnica.add( new javax.swing.JLabel( "Armazém da cozinha (de onde saem os ingredientes)" ) );
+        painelFichaTecnica.add( cmbCozinha );
+        painelFichaTecnica.add( new javax.swing.JLabel( "Quando faltam ingredientes" ) );
+        painelFichaTecnica.add( rbAvisarFalta );
+        painelFichaTecnica.add( rbBloquearFalta );
     }
 
     private void setActivarDesconto( String desconto_financeiro )
